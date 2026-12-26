@@ -2,7 +2,7 @@
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
 import { canAim, sayReach } from './film-aim.js'
-import { changeCourse, sayStory, topOf } from './film-course.js'
+import { changeCourse, plankAt, sayStory, topOf } from './film-course.js'
 import { getsTo, comesTo, placeOff, placeOn } from './film-track.js'
 import { intact, judgeTry, sayTry, writeDown } from './film-try.js'
 import { lineUp } from './line-up.js'
@@ -37,7 +37,7 @@ const template = `
       <p class="fmNote fmHint"></p>
       <button type="button" class="primary fmGo">Learn from this</button></section>
     <section class="fmFound" hidden><h3>What it learned</h3><div class="fmSays"></div><p class="fmScore"></p></section>
-    <section class="fmIf" hidden><h3>What if…</h3><div class="fmKnobs"></div><p class="fmNote fmDrag" hidden>Drag a plank in the picture, or one of its ends, or the ball along the first plank.</p><button type="button" class="outline fmPlank" hidden>Add a plank</button><button type="button" class="outline fmUndo" hidden>Put the planks back</button><button type="button" class="outline fmAim">Make it get somewhere</button><p class="fmThen"></p><div class="fmTry" hidden><button type="button" class="outline fmKeep">Keep this prediction</button><button type="button" class="outline fmReal">Open the film of the real try</button><p class="fmNote">Film the try from the same place. Keep the prediction first if you want to show that it was made before.</p></div></section>
+    <section class="fmIf" hidden><h3>What if…</h3><p class="fmThen"></p><div class="fmKnobs"></div><p class="fmNote fmDrag" hidden>Drag a plank in the picture, or one of its ends, or the ball along the first plank. A plank that the ball never touched has to be added first: click it.</p><button type="button" class="outline fmPlank" hidden>Add a plank</button><button type="button" class="outline fmUndo" hidden>Put the planks back</button><button type="button" class="outline fmAim">Make it get somewhere</button><div class="fmTry" hidden><button type="button" class="outline fmKeep">Keep this prediction</button><button type="button" class="outline fmReal">Open the film of the real try</button><p class="fmNote">Film the try from the same place. Keep the prediction first if you want to show that it was made before.</p></div></section>
     <section class="fmJudge" hidden><h3>The real try</h3><p class="fmVerdict"></p><button type="button" class="outline fmBack">Back to the first film</button></section>
     <section class="fmLast" hidden><button type="button" class="dark fmOpen">Open it as a world</button></section>
     <p class="fmStatus" role="status"></p>
@@ -162,7 +162,7 @@ export class FilmPanel {
   // The planks as they are now, those that were moved or added included.
   planksNow() { const { course } = changeCourse(this.got, this.planks ?? {}); return course.world.surfaces.map((s, k) => ({ k, ends: topOf(course, s), long: s.long })) }
   grab(e) {
-    this.dragged = false; if (this.got?.v.kind !== 'course' || this.aiming || e.button) return; const { at: [x, y], near } = this.spot(e), now = change(this.got.v, this.got, this.changed ?? {}).course, b = now.begin, q = now.world.surfaces[b.on]
+    this.dragged = false; if (this.got?.v.kind !== 'course' || this.aiming || this.placing || e.button) return; const { at: [x, y], near } = this.spot(e), now = change(this.got.v, this.got, this.changed ?? {}).course, b = now.begin, q = now.world.surfaces[b.on]
     if (q && Math.hypot(q.a[0] + b.s * q.t[0] - x, q.a[1] + b.s * q.t[1] - y) < Math.max(near, now.r + 3)) this.hand = { ball: true }
     else { let best = null; for (const { k, ends: [a, c], long } of this.planksNow()) { if (long > this.W) continue; const u = Math.max(0, Math.min(1, ((x - a[0]) * (c[0] - a[0]) + (y - a[1]) * (c[1] - a[1])) / long ** 2)), d = Math.hypot(a[0] + u * (c[0] - a[0]) - x, a[1] + u * (c[1] - a[1]) - y); if (d < near && (!best || d < best.d)) best = { d, k, a, c, from: [x, y], part: u * long < Math.max(near, .15 * long) ? 'a' : (1 - u) * long < Math.max(near, .15 * long) ? 'b' : null } } if (!best) return; this.hand = best }
     this.dragged = true; this.canvas.setPointerCapture(e.pointerId); this.play(false); e.preventDefault()
@@ -177,12 +177,17 @@ export class FilmPanel {
       const n = this.got.course.model.S.length, moved = { ...this.planks?.moved }, added = [...this.planks?.added ?? []]; if (h.k < n) moved[h.k] = to; else added[h.k - n] = to; this.planks = { moved, added }; this.what()
     }
   }
-  // A new one, somewhere in the middle and a little on a slope. It bounces and holds back like the others do on average.
-  plank() { const n = this.planks?.added?.length ?? 0, x = this.W / 2, y = this.H * (.45 + .08 * n), l = this.W * .11; this.planks = { moved: {}, ...this.planks, added: [...this.planks?.added ?? [], { a: [x - l, y - .14 * l], b: [x + l, y + .14 * l] }] }; this.play(false); this.what() }
+  // One more: a plank that is in the picture but that the ball never touched, or a new one where there is nothing. It bounces and holds back like the others do on average.
+  plank(p = null) {
+    const b = this.q('.fmPlank'), wait = !p && !this.placing; this.placing = wait; b.setAttribute('aria-pressed', String(wait)); b.textContent = wait ? 'Click it, or an empty place' : 'Add a plank'; if (!p) { if (wait) { this.aim(false); this.play(false) } return }
+    const { course } = this.got, found = this.empty && plankAt(this.empty, this.W, this.H, course.r, p), l = this.W * .1, to = found ?? { a: [p[0] - l, p[1] - .14 * l], b: [p[0] + l, p[1] + .14 * l] }; this.planks = { moved: {}, ...this.planks, added: [...this.planks?.added ?? [], to] }; this.what()
+    if (found) this.q('.fmThen').textContent = `That is a plank. ${this.q('.fmThen').textContent}`
+  }
   async repick(e) {
     if (!this.ready || !this.count || this.dragged) return
     const b = this.canvas.getBoundingClientRect(), i = Math.round(this.at ?? 0), k = Math.min(b.width / this.W, b.height / this.H), x = (e.clientX - b.left - (b.width - k * this.W) / 2) / k, y = (e.clientY - b.top - (b.height - k * this.H) / 2) / k
     if (x < 0 || y < 0 || x >= this.W || y >= this.H) return
+    if (this.placing) return this.plank(this.held([x - .5, y - .5], i, true))
     if (this.aiming) return this.reach(this.held([x - .5, y - .5], i, true))
     // A second thing: go on from where the first one is in this picture.
     const p = this.points?.[i], seeds = this.adding && p ? [{ i, x: p.x, y: p.y, r: p.r }, { i, x, y }] : { i, x, y }
@@ -335,7 +340,7 @@ export class FilmPanel {
     const box = this.q('.fmKnobs'); box.innerHTML = list.join('')
     const say = n => { const o = n.closest('label').querySelector('output'), x = Number(n.value); if (o) o.textContent = (n.dataset.unit === '°' && x > 0 ? '+' : '') + n.value + n.dataset.unit }
     for (const n of box.querySelectorAll('[data-key]')) { n.dataset.was = n.value; say(n); n.oninput = (e, quiet) => { say(n); if (!quiet) this.what() } }
-    this.q('.fmAim').hidden = !canAim(v); this.target = null; this.planks = null; for (const s of ['.fmDrag', '.fmPlank']) this.q(s).hidden = v.kind !== 'course'; this.q('.fmUndo').hidden = true; this.aim(false)
+    this.q('.fmAim').hidden = !canAim(v); this.target = null; this.planks = null; if (this.placing) this.plank(); for (const s of ['.fmDrag', '.fmPlank']) this.q(s).hidden = v.kind !== 'course'; this.q('.fmUndo').hidden = true; this.aim(false)
     this.q('.fmThen').textContent = ''
   }
   what(exact = null) {

@@ -61,9 +61,21 @@ def film(path, c, t, hold=14, seed=1, planks=None, after=.4):
         a, b = r.integers(0, 64, 2); p.stdin.write(cv2.addWeighted(img, 1, grain[i % 3][a:a + H, b:b + W], 1, -128).tobytes())
     p.stdin.close(); assert p.wait() == 0; return truth
 
+def questions(c, see):
+    """What is asked, and what really happens then: other places to let it go, and planks that were moved. In pixels of a film 640 wide."""
+    r = np.random.default_rng(c['seed'] + 777); P = c['planks']; L = math.dist(P[0]['a'], P[0]['b']); share = float(np.random.default_rng(c['seed'] + 555).uniform(.75, .98)); dot = lambda x, z: [round(float(q), 3) for q in see((x, z, 0))[0][:2] / 2]; px = lambda t: [[round(float(a), 5), *dot(b, d)] for a, b, d in t[::4]]; ends = lambda p: [dot(*p['a']), dot(*p['b'])]
+    out = [dict(kind='start', path=px(run(c, s * L))) for s in (.35, .5, .65, .8)]
+    for _ in range(3):
+        # One plank a few centimetres somewhere else and a few degrees steeper or flatter, let go from the same place.
+        k = int(r.integers(0, len(P) - 1)); a, b = np.array(P[k]['a']), np.array(P[k]['b']); m, d = (a + b) / 2 + r.uniform(-.05, .05, 2), (b - a) / 2; w = math.radians(float(r.uniform(-6, 6))); d = np.array([d[0] * math.cos(w) - d[1] * math.sin(w), d[0] * math.sin(w) + d[1] * math.cos(w)])
+        # The first one still has to go down.
+        if k == 0 and d[1] > -.03 * abs(d[0]): d[1] = -.05 * abs(d[0])
+        new = [dict(p) for p in P]; new[k].update(a=tuple(map(float, m - d)), b=tuple(map(float, m + d))); out.append(dict(kind='moved', plank=k, old=ends(P[k]), new=ends(new[k]), path=px(run(c, share * L, planks=new))))
+    clicks = [[round(float(v + r.normal(0, 3)), 1) for v in np.mean(ends(p), 0)] for p in P[:-1]]; return dict(questions=out, planks=[ends(p) for p in P[:-1]], clicks=clicks)
+
 if __name__ == '__main__':
-    out = sys.argv[3]; os.makedirs(out, exist_ok=True)
+    out = sys.argv[3]; os.makedirs(out, exist_ok=True); again = len(sys.argv) > 4  # a fourth word: only the questions, the film is there already
     for seed in range(int(sys.argv[1]), int(sys.argv[2])):
-        c = course(seed); see = view(c); L = math.dist(c['planks'][0]['a'], c['planks'][0]['b']); r = np.random.default_rng(seed + 555); share = float(r.uniform(.75, .98)); px = lambda t: [[round(float(q), 5) for q in (a, *(see((b, d, 0))[0][:2] / 2))] for a, b, d in t]
-        t = run(c, share * L); t = t[:int(4.2 * 480)]; truth = film(f'{out}/{seed}.mp4', c, t, seed=seed); trials = [dict(up=s * L, share=s, path=px(run(c, s * L)[::4])) for s in (.35, .5, .65, .8)]
-        json.dump(dict(c=c, up=share * L, truth=truth, scale=float(see((0, 0, 0))[0][2]) / 2, trials=trials), open(f'{out}/{seed}.json', 'w')); print(seed, len(truth), flush=True)
+        c = course(seed); see = view(c); L = math.dist(c['planks'][0]['a'], c['planks'][0]['b']); share = float(np.random.default_rng(seed + 555).uniform(.75, .98)); file = f'{out}/{seed}.json'
+        truth = json.load(open(file))['truth'] if again else film(f'{out}/{seed}.mp4', c, run(c, share * L)[:int(4.2 * 480)], seed=seed)
+        json.dump(dict(c=c, up=share * L, truth=truth, scale=float(see((0, 0, 0))[0][2]) / 2, **questions(c, see)), open(file, 'w')); print(seed, len(truth), flush=True)

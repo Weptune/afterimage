@@ -28,7 +28,7 @@ export const at = (f, t) => [0, 1].map(k => f.p[k] + f.v[k] * (t - f.t0) + f.a[k
 
 // How hard things fall in this film, in pixels for each picture squared, from the stretches that bend the most.
 export function pullOf(list) {
-  const seen = []; for (const n of [6, 8, 11]) for (let i = 0; i + n <= list.length; i++) { if (list[i + n - 1].i - list[i].i > n) continue; const f = new Fit(); for (let k = i; k < i + n; k++) f.push(list[k].i - list[i].i, list[k].x, list[k].y); const q = f.free(); if (q && Math.sqrt(q.off / n) < .7 && Math.abs(q.a[0]) < .12 * q.a[1] + .05) seen.push({ g: q.a[1], w: n * n * n }) }
+  const seen = []; for (const n of [6, 8, 11, 16, 23, 32, 45]) for (let i = 0; i + n <= list.length; i++) { if (list[i + n - 1].i - list[i].i > n) continue; const f = new Fit(); for (let k = i; k < i + n; k++) f.push(list[k].i - list[i].i, list[k].x, list[k].y); const q = f.free(); if (q && Math.sqrt(q.off / n) < (n > 11 ? .45 : .7) && Math.abs(q.a[0]) < .12 * q.a[1] + .05) seen.push({ g: q.a[1], w: n * n * n }) }
   if (seen.length < 4) return null; seen.sort((a, b) => a.g - b.g); let best = null
   for (const { g } of seen) { if (g < .08) continue; let w = 0, s = 0, high = 0; for (const q of seen) { const d = (q.g - g) / (.06 * g); if (Math.abs(d) < 1) { w += q.w; s += q.w * q.g } else if (q.g > g) high += q.w } const v = w - 1.5 * high; if (!best || v > best.v) best = { v, g: s / w } }
   return best?.g ?? null
@@ -47,7 +47,7 @@ export function stretches(list, g, { noise = .3 } = {}) {
         const q = f.free(); if (q) {
           // It rolls along a line: then the speed changes along the way it goes and not across.
           const T = list[j].i - t0, a = at({ ...q, t0: 0 }, 0), b = at({ ...q, t0: 0 }, T), way = sub(b, a), l = len(way), across = l > 2 ? Math.abs(way[0] * q.a[1] - way[1] * q.a[0]) / l * T * T / 8 : len(q.a) * T * T / 8, fall = len(sub(q.a, g)) < .12 * len(g) && n < 12
-          put('roll', q, q.off / s2 + 19 + (across / .25) ** 2 + (fall ? 30 : 0) + (n < 6 && i && j < N - 1 ? 18 : 0))
+          put('roll', q, q.off / s2 + 19 + (across / .25) ** 2 + (fall ? 30 : 0) + (n < 6 && i && j < N - 1 ? 18 : 0) + (n < 12 && l > 2 && Math.abs(dot(way, g)) > .7 * l * len(g) ? 40 : 0))
         }
       }
       // A stretch that has become this poor does not get better again.
@@ -57,7 +57,8 @@ export function stretches(list, g, { noise = .3 } = {}) {
     if (cost[i] + 13 < cost[i + 1]) { cost[i + 1] = cost[i] + 13; from[i + 1] = { i, kind: 'odd' } }
   }
   const out = []; for (let j = N; j > 0; j = from[j].i) out.unshift({ ...from[j], first: list[from[j].i].i, last: list[j - 1].i, n: j - from[j].i, places: list.slice(from[j].i, j) })
-  const main = out.filter(s => s.kind !== 'odd'); return { parts: main, odd: out.length - main.length, cost: cost[N] }
+  // A few places between two knocks may also be no more than a blur.
+  const main = out.filter(s => s.kind !== 'odd'), keep = least => { const parts = main.filter((p, i) => p.n >= least || !i); return { parts, odd: out.length - parts.length, cost: cost[N] } }; return { ...keep(0), keep }
 }
 
 // When one stretch ends and the next begins, and where: the moment at which both say the same place.
@@ -72,8 +73,8 @@ function lineOf(places) { const n = places.length, m = [0, 0]; for (const p of p
 // `join`: how easily a knock counts as one on a plank that is known already. `same`: whether knocks in one line are the same thing. There is not always
 // one right answer, so the caller tries several and keeps what explains the film best.
 export function readCourse(list, g, r, options = {}) {
-  const { join: easy = 1, same: together = true } = options
-  const up = [-g[0] / len(g), -g[1] / len(g)], { parts, odd, cost } = stretches(list, g, options), joints = parts.slice(1).map((b, k) => between(parts[k], b)), S = [], room = 1.3 + .05 * r
+  const { join: easy = 1, same: together = true, ends = true, least = 3 } = options
+  const up = [-g[0] / len(g), -g[1] / len(g)], { parts, odd, cost } = stretches(list, g, options).keep(least), joints = parts.slice(1).map((b, k) => between(parts[k], b)), S = [], tips = [], room = 1.3 + .05 * r
   const side = (t, v) => { let n = [-t[1], t[0]]; if (dot(n, v) < 0) n = [-n[0], -n[1]]; return n }
   // Surfaces it rolled on, longest first.
   parts.forEach((p, k) => { if (p.kind === 'roll') { const L = p.places, far = Math.hypot(L.at(-1).x - L[0].x, L.at(-1).y - L[0].y); p.line = far > Math.max(4, .5 * r) ? lineOf(L) : null } })
@@ -92,6 +93,8 @@ export function readCourse(list, g, r, options = {}) {
     const kick = sub(q.after, q.before); if (len(kick) < .25 * len(g) * 3 && b.kind === 'air') return
     if (b.kind === 'roll' && b.on !== null && b.on !== undefined) { q.on = b.on; S[b.on].hits.push(q); return }
     const fit = S.map((o, i) => ({ i, d: Math.abs(dot(sub(q.p, o.m), o.n)), s: dot(sub(q.p, o.m), o.t), o })).filter(({ d, s, o }) => { const far = Math.max(0, o.lo - s, s - o.hi), way = dot(kick, o.n) / len(kick); return d < easy * (1.7 * room + Math.min(20, (.006 + 2 * o.sure) * far)) && (far < 40 || way > .9 && !(o.end?.hi !== undefined && s > o.hi) && !(o.end?.lo !== undefined && s < o.lo)) && way > .5 && dot(q.before, o.n) < 0 && dot(q.after, o.n) > -1 }).sort((x, y) => x.d - y.d)[0]
+    // Thrown to the side more than up: it ran into the end of something.
+    const steep = dot(kick, up) / len(kick); if (ends && !fit && steep < .72 && steep > -.35 && dot(q.before, kick) < 0) { q.tip = true; const n = [kick[0] / len(kick), kick[1] / len(kick)]; tips.push({ p: q.p, n, e: [q.p[0] - r * n[0], q.p[1] - r * n[1]], q }); return }
     if (fit) { q.on = fit.i; S[fit.i].hits.push(q) } else loose.push(q)
   })
   // Knocks into something it never rolled on. The surface gripped the ball, so along it the speed changed little: that gives the direction.
@@ -103,7 +106,7 @@ export function readCourse(list, g, r, options = {}) {
     n = side(t, n); const all = [q, ...same], s = all.map(w => dot(sub(w.p, q.p), t)); all.forEach(w => { w.on = S.length; const i = loose.indexOf(w); if (i >= 0) loose.splice(i, 1) })
     S.push({ m: q.p, t, n, lo: Math.min(...s), hi: Math.max(...s), sure: .1, places: [], hits: all })
   }
-  return finish({ parts, joints, S, odd, cost, g, r })
+  return finish({ parts, joints, S, odd, cost, g, r, tips })
 }
 // The same reading with two surfaces taken for one.
 export function merged(read, a, b) {
