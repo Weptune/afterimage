@@ -271,7 +271,7 @@ export function learnMore(v, { tell = () => {}, known = null } = {}) {
     tries.sort((a, b) => a.cost - b.cost)
     // What fitted the first half is a good place to start from.
     if (known && known.length === v.cause.length && known.every((c, i) => c.kind === v.cause[i].kind)) best = feel(ctx, fit(v.cause.map((c, i) => ({ ...c, p: known[i].p })), 1, 12))
-    if (!best || best.cost > 1.5 * n) for (const [i, t] of tries.slice(0, best ? 1 : 2).entries()) { let c = t.cause; for (const share of [.3, .5, .75].filter(s => s > short * 1.15)) { tell({ part: .3 + .7 * (i + share) / 2 }); c = fit(c, share, 6, share < .5 ? ['slows', 'pull'] : []).cause } const got = fit(c, 1, 10); if (!best || got.cost < best.cost) best = got; if (best.cost < 1.5 * n) break }
+    if (!best || best.cost > 1.1 * n) for (const [i, t] of tries.slice(0, best ? 1 : 2).entries()) { let c = t.cause; for (const share of [.3, .5, .75].filter(s => s > short * 1.15)) { tell({ part: .3 + .7 * (i + share) / 2 }); c = fit(c, share, 6, share < .5 ? ['slows', 'pull'] : []).cause } const got = fit(c, 1, 10); if (!best || got.cost < best.cost) best = got; if (best.cost < 1.5 * n) break }
     best = feel(ctx, best)
   }
   const world = withCause(v.world, best.cause, 0), says = [], w = world.items; grow(v, world)
