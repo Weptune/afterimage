@@ -23,7 +23,21 @@ Needs Python with `mujoco`, `numpy` and `opencv-python`, and ffmpeg. Seeds below
 
 Written on 26 December 2026 before the run: seeds 2001 to 2060, never used before, run once with the code frozen. Everything is counted, also films that could not be read. Nothing is changed afterwards.
 
-RESULTS
+**52 of the 60 films were read.** In five the program said that it could not explain the path, in three it did not recognise a course. These eight count as wrong below.
+
+| | asked | off on average along the way, median | within 3 cm all the way |
+|---|---|---|---|
+| Let go somewhere else | 240 | 0.4 cm | 139 (58%) |
+| The same without any clicks | 240 | 0.4 cm | 137 (57%) |
+| **One plank moved** | 180 | **0.4 cm** | 103 (57%) |
+| The same, if the move is ignored | 180 | 4.7 cm | |
+
+The ball goes about 90 cm in the picture. The answers are either very good or, once a knock went differently, wrong from there on: a quarter of the moved planks is off by more than 2.8 cm on average, and a quarter of the new starts by more than 5.2 cm.
+In 113 of the answered cases the move made a real difference (more than 3 cm). There Afterimage was off by 0.35 cm in the median, and ignoring the move by 6.8 cm.
+
+**It knows when to stop trusting itself.** The prediction stayed within 3 cm for as long as Afterimage had said it was sure in 328 of 364 answers (90%, meant to be about 90%). When it was sure to the very end, it was right in 204 of 220. It was sure for 78% of the time that the ball was in the picture.
+
+On the 80 practice courses it had been much the same: 58% and 65%. The usual reason for a miss there: the ball lands on something that it never touched in the film, and nobody can know how it bounces off that.
 
 ## What this does not show
 
