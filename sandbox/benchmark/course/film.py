@@ -71,7 +71,9 @@ def questions(c, see):
         # The first one still has to go down.
         if k == 0 and d[1] > -.03 * abs(d[0]): d[1] = -.05 * abs(d[0])
         new = [dict(p) for p in P]; new[k].update(a=tuple(map(float, m - d)), b=tuple(map(float, m + d))); out.append(dict(kind='moved', plank=k, old=ends(P[k]), new=ends(new[k]), path=px(run(c, share * L, planks=new))))
-    clicks = [[round(float(v + r.normal(0, 3)), 1) for v in np.mean(ends(p), 0)] for p in P[:-1]]; return dict(questions=out, planks=[ends(p) for p in P[:-1]], clicks=clicks)
+    # The table is clicked under the first plank, where the ball would come down, again a few pixels off.
+    mid = (P[0]['a'][0] + P[0]['b'][0]) / 2; table = [round(float(v + r.normal(0, 3)), 1) for v in dot(mid, c['floor'])]
+    clicks = [[round(float(v + r.normal(0, 3)), 1) for v in np.mean(ends(p), 0)] for p in P[:-1]]; return dict(questions=out, planks=[ends(p) for p in P[:-1]], clicks=clicks, table=table)
 
 if __name__ == '__main__':
     out = sys.argv[3]; os.makedirs(out, exist_ok=True); again = len(sys.argv) > 4  # a fourth word: only the questions, the film is there already

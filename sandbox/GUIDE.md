@@ -60,7 +60,7 @@ If no launch succeeds, the closest attempts remain available with unmet conditio
 
 ## Learn from a video
 
-Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it from the side, with the camera as still as you can: something thrown, dropped or bounced, something that rolls or slides down a slope, swings on a string or bobs on a spring, two balls that run into each other on a table or side by side on strings, a ball that rolls down a ramp and out over a table, or two arms joined end to end. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
+Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it from the side, with the camera as still as you can: something thrown, dropped or bounced, something that rolls or slides down a slope, swings on a string or bobs on a spring, two balls that run into each other on a table or side by side on strings, a ball that rolls down a ramp and out over a table, a ball that falls from plank to plank, or two arms joined end to end. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
 
 1. Afterimage finds what moves and draws its path. If it follows the wrong thing, click the right one. **Start here** and **End here** cut away a hand that still holds it. For two things, click the first one, choose **Follow a second thing too** and click the other, best in a picture in which they are apart.
 2. Say what it is. Something that falls freely needs only one of its width and the slow motion, because falling itself is the ruler. The same goes for swinging: the length of the string comes out of how fast it swings. On a surface, a table or a spring it needs both.
@@ -84,6 +84,17 @@ You need a ball, something to make a ramp from (a book, a strip of card, a toy t
 **Into a cup.** If the ball rolls off the end of the table, the same button reads **Make it fall into a cup**. Click where the opening of the cup is, or will be, somewhere on the floor beyond the edge. A fall is a ruler of its own, so here you need not measure the ball. The table, the ramp and the place where the ball comes down all have to be in the picture. This is far more exact than stopping on a table, because it does not depend on how rough the table is.
 
 It knows only the part of the ramp that the ball has rolled over. If you ask for a place that needs a higher start, it says so. On a cloth or a carpet balls stop sooner and more evenly than on glass.
+
+### Move a plank
+
+Film a ball that is let go on a plank, falls onto the next, bounces and ends on a table. Books, rulers and strips of card will do. Film from the side, at about the height of the planks, with the ball in the picture until it lies still. *Where is it?* should say **Over planks and a table**. Type in how wide the ball is, say whether it is solid or hollow if you know, and choose **Learn from this**. It draws the planks it has found over the film.
+
+- **Drag a plank**, or one of its ends, and the blue path shows where the ball would go. The sentence above the sliders says which planks it would touch or miss and where it would come to rest.
+- **Drag the ball** along the first plank to let it go somewhere else, or use the slider.
+- **Add a plank**, then click an empty place for a new one. If there is a plank in the picture that the ball never touched, click that one: Afterimage cannot know about it otherwise. If the ball left the picture before it reached the table, click the table too, at the place where the ball would land. How the ball bounces off a plank it never touched is taken from the others.
+- **Let it go so that it gets somewhere** looks for the place on the first plank from which the ball stops at, or passes, the spot you click.
+
+The path is solid for as long as Afterimage is sure of it and dashed after that. Small differences grow with every bounce, and past everything the ball touched in the film it knows nothing. In [the test](benchmark/course/README.md) it was meant to be right nine times out of ten where the line is solid.
 
 A film from a hand is held still first, but stand in one place and do not follow the thing with the camera. It cannot follow more than two things, or read a film taken from above unless two things meet on something level, and something very fast needs at least ten pictures. A weight can only be compared with that of the other thing: a film alone does not give kilograms. [What was measured, and what fails](benchmark/film/README.md).
 

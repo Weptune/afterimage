@@ -2,7 +2,7 @@
 // of the ball, one click on each plank that the ball never touched, and how the plank was moved. The real runs come from MuJoCo and only score.
 // node benchmark/course/score.mjs FOLDER [seed ...]      With KEEP=1 the tracks are kept in the folder and used again.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { changeCourse, nameOf, plankAt, runCourse, sureFor, topOf } from '../../src/film-course.js'
+import { changeCourse, lowest, nameOf, plankAt, runCourse, sureFor, topOf } from '../../src/film-course.js'
 import { halves, kindOf, learnFilm } from '../../src/video-world.js'
 import { initPhysics } from '../../src/physics.js'
 import { readFilm } from '../../mcp/film.mjs'
@@ -13,13 +13,13 @@ async function open(seed) {
   const { points, fps, W, H, empty, prefix, cut } = await readFilm(file + '.mp4', { half: process.env.BLIND ? (p, o) => halves([p, ...o], [p.findIndex(Boolean), p.findLastIndex(Boolean)]) : null }); if (process.env.KEEP) { writeFileSync(file + '.track', JSON.stringify({ points, fps, W, H, prefix, cut })); writeFileSync(file + '.raw', Buffer.from(empty)) } return { points, fps, W, H, empty, prefix, cut }
 }
 for (const seed of seeds) {
-  const { c, truth, questions, planks, clicks, scale } = JSON.parse(readFileSync(`${dir}/${seed}.json`)), row = { seed: Number(seed), fps: c.fps, planks: c.planks.length - 1, tries: [] }; let t0 = performance.now()
+  const { c, truth, questions, planks, clicks, scale, table } = JSON.parse(readFileSync(`${dir}/${seed}.json`)), row = { seed: Number(seed), fps: c.fps, planks: c.planks.length - 1, tries: [] }; let t0 = performance.now()
   try {
     const f = await open(seed), seen = [f.points.findIndex(Boolean), f.points.findLastIndex(Boolean)], miss = f.points.map((p, i) => p && truth[i] ? Math.hypot(p.x + .5 - truth[i][0], p.y + .5 - truth[i][1]) : NaN).filter(Number.isFinite); row.track = mid(miss); row.kind = kindOf([f.points], seen); row.follow = Math.round(performance.now() - t0); t0 = performance.now()
-    const got = learnFilm(f.points, f.fps, seen, { size: c.size, slow: 1, on: 'course', test: !!process.env.BLIND, prefix: f.prefix, cut: f.cut, scene: { empty: f.empty, W: f.W, H: f.H } }), { course } = got, w = changeCourse(got).course.world; row.ms = Math.round(performance.now() - t0); row.fit = got.off * course.px; row.scale = course.px / scale; row.things = w.surfaces.length; row.notes = got.v.notes
+    const got = learnFilm(f.points, f.fps, seen, { size: c.size, slow: 1, on: 'course', inside: process.env.UNTOLD ? null : c.inertia > .5 ? 'hollow' : 'solid', test: !!process.env.BLIND, prefix: f.prefix, cut: f.cut, scene: { empty: f.empty, W: f.W, H: f.H } }), { course } = got, w = changeCourse(got).course.world; row.ms = Math.round(performance.now() - t0); row.fit = got.off * course.px; row.scale = course.px / scale; row.things = w.surfaces.length; row.notes = got.v.notes
     // Which of the planks does it know? The others are clicked, once each.
     const tops = w.surfaces.map(s => topOf(course, s)), at = p => p.map(v => v - .5), same = planks.map(([a, b]) => { const m = at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), i = w.surfaces.findIndex((s, k) => { if (s.long > f.W) return false; const [p, q] = tops[k], u = ((m[0] - p[0]) * (q[0] - p[0]) + (m[1] - p[1]) * (q[1] - p[1])) / s.long ** 2, d = Math.abs((m[0] - p[0]) * (q[1] - p[1]) - (m[1] - p[1]) * (q[0] - p[0])) / s.long; return d < 9 && u > -.2 && u < 1.2 }); return i < 0 ? null : i }), added = [], lost = []
-    planks.forEach((_, k) => { if (same[k] !== null) return; const p = plankAt(f.empty, f.W, f.H, course.r, at(clicks[k])); if (p) { same[k] = w.surfaces.length + added.length; added.push(p) } else lost.push(k) }); row.clicked = added.length; row.lost = lost.length
+    planks.forEach((_, k) => { if (same[k] !== null) return; const p = plankAt(f.empty, f.W, f.H, course.r, at(clicks[k])); if (p) { same[k] = w.surfaces.length + added.length; added.push(p) } else lost.push(k) }); row.clicked = added.length; row.lost = lost.length; if (table && !w.surfaces.some(s => s.long > f.W)) { const p = plankAt(f.empty, f.W, f.H, course.r, at(table), lowest(changeCourse(got).course)); if (p?.table) { added.push(p); row.clicked++ } else row.lost += .5 }
     if (only.length) console.log(got.says.join(' '), got.v.notes.join(' '), '\n' + w.surfaces.map((s, k) => `${nameOf(course, k)} ${tops[k].map(p => p.map(Math.round)).join(' - ')} e ${s.e.toFixed(2)} d ${s.drag.toFixed(3)}`).join('\n'), '\ntrue', planks.map(p => p.map(q => q.map(Math.round)).join(' - ')).join(' | '), 'clicked', added.map(p => [p.a, p.b].map(q => q.map(Math.round)).join(' - ')).join(' | '))
     if (only.length && got.test) console.log('blind', got.test.failed ?? `off ${(100 * got.test.mean).toFixed(1)} cm over ${(100 * got.test.ahead).toFixed(0)} cm`); if (got.test) row.blind = got.test.failed ?? { mean: got.test.mean, ahead: got.test.ahead }
     const ask = (q, changes) => {
@@ -30,7 +30,7 @@ for (const seed of seeds) {
     for (const q of questions) {
       if (q.kind === 'start') { row.tries.push({ kind: 'untold', ...ask(q, {}) }, { kind: 'start', ...ask(q, { added }) }); continue }
       const k = same[q.plank]; if (k === null) { row.tries.push({ kind: 'moved', all: false, mean: 1, end: 1, lost: true }); continue }
-      const mine = k < tops.length ? { a: tops[k][0], b: tops[k][1] } : added[k - tops.length], flip = near(mine.a, at(q.old[0])) > near(mine.a, at(q.old[1])), [i, j] = flip ? [1, 0] : [0, 1], to = { a: mine.a.map((v, n) => v + q.new[i][n] - q.old[i][n]), b: mine.b.map((v, n) => v + q.new[j][n] - q.old[j][n]) }
+      const mine = k < tops.length ? { a: tops[k][0], b: tops[k][1] } : added[k - tops.length], /* as far and as much turned as the real one */ half = ([p, r]) => [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2], way = ([p, r]) => Math.atan2(r[1] - p[1], r[0] - p[0]), o = half(q.old), m = half(q.new), w = way(q.new) - way(q.old), go = p => { const x = p[0] + .5 - o[0], y = p[1] + .5 - o[1]; return [m[0] + x * Math.cos(w) - y * Math.sin(w) - .5, m[1] + x * Math.sin(w) + y * Math.cos(w) - .5] }, to = { a: go(mine.a), b: go(mine.b) }
       const now = k < tops.length ? { moved: { [k]: to }, added } : { added: added.map((p, n) => n === k - tops.length ? to : p) }; row.tries.push({ kind: 'moved', plank: q.plank, ...ask(q, now), stay: ask(q, { added }).mean })
     }
   } catch (e) { row.failed = e.message; for (const q of questions) for (const kind of q.kind === 'start' ? ['untold', 'start'] : ['moved']) row.tries.push({ kind, failed: true, all: false, mean: Infinity, end: Infinity }); if (only.length) console.log(e.stack) }

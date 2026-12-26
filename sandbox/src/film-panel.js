@@ -2,7 +2,7 @@
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
 import { canAim, sayReach } from './film-aim.js'
-import { changeCourse, plankAt, sayStory, sureFor, topOf } from './film-course.js'
+import { changeCourse, lowest, plankAt, sayStory, sureFor, topOf } from './film-course.js'
 import { getsTo, comesTo, placeOff, placeOn } from './film-track.js'
 import { intact, judgeTry, sayTry, writeDown } from './film-try.js'
 import { lineUp } from './line-up.js'
@@ -33,12 +33,13 @@ const template = `
       <label class="fmLine"><span>Where is it?</span><select class="fmOn"><option value="air">In the air</option><option value="surface">On a surface</option><option value="swing">On a string</option><option value="spring">On a spring</option><option value="meet">On a table</option><option value="track">Down a ramp, then level</option><option value="course">Over planks and a table</option><option value="arms">The last of two arms</option></select></label>
       <button type="button" class="outline fmAlso"></button>
       <label class="fmLine"><span class="fmWide">Width (cm)</span><input class="fmSize" type="number" min=".5" max="500" step=".1"></label>
+      <label class="fmLine fmFill" hidden><span>The ball is</span><select class="fmInside"><option value="">I don’t know</option><option value="solid">solid</option><option value="hollow">hollow, a thin shell</option></select></label>
       <label class="fmLine"><span>Slow motion</span><select class="fmSlow"><option value="1">No</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option><option value="">I don’t know</option></select></label>
       <label class="fmCheck"><input type="checkbox" class="fmTest" checked><span>Learn from the first half only, then test it on the rest</span></label>
       <p class="fmNote fmHint"></p>
       <button type="button" class="primary fmGo">Learn from this</button></section>
     <section class="fmFound" hidden><h3>What it learned</h3><div class="fmSays"></div><p class="fmScore"></p></section>
-    <section class="fmIf" hidden><h3>What if…</h3><p class="fmThen"></p><div class="fmKnobs"></div><p class="fmNote fmDrag" hidden>Drag a plank in the picture, or one of its ends, or the ball along the first plank. A plank that the ball never touched has to be added first: click it.</p><button type="button" class="outline fmPlank" hidden>Add a plank</button><button type="button" class="outline fmUndo" hidden>Put the planks back</button><button type="button" class="outline fmAim">Make it get somewhere</button><div class="fmTry" hidden><button type="button" class="outline fmKeep">Keep this prediction</button><button type="button" class="outline fmReal">Open the film of the real try</button><p class="fmNote">Film the try from the same place. Keep the prediction first if you want to show that it was made before.</p></div></section>
+    <section class="fmIf" hidden><h3>What if…</h3><p class="fmThen"></p><div class="fmKnobs"></div><p class="fmNote fmDrag" hidden>Drag a plank in the picture, or one of its ends, or the ball along the first plank. A plank that the ball never touched has to be added first: click it. The same goes for the table, where the ball would land.</p><button type="button" class="outline fmPlank" hidden>Add a plank</button><button type="button" class="outline fmUndo" hidden>Put the planks back</button><button type="button" class="outline fmAim">Make it get somewhere</button><div class="fmTry" hidden><button type="button" class="outline fmKeep">Keep this prediction</button><button type="button" class="outline fmReal">Open the film of the real try</button><p class="fmNote">Film the try from the same place. Keep the prediction first if you want to show that it was made before.</p></div></section>
     <section class="fmJudge" hidden><h3>The real try</h3><p class="fmVerdict"></p><button type="button" class="outline fmBack">Back to the first film</button></section>
     <section class="fmLast" hidden><button type="button" class="dark fmOpen">Open it as a world</button></section>
     <p class="fmStatus" role="status"></p>
@@ -181,8 +182,8 @@ export class FilmPanel {
   // One more: a plank that is in the picture but that the ball never touched, or a new one where there is nothing. It bounces and holds back like the others do on average.
   plank(p = null) {
     const b = this.q('.fmPlank'), wait = !p && !this.placing; this.placing = wait; b.setAttribute('aria-pressed', String(wait)); b.textContent = wait ? 'Click it, or an empty place' : 'Add a plank'; if (!p) { if (wait) { this.aim(false); this.play(false) } return }
-    const { course } = this.got, found = this.empty && plankAt(this.empty, this.W, this.H, course.r, p), l = this.W * .1, to = found ?? { a: [p[0] - l, p[1] - .14 * l], b: [p[0] + l, p[1] + .14 * l] }; this.planks = { moved: {}, ...this.planks, added: [...this.planks?.added ?? [], to] }; this.what()
-    if (found) this.q('.fmThen').textContent = `That is a plank. ${this.q('.fmThen').textContent}`
+    const { course } = this.got, found = this.empty && plankAt(this.empty, this.W, this.H, course.r, p, lowest(changeCourse(this.got).course)), l = this.W * .1, to = found ?? { a: [p[0] - l, p[1] - .14 * l], b: [p[0] + l, p[1] + .14 * l] }; this.planks = { moved: {}, ...this.planks, added: [...this.planks?.added ?? [], to] }; this.what()
+    if (found) this.q('.fmThen').textContent = `${found.table ? 'That is the table' : 'That is a plank'}. ${this.q('.fmThen').textContent}`
   }
   async repick(e) {
     if (!this.ready || !this.count || this.dragged) return
@@ -259,21 +260,21 @@ export class FilmPanel {
     try { if (r[1] - r[0] < 8) throw Error('That leaves too little of the video.'); if (!this.kind) this.motion = readMotion(this.points, r); this.range = r; if (!end) this.trimmed = true; this.q('.fmThing').hidden = false; this.setup(); this.status(end ? 'It ends here now.' : 'It starts here now.') } catch (e) { this.status(e.message) }
   }
   // ---------- learning ----------
-  reset() { this.points = this.range = this.motion = this.moves = this.kind = this.judged = null; this.others = []; this.adding = this.bar = this.chosen = this.trimmed = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
+  reset() { this.points = this.range = this.motion = this.moves = this.kind = this.judged = null; this.others = []; this.adding = this.bar = this.chosen = this.trimmed = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = this.q('.fmInside').value = ''; this.clearLearned(); this.status() }
   clearLearned() { this.got = this.paths = this.target = this.planks = this.hand = null; this.aiming = false; for (const s of ['.fmFound', '.fmIf', '.fmLast', '.fmTry', '.fmJudge']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
   setup() {
     this.shape ??= 'Ball'; this.clearLearned()
     for (const b of this.host.querySelectorAll('[data-shape]')) b.setAttribute('aria-pressed', String(b.dataset.shape === this.shape))
     const on = this.q('.fmOn').value, two = this.others?.length > 0, arms = on === 'arms', falls = on === 'air' || on === 'swing' || on === 'track' || on === 'course' || arms, size = this.q('.fmSize'), slow = this.q('.fmSlow').value, wide = Number(size.value) > 0; size.placeholder = falls ? 'Not needed' : 'Needed'
     for (const o of this.q('.fmOn').options) o.hidden = o.disabled = two ? !['swing', 'meet'].includes(o.value) : o.value === 'meet'
-    this.q('.fmChoice').hidden = two || arms || on === 'swing' || on === 'track' || on === 'course'; this.q('.fmAlso').hidden = arms; this.q('.fmWide').textContent = arms ? 'Its length (cm)' : 'Width (cm)'; this.q('.fmAlso').textContent = two ? 'Follow only one thing' : this.adding ? 'Click it in the picture' : 'Follow a second thing too'; this.q('.fmAlso').setAttribute('aria-pressed', String(!!this.adding))
+    this.q('.fmChoice').hidden = two || arms || on === 'swing' || on === 'track' || on === 'course'; this.q('.fmAlso').hidden = arms; this.q('.fmFill').hidden = on !== 'course'; this.q('.fmWide').textContent = arms ? 'Its length (cm)' : 'Width (cm)'; this.q('.fmAlso').textContent = two ? 'Follow only one thing' : this.adding ? 'Click it in the picture' : 'Follow a second thing too'; this.q('.fmAlso').setAttribute('aria-pressed', String(!!this.adding))
     const lacks = !wide && (!falls || !slow), what = on === 'spring' ? 'On a spring' : on === 'meet' ? 'On a table' : 'On a surface'
     this.q('.fmHint').textContent = !falls && !wide ? `${what}, only you can say how big ${two ? 'the first thing' : 'it'} is.` : !falls && !slow ? `${what}, only you can say how slowed down the film is.` : lacks ? arms ? 'Give its length or the slow motion. From one I can work out the other.' : 'Give the width or the slow motion. From one I can work out the other.' : ''
     this.q('.fmGo').disabled = !this.points || lacks || !falls && !slow; this.draw()
   }
   async learn() {
     const go = this.q('.fmGo'), test = this.q('.fmTest').checked, w = this.makeWorker(), job = ++this.job; go.disabled = true; this.status('Working it out…')
-    const { cut } = halves([this.points, ...this.others ?? []], this.range, this.chosen ? this.q('.fmOn').value : null), options = { shape: this.shape, on: this.q('.fmOn').value, auto: !this.chosen, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, cut, trimmed: !!this.trimmed, bottom: this.H, others: this.others, scene: this.empty && { empty: this.empty, W: this.W, H: this.H } }
+    const { cut } = halves([this.points, ...this.others ?? []], this.range, this.chosen ? this.q('.fmOn').value : null), options = { shape: this.shape, on: this.q('.fmOn').value, auto: !this.chosen, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, cut, trimmed: !!this.trimmed, bottom: this.H, others: this.others, inside: this.q('.fmOn').value === 'course' && this.q('.fmInside').value || null, scene: this.empty && { empty: this.empty, W: this.W, H: this.H } }
     try {
       // For the test, follow it once more in a film that ends in the middle. Otherwise what comes later would help.
       if (test && cut !== null) { [options.prefix, options.early] = await this.firstHalf(cut, job); if (job !== this.job) return; this.status('Working it out…') }
