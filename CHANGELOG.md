@@ -8,9 +8,11 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 
 - **Learn → Use a video.** Choose a film of one thing moving, taken from the side with the camera in one place. Afterimage follows it, works out how it falls, bounces, rolls or grips, and builds that world. Everything stays on your computer, and no trained model is involved.
 - It tests itself first: it learns from the first half, predicts the second half and says how far off it was.
-- Then ask what if. What if the slope were steeper, the can were empty, the throw were harder, this were the Moon? The answer is drawn over the film. **Open it as a world** puts everything into the editor.
+- It also reads things that swing on a string, weights that bob on a spring, and two things that run into each other. From a swing alone it tells how long the string is. From a knock it tells how the two weights compare and how well they bounce.
+- Then ask what if. What if the slope were steeper, the can were empty, the throw were harder, this were the Moon? What if the string were longer, or broke, or one ball were heavier? The answer is drawn over the film. **Make it get somewhere** asks the other way round: click a place, and it works out what gets it there. **Open it as a world** puts everything into the editor.
 - Asked what a full can would do if it were empty (and the reverse), it was off by 2.0 cm at the end of a 46 cm path, compared with real films of the other can. Without that change it is off by 16 cm. On 61 real films that were not used to build it, dropped balls were predicted to within 5.6 cm (median) over the unseen half. Many thrown balls were lost in that test. That has been worked on since, but not yet tested on new films. See the [results](sandbox/benchmark/film/README.md).
-- Two short films of rolling cans are built in to try it with.
+- On 48 more real films that were kept back, it read 44. Over the unseen half, two balls on strings that knock into each other again and again were off by 8 mm (median, over 28 to 60 cm of path), one ball on a string by 9 mm over 6 m, and two steel balls on a ruler by 4.5 mm over 9 cm.
+- Four short films are built in to try it with: two rolling cans, two steel balls and a ball on a rod.
 
 ### Learn what is different about a world
 
@@ -22,6 +24,7 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 
 ### For AI assistants
 
+- `learn_from_video` follows two things when it is given a second click.
 - `learn_from_recording` and `learn_from_video` do the same over MCP. Reading a video file needs ffmpeg on the computer.
 
 ### Open your own 3D scene
@@ -31,6 +34,7 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 - Small detailed things stand still. A real chess set opens with all 32 pieces standing and movable, named White king, Black pawn 3 and so on.
 - After opening, it says what it found, suggests goals that fit the scene and runs one with a click. If nothing is easy to throw, it adds a ball.
 - Sizes, weights and what can move are guesses. **Correct my guesses** sets one real size (the rest keeps its proportion), any weight, and what can move. It stays available under World.
+- Weights, grip and bounce in an opened scene are guesses, so after finding a throw it tries it with twelve other sets of them, says in how many it still works, and offers a throw that works in more.
 - "Get the ball into the bowl" works for hollow things in opened scenes, and still counts if the bowl was pushed along.
 - "Within 15 cm of the bench" measures from surface to surface in opened scenes. Between centers, a long bench was out of reach. Balls there slow down as they roll, so "stop on the table" can have an answer.
 - **Find one** uses the fast forecast in opened scenes too. For goals about knocking things over, it takes turns with the ordinary search.

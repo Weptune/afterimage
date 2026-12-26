@@ -1,0 +1,2580 @@
+{
+ "rows": [
+  {
+   "name": "Pendulum_pendulum_20_04",
+   "group": "Pendulum_pendulum_20",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 3.5590833209238273,
+   "frames": 890,
+   "learned": 0.0038787544314743882,
+   "most": 0.009656159519282143,
+   "before": 0.003912320493411111,
+   "again": 0.016289643493478168,
+   "seconds": 7.3999999999999995,
+   "strings": [
+    0.5197350060953148
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6916548303950717,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0020935048837987208,
+   "says": []
+  },
+  {
+   "name": "Pendulum_pendulum_20_05",
+   "group": "Pendulum_pendulum_20",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 3.7023617423872635,
+   "frames": 900,
+   "learned": 0.0020059971073214233,
+   "most": 0.008818109699464383,
+   "before": 0.0024550201338127127,
+   "again": 0.013653935101425995,
+   "seconds": 7.4833333333333325,
+   "strings": [
+    0.517838489184764
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6929910192664013,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0011235573920313205,
+   "says": []
+  },
+  {
+   "name": "Pendulum_pendulum_45_04",
+   "group": "Pendulum_pendulum_45",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 6.183546367361783,
+   "frames": 887,
+   "learned": 0.007451961233191255,
+   "most": 0.02000557867621381,
+   "before": 0.016025573617810224,
+   "again": 0.10337581759548188,
+   "seconds": 7.383333333333334,
+   "strings": [
+    0.5227661248077777
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6894754564276806,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.005105825169190706,
+   "says": []
+  },
+  {
+   "name": "Pendulum_pendulum_45_05",
+   "group": "Pendulum_pendulum_45",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 6.275768472614126,
+   "frames": 897,
+   "learned": 0.00974080389305293,
+   "most": 0.018533183021236462,
+   "before": 0.012637135167181292,
+   "again": 0.10635591420577709,
+   "seconds": 7.466666666666667,
+   "strings": [
+    0.5229815622735777
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6898631482824858,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.005142988347334597,
+   "says": []
+  },
+  {
+   "name": "Pendulum_pendulum_90_04",
+   "group": "Pendulum_pendulum_90",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 7.058696263480385,
+   "frames": 891,
+   "learned": 0.0323117647164761,
+   "most": 0.08332112641424429,
+   "before": 0.11151632820969953,
+   "again": 0.15542159538730232,
+   "seconds": 7.416666666666667,
+   "strings": [
+    0.5341985267798197
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6806229482228318,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.007116998408111654,
+   "says": []
+  },
+  {
+   "name": "Pendulum_pendulum_90_05",
+   "group": "Pendulum_pendulum_90",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 7.11607518226448,
+   "frames": 888,
+   "learned": 0.029340208776940043,
+   "most": 0.07468298119146698,
+   "before": 0.15652049566634782,
+   "again": 0.1570976469011041,
+   "seconds": 7.383333333333333,
+   "strings": [
+    0.5325676383054319
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6818490454350746,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.006715332986422591,
+   "says": []
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_20",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 0.46529846599859437,
+   "frames": 406,
+   "learned": 0.0022424155149052744,
+   "most": 0.006190061556831805,
+   "before": 0.029258645458751047,
+   "again": null,
+   "seconds": 3.3666666666666667,
+   "strings": [
+    0.4804069939803309,
+    0.4810088224620577
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7144777883683604,
+   "ratio": 0.9992684151140833,
+   "bounce": 0.7434800340782294,
+   "fit": 0.0010092865816065122,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 74% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_20",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 0.3340872283128296,
+   "frames": 655,
+   "learned": 0.007785927586071546,
+   "most": 0.02281675172222976,
+   "before": 0.012791153414552994,
+   "again": null,
+   "seconds": 5.45,
+   "strings": [
+    0.4796878003239666,
+    0.4802278834909986
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7192019094706927,
+   "ratio": 0.9978009463834621,
+   "bounce": 0.7236274542401546,
+   "fit": 0.002449427852790146,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 72% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_20",
+   "take": 6,
+   "kind": "swing",
+   "ahead": 0.3404690464640246,
+   "frames": 691,
+   "learned": 0.006452958355557976,
+   "most": 0.020459978698358357,
+   "before": 0.013412949355644526,
+   "again": null,
+   "seconds": 5.75,
+   "strings": [
+    0.48024830985488154,
+    0.48036003540332983
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7181075346072661,
+   "ratio": 0.9752170279438146,
+   "bounce": 0.7276372999009608,
+   "fit": 0.0008779256219718754,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 73% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_45",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 0.636538613892796,
+   "frames": 816,
+   "learned": 0.009043898297327777,
+   "most": 0.023417989778946175,
+   "before": 0.02109411104725379,
+   "again": null,
+   "seconds": 6.783333333333334,
+   "strings": [
+    0.4830101726422697,
+    0.47944630258471166
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7115369284412337,
+   "ratio": 1.0236196974674299,
+   "bounce": 0.7247482681707218,
+   "fit": 0.0016976809713272313,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 72% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_45",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 0.6068407311228552,
+   "frames": 834,
+   "learned": 0.012859231521160102,
+   "most": 0.029348712985981976,
+   "before": 0.019747344133297047,
+   "again": null,
+   "seconds": 6.933333333333333,
+   "strings": [
+    0.4827204553719537,
+    0.4811545467806147
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7147868629120474,
+   "ratio": 1.009040321368772,
+   "bounce": 0.7313067916656292,
+   "fit": 0.001742932859933557,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 73% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_45",
+   "take": 6,
+   "kind": "swing",
+   "ahead": 0.6066738681951812,
+   "frames": 792,
+   "learned": 0.009463982798550107,
+   "most": 0.024507606643623343,
+   "before": 0.021722644862155492,
+   "again": null,
+   "seconds": 6.583333333333334,
+   "strings": [
+    0.483176770757025,
+    0.4805876318919973
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.712900805908245,
+   "ratio": 1.021111410879202,
+   "bounce": 0.734689555008258,
+   "fit": 0.0016270338145068348,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 73% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_90",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 2.1546568896216383,
+   "frames": 863,
+   "learned": 0.010038772256072833,
+   "most": 0.02591552702425952,
+   "before": 0.06742359451153372,
+   "again": null,
+   "seconds": 7.183333333333334,
+   "strings": [
+    0.49695884206739044,
+    0.47690029542150986
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6958539305043079,
+   "ratio": 0.9784360272399413,
+   "bounce": 0.7281985220613354,
+   "fit": 0.003453056984144131,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 73% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_90",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 1.9586255195280948,
+   "frames": 857,
+   "learned": 0.014313986127744118,
+   "most": 0.03232847981640061,
+   "before": 0.06140731571220543,
+   "again": null,
+   "seconds": 7.133333333333334,
+   "strings": [
+    0.495415977068309,
+    0.4793100886214482
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6981597301307305,
+   "ratio": 0.9814206525615393,
+   "bounce": 0.7224571780502521,
+   "fit": 0.0028966960035862,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 72% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "group": "Two_Moving_Pendulum_One_Static_pendulum_90",
+   "take": 6,
+   "kind": "swing",
+   "ahead": 2.150156139082028,
+   "frames": 866,
+   "learned": 0.015238689396444184,
+   "most": 0.034937788321336545,
+   "before": 0.06863504419317441,
+   "again": null,
+   "seconds": 7.199999999999999,
+   "strings": [
+    0.4957964100622487,
+    0.4776985229331728
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.6922128571303584,
+   "ratio": 0.9833340236106142,
+   "bounce": 0.72463764820332,
+   "fit": 0.0031456049500061417,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 72% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_20_04",
+   "group": "Two_Moving_Pendulums_pendulum_20",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 0.16155595212592186,
+   "frames": 303,
+   "learned": 0.0044260363453912255,
+   "most": 0.011064608551251324,
+   "before": 0.017844961602156217,
+   "again": null,
+   "seconds": 2.5166666666666666,
+   "strings": [
+    0.46775741633349266,
+    0.46572729935419005
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7229898190962875,
+   "ratio": 0.9811623776380067,
+   "bounce": 0.7512081543376226,
+   "fit": 0.0012830113444190273,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 75% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_20_05",
+   "group": "Two_Moving_Pendulums_pendulum_20",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 0.14371110155273348,
+   "frames": 324,
+   "learned": 0.002049245867456935,
+   "most": 0.0056088116309558275,
+   "before": 0.010685375753154707,
+   "again": null,
+   "seconds": 2.6833333333333336,
+   "strings": [
+    0.4811249286346914,
+    0.47997994955201156
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7212235859724369,
+   "ratio": 0.98925118260179,
+   "bounce": 0.7407190911458559,
+   "fit": 0.0011268970863332806,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 74% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_20_06",
+   "group": "Two_Moving_Pendulums_pendulum_20",
+   "take": 6,
+   "kind": "swing",
+   "ahead": 0.13624024851442806,
+   "frames": 305,
+   "learned": 0.00436596468016986,
+   "most": 0.013961965017644823,
+   "before": 0.01322126747087849,
+   "again": null,
+   "seconds": 2.533333333333333,
+   "strings": [
+    0.48657407394563384,
+    0.4863683403869226
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7236332972381995,
+   "ratio": 0.9740589204299692,
+   "bounce": 0.7542269434321002,
+   "fit": 0.0016350107941138458,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 75% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_45_04",
+   "group": "Two_Moving_Pendulums_pendulum_45",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 0.4066239493142096,
+   "frames": 349,
+   "learned": 0.008265022312013046,
+   "most": 0.020248413840630863,
+   "before": 0.02142860892052104,
+   "again": null,
+   "seconds": 2.9,
+   "strings": [
+    0.4828829689455035,
+    0.47176910424004903
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7213821573778617,
+   "ratio": 0.9646282908923269,
+   "bounce": 0.7353346792199889,
+   "fit": 0.00227799416562426,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 74% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_45_05",
+   "group": "Two_Moving_Pendulums_pendulum_45",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 0.27941912112075673,
+   "frames": 321,
+   "learned": 0.020815945899597618,
+   "most": 0.05031516872549678,
+   "before": 0.032266079327861526,
+   "again": null,
+   "seconds": 2.6666666666666665,
+   "strings": [
+    0.49005085597837816,
+    0.47982745949619454
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7733946501909488,
+   "ratio": 1.0609620588621078,
+   "bounce": 0.5759320845043598,
+   "fit": 0.005933960492067748,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 58% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_45_06",
+   "group": "Two_Moving_Pendulums_pendulum_45",
+   "take": 6,
+   "kind": "swing",
+   "ahead": 0.18896423018955233,
+   "frames": 360,
+   "learned": 0.007917891436969417,
+   "most": 0.029511831088599297,
+   "before": 0.03585654770096381,
+   "again": null,
+   "seconds": 2.9833333333333334,
+   "strings": [
+    0.465138179496607,
+    0.45911318217182306
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7302855428992664,
+   "ratio": 0.9326459355178914,
+   "bounce": 0.7075855046843468,
+   "fit": 0.0036501456637782347,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 71% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_90_04",
+   "group": "Two_Moving_Pendulums_pendulum_90",
+   "take": 4,
+   "kind": "swing",
+   "ahead": 0.39040322884753204,
+   "frames": 378,
+   "learned": 0.008088787721437746,
+   "most": 0.02796275466156569,
+   "before": 0.03695457736812004,
+   "again": null,
+   "seconds": 3.1333333333333333,
+   "strings": [
+    0.4988668247483565,
+    0.46571072720445256
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7199121945375547,
+   "ratio": 0.9071953533042889,
+   "bounce": 0.6968465118107591,
+   "fit": 0.003925455314774904,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 70% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_90_05",
+   "group": "Two_Moving_Pendulums_pendulum_90",
+   "take": 5,
+   "kind": "swing",
+   "ahead": 0.395965260299807,
+   "frames": 357,
+   "learned": 0.015731564671215077,
+   "most": 0.045552779915545676,
+   "before": 0.058887030549981595,
+   "again": null,
+   "seconds": 2.966666666666667,
+   "strings": [
+    0.5074809313364603,
+    0.4500656983277154
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7103247065710845,
+   "ratio": 0.9500760874614552,
+   "bounce": 0.6905159179202318,
+   "fit": 0.005060764673308105,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 69% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "Two_Moving_Pendulums_pendulum_90_06",
+   "group": "Two_Moving_Pendulums_pendulum_90",
+   "take": 6,
+   "kind": "swing",
+   "ahead": 0.3395013179362218,
+   "frames": 362,
+   "learned": 0.010207118947034808,
+   "most": 0.022396775169467517,
+   "before": 0.060595527017562704,
+   "again": null,
+   "seconds": 3,
+   "strings": [
+    0.49228946056224576,
+    0.44779725940306603
+   ],
+   "truth": 0.5,
+   "slow": 1,
+   "swings": 0.7095851589668285,
+   "ratio": 0.9163183801612705,
+   "bounce": 0.6929075588229384,
+   "fit": 0.004723350618963044,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 69% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "collision_big_hits_small-2",
+   "group": "collision_big_hits_small",
+   "take": 2,
+   "kind": "meet",
+   "ahead": 0.0966925738850668,
+   "frames": 576,
+   "learned": 0.003334483370631562,
+   "most": 0.006898946574164675,
+   "before": 0.04607419396432281,
+   "again": null,
+   "seconds": 1.1958333333333335,
+   "slow": 8,
+   "ratio": 3.887193929282775,
+   "bounce": 0.6754549280114872,
+   "fit": 0.0009638790140711888,
+   "says": [
+    "Ball 1 is 3.9 times as heavy as Ball 2.",
+    "They keep 68% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "collision_big_hits_small-3",
+   "group": "collision_big_hits_small",
+   "take": 3,
+   "kind": "meet",
+   "ahead": 0.1109097056146186,
+   "frames": 569,
+   "learned": 0.0033280125810147905,
+   "most": 0.012981491340820902,
+   "before": 0.04643535829361878,
+   "again": null,
+   "seconds": 1.1833333333333333,
+   "slow": 8,
+   "ratio": 4.079560650862582,
+   "bounce": 0.616487971382541,
+   "fit": 0.0007284546327683534,
+   "says": [
+    "Ball 1 is 4.1 times as heavy as Ball 2.",
+    "They keep 62% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "collision_big_hits_small-4",
+   "group": "collision_big_hits_small",
+   "take": 4,
+   "kind": "meet",
+   "ahead": 0.1130421544741296,
+   "frames": 419,
+   "learned": 0.004045619816539885,
+   "most": 0.019102267485620154,
+   "before": 0.03190822525610314,
+   "again": null,
+   "seconds": 0.8708333333333333,
+   "slow": 8,
+   "ratio": 3.540604792194336,
+   "bounce": 0.7224066642188938,
+   "fit": 0.0004368214058122858,
+   "says": [
+    "Ball 1 is 3.5 times as heavy as Ball 2.",
+    "They keep 72% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "collision_equal-1",
+   "group": "collision_equal",
+   "take": 1,
+   "kind": "meet",
+   "ahead": 0.030013343474329213,
+   "frames": 577,
+   "learned": 0.00803105598405934,
+   "most": 0.028272781566929053,
+   "before": 0.008226222500049004,
+   "again": null,
+   "seconds": 1.2,
+   "slow": 8,
+   "ratio": 1.2493939946530053,
+   "bounce": 0.38530900371942395,
+   "fit": 0.00031696545580297056,
+   "says": [
+    "Ball 1 is 1.2 times as heavy as Ball 2.",
+    "They keep 39% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "collision_equal-2",
+   "group": "collision_equal",
+   "take": 2,
+   "kind": "meet",
+   "ahead": 0.03855788806677518,
+   "frames": 647,
+   "learned": 0.002209771437988814,
+   "most": 0.004984122958037902,
+   "before": 0.024705009102739667,
+   "again": null,
+   "seconds": 1.3458333333333334,
+   "slow": 8,
+   "ratio": 1.0914557660174509,
+   "bounce": 0.7714712486186313,
+   "fit": 0.0005209399519741205,
+   "says": [
+    "Ball 1 and Ball 2 are equally heavy.",
+    "They keep 77% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "collision_small_hits_big-2",
+   "group": "collision_small_hits_big",
+   "take": 2,
+   "kind": "meet",
+   "ahead": 0.09864798217813134,
+   "frames": 736,
+   "learned": 0.005066862328778616,
+   "most": 0.019902749452034386,
+   "before": 0.06666404645172483,
+   "again": null,
+   "seconds": 1.5291666666666666,
+   "slow": 8,
+   "ratio": 0.2119466107565402,
+   "bounce": 0.7118785369942667,
+   "fit": 0.000644678844576528,
+   "says": [
+    "Ball 2 is 4.7 times as heavy as Ball 1.",
+    "They keep 71% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "collision_small_hits_big-3",
+   "group": "collision_small_hits_big",
+   "take": 3,
+   "kind": "meet",
+   "ahead": 0.027323858830371223,
+   "frames": 582,
+   "learned": 0.0111634341135229,
+   "most": 0.02184579679189291,
+   "before": 0.02696183510364737,
+   "again": null,
+   "seconds": 1.2083333333333335,
+   "slow": 8,
+   "ratio": 0.2510535946808355,
+   "bounce": 0.8657363697926889,
+   "fit": 0.0016672738781951695,
+   "says": [
+    "Ball 2 is 4 times as heavy as Ball 1.",
+    "They keep 87% of their speed when they knock into each other."
+   ]
+  },
+  {
+   "name": "holonomic_pendulum-11",
+   "group": "holonomic_pendulum",
+   "take": 11,
+   "kind": null,
+   "failed": "not recognised"
+  },
+  {
+   "name": "holonomic_pendulum-12",
+   "group": "holonomic_pendulum",
+   "take": 12,
+   "kind": "swing",
+   "ahead": 0.9906702033395535,
+   "frames": 413,
+   "learned": 0.001357550094299094,
+   "most": 0.00374844272262767,
+   "before": 0.0078966940856817,
+   "again": 0.05720692013908274,
+   "seconds": 1.634524943233368,
+   "strings": [
+    0.22388773748846913
+   ],
+   "slow": 4.189789815254128,
+   "swings": 1.0515568469276129,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0008950110682308242,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-13",
+   "group": "holonomic_pendulum",
+   "take": 13,
+   "kind": "swing",
+   "ahead": 0.9738521585543863,
+   "frames": 399,
+   "learned": 0.0014367527827747596,
+   "most": 0.0039618871911523525,
+   "before": 0.007155846949934664,
+   "again": 0.05832425902366062,
+   "seconds": 1.5985707454247748,
+   "strings": [
+    0.2293138263888084
+   ],
+   "slow": 4.141449954584187,
+   "swings": 1.0393048266738976,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0009115447095600684,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-14",
+   "group": "holonomic_pendulum",
+   "take": 14,
+   "kind": "swing",
+   "ahead": 0.8739952424701691,
+   "frames": 378,
+   "learned": 0.0013855175482151822,
+   "most": 0.0035315143069136793,
+   "before": 0.00609280326146517,
+   "again": 0.05587062956607715,
+   "seconds": 1.4669182548230084,
+   "strings": [
+    0.21632975180211292
+   ],
+   "slow": 4.262877407157671,
+   "swings": 1.0698125884926672,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0007678131466837817,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-15",
+   "group": "holonomic_pendulum",
+   "take": 15,
+   "kind": "swing",
+   "ahead": 0.8985407121727178,
+   "frames": 361,
+   "learned": 0.003911226950665441,
+   "most": 0.007639205205379414,
+   "before": 0.006591238490302752,
+   "again": 0.05948246949810328,
+   "seconds": 1.4394162243207205,
+   "strings": [
+    0.22288801376990258
+   ],
+   "slow": 4.167210803776267,
+   "swings": 1.051593342598359,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0022094211357734255,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-16",
+   "group": "holonomic_pendulum",
+   "take": 16,
+   "kind": "swing",
+   "ahead": 0.8747913100458681,
+   "frames": 377,
+   "learned": 0.002399861373358811,
+   "most": 0.006367586234628399,
+   "before": 0.0072519115450044,
+   "again": 0.05621558112542649,
+   "seconds": 1.473998621962248,
+   "strings": [
+    0.2152516472750643
+   ],
+   "slow": 4.240499501309079,
+   "swings": 1.071451679192916,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0010249042360399585,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-18",
+   "group": "holonomic_pendulum",
+   "take": 18,
+   "kind": "swing",
+   "ahead": 0.1067095936245891,
+   "frames": 411,
+   "learned": 0.002409061436050084,
+   "most": 0.005444799204438493,
+   "before": 0.010712679946879076,
+   "again": 0.036108123632497054,
+   "seconds": 1.6037792221153606,
+   "strings": [
+    0.21193058962327707
+   ],
+   "slow": 4.256985804659112,
+   "swings": 1.075975364405013,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0010871725332857465,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-19",
+   "group": "holonomic_pendulum",
+   "take": 19,
+   "kind": "swing",
+   "ahead": 0.21160636651480996,
+   "frames": 404,
+   "learned": 0.004609109925310391,
+   "most": 0.010178984549340138,
+   "before": 0.014139878568969307,
+   "again": 0.04490077871875546,
+   "seconds": 1.6161600259051114,
+   "strings": [
+    0.22430813250229245
+   ],
+   "slow": 4.144880010087267,
+   "swings": 1.0448755153423264,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0014789183862814017,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-20",
+   "group": "holonomic_pendulum",
+   "take": 20,
+   "kind": "swing",
+   "ahead": 0.30430232704990495,
+   "frames": 251,
+   "learned": 0.01002926748596617,
+   "most": 0.01812447153804026,
+   "before": 0.010281386945950188,
+   "again": 0.029359049063074984,
+   "seconds": 0.9661101576608541,
+   "strings": [
+    0.20837756733689144
+   ],
+   "slow": 4.22328163996623,
+   "swings": 1.0937626026558789,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0019956703992995936,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-21",
+   "group": "holonomic_pendulum",
+   "take": 21,
+   "kind": "swing",
+   "ahead": 0.3206121934623558,
+   "frames": 205,
+   "learned": 0.02543729979131842,
+   "most": 0.0432043812637665,
+   "before": 0.027254953902542213,
+   "again": 0.03976046011600463,
+   "seconds": 0.9907979501340825,
+   "strings": [
+    0.21266797288265973
+   ],
+   "slow": 3.6003352254661958,
+   "swings": 1.0752353779031956,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0033433361743316734,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-7",
+   "group": "holonomic_pendulum",
+   "take": 7,
+   "kind": "swing",
+   "ahead": 1.5569523976399073,
+   "frames": 404,
+   "learned": 0.07261695765731022,
+   "most": 0.1781759348793744,
+   "before": 0.06452691249570541,
+   "again": 0.09026471095308759,
+   "seconds": 2.1770851832011835,
+   "strings": [
+    0.2141669841363289
+   ],
+   "slow": 3.056287454378877,
+   "swings": 1.0762961151486534,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.009139161450185,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-8",
+   "group": "holonomic_pendulum",
+   "take": 8,
+   "kind": "swing",
+   "ahead": 1.4713381627004354,
+   "frames": 413,
+   "learned": 0.05454683134614343,
+   "most": 0.15337332149553898,
+   "before": 0.03670020161376577,
+   "again": 0.07986065477753655,
+   "seconds": 2.593469681700054,
+   "strings": [
+    0.20997294398761268
+   ],
+   "slow": 2.6177088276477387,
+   "swings": 1.0764446135893222,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.007222556331485817,
+   "says": []
+  },
+  {
+   "name": "holonomic_pendulum-9",
+   "group": "holonomic_pendulum",
+   "take": 9,
+   "kind": "swing",
+   "ahead": 1.300191742581704,
+   "frames": 464,
+   "learned": 0.04271571382116581,
+   "most": 0.14259614784892383,
+   "before": 0.03649564183265482,
+   "again": 0.09150188772524609,
+   "seconds": 3.106815856320131,
+   "strings": [
+    0.20585565216386878
+   ],
+   "slow": 2.4668810877549276,
+   "swings": 1.091729061535648,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.008737607049694519,
+   "says": []
+  },
+  {
+   "name": "spring-3",
+   "group": "spring",
+   "take": 3,
+   "kind": "spring",
+   "ahead": 0.4136912251655628,
+   "frames": 900,
+   "learned": 0.002692810824097925,
+   "most": 0.006479815398731714,
+   "before": 0.003971784758809568,
+   "again": 0.0026242164338707063,
+   "seconds": 1.8708333333333331,
+   "slow": 8,
+   "swings": 3.350113116578491,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0008855888400712627,
+   "says": []
+  },
+  {
+   "name": "spring-4",
+   "group": "spring",
+   "take": 4,
+   "kind": "spring",
+   "ahead": 0.4261467661691539,
+   "frames": 900,
+   "learned": 0.002379542092260193,
+   "most": 0.009025322182054735,
+   "before": 0.002767144868826454,
+   "again": 0.0031540497216959013,
+   "seconds": 1.8708333333333331,
+   "slow": 8,
+   "swings": 3.349570280211934,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0015204433832671285,
+   "says": []
+  },
+  {
+   "name": "spring-5",
+   "group": "spring",
+   "take": 5,
+   "kind": "spring",
+   "ahead": 0.2769072192513369,
+   "frames": 900,
+   "learned": 0.000584277003028727,
+   "most": 0.0018934229339174768,
+   "before": 0.0005229105613050489,
+   "again": 0.0011123471052725579,
+   "seconds": 1.8708333333333331,
+   "slow": 8,
+   "swings": 3.3948476026173706,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0003884355087244416,
+   "says": []
+  },
+  {
+   "name": "spring-6",
+   "group": "spring",
+   "take": 6,
+   "kind": "spring",
+   "ahead": 0.3352370078740159,
+   "frames": 900,
+   "learned": 0.0005987059899418648,
+   "most": 0.002406950448898021,
+   "before": 0.0015461300306914925,
+   "again": 0.000807949423916665,
+   "seconds": 1.8708333333333331,
+   "slow": 8,
+   "swings": 3.3825117331262526,
+   "ratio": null,
+   "bounce": 0.8,
+   "fit": 0.0003537199115268916,
+   "says": []
+  }
+ ],
+ "pairs": [
+  {
+   "title": "Let go from 45 degrees, asked about 20 and 90",
+   "from": "Pendulum_pendulum_45_04",
+   "to": "Pendulum_pendulum_20_04",
+   "off": 0.003939840394285455,
+   "guess": null,
+   "ahead": 2.925972449401875
+  },
+  {
+   "title": "Let go from 45 degrees, asked about 20 and 90",
+   "from": "Pendulum_pendulum_45_04",
+   "to": "Pendulum_pendulum_20_05",
+   "off": 0.008483598288384667,
+   "guess": null,
+   "ahead": 2.9742773383693284
+  },
+  {
+   "title": "Let go from 45 degrees, asked about 20 and 90",
+   "from": "Pendulum_pendulum_45_04",
+   "to": "Pendulum_pendulum_90_04",
+   "off": 0.1545172250106268,
+   "guess": null,
+   "ahead": 7.358578382094366
+  },
+  {
+   "title": "Let go from 45 degrees, asked about 20 and 90",
+   "from": "Pendulum_pendulum_45_04",
+   "to": "Pendulum_pendulum_90_05",
+   "off": 0.14464956379513585,
+   "guess": null,
+   "ahead": 7.507649239630854
+  },
+  {
+   "title": "Let go from 45 degrees, asked about 20 and 90",
+   "from": "Pendulum_pendulum_45_05",
+   "to": "Pendulum_pendulum_20_04",
+   "off": 0.005337211934281418,
+   "guess": null,
+   "ahead": 2.9271782736884644
+  },
+  {
+   "title": "Let go from 45 degrees, asked about 20 and 90",
+   "from": "Pendulum_pendulum_45_05",
+   "to": "Pendulum_pendulum_20_05",
+   "off": 0.008597978077936863,
+   "guess": null,
+   "ahead": 2.9755030696131017
+  },
+  {
+   "title": "Let go from 45 degrees, asked about 20 and 90",
+   "from": "Pendulum_pendulum_45_05",
+   "to": "Pendulum_pendulum_90_04",
+   "off": 0.08539688437626825,
+   "guess": null,
+   "ahead": 7.361610930309141
+  },
+  {
+   "title": "Let go from 45 degrees, asked about 20 and 90",
+   "from": "Pendulum_pendulum_45_05",
+   "to": "Pendulum_pendulum_90_05",
+   "off": 0.07770753615132463,
+   "guess": null,
+   "ahead": 7.510743221527436
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.006065717702683572,
+   "guess": 0.06458693603790025,
+   "ahead": 0.8547731326629813
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.005385214451927094,
+   "guess": 0.06940270694324448,
+   "ahead": 0.9172963351378486
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.00649029568400263,
+   "guess": 0.06345960288408153,
+   "ahead": 0.833935268689918
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.03312680732380344,
+   "guess": 0.04396671250292213,
+   "ahead": 1.8597960024085225
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.025102991570258526,
+   "guess": 0.09905816712052952,
+   "ahead": 1.5047691367129246
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.014526499927304603,
+   "guess": 0.10461670396321855,
+   "ahead": 1.7252345702471366
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.09716530291697546,
+   "guess": 0.08384077288014506,
+   "ahead": 2.8447883041511295
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.15880761434949703,
+   "guess": 0.21226004757607728,
+   "ahead": 2.854362195487993
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.15155063826565576,
+   "guess": 0.15001740343990858,
+   "ahead": 2.771586037519632
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.004527789455220182,
+   "guess": 0.06352474385612665,
+   "ahead": 0.8534934938934696
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.004359626713748535,
+   "guess": 0.06760685831191357,
+   "ahead": 0.9159230959604354
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.004891110490617727,
+   "guess": 0.06268195731170523,
+   "ahead": 0.832686825260544
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.03392519189311492,
+   "guess": 0.04425500476856948,
+   "ahead": 1.857011793386121
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.02341924788646334,
+   "guess": 0.09773064306133507,
+   "ahead": 1.5025164209303117
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.011420558257979621,
+   "guess": 0.10535864998328451,
+   "ahead": 1.7226518065192797
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.09201420266617875,
+   "guess": 0.07595840424151196,
+   "ahead": 2.840529511652932
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.17216235998702764,
+   "guess": 0.17184094875522668,
+   "ahead": 2.849728012970168
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.13795721266699723,
+   "guess": 0.13872869861570475,
+   "ahead": 2.7670862457335588
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.006090694721055899,
+   "guess": 0.0644624378851045,
+   "ahead": 0.8544907909637272
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.004691154132296134,
+   "guess": 0.06919048185282788,
+   "ahead": 0.9169933412835899
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.004596541985869854,
+   "guess": 0.06352110629369856,
+   "ahead": 0.8336598099841706
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.03380858027594355,
+   "guess": 0.04827660548651453,
+   "ahead": 1.859181689740609
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.025547348763377775,
+   "guess": 0.10229624125503745,
+   "ahead": 1.5042720936276777
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.012725101725904546,
+   "guess": 0.10524171855090979,
+   "ahead": 1.7246647048155244
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.09701961029503368,
+   "guess": 0.07936338864132972,
+   "ahead": 2.8438486368486355
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.20820563791118754,
+   "guess": 0.17856920267043624,
+   "ahead": 2.8505122177601923
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.14765553738559656,
+   "guess": 0.14943022142894072,
+   "ahead": 2.767847708679651
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.004702609683587098,
+   "guess": 0.06611844034801595,
+   "ahead": 0.8594048870038393
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.005696196913377941,
+   "guess": 0.07225234413506823,
+   "ahead": 0.9222668836024356
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.00499871891402002,
+   "guess": 0.0678697746723265,
+   "ahead": 0.8384541090150877
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.02570788838243793,
+   "guess": 0.08230029618682463,
+   "ahead": 1.8698736684910167
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.025709896055625587,
+   "guess": 0.13236893830927976,
+   "ahead": 1.5129230207256876
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.015667950078881717,
+   "guess": 0.13966770740483989,
+   "ahead": 1.7345830890580254
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.0942681480555085,
+   "guess": 0.06992050092686883,
+   "ahead": 2.860203342449683
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.19251189700636048,
+   "guess": 0.1898638992030587,
+   "ahead": 2.845090021134169
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.14424345039985126,
+   "guess": 0.1419563563183897,
+   "ahead": 2.762582755099085
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.005882512511287419,
+   "guess": 0.06540733009783915,
+   "ahead": 0.8588894021298927
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.005671417939587472,
+   "guess": 0.07073025259197649,
+   "ahead": 0.9217136930918527
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.006403792122337179,
+   "guess": 0.0658709714725478,
+   "ahead": 0.8379511907547533
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.030219996272403554,
+   "guess": 0.05797732690373056,
+   "ahead": 1.8687520881894937
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.025281249375002857,
+   "guess": 0.11173781525042198,
+   "ahead": 1.5120155451639092
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.015459740245693541,
+   "guess": 0.12234942323794806,
+   "ahead": 1.7335426582220685
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.09597791947575393,
+   "guess": 0.08852652388726127,
+   "ahead": 2.8584877464811944
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.15848706504482327,
+   "guess": 0.2149404272084434,
+   "ahead": 2.855226940512259
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.14145755583616207,
+   "guess": 0.1992962463121322,
+   "ahead": 2.7724257050429246
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.0045060502522742745,
+   "guess": 0.06595271305660948,
+   "ahead": 0.8597013098166401
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.005164242961761604,
+   "guess": 0.07161942481159661,
+   "ahead": 0.9225849885468277
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.00485663595904452,
+   "guess": 0.0667609255269037,
+   "ahead": 0.8387433055616258
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.02673645214332744,
+   "guess": 0.07298227347007738,
+   "ahead": 1.8705186185265323
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.02576945073641251,
+   "guess": 0.12476801036056326,
+   "ahead": 1.513444852639999
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.015526992335281781,
+   "guess": 0.1322132668603903,
+   "ahead": 1.7351813751581766
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.09611348733291958,
+   "guess": 0.06829899437141865,
+   "ahead": 2.8611898734000825
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.19066163258596724,
+   "guess": 0.17212111514301884,
+   "ahead": 2.8518628017468934
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.14656289725701177,
+   "guess": 0.14941820585278143,
+   "ahead": 2.7691591258943107
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.017401868682812894,
+   "guess": 0.018569459633620954,
+   "ahead": 0.8842233180641474
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.0184952532854242,
+   "guess": 0.017498512840297964,
+   "ahead": 0.9489006826603995
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.01724339685730104,
+   "guess": 0.019306238082538472,
+   "ahead": 0.8626675104240215
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.01375793678013752,
+   "guess": 0.12143568946336133,
+   "ahead": 1.9238730481020876
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.025956935442054345,
+   "guess": 0.1105712073310462,
+   "ahead": 1.556614156600349
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.016343577663064185,
+   "guess": 0.0818640505418315,
+   "ahead": 1.7846754628217447
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.02281895175327368,
+   "guess": 0.14493621255005798,
+   "ahead": 2.942802080886612
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.19511790502343565,
+   "guess": 0.2048034358590881,
+   "ahead": 2.829981719047553
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.10493304886077963,
+   "guess": 0.06937654927557164,
+   "ahead": 2.7677123028212014
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.013538411163257442,
+   "guess": 0.03212133524352301,
+   "ahead": 0.8814781466468571
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.013507892006132,
+   "guess": 0.03533874984620214,
+   "ahead": 0.9459547130408819
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.010543572535111123,
+   "guess": 0.03862267829207201,
+   "ahead": 0.8599892614524544
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.012800005955922194,
+   "guess": 0.1331692389265281,
+   "ahead": 1.9179001663715922
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.03237397286934966,
+   "guess": 0.13966190482150592,
+   "ahead": 1.551781471685635
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.014415048094193667,
+   "guess": 0.11543630120835495,
+   "ahead": 1.7791347357569984
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.04365333867860231,
+   "guess": 0.08156963413707219,
+   "ahead": 2.9336658185938713
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.19742140617108178,
+   "guess": 0.19546173535771844,
+   "ahead": 2.8442817116623234
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.17541327968582437,
+   "guess": 0.09633568574736572,
+   "ahead": 2.7617978865040267
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_04",
+   "off": 0.015233660235949907,
+   "guess": 0.027018424002808482,
+   "ahead": 0.8821550391693909
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_05",
+   "off": 0.015278770024269459,
+   "guess": 0.027103227053073508,
+   "ahead": 0.9466811175176671
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_20_06",
+   "off": 0.012110050406446022,
+   "guess": 0.033543590081847936,
+   "ahead": 0.8606496525270951
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_04",
+   "off": 0.012731657509228804,
+   "guess": 0.12411961662403165,
+   "ahead": 1.9193729337754366
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_05",
+   "off": 0.031066360829192154,
+   "guess": 0.12239305345994314,
+   "ahead": 1.5529730942786477
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_45_06",
+   "off": 0.014058795930234144,
+   "guess": 0.09798817899984155,
+   "ahead": 1.7805009443281317
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_04",
+   "off": 0.026971707887431962,
+   "guess": 0.12270425593690937,
+   "ahead": 2.935918598726624
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_05",
+   "off": 0.18116324550401422,
+   "guess": 0.17568693511606495,
+   "ahead": 2.834718493772447
+  },
+  {
+   "title": "One was let go. What if both were",
+   "from": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "to": "Two_Moving_Pendulums_pendulum_90_06",
+   "off": 0.08860281113487693,
+   "guess": 0.04008614177358698,
+   "ahead": 2.761238371602993
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.009190458743324371,
+   "guess": 0.028190033082360906,
+   "ahead": 1.0045081058564191
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.010220955194015065,
+   "guess": 0.020474931611800074,
+   "ahead": 1.0276525533810286
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.038168031192670426,
+   "guess": 0.03620793225860875,
+   "ahead": 1.0736575834180608
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.07111068144249715,
+   "guess": 0.07109575456446095,
+   "ahead": 1.8996705272718277
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.06649880253588474,
+   "guess": 0.06645890074083852,
+   "ahead": 1.9237607443041431
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.07126116789288657,
+   "guess": 0.0684566327682516,
+   "ahead": 1.896781947305
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.0548198497744638,
+   "guess": 0.046860628972521905,
+   "ahead": 3.266281315487874
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.04979957167922282,
+   "guess": 0.04502105901156423,
+   "ahead": 3.14668286541388
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.11352636422301667,
+   "guess": 0.1132973621188156,
+   "ahead": 3.2687030871972493
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.004398007940301876,
+   "guess": 0.019518820412069798,
+   "ahead": 1.0352490623635868
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.0030523932507441885,
+   "guess": 0.021681280286408856,
+   "ahead": 1.0591017992992908
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.004113470304381449,
+   "guess": 0.03125719738399876,
+   "ahead": 1.1065147210389734
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.007346629463125806,
+   "guess": 0.05581732692641573,
+   "ahead": 1.957806134855624
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.009732597472646879,
+   "guess": 0.05234670616034835,
+   "ahead": 1.9826335846785164
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.0662044441473909,
+   "guess": 0.06335612564838507,
+   "ahead": 1.9548291556906106
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.10702677438688456,
+   "guess": 0.1069229032407027,
+   "ahead": 3.3662393061443874
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.08905212087653605,
+   "guess": 0.08658333924501908,
+   "ahead": 3.2429807853047947
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.028014028746839417,
+   "guess": 0.025437226847615686,
+   "ahead": 3.3687351913211963
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.009159818370056041,
+   "guess": 0.017497567449289257,
+   "ahead": 1.0490279204763615
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.03593151443969396,
+   "guess": 0.03587174261688615,
+   "ahead": 1.0731981302693576
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.008508569012874516,
+   "guess": 0.019383293579123526,
+   "ahead": 1.1212421039414808
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.07283572314196245,
+   "guess": 0.07280614278464449,
+   "ahead": 1.9838639541043621
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.0114965047677114,
+   "guess": 0.044071343277379604,
+   "ahead": 2.009021849924113
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.0672896504052443,
+   "guess": 0.06635510102986741,
+   "ahead": 1.9808473522292087
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.1241837600202231,
+   "guess": 0.12406497764604864,
+   "ahead": 3.4110429533624895
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.10824480724404971,
+   "guess": 0.1077628436728487,
+   "ahead": 3.286143898151425
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_20_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.030278559374157635,
+   "guess": 0.029293302880153523,
+   "ahead": 3.4135720580310758
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.005227899999663219,
+   "guess": 0.015905175247397076,
+   "ahead": 1.0175394269541183
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.004439258083070987,
+   "guess": 0.017207978723138503,
+   "ahead": 1.040984123650997
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.005021630099106019,
+   "guess": 0.01796415387703671,
+   "ahead": 1.0875859694977055
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.057857937753663505,
+   "guess": 0.056454136430057957,
+   "ahead": 1.9243146455983862
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.01504916774532953,
+   "guess": 0.05433277447371166,
+   "ahead": 1.9487173811177398
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.013252333546680933,
+   "guess": 0.043492656111257355,
+   "ahead": 1.9284189477265425
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.05328333802031725,
+   "guess": 0.051158197412922955,
+   "ahead": 3.3086542544112953
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.10524679503420821,
+   "guess": 0.10408188446769431,
+   "ahead": 3.18750427299911
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.10808991527890498,
+   "guess": 0.10673329741917635,
+   "ahead": 3.3111074433731416
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.017287413016445628,
+   "guess": 0.023143914963941033,
+   "ahead": 1.0349201628179876
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.015756535609324045,
+   "guess": 0.023284617443224832,
+   "ahead": 1.0587653217180042
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.01670342664092676,
+   "guess": 0.034696695845032384,
+   "ahead": 1.106163180330385
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.05686643729636574,
+   "guess": 0.05732157751325762,
+   "ahead": 1.9571841381095896
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.01729909031855987,
+   "guess": 0.04305648152791886,
+   "ahead": 1.9820037002296467
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.0164816576348415,
+   "guess": 0.04672394935798522,
+   "ahead": 1.9570442877329302
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.0890139751760092,
+   "guess": 0.0885960828348171,
+   "ahead": 3.3651698489302566
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.03750147821951018,
+   "guess": 0.10253392862978193,
+   "ahead": 3.241950487432088
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.055317984096450216,
+   "guess": 0.08911826714581582,
+   "ahead": 3.367664941162126
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.01304895605218454,
+   "guess": 0.020265450550704323,
+   "ahead": 0.9902423878450748
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.01355722169322884,
+   "guess": 0.021970777253001585,
+   "ahead": 1.0130581449788456
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.013998571305527337,
+   "guess": 0.022597548990264477,
+   "ahead": 1.0584098255986019
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.028062581627128616,
+   "guess": 0.062330265816182506,
+   "ahead": 1.8726919853381931
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.02872916886036177,
+   "guess": 0.04188469305955578,
+   "ahead": 1.8964400804493302
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.027627374224828537,
+   "guess": 0.04539084348242085,
+   "ahead": 1.869844428103805
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.1107808926866601,
+   "guess": 0.10959485238808112,
+   "ahead": 3.2198945835931165
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.11502515025842028,
+   "guess": 0.11438456705996072,
+   "ahead": 3.101994634261328
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_45_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.11891290514306038,
+   "guess": 0.11864061521188891,
+   "ahead": 3.2222819620386733
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.00697789339536372,
+   "guess": 0.005300817343586278,
+   "ahead": 1.0044723620665104
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.006927750975132988,
+   "guess": 0.004168159114893832,
+   "ahead": 1.0276159860335348
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.0073580433687918355,
+   "guess": 0.011410147499235631,
+   "ahead": 1.073619379056273
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.060570291991389656,
+   "guess": 0.060369261701138904,
+   "ahead": 1.9702106823754209
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.015489089975879852,
+   "guess": 0.010362138642561147,
+   "ahead": 2.007341239500059
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.06161602478762518,
+   "guess": 0.06127806471822042,
+   "ahead": 1.992251330250327
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.09497678382427037,
+   "guess": 0.08935000749480615,
+   "ahead": 3.266165090170785
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.1096289695410928,
+   "guess": 0.1089986452083195,
+   "ahead": 3.14657089581344
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_04",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.0988139568919847,
+   "guess": 0.09603473971731986,
+   "ahead": 3.2685867757053466
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.011533851550545692,
+   "guess": 0.01166769569720918,
+   "ahead": 1.0142339018273223
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.01295215377903987,
+   "guess": 0.013256509277953512,
+   "ahead": 1.0438888844769056
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.011618061710720686,
+   "guess": 0.011917682244266575,
+   "ahead": 1.0884423385356172
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.020612319856697994,
+   "guess": 0.022111597950893777,
+   "ahead": 2.0042309939637164
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.020868537167977413,
+   "guess": 0.02076606246784254,
+   "ahead": 2.0420026973038983
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.02289614271388191,
+   "guess": 0.020755055815962726,
+   "ahead": 2.0266522253543937
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.10793017732829185,
+   "guess": 0.10640390742096262,
+   "ahead": 3.2092879512570116
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.11937366677650477,
+   "guess": 0.11855767053263201,
+   "ahead": 3.1087490195741347
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_05",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.10953905744203772,
+   "guess": 0.10894163946255468,
+   "ahead": 3.2659461478735397
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_04",
+   "off": 0.016784446039270578,
+   "guess": 0.015280613091243579,
+   "ahead": 0.9838727518285415
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_05",
+   "off": 0.01796528645184119,
+   "guess": 0.01629699040616104,
+   "ahead": 1.012640010872343
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_20_06",
+   "off": 0.017461492632527928,
+   "guess": 0.015535674753764496,
+   "ahead": 1.0558597547294897
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_04",
+   "off": 0.030416068542470052,
+   "guess": 0.025587232051309212,
+   "ahead": 1.9442342242537873
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_05",
+   "off": 0.031446333826121095,
+   "guess": 0.02700090597936034,
+   "ahead": 1.9808752294889682
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_45_06",
+   "off": 0.03148497832513026,
+   "guess": 0.02673060163251828,
+   "ahead": 1.9659842747973426
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_04",
+   "off": 0.09527012581563624,
+   "guess": 0.09419337800697569,
+   "ahead": 3.140532718488051
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_05",
+   "off": 0.056168641928153754,
+   "guess": 0.0452719921615307,
+   "ahead": 3.0255386903384105
+  },
+  {
+   "title": "Both were let go. What if only one was",
+   "from": "Two_Moving_Pendulums_pendulum_90_06",
+   "to": "Two_Moving_Pendulum_One_Static_pendulum_90_06",
+   "off": 0.05791635947166125,
+   "guess": 0.04690915233030732,
+   "ahead": 3.168179862695262
+  },
+  {
+   "title": "The big one hit the small one. What if the small one hits the big one",
+   "from": "collision_big_hits_small-2",
+   "to": "collision_small_hits_big-2",
+   "off": 0.039904005843537274,
+   "guess": 0.2742834124035576,
+   "ahead": 0.2423352764645048
+  },
+  {
+   "title": "The big one hit the small one. What if the small one hits the big one",
+   "from": "collision_big_hits_small-2",
+   "to": "collision_small_hits_big-3",
+   "off": 0.030789386187718405,
+   "guess": 0.14187489315124127,
+   "ahead": 0.08996971856984835
+  },
+  {
+   "title": "The big one hit the small one. What if the small one hits the big one",
+   "from": "collision_big_hits_small-3",
+   "to": "collision_small_hits_big-2",
+   "off": 0.02794577938115689,
+   "guess": 0.27567258175564024,
+   "ahead": 0.2423352764645048
+  },
+  {
+   "title": "The big one hit the small one. What if the small one hits the big one",
+   "from": "collision_big_hits_small-3",
+   "to": "collision_small_hits_big-3",
+   "off": 0.02596538563007273,
+   "guess": 0.12786499483842775,
+   "ahead": 0.08996971856984835
+  },
+  {
+   "title": "The big one hit the small one. What if the small one hits the big one",
+   "from": "collision_big_hits_small-4",
+   "to": "collision_small_hits_big-2",
+   "off": 0.04315034910781174,
+   "guess": 0.2692635604441345,
+   "ahead": 0.2423352764645048
+  },
+  {
+   "title": "The big one hit the small one. What if the small one hits the big one",
+   "from": "collision_big_hits_small-4",
+   "to": "collision_small_hits_big-3",
+   "off": 0.03186803103708633,
+   "guess": 0.13749033892023999,
+   "ahead": 0.08996971856984835
+  },
+  {
+   "title": "The other way round",
+   "from": "collision_small_hits_big-2",
+   "to": "collision_big_hits_small-2",
+   "off": 0.015534105074261373,
+   "guess": 0.057583935233427336,
+   "ahead": 0.18395658764267966
+  },
+  {
+   "title": "The other way round",
+   "from": "collision_small_hits_big-2",
+   "to": "collision_big_hits_small-3",
+   "off": 0.012744470843355303,
+   "guess": 0.0621788392180112,
+   "ahead": 0.23069164487724983
+  },
+  {
+   "title": "The other way round",
+   "from": "collision_small_hits_big-2",
+   "to": "collision_big_hits_small-4",
+   "off": 0.012993107958282546,
+   "guess": 0.04258086321997659,
+   "ahead": 0.17465059129058674
+  },
+  {
+   "title": "The other way round",
+   "from": "collision_small_hits_big-3",
+   "to": "collision_big_hits_small-2",
+   "off": 0.013480163060278699,
+   "guess": 0.06560150528164659,
+   "ahead": 0.18395658764267966
+  },
+  {
+   "title": "The other way round",
+   "from": "collision_small_hits_big-3",
+   "to": "collision_big_hits_small-3",
+   "off": 0.014244106636668568,
+   "guess": 0.07185135897726412,
+   "ahead": 0.23069164487724983
+  },
+  {
+   "title": "The other way round",
+   "from": "collision_small_hits_big-3",
+   "to": "collision_big_hits_small-4",
+   "off": 0.004596205104497719,
+   "guess": 0.04590293492846822,
+   "ahead": 0.17465059129058674
+  }
+ ]
+}

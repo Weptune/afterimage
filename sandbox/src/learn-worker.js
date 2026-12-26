@@ -1,12 +1,14 @@
 import { alternatives, clearPush, planEither, tellingPush } from './learn-plan.js'
 import { explain } from './learn.js'
 import { compileScenario } from './scenario.js'
+import { steadier } from './steady-launch.js'
 import { reach } from './film-aim.js'
 import { learnFilm } from './video-world.js'
 
 // Worker side of the Learn panel. The page never does this work itself, so it stays smooth.
-export async function learnWorker({ op, world, assets, clips, from, ways, goal: text, actor, film }, post) {
+export async function learnWorker({ op, world, assets, clips, from, ways, goal: text, actor, film, vel, seconds }, post) {
   try {
+    if (op === 'steady') return post({ learned: steadier(world, assets, actor, text, vel, { seconds }) })
     if (op === 'aim') return post({ learned: { way: reach(film.v, film.got, film.spot) } })
     if (op === 'film') return post({ learned: learnFilm(film.points, film.fps, film.range, { ...film.options, tell: p => p.part && post({ filmPart: p.part }) }) })
     if (op === 'plan') {

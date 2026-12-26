@@ -18,6 +18,8 @@ import {openPlan} from './plan-view.js'
 import {studies} from './vault.js'
 import {studio} from './studio.js'
 import {$,icon,escape} from './ui.js'
+import {foundIn} from './opened.js'
+import {bare} from './physics.js'
 
 const orange=0xec4815
 const templates=[
@@ -635,7 +637,7 @@ export async function showForecast(plan){
 // repeating its search, so the full result list is always one click behind it.
 export function setupAnswers(){
   const body=document.body
-  let fresh=false,wide=false,stops=[]
+  let fresh=false,wide=false,stops=[],sureOf=null,sureUrl
   const cancel=()=>{for(const stop of stops)stop();stops=[]}
   const after=(name,fn)=>{
     const own=Explorer.prototype[name]
@@ -676,6 +678,7 @@ export function setupAnswers(){
     if(ok&&ex.threw)$('answerCount').textContent+=' You asked for a roll or a push, but no level push worked, so this one leaves the ground.'
     offer(ex,row)
     offerTools(ex,ok)
+    if(ok&&row.id&&foundIn(ex.world))sure(ex,row);else $('answerSteady').hidden=true
     if(short()&&$('trailMode').value!=='one'){
       $('trailMode').value='one'
       ex.paths()
@@ -684,6 +687,42 @@ export function setupAnswers(){
       fresh=false
       if(!still.matches&&!ex.playing)ex.toggle()
     }
+  }
+  // In an opened model the weights, grip and bounce are guesses. Say how much this throw depends on them, and offer one
+  // that depends on them less. It runs beside the page and is dropped when something else is looked at.
+  const seat=()=>(short()?$('answerCount'):$('evidence')).after($('answerSteady'))
+  function sure(ex,row){
+    seat()
+    const box=$('answerSteady'),[text,button]=box.children,key=ex.world.items.length+'|'+$('goalText').value+'|'+row.vel.join()
+    if(sureOf?.key===key&&sureOf.show)return sureOf.show()
+    sureOf?.stop?.()
+    const w=new Worker(sureUrl??=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))),mine=sureOf={key,stop:()=>w.terminate()}
+    stops.push(()=>{if(!mine.show)w.terminate()})
+    box.hidden=false;button.hidden=true;text.textContent='The weights here are guesses. Trying this throw with other ones…'
+    w.onerror=()=>{box.hidden=true}
+    w.onmessage=({data})=>{
+      if(data.error){w.terminate();if(sureOf===mine)box.hidden=true;return}
+      if(!data.learned)return
+      w.terminate();if(sureOf!==mine)return
+      const {draws,first,best}=data.learned
+      mine.show=()=>{
+        box.hidden=false
+        text.textContent='The weights, grip and bounce here are guesses. With '+draws+' other sets of them, this throw '+(first===draws?'works every time.':first?'still works in '+first+'.':'never works.')+(best||first>=draws-1?'':' I found none that does clearly better.')
+        button.hidden=!best
+        if(!best)return
+        button.textContent='Use a throw that works in '+best.holds+' of '+draws
+        button.onclick=async()=>{
+          button.disabled=true
+          const was=$('runStatus').textContent,id=Math.max(...ex.rows.map(r=>r.id))+1,[next]=await ex.hunt([{id,vel:best.vel}])
+          button.disabled=false
+          $('runStatus').textContent=was
+          if(!next)return
+          ex.refresh();ex.pick(ex.rows.find(r=>r.id===id),true)
+        }
+      }
+      mine.show()
+    }
+    w.postMessage({learn:{op:'steady',world:ex.world,assets:bare(ex.app.assets),actor:ex.world.items.findIndex(o=>o.id===ex.actor.id),goal:$('goalText').value.trim(),vel:[...row.vel],seconds:Number($('horizon').value)}})
   }
   function offer(ex,row){
     cancel()
@@ -790,6 +829,7 @@ export function setupAnswers(){
     body.classList.toggle('guidedOff',on)
     $('trailMode').value=on?'top':'one'
     $('trailMode').onchange?.()
+    seat()
     $(on?'answerBack':'answerAll').focus()
   }
   $('answerAll').onclick=()=>widen(true)

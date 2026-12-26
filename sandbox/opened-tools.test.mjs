@@ -34,6 +34,15 @@ try{
   const status=await p.innerText('#runStatus')
   assert.match(status,/^Verified/,status)
   await p.waitForSelector('#openCf:enabled',{timeout:60000})
+  // The weights were guessed, so it says how much this throw depends on them.
+  await p.waitForFunction(()=>/other sets of them, this throw (works every time|still works in \d+|never works)/.test(document.querySelector('#answerSteady').textContent),null,{timeout:120000})
+  const sure=await p.innerText('#answerSteady')
+  if(await p.isVisible('#answerSteady button')){
+    const from=Number(sure.match(/still works in (\d+)/)?.[1]??0),to=Number(sure.match(/works in (\d+) of/)[1])
+    assert(to>from+1,sure)
+    await p.click('#answerSteady button')
+    await p.waitForFunction(n=>{const t=document.querySelector('#answerSteady').textContent;return n===12?/every time/.test(t):t.includes('still works in '+n)},to,{timeout:60000})
+  }
   await shot('t1-bowl')
   await p.click('#openCf')
   await p.waitForSelector('#cfGoalProgress',{state:'hidden',timeout:120000})

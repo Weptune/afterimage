@@ -147,6 +147,16 @@ The second row is no real gain: the plain guess was better in 46 of the 81 pairs
 **What did not work.** In four films of the ball on a rod it was lost when it passed in front of dark equipment, and the program
 then followed a piece of empty wall. All four were turned down as something it does not recognise.
 
+### After the test
+
+The tracker now notices when it no longer sees a thing, stops, and looks for it again. The same 48 films were then followed and
+learned from again (`more-later.json`). These films had been seen by then, so this shows that the fix works and that nothing else
+got worse. It is not a second test.
+
+47 of 48 films are read instead of 44. For the ball on a rod it is 12 of 13 instead of 9, off by 4.6 mm over 90 cm; the added films are the harder ones.
+The other medians moved by less than 2 mm: 9.7 mm (one ball), 2.4 mm (spring), 9.5 and 8.1 mm (two balls on strings) and 4.0 mm (steel balls).
+Going from both let go to one let go is still no real gain.
+
 ### The question the other way round
 
 `aim.mjs` learns from one film of two steel balls and asks how fast the first ball has to be so that the second gets to where it
