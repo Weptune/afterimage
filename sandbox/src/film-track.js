@@ -204,6 +204,7 @@ export function changeTrack(learned, { higher = 0, table = 1, inside, gravity = 
 export function letGoFor(track, goal, { most = null, down = 0 } = {}) {
   const { rail, m, ways, px } = track, foot = rail.at[rail.first], top = most ?? Math.min(0, foot - 2.6 * (foot - track.from[0])), stop = (m, s) => getsTo(m.end === undefined ? rail : { ...rail, end: m.end }, m, s, down)
   const find = m => { let a = top, b = foot; if (stop(m, a) < goal) return { s: a, short: true }; if (stop(m, b) > goal) return { s: b, long: true }; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (stop(m, c) > goal) a = c; else b = c } return { s: (a + b) / 2 } }
+  if (down && goal <= rail.end) return { s: foot, long: true, reaches: rail.end, works: false }
   const best = find(m); if (best.short || best.long) return { ...best, reaches: stop(m, best.s), works: false }
   const ends = ways.map(w => stop(w, best.s)).sort((a, b) => a - b), pick = q => ends[Math.round(q * (ends.length - 1))]
   // Room for what these numbers leave out, and for a hand that is not exact: three millimetres up the ramp count too. Above where it

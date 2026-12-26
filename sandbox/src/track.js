@@ -2,6 +2,7 @@ import { chase, shakes } from './chase.js'
 import { followBar } from './bar.js'
 import { candidates, smoothest } from './round.js'
 import { steadier } from './steady.js'
+import { solve } from './fit.js'
 
 // Follow one moving thing through a video from a camera that stands still, or that a hand holds. No trained network: what differs from the
 // empty scene, has the colours of the thing that was clicked, and is near where it should be by now.
@@ -150,7 +151,7 @@ function sharpen(out, pieces, empty, W, r0) {
   // much as the two usually differ.
   // A can seen at an angle has two round ends. So go from picture to picture and stay with the edge that was found first.
   const patch = out.map(p => p && { x: p.x + near[p.bare][0], y: p.y + near[p.bare][1], r }), here = [...patch]
-  if (r >= 8.5) {
+  if (r >= 5) {
     const first = [...tries].sort((p, q) => q.s - p.s)[0].i, at = i => ring(pieces[i], empty, W, patch[i], [r], [flat], .45 * r), from = at(first); here[first] = { x: from.x, y: from.y, r }
     for (const way of [1, -1]) for (let i = first + way, last = first, lost = 0; i >= 0 && i < out.length; i += way) {
       if (!patch[i]) continue
@@ -327,9 +328,59 @@ export async function watch(picture, count, W, H, options = {}) {
   if (shaky < 3 || seen < 5) return track(picture, count, W, H, options)
   const calm = steadier(first, W, H), moves = [[1, 0, 0, 0]]; for (let i = 1; i < count; i++) { tell(.1 + .4 * i / count, 'hold'); moves.push(calm.move(await picture(i)) ?? moves[i - 1]) }
   const held = p => { const [a, b, c, d] = moves[p.i], x = p.x - c, y = p.y - d, k = a * a + b * b; return { ...p, x: (a * x + b * y) / k, y: (a * y - b * x) / k } }, at = options.at && (Array.isArray(options.at) ? options.at.map(held) : held(options.at))
-  return { ...await track(async i => calm.hold(await picture(i), moves[i]), count, W, H, { ...options, at, tell: (p, doing) => tell(.5 + .5 * p, doing) }), moves }
+  return { ...await track(async i => calm.hold(await picture(i), moves[i]), count, W, H, { ...options, sharp: null, at, tell: (p, doing) => tell(.5 + .5 * p, doing) }), moves }
 }
-async function track(frame, count, W, H, { at = null, empty = null, bar = false, tell = () => {} } = {}) {
+// Where the edge is along lines from the middle, to a fraction of a pixel, and the circle that fits these places best. Some lines cross a
+// shadow or a finger, or something with the same colour: they lie off the circle and count for nothing.
+function rim({ d: f, x0, y0, w, h }, empty, W, { x, y, r, flat }, known = false) {
+  const own = (px, py) => {
+    const i = Math.floor(px), j = Math.floor(py), u = px - i, v = py - j; if (i < x0 || j < y0 || i + 1 >= x0 + w || j + 1 >= y0 + h) return NaN; let s = 0
+    for (const [a, b, q] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const k = 4 * ((j + b - y0) * w + i + a - x0), e = 4 * ((j + b) * W + i + a); s += q * (shade(f, k, empty, e) ? 0 : Math.min(130, far(f, k, empty, e))) } return s
+  }
+  let c = { x, y, r }, fit = null
+  for (let round = 0; round < 4; round++) {
+    const P = [], lo = Math.max(1, c.r - Math.max(4, .4 * c.r)), hi = c.r + Math.max(3.5, .35 * c.r)
+    for (const [a, b] of SPOKES) {
+      const v = []; for (let u = hi; u >= lo; u -= .5) v.push(own(c.x + u * a, c.y + u * flat * b)); if (v.some(Number.isNaN)) continue
+      const deep = v.slice(-5).reduce((n, q) => n + q, 0) / 5; if (deep < 40) continue; const half = deep / 2, k = v.findIndex((q, i) => q >= half && (v[i + 1] ?? q) >= half); if (k < 1) continue
+      const u = hi - .5 * (k - 1 + (half - v[k - 1]) / Math.max(1e-6, v[k] - v[k - 1])); P.push([c.x + u * a, (c.y + u * flat * b)])
+    }
+    if (P.length < 14) return fit
+    let q = { ...c }, off = []
+    for (let it = 0; it < 12; it++) {
+      const D = P.map(([a, b]) => { const dx = a - q.x, dy = (b - q.y) / flat, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l, l - q.r] }); off = D.map(d => d[2]); const usual = Math.max(.25, 1.48 * middle(off.map(Math.abs))), A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+      for (const [a, b, e] of D) { const t = e / (3 * usual); if (Math.abs(t) >= 1) continue; const g = (1 - t * t) ** 2, J = [a, b / flat, known ? 0 : 1]; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) A[i][j] += g * J[i] * J[j]; A[i][3] += g * J[i] * e } }
+      for (let i = 0; i < 3; i++) A[i][i] += 1e-6 + (i === 2 && known ? 1 : 0); const s = solve(A); if (!s) return fit; q = { x: q.x + s[0], y: q.y + s[1], r: q.r + s[2] }; if (Math.abs(s[0]) + Math.abs(s[1]) < .004) break
+    }
+    const sure = off.filter(e => Math.abs(e) < .8 + .03 * q.r).length / SPOKES.length; if (Math.hypot(q.x - x, q.y - y) > .6 * r || q.r < .55 * r || q.r > 1.6 * r) return fit
+    const done = Math.hypot(q.x - c.x, q.y - c.y) < .05; c = q; fit = { ...q, flat, sure }; if (done && round) break
+  }
+  return fit
+}
+
+// Small round things are only a few pixels wide in the small pictures that everything works with. If the film has larger ones, look
+// there again, only around where it was found. `sharp` is { k, frame(i) } with pictures that are k times as large.
+async function closer(got, { k, frame }, count, W, H, tell) {
+  const P = got.points, w = Math.round(W * k), h = Math.round(H * k), big = p => ({ x: (p.x + .5) * k - .5, y: (p.y + .5) * k - .5, r: p.r * k }), small = v => (v + .5) / k - .5, seen = P.map((p, i) => p ? i : -1).filter(i => i >= 0), n = 11, some = []; if (seen.length < 12) return got
+  for (let j = 0; j < n; j++) { tell(.3 * j / n); some.push((await frame(Math.floor(j * (count - 1) / (n - 1)))).slice()) }
+  const empty = emptyScene(some, w, h), pieces = new Map(), R0 = got.round.r * k; some.length = 0
+  for (const [j, i] of seen.entries()) { tell(.3 + .5 * j / seen.length); pieces.set(i, cut(await frame(i), w, h, { ...big(P[i]), r: R0 })) }
+  // First how large it is, then where it is.
+  const flat = got.round.flat, all = seen.map(i => rim(pieces.get(i), empty, w, { ...big(P[i]), r: R0, flat })), good = all.filter(g => g && g.sure > .6); if (good.length < .4 * seen.length) return got
+  const out = P.map(() => null), r = middle(good.map(g => g.r)), late = seen.map((i, j) => { tell(.8 + .2 * j / seen.length); 
+    // Two ways to see the middle: from a circle through the edge, and from how well a disc fills the place. Each has its own small errors.
+    const g = rim(pieces.get(i), empty, w, { ...all[j] ?? big(P[i]), r, flat }, true), d = ring(pieces.get(i), empty, w, g ?? big(P[i]), [r], [flat], .25 * r), a = g && g.sure > .4, b = d.s > .5, both = a && b && Math.hypot(g.x - d.x, g.y - d.y) < .2 * r, q = both ? { x: (g.x + d.x) / 2, y: (g.y + d.y) / 2 } : a ? g : d; return { i, ok: a || b, x: small(q.x), y: small(q.y) }
+  })
+  // Where the edge cannot be seen well, move the old place by as much as the ones before and after it were moved.
+  late.forEach((q, j) => { if (q.ok) { out[q.i] = { x: q.x, y: q.y, r: r / k }; return } const near = late.slice(Math.max(0, j - 5), j + 6).filter(p => p.ok), p = P[q.i]; if (near.length > 2) out[q.i] = { x: p.x + middle(near.map(a => a.x - P[a.i].x)), y: p.y + middle(near.map(a => a.y - P[a.i].y)), r: r / k } })
+  if (late.filter(q => q.ok).length < .6 * seen.length) return got
+  return { ...got, points: out, size: r / k, round: { ...got.round, r: r / k } }
+}
+async function track(frame, count, W, H, options = {}) {
+  const { sharp = null, tell = () => {} } = options, got = await find(frame, count, W, H, { ...options, tell: (p, doing) => tell(sharp ? .7 * p : p, doing) })
+  return sharp && sharp.k > 1.3 && got.round && got.round.r < 14 && !got.others ? closer(got, sharp, count, W, H, p => tell(.7 + .3 * p, 'follow')) : got
+}
+async function find(frame, count, W, H, { at = null, empty = null, bar = false, tell = () => {} } = {}) {
   if (bar && Array.isArray(at)) at = at[0]
   if (Array.isArray(at)) { if (at.length === 1) at = at[0]; else { let n = 0; const all = await chase(frame, count, W, H, at, { tell: () => tell(Math.min(1, ++n / count), 'follow') }); return { empty, at: at[0], points: all[0].points, others: all.slice(1).map(t => t.points), size: all[0].size, round: null } } }
   const clicked = !!at; if (!empty) { const n = Math.min(41, count), some = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); some.push(await frame(Math.floor(k * (count - 1) / Math.max(1, n - 1)))) } empty = emptyScene(some, W, H) }

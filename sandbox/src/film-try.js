@@ -37,7 +37,7 @@ export function judgeTry(promise, points) {
   return { ...got, hand: (let_go - got.from) / px, asked: (got.to - goal) / px, given: (got.to - should) / px, within: within / px, held: Math.abs(got.to - goal) <= within, should, went: (got.to - rail.at[rail.first]) / px, places: { goal: down ? off(goal) : placeOn(rail, goal), let_go: placeOn(rail, let_go), from: placeOn(rail, got.from), to: down ? off(got.to) : placeOn(rail, got.to) } }
 }
 export function sayTry(j) {
-  const cm = v => Number((100 * Math.abs(v)).toFixed(1)).toString() + ' cm', hand = Math.abs(j.hand) < .0015 ? 'It was let go right where asked' : `It was let go ${cm(j.hand)} ${j.hand > 0 ? 'higher' : 'lower'} than asked`
+  const cm = v => Math.abs(v) < .0005 ? 'less than a millimetre' : Number((100 * Math.abs(v)).toFixed(1)).toString() + ' cm', hand = Math.abs(j.hand) < .0015 ? 'It was let go right where asked' : `It was let go ${cm(j.hand)} ${j.hand > 0 ? 'higher' : 'lower'} than asked`
   if (j.down && j.asked === null) return `${hand}. I could not see where it came down.`
   return !j.down && !j.still ? `${hand}. It had not stopped yet when the film ended.` : `${hand}, and ${j.down ? 'came down' : 'stopped'} ${Math.abs(j.asked) < .001 ? 'right on the mark' : `${cm(j.asked)} ${j.asked > 0 ? 'past' : j.down ? 'short of' : 'before'} the mark`}. The prediction was: within ${cm(j.within)}. ${j.held ? 'It held.' : 'It did not hold.'}${Math.abs(j.hand) >= .0015 ? ` From where it was really let go, the prediction is off by ${cm(j.given)}.` : ''}`
 }

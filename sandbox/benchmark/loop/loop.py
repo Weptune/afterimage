@@ -76,5 +76,5 @@ if __name__ == '__main__':
     for seed in range(lo, hi):
         w = (two if cup else one)(seed, folder); rows.append(w); j = w.get('judge') or {}; off = lambda k: mm((w.get(k) or {}).get('off'))
         print(seed, w['kind'], f"{w['fps']}fps", w.get('judged'), 'FAILED ' + w['failed'] if w.get('failed') else '' if w.get('works') else 'no way: ' + str(w['says']), '' if 'ours' not in w else f"goal {100 * w['goal']:.1f} cm, off mm: ours {off('ours')} (exact hand {mm(w['exact'])}), length {off('length')}, height {off('height')}, book {off('book')}, spread {mm(w['spread'])}, judged off {mm(j.get('asked'))} hand {mm(j.get('hand'))}/{mm(-w['hand'])}", flush=True)
-        if not keep: [os.remove(f'{folder}/{seed}-{x}.mp4') for x in 'ab' if os.path.exists(f'{folder}/{seed}-{x}.mp4')]
+        if not keep: [os.remove(f) for x in 'ab' for f in (f'{folder}/{seed}-{x}.mp4', f'{folder}/{seed}-{x}.mp4.json') if os.path.exists(f)]
         json.dump(rows, open(out, 'w'), default=float)

@@ -81,6 +81,8 @@ You need a ball, something to make a ramp from (a book, a strip of card, a toy t
 4. Choose **Make it stop somewhere** and click a place on the table. It says how far up the ramp to let the ball go, draws the place, and marks how far around the spot it may stop.
 5. **Keep this prediction** saves it with the time and a fingerprint, so that nobody can say it was made afterwards. Then do it for real, film it from the same place, and choose **Open the film of the real try**. It compares both films, says where the ball was let go and where it stopped, and whether the prediction held.
 
+**Into a cup.** If the ball rolls off the end of the table, the same button reads **Make it fall into a cup**. Click where the opening of the cup is, or will be, somewhere on the floor beyond the edge. A fall is a ruler of its own, so here you need not measure the ball. The table, the ramp and the place where the ball comes down all have to be in the picture. This is far more exact than stopping on a table, because it does not depend on how rough the table is.
+
 It knows only the part of the ramp that the ball has rolled over. If you ask for a place that needs a higher start, it says so. On a cloth or a carpet balls stop sooner and more evenly than on glass.
 
 A film from a hand is held still first, but stand in one place and do not follow the thing with the camera. It cannot follow more than two things, or read a film taken from above unless two things meet on something level, and something very fast needs at least ten pictures. A weight can only be compared with that of the other thing: a film alone does not give kilograms. [What was measured, and what fails](benchmark/film/README.md).

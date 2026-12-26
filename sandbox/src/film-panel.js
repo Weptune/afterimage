@@ -92,6 +92,11 @@ export class FilmPanel {
       await this.track(known?.seeds ?? null, job)
     } catch (e) { if (job === this.job && e.message !== 'stopped') { this.busy(); this.q('.fmDrop').hidden = !!this.count; this.status(e.message) } }
   }
+  // The same pictures at the size of the film itself, for a second look at something small.
+  sharp() {
+    const k = Math.min(1280, this.video.videoWidth) / this.W; if (k < 1.3) return null; const w = Math.round(this.W * k), h = Math.round(this.H * k), pen = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true })
+    return { k, frame: async i => { await this.go(i); pen.drawImage(this.video, 0, 0, w, h); return pen.getImageData(0, 0, w, h).data } }
+  }
   // Pictures a second. A browser does not say, and on a busy computer it skips some while it plays. So go to moments where
   // something moves: the slowest rate at which one picture never changes halfway through is the right one.
   async rate() {
@@ -134,7 +139,7 @@ export class FilmPanel {
   async track(seed, job = ++this.job) {
     this.adding = this.trimmed = false
     this.clearLearned(); this.busy('Looking for what moves…', 0)
-    const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, this.count, this.W, this.H, { at: seed, bar: this.bar, tell: (p, doing) => this.busy({ look: 'Looking for what moves…', hold: 'Holding the camera still…' }[doing] ?? 'Following it…', p) })
+    const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, this.count, this.W, this.H, { sharp: this.sharp(), at: seed, bar: this.bar, tell: (p, doing) => this.busy({ look: 'Looking for what moves…', hold: 'Holding the camera still…' }[doing] ?? 'Following it…', p) })
     if (job !== this.job) return
     this.ready = true
     if (!got.points) { this.busy(); await this.seek(0); return this.status('I could not tell what to follow. Go to a moment where it stands out and click it.') }
@@ -152,7 +157,7 @@ export class FilmPanel {
     if (!this.ready || !this.count) return
     const b = this.canvas.getBoundingClientRect(), i = Math.round(this.at ?? 0), k = Math.min(b.width / this.W, b.height / this.H), x = (e.clientX - b.left - (b.width - k * this.W) / 2) / k, y = (e.clientY - b.top - (b.height - k * this.H) / 2) / k
     if (x < 0 || y < 0 || x >= this.W || y >= this.H) return
-    if (this.aiming) return this.reach(this.held([x, y], i, true))
+    if (this.aiming) return this.reach(this.held([x - .5, y - .5], i, true))
     // A second thing: go on from where the first one is in this picture.
     const p = this.points?.[i], seeds = this.adding && p ? [{ i, x: p.x, y: p.y, r: p.r }, { i, x, y }] : { i, x, y }
     this.play(false); try { await this.track(seeds); await this.verdict() } catch (err) { if (err.message !== 'stopped') { this.busy(); this.status(err.message) } }
@@ -165,7 +170,7 @@ export class FilmPanel {
   }
   // The question the other way round: click a place, and it works out what would have to change to get there.
   aim(on) {
-    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : v?.kind === 'track' ? this.got.track.rail.end === undefined ? 'Make it stop somewhere' : 'Make it fall into a cup' : 'Make it get somewhere'
+    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? v?.kind === 'track' && this.got.track.rail.end !== undefined ? 'Click the opening of the cup' : 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : v?.kind === 'track' ? this.got.track.rail.end === undefined ? 'Make it stop somewhere' : 'Make it fall into a cup' : 'Make it get somewhere'
     if (on) { this.play(false); this.q('.fmThen').textContent = '' }
   }
   // A prediction that was kept, a film of the try, or just a film.
@@ -249,7 +254,7 @@ export class FilmPanel {
   async firstHalf(cut, job) {
     const all = [this.points, ...this.others ?? []], at = pointAt(all, this.range[0], cut)?.map(({ i, x, y }) => { const [p, q] = this.held([x, y], i); return { i, x: p, y: q } })
     if (!at) return [[]]
-    const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, cut + 1, this.W, this.H, { at: all.length > 1 ? at : at[0], bar: this.bar, tell: p => this.status(`Following the first half on its own… ${Math.round(100 * p)}%`) }).catch(e => { if (e.message === 'stopped') throw e; return {} })
+    const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, cut + 1, this.W, this.H, { sharp: this.sharp(), at: all.length > 1 ? at : at[0], bar: this.bar, tell: p => this.status(`Following the first half on its own… ${Math.round(100 * p)}%`) }).catch(e => { if (e.message === 'stopped') throw e; return {} })
     return [got.points ?? [], ...got.others ?? []]
   }
   // Where everything is in each picture of the film, from the first one it was learned from. In pixels.
@@ -318,7 +323,7 @@ export class FilmPanel {
   worldTime(i) { const { v } = this.got, k = v.frames.findIndex(f => f >= i); if (k < 0) return v.times.at(-1) + (i - v.frames.at(-1)) / v.rate; if (!k) return (i - v.frames[0]) / v.rate; const a = v.frames[k - 1], b = v.frames[k]; return v.times[k - 1] + (v.times[k] - v.times[k - 1]) * (i - a) / (b - a) }
   draw() {
     const { pen, canvas, video } = this; if (!video || !this.count) return
-    const i = this.at ?? 0, K = canvas.width / this.W, now = Math.round(i); pen.drawImage(video, 0, 0, canvas.width, canvas.height)
+    const i = this.at ?? 0, K = canvas.width / this.W, now = Math.round(i); pen.setTransform(1, 0, 0, 1, 0, 0); pen.drawImage(video, 0, 0, canvas.width, canvas.height); pen.translate(.5 * K, .5 * K) // places count from the middle of a pixel
     // A hand moved the camera: put what is drawn where this picture has it.
     const held = p => this.held(p, now)
     const path = (points, color, width, dash = []) => { if (points.length < 2) return; for (const [c, w] of [['#ffffffb0', width + 2.5], [color, width]]) { pen.beginPath(); pen.strokeStyle = c; pen.lineWidth = w * K; pen.lineJoin = pen.lineCap = 'round'; pen.setLineDash(c === color ? dash.map(d => d * K) : []); points.map(held).forEach(([x, y], k) => k ? pen.lineTo(x * K, y * K) : pen.moveTo(x * K, y * K)); pen.stroke() } pen.setLineDash([]) }

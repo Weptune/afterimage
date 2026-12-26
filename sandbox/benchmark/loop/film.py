@@ -1,6 +1,6 @@
 """Draws a run on a made-up desk as a film from a phone: perspective, grain, blur from movement, a hand that lets go, H.264.
 Everything that does not move is drawn once."""
-import math, subprocess, sys
+import json, math, subprocess, sys
 import cv2, numpy as np
 from setup import camera, desk, line, run
 
@@ -56,10 +56,12 @@ def film(path, d, t, hold, seed, move=(0, 1, 0, 0), after=.6, cup=None):
     n = hold + (len(t) - 1) // step + 1 + int(after * fps); shutter = float(np.random.default_rng(d['seed'] + 3).uniform(.1, .5)); _, _, hand = looks(d); skin = np.array((120, 155, 205), np.float32)
     cmd = ['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', path]; p = subprocess.Popen(cmd, stdin=subprocess.PIPE); grain = [np.clip(r.normal(0, d['camera']['noise'], (H + 64, W + 64)), -30, 30).astype(np.float32) for _ in range(3)]; base = w.astype(np.uint8)
     where = lambda k: t[int(np.clip(k, 0, len(t) - 1))]
+    truth = []
     for i in range(n):
         k = (i - hold) * step; sub = np.linspace(0, shutter * step, 6); spots = []
         for s in sub:
             f = np.clip(k + s, 0, len(t) - 1); a, b = int(f), min(int(f) + 1, len(t) - 1); q = t[a] + (t[b] - t[a]) * (f - a); u, v, s1 = camera(d, np.array([[q[1], q[2], 0.]]))[0]; u, v = M @ (u, v, 1); spots.append((u, v, s1 * R * move[1], q[1]))
+        truth.append([round(float(np.mean([s[j] for s in spots])) / 2, 3) for j in (0, 1, 2)])
         x0 = int(min(s[0] - s[2] for s in spots)) - 40; x1 = int(max(s[0] + s[2] for s in spots)) + 40; y0 = int(min(s[1] - s[2] for s in spots)) - 60; y1 = int(max(s[1] + s[2] for s in spots)) + 14
         x0, x1, y0, y1 = max(0, x0), min(W, x1), max(0, y0), min(H, y1); img = base.copy()
         inside = cup is not None and abs(where(k)[1] - cup) < d['wide'] / 2 and where(k)[2] < d['cup'] - d['fall']
@@ -76,7 +78,7 @@ def film(path, d, t, hold, seed, move=(0, 1, 0, 0), after=.6, cup=None):
             u, v, rad, _ = spots[0] if k <= 0 else (*hold_at, 0); hold_at = (u, v, rad); up = max(0, k / 480) ** 2 * 6000 + (0 if k <= 0 else 0); tip = (u + 3 * math.sin(i / 7), v - rad - 6 - up); 
             if tip[1] > -30: over = img.astype(np.uint8); cv2.line(over, (int(tip[0] * 16), int(tip[1] * 16)), (int((tip[0] - way * 130) * 16), int((tip[1] - 420) * 16)), skin.tolist(), 34, cv2.LINE_AA, 4); img = over
         g = grain[i % 3]; a, b = r.integers(0, 64, 2); f = img.astype(np.float32); f += g[a:a + H, b:b + W, None]; p.stdin.write(cv2.convertScaleAbs(np.clip(f, 0, 255)).tobytes())
-    p.stdin.close(); assert p.wait() == 0; return n
+    p.stdin.close(); assert p.wait() == 0; json.dump(truth, open(path + '.json', 'w')); return n
 
 if __name__ == '__main__':
     d = desk(int(sys.argv[1])); S = sum(p[0] for p in d['parts']); print(film(sys.argv[2], d, run(d, .7 * S), 12, 1), d['kind'], d['camera'])
