@@ -4,7 +4,7 @@ import { createInterface } from 'node:readline'
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { reach, sayReach } from '../../src/film-aim.js'
-import { alongRail, comesTo, placeOn } from '../../src/film-track.js'
+import { alongRail, comesTo, getsTo, placeOn } from '../../src/film-track.js'
 import { judgeTry, readTry, sayTry, writeDown } from '../../src/film-try.js'
 import { lineUp } from '../../src/line-up.js'
 import { fromPicture, kindOf, learnFilm } from '../../src/video-world.js'
@@ -18,13 +18,18 @@ const jobs = {
   async learn({ film, size, click }) {
     const f = await readFilm(film, { click }), seen = [f.points.findIndex(Boolean), f.points.findLastIndex(Boolean)], judged = kindOf([f.points], seen)
     const got = learnFilm(f.points, f.fps, seen, { size, slow: 1, on: 'track', test: false }), { track } = got, foot = track.rail.at[track.rail.first], end = readTry({ rail: track.rail, size: track.size, px: track.px }, f.points)
-    films.set(film, { got, W: f.W, H: f.H, end, points: f.points }); return { judged, says: got.says, off: got.off, px: track.px, seen, foot: placeOn(track.rail, foot), from: placeOn(track.rail, track.from[0]), still: end?.still, m: track.m }
+    films.set(film, { got, W: f.W, H: f.H, end, points: f.points }); return { judged, end: track.rail.end !== undefined, says: got.says, off: got.off, px: track.px, seen, foot: placeOn(track.rail, foot), from: placeOn(track.rail, track.from[0]), still: end?.still, m: track.m }
   },
   // Where to let it go so that it stops at `spot` (a place in the picture).
   async ask({ film, spot }) {
     const { got, W, H, end } = films.get(film), { v, track } = got, { rail, px } = track, r = reach(v, got, fromPicture(v, spot)), foot = rail.at[rail.first], out = { says: sayReach(v, r), works: r.works, unseen: r.unseen, spread: r.spread, let_go: placeOn(rail, r.answer.s) }
-    if (r.works) out.promise = await writeDown({ track, answer: r.answer, goal: r.goal, W, H })
+    if (r.works) out.promise = await writeDown({ track, answer: r.answer, goal: r.goal, down: r.down, W, H })
     // What someone with a tape measure would do. Twice as far up the ramp: twice as far out. Or: twice as high above the table.
+    if (track.rail.end !== undefined) {
+      // Off a table: how far it flies grows with its speed, so with the root of how high it started. Or, by the book: all height becomes speed, for a solid ball.
+      const flown = getsTo(rail, track.m, track.from[0], r.down) - rail.end, want = r.goal - rail.end, low = placeOn(rail, foot)[1], high = s => low - placeOn(rail, s)[1], back = need => { let a = foot - 4 * (foot - track.from[0]), b = foot; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (high(c) > need) a = c; else b = c } return placeOn(rail, (a + b) / 2) }
+      out.length = placeOn(rail, foot - (foot - track.from[0]) * want / flown); out.height = back(high(track.from[0]) * (want / flown) ** 2); out.book = back(7 * want ** 2 / 20 / r.down); return out
+    }
     const far = end.to - foot, want = r.goal - foot, up = s => { const [x, y] = placeOn(rail, s), [X, Y] = placeOn(rail, foot), t = rail.lean?.at(-1) ?? 0; return (Y - y) + (x - X) * 0 }, from = track.from[0], share = want / far
     out.length = placeOn(rail, foot - (foot - from) * share); const need = up(from) * share; let a = foot - 2.5 * (foot - from), b = foot; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (up(c) > need) a = c; else b = c } out.height = placeOn(rail, (a + b) / 2); return out
   },

@@ -1,7 +1,7 @@
 // From a path in a video to a world that can be asked questions. The camera looks from the side, at right angles to
 // the motion. The world is upright: x to the right, y up, and nothing moves towards the camera.
 import { changeArms, learnFilmArms, runArms } from './film-arms.js'
-import { changeTrack, learnFilmTrack, runTrack } from './film-track.js'
+import { changeTrack, learnFilmTrack, runTrack, trackEnds } from './film-track.js'
 import { drawEffects } from './effects.js'
 import { tryHalf } from './film-test.js'
 import { make } from './world.js'
@@ -207,8 +207,16 @@ export const predictAll = (v, learned, times = v.times.slice(1)) => v.kind === '
 // Learn from a film, and first try whether it would have known: see film-test.js. `others` holds the path of a second
 // thing. `on` says what kind of film it is: air, surface, swing, spring, meet, arms or track. `prefix` holds the tracks of
 // a tracker that saw only the pictures up to `cut`.
+// What the film shows is cut in two for the test: where it is learned from, up to which picture, and what is predicted. A ball that rolls off
+// a table is learned from up to the edge, and the fall is predicted.
+export function halves(tracks, range, on = null) {
+  const e = (on === 'track' || !on && tracks.length === 1 && kindOf(tracks, range) === 'track') && trackEnds(tracks[0], range); return e ? { range: [range[0], e.last], cut: e.cut, edge: true } : { range, cut: Math.floor((range[0] + range[1]) / 2), edge: false }
+}
 export function learnFilm(points, fps, range, { test = true, others = [], prefix = null, cut = null, trimmed = false, auto = false, tell, ...options } = {}) {
-  const tracks = [points, ...others], check = test ? tryHalf(tracks, fps, range, { ...options, prefix, cut, trimmed, auto, tell: p => tell?.({ part: .4 * p.part }) }) : null, more = { ...options, tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }
+  const tracks = [points, ...others]
+  // A track may end in a fall, and what comes after it hits the floor does not count. Where the table ends can be seen in the picture, so the test may know it.
+  if (options.on === 'track' || !options.on && !others.length && kindOf(tracks, range) === 'track') { const e = trackEnds(points, range); if (e) { range = [range[0], e.last]; cut ??= e.cut; options = { ...options, edge: e.edge } } }
+  const check = test ? tryHalf(tracks, fps, range, { ...options, prefix, cut, trimmed, auto, tell: p => tell?.({ part: .4 * p.part }) }) : null, more = { ...options, tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }
   if (options.on === 'arms') return { ...learnFilmArms(points, fps, range, more), test: check }
   if (options.on === 'track' || !options.on && !others.length && kindOf(tracks, range) === 'track') return { ...learnFilmTrack(points, fps, range, more), test: check }
   const kind = ['swing', 'spring', 'meet'].includes(options.on) ? options.on : options.on && !others.length ? null : kindOf(tracks, range)

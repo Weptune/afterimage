@@ -154,14 +154,16 @@ function sharpen(out, pieces, empty, W, r0) {
     const first = [...tries].sort((p, q) => q.s - p.s)[0].i, at = i => ring(pieces[i], empty, W, patch[i], [r], [flat], .45 * r), from = at(first); here[first] = { x: from.x, y: from.y, r }
     for (const way of [1, -1]) for (let i = first + way, last = first, lost = 0; i >= 0 && i < out.length; i += way) {
       if (!patch[i]) continue
-      const guess = { x: here[last].x + patch[i].x - patch[last].x, y: here[last].y + patch[i].y - patch[last].y }, look = p => ring(pieces[i], empty, W, p, [r], [flat], (lost > 5 ? .45 : .2) * r)
+      const guess = { x: here[last].x + patch[i].x - patch[last].x, y: here[last].y + patch[i].y - patch[last].y }, look = (p, far = lost > 5 ? .45 : .2) => ring(pieces[i], empty, W, p, [r], [flat], far * r)
       let g = look(lost > 5 ? patch[i] : guess)
       // A hand that lets go is part of the patch and pulls its middle away. The thing itself goes on as it did.
-      if (!(g.s > .6 * good) && lost < 6) { const b = here[last], a = here[last - 2 * way], k = (i - last) / 2, h = look(a ? { x: b.x + k * (b.x - a.x), y: b.y + k * (b.y - a.y) } : b); if (h.s > g.s) g = h }
-      if (g.s > .6 * good) { here[i] = { x: g.x, y: g.y, r }; lost = 0 } else { here[i] = { ...guess, r }; lost++ }
+      if (!(g.s > .6 * good) && lost < 6) { const b = here[last], a = here[last - 2 * way], k = (i - last) / 2, h = look(a ? { x: b.x + k * (b.x - a.x), y: b.y + k * (b.y - a.y) } : b, .45); if (h.s > g.s) g = h }
+      if (g.s > .6 * good) { here[i] = { x: g.x, y: g.y, r }; lost = 0 } else { here[i] = { ...guess, r, lost: true }; lost++ }
       last = i
     }
   }
+  // At the ends there is nothing to say that a guess is right, for example while a hand still covers it.
+  for (const way of [1, -1]) for (let i = way > 0 ? 0 : here.length - 1; i >= 0 && i < here.length && (!here[i] || here[i].lost); i += way) here[i] = null
   // A slip shows as a place that does not fit between the ones before and after it.
   const off = here.map((p, i) => { const q = [-3, -2, -1, 1, 2, 3].map(k => here[i + k]).filter(Boolean); return p && q.length > 4 ? Math.hypot(...['x', 'y'].map(k => { const a = [here[i - 2], here[i - 1], here[i + 1], here[i + 2]]; return a.every(Boolean) ? p[k] - (4 * (a[1][k] + a[2][k]) - a[0][k] - a[3][k]) / 6 : 0 })) : 0 }), usual = middle(off.filter(v => v > 0).concat(0))
   for (const i of all) out[i] = off[i] > Math.max(8 * usual, .3 * r) && off[i] >= Math.max(off[i - 1] ?? 0, off[i + 1] ?? 0) ? null : here[i]
@@ -225,6 +227,15 @@ export async function follow(frame, count, W, H, seed, { empty = null, tell = ()
     }
   }
   const round = empty && spot.r > 5 ? sharpen(out, pieces, empty, W, spot.r) : null
+  // Before a hand lets go, and after something has come to rest behind something, a part of the edge can still be seen where it should be.
+  if (round && round.r >= 5) for (const way of [-1, 1]) {
+    let i = way < 0 ? out.findIndex(Boolean) : out.findLastIndex(Boolean), last = out[i], before = out[i - way], lost = 0; if (!last || !before) continue
+    let v = [last.x - before.x, last.y - before.y]; for (i += way; i >= 0 && i < count && lost < 3; i += way) {
+      const f = await frame(i), look = (x, y, far) => ring(cut(f, W, H, { x, y, r: round.r }), empty, W, { x, y }, [round.r], [round.flat], far * round.r), a = look(last.x + v[0], last.y + v[1], .45), b = look(last.x, last.y, .3), g = a.s > b.s ? a : b
+      if (!(g.s > .6 * round.sure) || g.x < round.r || g.y < round.r || g.x > W - round.r || g.y > H - round.r) { lost++; continue }
+      const n = lost + 1; v = [(g.x - last.x) / n, (g.y - last.y) / n]; if (Math.hypot(...v) < .06 * round.r) v = [0, 0]; last = { x: g.x, y: g.y, r: round.r }; out[i] = { ...last }; lost = 0
+    }
+  }
   return { points: out, size: round?.r ?? spot.r, round }
 }
 

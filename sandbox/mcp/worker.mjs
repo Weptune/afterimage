@@ -5,7 +5,7 @@ import { designChange } from '../src/design-search.js'
 import { describe, explain, readRecording, withCause } from '../src/learn.js'
 import { alternatives, tellingPush, clearPush } from '../src/learn-plan.js'
 import { drawEffects } from '../src/effects.js'
-import { asScene, change as changeFilm, freePart, fromPicture, kindOf, learnFilm, predictAll } from '../src/video-world.js'
+import { asScene, change as changeFilm, halves, freePart, fromPicture, kindOf, learnFilm, predictAll } from '../src/video-world.js'
 import { reach as reachIt, sayReach } from '../src/film-aim.js'
 import { placeOn } from '../src/film-track.js'
 import { readFilm } from './film.mjs'
@@ -179,7 +179,7 @@ const ops = {
   async film({ file, points, others = [], fps, start, end, click, second, options, test, ask, reach }, progress) {
     if (options.on === 'arms' && !file) throw Error('For the last of two arms I need the video file itself, because it also matters which way the arm lies.')
     const rangeOf = (one, others) => { const all = [one, ...others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))]; return ['swing', 'spring', 'meet', 'arms', 'track'].includes(options.on) || others.length || !options.on && kindOf(all, seen) ? seen : freePart(one) }
-    const half = (one, others) => { const range = rangeOf(one, others); return { range, cut: Math.floor((range[0] + range[1]) / 2) } }
+    const half = (one, others) => { const range = rangeOf(one, others); return halves([one, ...others], range, options.on) }
     const f = file ? await readFilm(file, { start, end, click, second, bar: options.on === 'arms', half: test === false ? null : half }, progress) : { points, others, fps, H: undefined, start: 0 }
     const { range, cut } = f.range ? f : half(f.points, f.others), got = learnFilm(f.points, f.fps, range, { ...options, auto: !options.on, prefix: f.prefix ?? null, cut, others: f.others, test, bottom: f.H }), { v, test: c } = got
     const world = asScene(v, got), cm = x => n(100 * x, 1), T = v.times.at(-1), end3 = c => { const t = [T / 2, T], w = c ? changeFilm(v, got, c) : got; const each = predictAll(v, w, t).map((track, k) => { const from = (v.paths?.[k] ?? v.path)[0]; return track.map((q, i) => ({ after_seconds: n(t[i], 2), moved_cm: [cm(q[0] - from[0]), cm(q[1] - from[1])] })) }); return each.length > 1 ? { first: each[0], second: each[1] } : each[0] }

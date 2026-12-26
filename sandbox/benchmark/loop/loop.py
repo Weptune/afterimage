@@ -1,4 +1,4 @@
-"""python3 benchmark/loop/loop.py FROM TO OUT.json. The whole loop on made-up desks: film a ball that rolls down a ramp, let
+"""python3 benchmark/loop/loop.py FROM TO OUT.json [cup]. The whole loop on made-up desks: film a ball that rolls down a ramp, let
 Afterimage learn from the film, mark a spot, let the ball go where it says, film that too, and let Afterimage judge it. The
 world is MuJoCo; Afterimage sees only the two films, the size of the ball and the spot."""
 import json, math, os, subprocess, sys, tempfile
@@ -41,10 +41,40 @@ def one(seed, folder):
     j = ask(op='judge', film=b, first=a, promise=said['promise']); row['judge'] = {k: j.get(k) for k in ('hand', 'asked', 'given', 'within', 'held', 'still', 'lined', 'says', 'failed')}; row['hand'] = hand
     return row
 
+def at(d, q):
+    """Where the middle of the ball is when it is as low as the rim of the cup."""
+    z = d['cup'] - d['fall']; k = np.argmax(q[:, 2] <= z); 
+    if q[-1, 2] > z: return None
+    a, b = q[k - 1], q[k]; return float(a[1] + (b[1] - a[1]) * (a[2] - z) / (a[2] - b[2]))
+
+def two(seed, folder):
+    """The same with a table that ends, and a cup on the floor."""
+    d = desk(seed, True); r = np.random.default_rng(seed + 9 * 10 ** 6); S = sum(p[0] for p in d['parts']); row = dict(seed=seed, kind=d['kind'], size=d['size'], fps=d['camera']['fps'], long=S, fall=d['fall'])
+    share = r.uniform(.85, 1); t = run(d, share * S); a = f'{folder}/{seed}-a.mp4'; film(a, d, t, int(r.integers(6, 25)), seed, after=.1); row['first'] = at(d, t)
+    got = ask(op='learn', film=a, size=d['size'])
+    if 'failed' in got: row['failed'] = got['failed']; return row
+    row.update(judged=got['judged'], fit=got['off'], px=got['px'], edge=got['end'], learned=got['says'])
+    # Put the cup somewhere this ramp can reach.
+    for low in (.3, .5, .7): 
+        near = at(d, run(d, low * S))
+        if near is not None and near > d['edge'] + .02: break
+    goal = float(r.uniform(near, at(d, run(d, S)))); z = d['cup'] - d['fall']; spot = camera(d, np.array([[goal, z]]))[0, :2] / 2 + r.normal(0, .7, 2)
+    xs = np.linspace(goal - .05, goal + .05, 401); goal = float(xs[np.argmin(np.abs(camera(d, np.c_[xs, np.full(401, z)])[:, 0] / 2 - spot[0]))]); row['goal'] = goal - d['edge']; d['wide'] = .08 + d['size']
+    said = ask(op='ask', film=a, spot=spot.tolist()); row.update(works=said.get('works'), unseen=said.get('unseen'), spread=said.get('spread'), says=said.get('says'), failed=said.get('failed'))
+    if not said.get('works'): return row
+    s, uv = where(d); put = lambda p: float(s[np.argmin(np.hypot(*(uv - np.array(p)).T))]); hand = r.normal(0, HAND); tries = {}; row['above_the_ramp'] = bool(put(said['let_go']) >= s[-1] and np.linalg.norm(np.array(said['let_go']) - uv[-1]) > 2)
+    for name in ('let_go', 'length', 'height', 'book'):
+        if not said.get(name): row[name] = None; continue
+        s0 = min(S, max(.003, put(said[name]) + hand)); q = run(d, s0); x = at(d, q); name = 'ours' if name == 'let_go' else name; tries[name] = q; row[name] = dict(let_go=s0, off=x - goal if x is not None else d['edge'] - goal, reached=x is not None, end=bool(put(said['let_go' if name == 'ours' else name]) >= s[-1]))
+    q = at(d, run(d, put(said['let_go']))); row['exact'] = q - goal if q is not None else d['edge'] - goal; row['caught'] = abs(row['ours']['off']) < .04
+    b = f'{folder}/{seed}-b.mp4'; move = (r.normal(0, .003), 1 + r.normal(0, .004), *r.normal(0, 5, 2)); film(b, d, tries['ours'], int(r.integers(6, 25)), seed + 1, move, after=.1, cup=goal)
+    j = ask(op='judge', film=b, first=a, promise=said['promise']); row['judge'] = {k: j.get(k) for k in ('hand', 'asked', 'given', 'within', 'held', 'still', 'lined', 'says', 'failed')}; row['hand'] = hand
+    return row
+
 if __name__ == '__main__':
-    lo, hi, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]; rows = []; keep = os.environ.get('KEEP'); folder = keep or tempfile.mkdtemp()
+    cup = 'cup' in sys.argv; lo, hi, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]; rows = []; keep = os.environ.get('KEEP'); folder = keep or tempfile.mkdtemp(); mm = lambda v: 'none' if v is None else f'{1000 * v:.1f}'
     for seed in range(lo, hi):
-        w = one(seed, folder); rows.append(w); j = w.get('judge') or {}
-        print(seed, w['kind'], f"{w['fps']}fps", w.get('judged'), 'FAILED ' + w['failed'] if w.get('failed') else '' if w.get('works') else 'no way: ' + str(w['says']), '' if 'ours' not in w else f"goal {100 * w['goal']:.1f} off mm: ours {1000 * w['ours']['off']:.1f} (exact hand {1000 * w['exact']:.1f}), length {1000 * w['length']['off']:.1f}, height {1000 * w['height']['off']:.1f}, spread {1000 * w['spread'] if w['spread'] else math.nan:.1f}, judged off {1000 * j['asked'] if j.get('asked') is not None else math.nan:.1f} hand {1000 * j['hand'] if j.get('hand') is not None else math.nan:.1f}/{1000 * -w['hand']:.1f}", flush=True)
+        w = (two if cup else one)(seed, folder); rows.append(w); j = w.get('judge') or {}; off = lambda k: mm((w.get(k) or {}).get('off'))
+        print(seed, w['kind'], f"{w['fps']}fps", w.get('judged'), 'FAILED ' + w['failed'] if w.get('failed') else '' if w.get('works') else 'no way: ' + str(w['says']), '' if 'ours' not in w else f"goal {100 * w['goal']:.1f} cm, off mm: ours {off('ours')} (exact hand {mm(w['exact'])}), length {off('length')}, height {off('height')}, book {off('book')}, spread {mm(w['spread'])}, judged off {mm(j.get('asked'))} hand {mm(j.get('hand'))}/{mm(-w['hand'])}", flush=True)
         if not keep: [os.remove(f'{folder}/{seed}-{x}.mp4') for x in 'ab' if os.path.exists(f'{folder}/{seed}-{x}.mp4')]
         json.dump(rows, open(out, 'w'), default=float)

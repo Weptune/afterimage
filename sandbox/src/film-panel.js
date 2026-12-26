@@ -2,11 +2,11 @@
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
 import { canAim, sayReach } from './film-aim.js'
-import { comesTo, placeOn } from './film-track.js'
+import { getsTo, comesTo, placeOff, placeOn } from './film-track.js'
 import { intact, judgeTry, sayTry, writeDown } from './film-try.js'
 import { lineUp } from './line-up.js'
 import { pointAt } from './film-test.js'
-import { asScene, change, freePart, fromPicture, kindOf, predictAll, readMotion, toPicture } from './video-world.js'
+import { asScene, change, freePart, fromPicture, halves, kindOf, predictAll, readMotion, toPicture } from './video-world.js'
 
 import doublePendulum from '../samples/double-pendulum.webm'
 import emptyCan from '../samples/empty-can.webm'
@@ -165,7 +165,7 @@ export class FilmPanel {
   }
   // The question the other way round: click a place, and it works out what would have to change to get there.
   aim(on) {
-    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : v?.kind === 'track' ? 'Make it stop somewhere' : 'Make it get somewhere'
+    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : v?.kind === 'track' ? this.got.track.rail.end === undefined ? 'Make it stop somewhere' : 'Make it fall into a cup' : 'Make it get somewhere'
     if (on) { this.play(false); this.q('.fmThen').textContent = '' }
   }
   // A prediction that was kept, a film of the try, or just a film.
@@ -193,7 +193,7 @@ export class FilmPanel {
     const sure = !!line, { back, to, grown } = line ?? { back: p => p, to: p => p, grown: 1 }
     const j = judgeTry(promise, this.points.map(back)); this.q('.fmJudge').hidden = false
     if (!j) { this.q('.fmVerdict').textContent = 'I could not follow the ball in this film. Click it in a picture where it stands out.'; return }
-    this.judged = { ...j, places: Object.fromEntries(Object.entries(j.places).map(([n, p]) => [n, to(p)])), wide: promise.within * grown }
+    this.judged = { ...j, places: Object.fromEntries(Object.entries(j.places).map(([n, p]) => [n, p && to(p)])), wide: promise.within * grown }
     this.q('.fmVerdict').textContent = `${sayTry(j)} The prediction was made ${new Date(promise.made).toLocaleString()}.${sure ? '' : ' I could not tell whether the camera was still in the same place.'}`
     this.draw(); this.play(true)
   }
@@ -204,7 +204,7 @@ export class FilmPanel {
       if (job !== this.job || !this.got) return
       for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) { n.value = way.changes[n.dataset.key] ?? n.dataset.was; n.oninput(null, true) }
       this.what(way.works || v.kind !== 'track' ? way.changes : {}); this.target = p; this.q('.fmThen').textContent = sayReach(v, way)
-      if (v.kind === 'track' && way.works) { this.target = placeOn(this.got.track.rail, way.goal); this.asked = { track: this.got.track, answer: way.answer, goal: way.goal, W: this.W, H: this.H }; this.q('.fmTry').hidden = false }
+      if (v.kind === 'track' && way.works) { this.target = way.down ? placeOff(this.got.track.rail, [way.goal, way.down]) : placeOn(this.got.track.rail, way.goal); this.asked = { track: this.got.track, answer: way.answer, goal: way.goal, down: way.down, W: this.W, H: this.H }; this.q('.fmTry').hidden = false }
       await this.seek(v.frames[0]); this.play(true)
     } catch (e) { if (job === this.job) this.q('.fmThen').textContent = e.message } finally { w.terminate() }
   }
@@ -236,7 +236,7 @@ export class FilmPanel {
   }
   async learn() {
     const go = this.q('.fmGo'), test = this.q('.fmTest').checked, w = this.makeWorker(), job = ++this.job; go.disabled = true; this.status('Working it out…')
-    const cut = Math.floor((this.range[0] + this.range[1]) / 2), options = { shape: this.shape, on: this.q('.fmOn').value, auto: !this.chosen, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, cut, trimmed: !!this.trimmed, bottom: this.H, others: this.others }
+    const { cut } = halves([this.points, ...this.others ?? []], this.range, this.chosen ? this.q('.fmOn').value : null), options = { shape: this.shape, on: this.q('.fmOn').value, auto: !this.chosen, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, cut, trimmed: !!this.trimmed, bottom: this.H, others: this.others }
     try {
       // For the test, follow it once more in a film that ends in the middle. Otherwise what comes later would help.
       if (test) { options.prefix = await this.firstHalf(cut, job); if (job !== this.job) return; this.status('Working it out…') }
@@ -262,7 +262,7 @@ export class FilmPanel {
     if (!says.length && !v.kind) list.push(`Gravity and how it left explain all of it.`)
     this.q('.fmSays').innerHTML = list.map(s => `<p>${escape(s)}</p>`).join('')
     const c = this.got.test
-    this.q('.fmScore').innerHTML = !c ? `It matches the film to within ${speak(this.got.off)}.` : c.failed ? `<b>Test:</b> from the first half alone it could not have told. ${escape(c.failed)}` : v.kind === 'arms' ? this.armScore(c) : `<b>Test:</b> it learned from the first half and predicted the other ${speak(c.ahead)} without seeing them. It was off by <b>${speak(c.mean)}</b> on average, ${speak(c.most)} at most.${c.unseen > .1 * (c.unseen + c.pictures) ? ` In ${c.unseen} pictures of that part nothing could be compared.` : ''}`
+    this.q('.fmScore').innerHTML = !c ? `It matches the film to within ${speak(this.got.off)}.` : c.failed ? `<b>Test:</b> from the first half alone it could not have told. ${escape(c.failed)}` : v.kind === 'arms' ? this.armScore(c) : `<b>Test:</b> ${v.kind === 'track' && this.got.track.rail.end !== undefined ? `it learned from the part on the table, was told where the table ends, and predicted the fall of ${speak(c.ahead)} without seeing it.` : `it learned from the first half and predicted the other ${speak(c.ahead)} without seeing them.`} It was off by <b>${speak(c.mean)}</b> on average, ${speak(c.most)} at most.${c.unseen > .1 * (c.unseen + c.pictures) ? ` In ${c.unseen} pictures of that part nothing could be compared.` : ''}`
     const good = c && !c.failed; this.paths = { found: good ? { first: c.first, paths: c.paths } : this.inPictures(this.got), next: null }
     const s = this.q('.fmSpan'), k = i => 100 * i / (this.count - 1), from = good ? c.first : v.frames[0], to = good ? c.cut : v.frames[v.learned - 1]; this.split = to; s.style.display = ''; s.style.left = k(from) + '%'; s.style.width = k(to - from) + '%'; s.title = good ? 'The part it learned from before the test' : 'The part it learned from'
     for (const c of ['.fmFound', '.fmIf', '.fmLast']) this.q(c).hidden = false
@@ -306,7 +306,11 @@ export class FilmPanel {
     const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? this.inPictures(change(v, this.got, c)) : null
     const out = this.paths.next?.paths.some(a => a.filter(([x, y]) => x < 0 || y < 0 || x > this.W || y > this.H).length > .15 * a.length)
     this.q('.fmThen').textContent = this.paths.next ? `The blue one${v.count > 1 ? 's are' : ' is'} what would happen.${out ? ' Part of it is outside the picture.' : ''}` : ''
-    if (v.kind === 'track' && this.paths.next) { const { track } = change(v, this.got, c), foot = track.rail.at[track.rail.first], far = t => (comesTo(t.rail, t.m, ...t.from).s - foot) / t.px * 100, a = far(this.got.track), b = far(track); this.q('.fmThen').textContent = `The blue one is what would happen: it stops ${b.toFixed(0)} cm from the foot of the ramp instead of ${a.toFixed(0)} cm.` }
+    if (v.kind === 'track' && this.paths.next) {
+      const was = this.got.track, { track } = change(v, this.got, c), foot = track.rail.at[track.rail.first], down = was.fallen ?? 0, cm = s => (s / was.px * 100).toFixed(0), ends = t => comesTo(t.rail, t.m, ...t.from), a = ends(was), b = ends(track)
+      const say = (t, e) => e.left && down ? `is ${cm(getsTo(t.rail, t.m, t.from[0], down) - t.rail.end)} cm from the edge when it is down` : `stops ${cm(e.s - foot)} cm from the foot of the ramp`
+      this.q('.fmThen').textContent = `The blue one is what would happen: it ${say(track, b)} instead of ${!!a.left === !!b.left ? cm(a.left && down ? getsTo(was.rail, was.m, was.from[0], down) - was.rail.end : a.s - foot) + ' cm' : 'what the film shows'}.`
+    }
     if (exact) return
     if (!this.playing) this.draw(); else if (this.at < v.frames[0]) this.seek(v.frames[0])
   }
