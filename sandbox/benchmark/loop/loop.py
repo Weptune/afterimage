@@ -22,7 +22,7 @@ def where(d, M=None):
 
 def one(seed, folder):
     d = desk(seed); r = np.random.default_rng(seed + 9 * 10 ** 6); S = sum(p[0] for p in d['parts']); row = dict(seed=seed, kind=d['kind'], size=d['size'], fps=d['camera']['fps'], long=S)
-    wide = 1280 / 2; share = r.uniform(.45, .95); t = run(d, share * S); a = f'{folder}/{seed}-a.mp4'; film(a, d, t, int(r.integers(6, 25)), seed); row['share'] = share; row['first'] = t[-1][1]
+    wide = 1280 / 2; share = r.uniform(.85, 1); t = run(d, share * S); a = f'{folder}/{seed}-a.mp4'; film(a, d, t, int(r.integers(6, 25)), seed); row['share'] = share; row['first'] = t[-1][1]
     got = ask(op='learn', film=a, size=d['size']); 
     if 'failed' in got: row['failed'] = got['failed']; return row
     row.update(judged=got['judged'], fit=got['off'], px=got['px'])
@@ -33,7 +33,7 @@ def one(seed, folder):
     xs = np.linspace(goal - .05, goal + .05, 401); goal = float(xs[np.argmin(np.abs(camera(d, np.c_[xs, np.full(401, R)])[:, 0] / 2 - spot[0]))]); row['goal'] = goal
     said = ask(op='ask', film=a, spot=spot.tolist()); row.update(works=said.get('works'), unseen=said.get('unseen'), spread=said.get('spread'), says=said.get('says'), failed=said.get('failed'))
     if not said.get('works'): return row
-    s, uv = where(d); put = lambda p: float(s[np.argmin(np.hypot(*(uv - np.array(p)).T))]); hand = r.normal(0, HAND); tries = {}
+    s, uv = where(d); put = lambda p: float(s[np.argmin(np.hypot(*(uv - np.array(p)).T))]); hand = r.normal(0, HAND); tries = {}; above = np.linalg.norm(np.array(said['let_go']) - uv[-1]); row['above_the_ramp'] = bool(put(said['let_go']) >= s[-1] and above > 2)
     for name, p in (('ours', said['let_go']), ('length', said['length']), ('height', said['height'])):
         s0 = min(S, max(.003, put(p) + hand)); q = run(d, s0); tries[name] = q; row[name] = dict(let_go=s0, stop=q[-1][1], off=q[-1][1] - goal, end=bool(put(p) >= s[-1]))
     row['exact'] = float(run(d, put(said['let_go']))[-1][1] - goal)

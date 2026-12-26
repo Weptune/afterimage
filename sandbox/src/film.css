@@ -37,5 +37,5 @@
 .fmRun{min-width:84px}
 .fmSpeed{width:72px}
 @media(max-width:760px){.fmBody{grid-template-columns:1fr;grid-template-rows:minmax(200px,46%) 1fr}#film aside{border-left:0;border-top:1px solid var(--border)}}
-.fmBody:has(.fmThing[hidden]):has(.fmStatus:empty){grid-template-columns:1fr}
-.fmBody:has(.fmThing[hidden]):has(.fmStatus:empty) aside{display:none}
+.fmBody:has(.fmThing[hidden]):has(.fmStatus:empty):has(.fmJudge[hidden]){grid-template-columns:1fr}
+.fmBody:has(.fmThing[hidden]):has(.fmStatus:empty):has(.fmJudge[hidden]) aside{display:none}

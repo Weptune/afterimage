@@ -2,19 +2,21 @@
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
 import { canAim, sayReach } from './film-aim.js'
-import { placeOn } from './film-track.js'
-import { intact, judgeTry, lineUp, sayTry, writeDown } from './film-try.js'
+import { comesTo, placeOn } from './film-track.js'
+import { intact, judgeTry, sayTry, writeDown } from './film-try.js'
+import { lineUp } from './line-up.js'
 import { pointAt } from './film-test.js'
 import { asScene, change, freePart, fromPicture, kindOf, predictAll, readMotion, toPicture } from './video-world.js'
 
 import doublePendulum from '../samples/double-pendulum.webm'
 import emptyCan from '../samples/empty-can.webm'
 import fullCan from '../samples/full-can.webm'
+import ramp from '../samples/ramp.webm'
 import rod from '../samples/ball-on-a-rod.webm'
 import twoBalls from '../samples/two-balls.webm'
 
 const CAN = { shape: 'Can', size: 6.6, slow: '8' }
-const SAMPLES = { arms: [doublePendulum, { shape: 'Ball', size: '', slow: '4', bar: true, seeds: { i: 0, x: 294, y: 187 } }], full: [fullCan, CAN], empty: [emptyCan, CAN], rod: [rod, { shape: 'Ball', size: '', slow: '4' }], two: [twoBalls, { shape: 'Ball', size: 1.2, slow: '8', seeds: [{ i: 0, x: 108, y: 224 }, { i: 0, x: 270, y: 224 }] }] }
+const SAMPLES = { ramp: [ramp, { shape: 'Ball', size: 4, slow: '1' }], arms: [doublePendulum, { shape: 'Ball', size: '', slow: '4', bar: true, seeds: { i: 0, x: 294, y: 187 } }], full: [fullCan, CAN], empty: [emptyCan, CAN], rod: [rod, { shape: 'Ball', size: '', slow: '4' }], two: [twoBalls, { shape: 'Ball', size: 1.2, slow: '8', seeds: [{ i: 0, x: 108, y: 224 }, { i: 0, x: 270, y: 224 }] }] }
 const WIDE = 640, MOST = 1200, COLOR = { real: '#0b7a63', found: '#e2632b', next: '#426cf4' }
 const speak = v => v < .01 ? (1000 * v).toFixed(v < .002 ? 1 : 0) + ' mm' : v < 1 ? (100 * v).toFixed(v < .1 ? 1 : 0) + ' cm' : v.toFixed(2) + ' m'
 const choice = (name, list) => `<div class="fmChoice" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-${name}="${v}" aria-pressed="false">${t}</button>`).join('')}</div>`
@@ -22,7 +24,7 @@ const template = `
 <div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
 <div class="fmBody">
   <div class="fmStage"><canvas></canvas>
-    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, two balls that run into each other, a ball that rolls down a ramp and out over the table, or two arms joined end to end.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button>, <button type="button" data-sample="rod">a ball on a rod</button> or <button type="button" data-sample="arms">a double pendulum</button></p></div>
+    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, two balls that run into each other, a ball that rolls down a ramp and out over the table, or two arms joined end to end.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button>, <button type="button" data-sample="rod">a ball on a rod</button>, <button type="button" data-sample="arms">a double pendulum</button>. Or one that a computer drew: <button type="button" data-sample="ramp">a ball on a ramp</button>.</p></div>
     <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
   <aside>
     <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
@@ -153,7 +155,7 @@ export class FilmPanel {
     if (this.aiming) return this.reach(this.held([x, y], i, true))
     // A second thing: go on from where the first one is in this picture.
     const p = this.points?.[i], seeds = this.adding && p ? [{ i, x: p.x, y: p.y, r: p.r }, { i, x, y }] : { i, x, y }
-    this.play(false); try { await this.track(seeds) } catch (err) { if (err.message !== 'stopped') { this.busy(); this.status(err.message) } }
+    this.play(false); try { await this.track(seeds); await this.verdict() } catch (err) { if (err.message !== 'stopped') { this.busy(); this.status(err.message) } }
   }
   // An arm is followed in another way than a ball: by its colour and the way it lies. So it has to be clicked again.
   async place() {
@@ -178,10 +180,13 @@ export class FilmPanel {
     if (!this.asked) return; const p = await writeDown({ ...this.asked, picture: this.view() }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 1)], { type: 'application/json' })); a.download = 'afterimage-prediction.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
     this.status(`Kept. It is dated ${new Date(p.made).toLocaleTimeString()}, and any later change to it shows.`)
   }
-  back() { this.promise = this.judged = null; this.q('.fmJudge').hidden = true; if (this.first) { this.file = this.first; this.load(this.first) } else { this.reset(); this.q('.fmDrop').hidden = false } }
+  back() { this.promise = this.judged = null; this.q('.fmOther').textContent = 'Other video'; this.q('.fmJudge').hidden = true; if (this.first) { this.file = this.first; this.load(this.first) } else { this.reset(); this.q('.fmDrop').hidden = false } }
   async tryOut(file) {
-    const promise = this.promise; await this.load(file); if (promise !== this.promise || !this.points) return
-    this.play(false); for (const s of ['.fmThing', '.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true
+    const promise = this.promise; await this.load(file); if (promise === this.promise) await this.verdict()
+  }
+  async verdict() {
+    const { promise } = this; if (!promise || !this.points) return
+    this.play(false); for (const s of ['.fmThing', '.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true; this.q('.fmOther').textContent = 'Another try'
     // Hold it to the first film, in case the camera moved a little in between.
     let line = null
     if (promise.picture && promise.W === this.W && promise.H === this.H) { const img = new Image(); img.src = promise.picture; await img.decode(); const c = Object.assign(document.createElement('canvas'), { width: this.W, height: this.H }).getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0); line = lineUp(c.getImageData(0, 0, this.W, this.H).data, await this.frame(0), this.W, this.H) }
@@ -297,10 +302,11 @@ export class FilmPanel {
     this.q('.fmThen').textContent = ''
   }
   what(exact = null) {
-    this.target = null; this.asked = null; this.q('.fmTry').hidden = true; const c = { ...exact }; if (!exact) for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value)
+    this.target = null; this.asked = null; this.q('.fmTry').hidden = true; const c = { ...exact }; if (!exact) for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value) / (n.dataset.key === 'higher' ? 100 : 1)
     const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? this.inPictures(change(v, this.got, c)) : null
     const out = this.paths.next?.paths.some(a => a.filter(([x, y]) => x < 0 || y < 0 || x > this.W || y > this.H).length > .15 * a.length)
     this.q('.fmThen').textContent = this.paths.next ? `The blue one${v.count > 1 ? 's are' : ' is'} what would happen.${out ? ' Part of it is outside the picture.' : ''}` : ''
+    if (v.kind === 'track' && this.paths.next) { const { track } = change(v, this.got, c), foot = track.rail.at[track.rail.first], far = t => (comesTo(t.rail, t.m, ...t.from).s - foot) / t.px * 100, a = far(this.got.track), b = far(track); this.q('.fmThen').textContent = `The blue one is what would happen: it stops ${b.toFixed(0)} cm from the foot of the ramp instead of ${a.toFixed(0)} cm.` }
     if (exact) return
     if (!this.playing) this.draw(); else if (this.at < v.frames[0]) this.seek(v.frames[0])
   }

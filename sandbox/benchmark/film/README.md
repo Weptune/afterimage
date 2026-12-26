@@ -79,7 +79,7 @@ the same 61 films with that version. **It is not a second test**, because these 
 The dropped balls look worse than in the test because more of each film is used now, so more bounces have to be predicted.
 **What if it were the other can, asked properly.** In the test, the angle of the ramp was read from the whole path of the
 can that had to be predicted, which gives part of the answer away. Now the ramp comes from the film that was learned from,
-and the new film gives only its first 10 pictures. Off by 2.0 cm at the end of 46 cm (8 pairs of the test films), and by
+and the new film gives only its first 10 pictures. **Replaced: see *Three measurements done again* below.** Off by 2.0 cm at the end of 46 cm (8 pairs of the test films), and by
 16 cm without the change. On the development films it is 1.7 cm of 51 cm, and 14 cm without (18 pairs). **Use these numbers,
 not the 1.4 cm of the test.**
 
@@ -172,7 +172,7 @@ really was at the end of another film. From that film come only where the balls 
 answer is compared with how fast the first ball really was. Nothing was adjusted to these films after the first run, but some of
 them had been used to build the learner, so this is not a clean test.
 
-38 pairs of films: off by 10% (median, worst 32%). Without learning, with weights from the sizes, no rolling drag and a usual
+**Replaced: see *Three measurements done again* below.** 38 pairs of films: off by 10% (median, worst 32%). Without learning, with weights from the sizes, no rolling drag and a usual
 bounce, off by 42%. Closer after learning in 37 of 38.
 
 ## Two arms joined end to end
@@ -259,3 +259,27 @@ half of a throw is only a few pictures, nine of the 18 films kept back have fewe
 Two films on strings (`90_01`, `90_06`) and one single string (`Pendulum_90_05`) are badly wrong because the thing was not followed: the learned string is then up to 54 m long, and
 the program did not notice. In eight films on strings, everything still hangs or is held when the first part ends, so there is nothing to learn from. They count as no prediction.
 On a spring, learning adds nothing: the world with the usual numbers is as good. For a full can, an empty can and an orange, a parabola is nearly as good.
+
+## Three measurements done again
+
+The same review (26 December 2026) asked for independent truth and equal conditions in three places. All films here had been seen before, so these are corrected
+measurements and not new tests.
+
+**What if the full can were empty** (`cans.mjs`, `cans.json`). Everything about the ramp, the scale and the can comes from one film. From the other film the program gets
+exactly ten pictures, really cut off there, and the clock is the camera's. 50 pairs with the other can: off by 3.3 cm (median, worst 9.3) at the end of a path of
+47.8 cm. Without the change it is off by 13.8 cm, and the change brings it closer in 50 of 50. For scale, 40 pairs with the same can: 2.5 cm.
+
+**How fast must the first ball be** (`aim.mjs`, `aim.json`). The answer is now compared with a speed measured in the picture without any model: a line or a parabola through the
+places of the first ball before it touches the second. 38 pairs made of 12 films: off by 11% (median, worst 56%), without learning 44%, closer in 37 of 38. Counting each film
+once it is 11% as well. Two equal balls are the weakest, with 28%.
+
+**Two arms joined end to end**, from the strict test. The program is told that the film plays four times slower than life. The reach of both arms is 34 cm.
+
+| Film | Still to come | Stays within 5% of the reach | Within 10% | Within 25% | It had expected 25% for | Pictures where the arm was not found |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 2.21 s | 0.10 s | 0.13 s | 1.68 s | 1.84 s | 84 of 181 |
+| 1 | 2.05 s | 1.13 s | 1.33 s | 1.76 s | 1.78 s | 40 of 206 |
+| 2 | 2.10 s | 0.17 s | 1.02 s | 1.48 s | 2.03 s | 72 of 180 |
+
+An error counts from the first picture in which it is too large. In the pictures where the arm was not found nobody can say how large the error was. The last column of times is a little too hopeful in all three.
+If fewer than five of the fits explain the first half, the program gives no time at all.

@@ -1,12 +1,13 @@
 // Learning from a video: following something, building its world, testing it, and asking what if.
-// Usage: node film.test.mjs [track|world|strings|arms|blind|panel ...]
+// Usage: node film.test.mjs [track|world|strings|arms|ramp|blind|panel ...]
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { initPhysics } from './src/physics.js'
 import { Runner } from './src/learn.js'
 import { make } from './src/world.js'
 import { reach, sayReach } from './src/film-aim.js'
-import { asScene, change, freePart, kindOf, learnFilm, predict, predictAll } from './src/video-world.js'
+import { asScene, change, freePart, fromPicture, kindOf, learnFilm, predict, predictAll } from './src/video-world.js'
 import { watch } from './src/track.js'
 import { chase } from './src/chase.js'
 import { emptySystems } from './src/systems.js'
@@ -171,6 +172,37 @@ if (want('arms')) {
   assert(Math.hypot(w[0] - mid[0], w[1] - mid[1]) < .01, 'the hinged scene starts out like the film'); console.log(`arms: ok (right for ${c.kept[25].until.toFixed(1)} of ${c.left.toFixed(1)} s)`)
 }
 
+if (want('ramp')) {
+  // A ball on a bent ramp and a level table, by the book and not by the code that is tested: it speeds up by 5/7 of g along a slope and the
+  // table slows it down by a fixed share of g. Three pieces, corners without loss.
+  const { alongRail, letGoFor, placeOn } = await import('./src/film-track.js'), { intact, judgeTry, readTry, sayTry, writeDown } = await import('./src/film-try.js')
+  const G = 9.81, px = 520, size = .04, fps = 60, hold = 15, parts = [[.12, 16], [.12, 6]], drag = .05, noise = next, way = (up, turned = .015) => {
+    // `up` the ramp from its foot. Places in metres along the track, with 0 at the foot, then in the picture, which leans a little.
+    let s = -up, v = 0; const out = [], h = 1 / 6000, slope = s => s < -.12 ? 16 : s < 0 ? 6 : 0, put = s => { let x = 0, y = 0, left = s; if (s > 0) x = s; else for (const [long, deg] of [...parts].reverse()) { const l = Math.min(long, -left); x -= l * Math.cos(deg * Math.PI / 180); y += l * Math.sin(deg * Math.PI / 180); left += l; if (left > -1e-12) break } return [180 + px * (x * Math.cos(turned) + y * Math.sin(turned)), 300 - px * (y * Math.cos(turned) - x * Math.sin(turned))] }
+    const see = () => { const [x, y] = put(s); out.push({ x: x + .25 * bellOf(noise), y: y + .25 * bellOf(noise), r: size * px / 2 }) }
+    for (let i = 0; i < hold; i++) see(); for (let i = 0; i < 400 && (i < 2 || v > 0); i++) { see(); for (let k = 0; k < 100; k++) { const d = slope(s), a = d ? G * Math.sin(d * Math.PI / 180) / 1.4 : -drag * G; v = Math.max(0, v + a * h); s += v * h } } for (let i = 0; i < 20; i++) see(); return { points: out, stop: s, put }
+  }, bellOf = n => Math.sqrt(-2 * Math.log(1 - n())) * Math.cos(2 * Math.PI * n())
+  const a = way(.2), got = learnFilm(a.points, fps, [0, a.points.length - 1], { size, slow: 1 }), { v, track } = got; assert.equal(v.kind, 'track'); assert.match(got.says.join(' '), /It is let go (19|20|21)(\.\d)? cm up the ramp/); assert(got.test && !got.test.failed && got.test.mean < .02, 'It would have known after half of the film: ' + JSON.stringify(got.test?.failed ?? got.test?.mean))
+  for (const up of [.08, .13, .17, .23]) {
+    const b = way(up), goal = b.put(b.stop), r = reach(v, got, fromPicture(v, goal)), [x, y] = placeOn(track.rail, r.answer.s), [X, Y] = b.put(-up); assert(r.works, 'There is a way'); near(Math.hypot(x - X, y - Y) / px, 0, .008, `Where to let it go for ${b.stop.toFixed(2)} m`); assert(r.spread > .001 && r.spread < .1); assert.match(sayReach(v, r), /Let it go [\d.]+ cm up the ramp/)
+  }
+  assert(!reach(v, got, fromPicture(v, a.put(-.1))).works, 'A place on the ramp is refused'); assert.match(sayReach(v, reach(v, got, fromPicture(v, a.put(-.1)))), /on the ramp/)
+  // A promise that is written down, and a try in which the hand was 1 cm too high.
+  const b = way(.15), r = reach(v, got, fromPicture(v, b.put(b.stop))), kept = await writeDown({ track, answer: r.answer, goal: r.goal, W: 640, H: 400 }); assert(await intact(JSON.parse(JSON.stringify(kept)))); assert(!await intact({ ...kept, goal: kept.goal + 1 }), 'A changed promise shows')
+  const good = judgeTry(kept, b.points); near(good.asked, 0, .006, 'It stopped on the mark'); assert(good.held && good.still); assert.match(sayTry(good), /It held/); const off = judgeTry(kept, way(.16).points); near(off.hand, .01, .003, 'The hand was too high'); assert(Math.abs(off.given) < .6 * Math.abs(off.asked), 'From where it was let go, the prediction is better')
+  assert.equal(readTry({ rail: track.rail, size, px }, b.points.slice(0, 5)), null); const short = judgeTry(kept, b.points.slice(0, 60)); assert(!short.still); assert.match(sayTry(short), /had not stopped/)
+  // What if, and the scene for the editor.
+  const higher = predict(v, change(v, got, { higher: .03 })).at(-1), rough = predict(v, change(v, got, { table: 2 })).at(-1), same = predict(v, got).at(-1); assert(higher[0] > same[0] + .02 && rough[0] < same[0] - .05); const scene = asScene(v, got); validate(scene, none)
+  assert.notEqual(kindOf([Array.from({ length: 40 }, (_, i) => ({ x: 20 + 9 * i, y: 90 + 4 * i + .11 * i * i, r: 9 }))], [0, 39]), 'track', 'A throw is not a ramp')
+  // The phone was moved a little between the films.
+  const { lineUp } = await import('./src/line-up.js'), W = 320, H = 200, wave = (x, y) => 120 + 40 * Math.sin(x / 17 + y / 31) + 30 * Math.sin(x / 7 - y / 11) + (x > 90 && x < 150 && y > 40 && y < 90 ? 60 : 0) + (y > 140 ? -50 : 0), T = [1.004, .008, 5.3, -3.1], k = T[0] ** 2 + T[1] ** 2, shot = moved => { const f = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = moved ? (T[0] * (x - T[2]) + T[1] * (y - T[3])) / k : x, w = moved ? (T[0] * (y - T[3]) - T[1] * (x - T[2])) / k : y, i = 4 * (y * W + x), c = Math.hypot(x - (moved ? 200 : 60), y - 130) < 12 ? 20 : wave(u, w) + 4 * bellOf(noise); f.set([c, c, c, 255], i) } return f }
+  const line = lineUp(shot(false), shot(true), W, H); for (const [x, y] of [[10, 10], [310, 190], [160, 100]]) { const p = line.to([x, y]); near(Math.hypot(p[0] - (T[0] * x - T[1] * y + T[2]), p[1] - (T[1] * x + T[0] * y + T[3])), 0, .4, 'The camera moved'); const q = line.back({ x: p[0], y: p[1], r: 5 }); near(Math.hypot(q.x - x, q.y - y), 0, 1e-6, 'And back') }
+  const other = new Uint8ClampedArray(W * H * 4).map((_, i) => i % 4 === 3 ? 255 : 255 * noise()); assert.equal(lineUp(shot(false), other, W, H), null, 'Another place is not lined up')
+  // Something that stops and stays is not part of the empty scene.
+  const { emptyScene } = await import('./src/track.js'), rest = Array.from({ length: 21 }, (_, i) => { const f = shot(false), x = Math.min(250, 40 + 40 * i); for (let q = -9; q <= 9; q++) for (let p = -9; p <= 9; p++) if (p * p + q * q < 81) f.set([230, 60, 30, 255], 4 * ((100 + q) * W + x + p)); return f }), clean = emptyScene(rest, W, H); assert(clean[4 * (100 * W + 250)] < 215 && Math.abs(clean[4 * (100 * W + 250)] - wave(250, 100)) < 14, 'What lies behind a ball that stopped')
+  console.log('ramp: ok')
+}
+
 if (want('blind')) {
   // What happens later must not change what was said before. The same first part with quite different ends: another motion, other
   // sizes, nothing at all, or a film that stops there. Kind, scale, clock, numbers and places have to be the same to the last digit.
@@ -215,5 +247,16 @@ if (want('panel')) {
   await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=arms]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 }); assert.equal(await page.inputValue('.fmOn'), 'arms'); assert.equal(await page.getAttribute('.fmTime input', 'max'), '491', 'It counts the pictures of a film right'); assert.equal(await page.textContent('.fmWide'), 'Its length (cm)')
   await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 120000 }); assert.match(await page.textContent('.fmSays'), /hidden first arm is 1[789] cm long/); assert(Number((await page.textContent('.fmScore')).match(/stayed with the film for ([\d.]+) s/)?.[1] ?? 9) > 1)
   await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 80; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400); const still = await blue(); await page.$eval('.fmKnobs [data-key=length]', e => { e.value = 1.5; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(300); assert(await blue() > still + 200, 'The longer arm is drawn'); await page.screenshot({ path: out('film-arms.png') })
+  // The whole loop: learn from a ball on a ramp, mark a spot, keep the prediction, then open a film of a try.
+  await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=ramp]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 180000 }); assert.equal(await page.inputValue('.fmOn'), 'track')
+  await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 }); assert.match(await page.textContent('.fmSays'), /cm up the ramp.*It stops 4\d(\.\d)? cm from the foot/s); assert(await page.isHidden('.fmTry')); await page.click('.fmRun')
+  await page.$eval('.fmKnobs [data-key=table]', e => { e.value = 2; e.dispatchEvent(new Event('input', { bubbles: true })) }); assert.match(await page.textContent('.fmThen'), /it stops 2\d cm from the foot of the ramp instead of 4\d cm/)
+  await page.click('.fmAim'); { const b = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 400); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 400 * k) / 2, k } }); await page.mouse.click(b.x + 420 * b.k, b.y + 262 * b.k) }
+  await page.waitForFunction(() => /Let it go [\d.]+ cm up the ramp.*lower than in this film. It should stop within/.test(document.querySelector('.fmThen').textContent), null, { timeout: 60000 }); await page.screenshot({ path: out('film-ramp.png') })
+  const [kept] = await Promise.all([page.waitForEvent('download'), page.click('.fmKeep')]), promise = out('prediction.json'); await kept.saveAs(promise); assert.match(await page.textContent('.fmStatus'), /Kept/)
+  // Here the try is the same film: the ball is let go too high, and rolls past the mark.
+  await page.goto('about:blank'); await page.goto(app + '#film'); await page.setInputFiles('#film input[type=file]', promise); await page.waitForFunction(() => /prediction from/.test(document.querySelector('.fmStatus').textContent))
+  await page.setInputFiles('#film input[type=file]', new URL('./samples/ramp.webm', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')); await page.waitForSelector('.fmJudge:not([hidden])', { timeout: 180000 }); assert.match(await page.textContent('.fmVerdict'), /let go [\d.]+ cm higher than asked, and stopped [\d.]+ cm past the mark.*did not hold/); await page.screenshot({ path: out('film-try.png') })
+  await page.setInputFiles('#film input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(readFileSync(promise, 'utf8').replace(/"goal": \d/, '"goal": 9')) }); await page.waitForFunction(() => /was changed after it was made/.test(document.querySelector('.fmStatus').textContent))
   await page.click('.fmClose'); assert.deepEqual(bad, []); await browser.close(); console.log('panel: ok')
 }

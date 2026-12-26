@@ -7,6 +7,7 @@ import { alternatives, tellingPush, clearPush } from '../src/learn-plan.js'
 import { drawEffects } from '../src/effects.js'
 import { asScene, change as changeFilm, freePart, fromPicture, kindOf, learnFilm, predictAll } from '../src/video-world.js'
 import { reach as reachIt, sayReach } from '../src/film-aim.js'
+import { placeOn } from '../src/film-track.js'
 import { readFilm } from './film.mjs'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
@@ -177,7 +178,7 @@ const ops = {
 
   async film({ file, points, others = [], fps, start, end, click, second, options, test, ask, reach }, progress) {
     if (options.on === 'arms' && !file) throw Error('For the last of two arms I need the video file itself, because it also matters which way the arm lies.')
-    const rangeOf = (one, others) => { const all = [one, ...others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))]; return ['swing', 'spring', 'meet', 'arms'].includes(options.on) || others.length || !options.on && kindOf(all, seen) ? seen : freePart(one) }
+    const rangeOf = (one, others) => { const all = [one, ...others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))]; return ['swing', 'spring', 'meet', 'arms', 'track'].includes(options.on) || others.length || !options.on && kindOf(all, seen) ? seen : freePart(one) }
     const half = (one, others) => { const range = rangeOf(one, others); return { range, cut: Math.floor((range[0] + range[1]) / 2) } }
     const f = file ? await readFilm(file, { start, end, click, second, bar: options.on === 'arms', half: test === false ? null : half }, progress) : { points, others, fps, H: undefined, start: 0 }
     const { range, cut } = f.range ? f : half(f.points, f.others), got = learnFilm(f.points, f.fps, range, { ...options, auto: !options.on, prefix: f.prefix ?? null, cut, others: f.others, test, bottom: f.H }), { v, test: c } = got
@@ -185,9 +186,9 @@ const ops = {
     return { world, result: drop({
       followed: `${range[1] - range[0] + 1} pictures, ${n(f.start + range[0] / f.fps, 2)} to ${n(f.start + range[1] / f.fps, 2)} s of the video, ${n(T, 2)} s in reality`, learned: [...v.notes, ...got.says].length ? [...v.notes, ...got.says] : ['Gravity and how it left explain all of it.'],
       width_cm: cm(v.size), slowed_down: n(v.slow, 1), left_at_m_per_s: v.kind ? undefined : got.vel.slice(0, 2).map(x => n(x)),
-      kind: { swing: 'on a string', spring: 'on a spring', meet: 'two things on a table', arms: 'the last of two arms joined end to end' }[v.kind],
+      kind: { swing: 'on a string', spring: 'on a spring', meet: 'two things on a table', arms: 'the last of two arms joined end to end', track: 'down a ramp and out over a table' }[v.kind],
       test: c?.failed ? { what: 'From the first half alone it could not have told.', why: c.failed } : c && v.kind === 'arms' ? { what: 'Learned from the first half only, then predicted the second half without seeing it. Arms like these soon depend on the smallest differences.', seconds_still_to_come: n(c.left, 2), stayed_within_a_tenth_of_their_reach_for_s: n(c.kept[10].until, 2), within_a_quarter_for_s: n(c.kept[25].until, 2), expected_that_for_s: c.expected === null ? undefined : n(c.expected, 2), off_by_cm_on_average: cm(c.mean), pictures_not_compared: c.unseen || undefined } : c ? { what: 'Learned from the first half only, then predicted the second half without seeing it', path_still_to_come_cm: cm(c.ahead), off_by_cm_on_average: cm(c.mean), at_most_cm: cm(c.most) } : undefined,
-      make_it_reach: reach ? (() => { const r = reachIt(v, got, fromPicture(v, [reach[0] * f.W, reach[1] * f.H])); return r ? { answer: sayReach(v, r), changes: r.changes, possible: r.works, misses_by_cm: cm(r.off) } : { answer: 'On a slope or a spring this question has no use: what if has the slope, the weight and the speed.' } })() : undefined,
+      make_it_reach: reach ? (() => { const r = reachIt(v, got, fromPicture(v, [reach[0] * f.W, reach[1] * f.H])); return r ? r.answer ? { answer: sayReach(v, r), possible: r.works, let_go_at_in_the_picture: r.works ? placeOn(got.track.rail, r.answer.s).map((q, k) => n(q / [f.W, f.H][k], 4)) : undefined, should_stop_within_cm: r.spread === null ? undefined : cm(r.spread) } : { answer: sayReach(v, r), changes: r.changes, possible: r.works, misses_by_cm: cm(r.off) } : { answer: 'On a slope or a spring this question has no use: what if has the slope, the weight and the speed.' } })() : undefined,
       what_if: ask ? { changed: ask, as_filmed: end3(), changed_instead: end3(ask), note: 'moved_cm is [to the right, up] from where it started.' } : undefined,
     }) }
   },

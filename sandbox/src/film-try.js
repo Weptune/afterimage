@@ -1,6 +1,5 @@
 // A prediction that is written down before the real try, and what the film of the try says about it.
 import { alongRail, comesTo, placeOn } from './film-track.js'
-import { steadier } from './steady.js'
 
 const mid = a => { const s = [...a].sort((p, q) => p - q); return s[s.length >> 1] }, G = 9.81
 const hash = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('')
@@ -11,12 +10,6 @@ export async function writeDown({ track, answer, goal, W, H, picture = null, mad
   return { ...say, id: await hash(JSON.stringify(say)), picture }
 }
 export async function intact({ id, picture, ...say }) { return say.format === 'afterimage-prediction' && id === await hash(JSON.stringify(say)) }
-
-// The phone was put back almost in the same place. How has the picture moved since? Null when the two pictures have nothing in common.
-export function lineUp(was, now, W, H) {
-  const m = steadier(was, W, H).move(now, true); if (!m) return null; const k = m[0] ** 2 + m[1] ** 2, grown = Math.sqrt(k)
-  return { m, grown, back: p => p && { ...p, x: (m[0] * (p.x - m[2]) + m[1] * (p.y - m[3])) / k, y: (m[0] * (p.y - m[3]) - m[1] * (p.x - m[2])) / k, r: p.r / grown }, to: ([x, y]) => [m[0] * x - m[1] * y + m[2], m[1] * x + m[0] * y + m[3]] }
-}
 
 // `points`: where the ball is in the film of the try, already in the pixels of the first film. When was it let go, where did it stop?
 export function readTry({ rail, size, px }, points) {

@@ -60,7 +60,7 @@ If no launch succeeds, the closest attempts remain available with unmet conditio
 
 ## Learn from a video
 
-Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it from the side, with the camera as still as you can: something thrown, dropped or bounced, something that rolls or slides down a slope, swings on a string or bobs on a spring, two balls that run into each other on a table or side by side on strings, or two arms joined end to end. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
+Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it from the side, with the camera as still as you can: something thrown, dropped or bounced, something that rolls or slides down a slope, swings on a string or bobs on a spring, two balls that run into each other on a table or side by side on strings, a ball that rolls down a ramp and out over a table, or two arms joined end to end. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
 
 1. Afterimage finds what moves and draws its path. If it follows the wrong thing, click the right one. **Start here** and **End here** cut away a hand that still holds it. For two things, click the first one, choose **Follow a second thing too** and click the other, best in a picture in which they are apart.
 2. Say what it is. Something that falls freely needs only one of its width and the slow motion, because falling itself is the ruler. The same goes for swinging: the length of the string comes out of how fast it swings. On a surface, a table or a spring it needs both.
@@ -70,6 +70,18 @@ Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it f
 6. **Open it as a world** puts the thing and its floor or ramp into the editor.
 
 For two arms joined end to end, choose **The last of two arms** under *Where is it?* and click the middle of that arm in a picture where all of it can be seen. It has to have a colour of its own. The first arm does not have to be clicked: its length and its joints follow from how the last one moves. Arms like these soon depend on the smallest differences, so it also says for how long it can be right. After that its arms are drawn dashed.
+
+### Tell a ball where to stop
+
+You need a ball, something to make a ramp from (a book, a strip of card, a toy track) and a level table with half a metre of room.
+
+1. Put the phone on something steady, at the height of the table and to the side of it. The top of the ramp and the place where the ball stops should both be in the picture. Measure how wide the ball is.
+2. Film, let the ball go **near the top of the ramp** without a push, and keep filming until it has stopped. A finger in the picture does no harm.
+3. Open the film, type in the width, and choose **Learn from this**. *Where is it?* should say **Down a ramp, then level**.
+4. Choose **Make it stop somewhere** and click a place on the table. It says how far up the ramp to let the ball go, draws the place, and marks how far around the spot it may stop.
+5. **Keep this prediction** saves it with the time and a fingerprint, so that nobody can say it was made afterwards. Then do it for real, film it from the same place, and choose **Open the film of the real try**. It compares both films, says where the ball was let go and where it stopped, and whether the prediction held.
+
+It knows only the part of the ramp that the ball has rolled over. If you ask for a place that needs a higher start, it says so. On a cloth or a carpet balls stop sooner and more evenly than on glass.
 
 A film from a hand is held still first, but stand in one place and do not follow the thing with the camera. It cannot follow more than two things, or read a film taken from above unless two things meet on something level, and something very fast needs at least ten pictures. A weight can only be compared with that of the other thing: a film alone does not give kilograms. [What was measured, and what fails](benchmark/film/README.md).
 

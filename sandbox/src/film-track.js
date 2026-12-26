@@ -3,7 +3,7 @@
 // question the other way round: where does it have to be let go so that it stops at a certain place?
 import { make } from './world.js'
 import { emptySystems } from './systems.js'
-import { bell, explainBest, random } from './fit.js'
+import { bell, explainBest, random, solve } from './fit.js'
 
 const G = 9.81, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mean = a => a.reduce((n, v) => n + v, 0) / Math.max(1, a.length)
 const mid = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN }
@@ -23,6 +23,17 @@ function pieces(list, r) {
   const cuts = []; for (let j = N; j > 0; j = from[j]) cuts.unshift([from[j], j]); const lines = cuts.map(([i, j]) => ({ ...fit(i, j), a: nodes[i].x, b: nodes[j - 1].x })), knots = [[lines[0].a, lines[0].m * lines[0].a + lines[0].c]]
   for (let k = 1; k < lines.length; k++) { const p = lines[k - 1], q = lines[k], x = Math.abs(p.m - q.m) > 1e-4 ? (q.c - p.c) / (p.m - q.m) : (p.b + q.a) / 2, z = x > p.a - wide && x < q.b + wide ? clamp(x, (p.a + p.b) / 2, (q.a + q.b) / 2) : (p.b + q.a) / 2; knots.push([z, (p.m * z + p.c + q.m * z + q.c) / 2]) }
   const l = lines.at(-1); knots.push([l.b, l.m * l.b + l.c]); return { knots, off: Math.sqrt(lines.reduce((s, p) => s + p.e, 0) / W[N]) }
+}
+// How far it rolls on a table is a matter of millimetres of height on the ramp. So follow the ramp more closely than with a few straight
+// pieces: more corners, placed where the ball was seen, that bend as little as they can. The corners found before may bend freely.
+function fine(knots, first, list, r) {
+  const X = [], free = [], step = Math.max(14, .9 * r, (knots[first][0] - knots[0][0]) / 10); for (let k = 0; k < first; k++) { const a = knots[k][0], b = knots[k + 1][0], n = Math.max(1, Math.round((b - a) / step)); for (let i = 0; i < n; i++) { X.push(a + (b - a) * i / n); free.push(i === 0) } } X.push(knots[first][0]); const N = X.length; if (N < 3) return knots
+  // The table keeps its line, and the last corner of the ramp stays on it.
+  const A = Array.from({ length: N }, () => new Array(N + 1).fill(0)), add = (w, js, want) => { for (const [i, p] of js) { for (const [j, q] of js) A[i][j] += w * p * q; A[i][N] += w * p * want } }
+  add(1e4, [[N - 1, 1]], knots[first][1]); const bins = new Map(); for (const p of list) if (p.x >= X[0] - 2 && p.x < X[N - 1]) { const k = Math.round(p.x / 3); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(p) }
+  for (const l of bins.values()) { const x = mid(l.map(p => p.x)); let k = 0; while (k < N - 2 && x > X[k + 1]) k++; const u = (x - X[k]) / (X[k + 1] - X[k]); add(Math.min(4, l.length) / .25 ** 2, [[k, 1 - u], [k + 1, u]], mid(l.map(p => p.y))) }
+  for (let k = 1; k < N - 1; k++) { const a = X[k] - X[k - 1], b = X[k + 1] - X[k]; add(1 / (free[k] ? .06 : .015) ** 2, [[k - 1, 1 / a], [k, -1 / a - 1 / b], [k + 1, 1 / b]], 0) }
+  const Y = solve(A); return Y && Y.every(Number.isFinite) ? [...X.slice(0, -1).map((x, i) => [x, Y[i]]), ...knots.slice(first)] : knots
 }
 // The same as a line along which places are counted: at each corner how far along it is, and how steep each piece goes down.
 function rail(knots) {
@@ -70,17 +81,23 @@ export function comesTo(rail, m, s, v = 0, long = 4000) { const times = Array.fr
 
 const names = ['pull', 'ramp', 'table', 'air', 'corner'], numbers = (z, turn) => ({ pull: Math.exp(z[0]), ramp: z[1], table: z[2], air: z[3], corner: z[4], turn, level: z[7] })
 // The shape of the track in a film, or null if this is something else, such as a throw.
-export function readTrack(points, [from, to]) {
+export function readTrack(points, [from, to], { late = false } = {}) {
   const list = []; for (let i = from; i <= to; i++) if (points[i]) list.push({ i, x: points[i].x, y: points[i].y }); if (list.length < 12) return null
   const r = mid(points.slice(from, to + 1).filter(Boolean).map(p => p.r)), way = Math.sign(list.at(-1).x - list[0].x) || 1, wide = Math.abs(list.at(-1).x - list[0].x); if (wide < 4 * r) return null
   // It goes one way, apart from a little shaking.
   let far = -Infinity, back = 0; for (const p of list) { far = Math.max(far, way * p.x); back = Math.max(back, far - way * p.x) } if (back > .12 * wide + r) return null
-  const shape = pieces(list.map(p => ({ ...p, x: way * p.x })), r)
+  // While a finger holds it, the finger hides part of it. For the shape, only what it rolled over counts.
+  const top = mid(list.slice(0, 5).map(p => way * p.x)), go = list.findIndex((p, i) => way * p.x - top > 1.2 + .1 * r && list.slice(i, i + 4).every(q => way * q.x - top > 1.2)), rolled = (go > 4 ? list.slice(go - 1) : list).map(p => ({ ...p, x: way * p.x })), shape = pieces(rolled, r)
   // A finger that lifts off, or a last tremble, can bend the path a little at its ends. Such a bit goes on as the piece next to it.
   if (shape) for (const [end, step] of [[0, 1], [-1, -1]]) {
     const q = shape.knots, [a, b, c] = [0, 1, 2].map(k => q.at(end + step * k)); if (q.length < 4 || Math.abs(b[0] - a[0]) > Math.max(8, .8 * r)) continue
     const m = (c[1] - b[1]) / (c[0] - b[0]); if (end === 0 && (b[1] - a[1]) / (b[0] - a[0]) > m + .02) continue
     a[1] = b[1] + m * (a[0] - b[0]); q.splice(end === 0 ? 1 : -2, 1)
+  }
+  // A corner that hardly leaves the straight line between its neighbours is not a corner, but the picture trembling.
+  if (shape) for (const q = shape.knots; q.length > 3;) {
+    let least = .6 + .02 * r, at = 0; for (let k = 1; k < q.length - 1; k++) { const [a, b, c] = [q[k - 1], q[k], q[k + 1]], d = Math.abs(b[1] - a[1] - (b[0] - a[0]) * (c[1] - a[1]) / (c[0] - a[0])), long = Math.min(b[0] - a[0], c[0] - b[0]), v = d * (long < 12 ? .5 : 1) * (b[1] > a[1] + .06 * (b[0] - a[0]) ? 2 : 1); if (v < least) { least = v; at = k } }
+    if (!at) break; q.splice(at, 1)
   }
   if (!shape || shape.knots.length < 3 || shape.off > .06 * r + .8) return null
   const R = rail(shape.knots.map(([x, y]) => [way * x, y])), first = R.down[0], last = R.down.at(-1); if (!(first > last + .05)) return null
@@ -88,11 +105,21 @@ export function readTrack(points, [from, to]) {
   let up = 0, on = 0; for (let k = 1; k < R.down.length; k++) { const d = R.down[k] - R.down[k - 1]; if (d > 0) up += d; else on -= d } if (up > .35 * on) return null
   // The table is where it goes on just as at the end.
   let k = R.down.length - 1; while (k > 0 && Math.abs(R.down[k - 1] - last) < .045) k--; R.first = k
+  // A bent ramp ends almost level, and its last part looks like the table already. `late`: put the foot where the path leaves the line of the table.
+  let K = shape.knots; if (late) {
+    // A lens bends the line of the table a little, so allow for that.
+    const [x0] = K[k], x1 = K.at(-1)[0], wide = x1 - x0, far = rolled.filter(p => p.x > x0 + .2 * wide); if (far.length < 12) return null
+    const A = [0, 1, 2].map(() => [0, 0, 0, 0]); for (const p of far) { const u = (p.x - x0) / wide, q = [1, u, u * u]; for (let a = 0; a < 3; a++) { for (let b = 0; b < 3; b++) A[a][b] += q[a] * q[b]; A[a][3] += q[a] * p.y } } A[2][2] += far.length * 1e-4
+    const c = solve(A); if (!c) return null; const line = x => { const u = (x - x0) / wide; return c[0] + u * (c[1] + u * c[2]) }, above = p => line(p.x) - p.y, near = rolled.filter(p => p.x > x0 && p.x < x0 + Math.min(.3 * wide, 1.6 * (x0 - K[0][0]) + 20))
+    let foot = x0, most = 0; for (let i = 0; i < near.length; i++) { const d = mean(near.slice(Math.max(0, i - 4), i + 5).map(above)); if (d < .12) break; most = Math.max(most, d); foot = near[i].x } if (most < .25) return null
+    if (foot < x0 + 8) return null; K = [...K.slice(0, k + 1), [foot, line(foot)], [x1, line(x1)]]; k++
+  }
+  const Q = fine(K, k, rolled, r), F = rail(Q.map(([x, y]) => [way * x, y])); F.first = k = Q.length - (K.length - k)
   // A table is flat. If it looks bent in the picture, that is the lens. So for the rolling it leans the same everywhere.
-  const even = (R.knots.at(-1)[1] - R.knots[k][1]) / (R.at.at(-1) - R.at[k]); R.lean = R.down.map((d, i) => i >= k ? even : d); return { rail: R, r, way, list, off: shape.off }
+  const even = (F.knots.at(-1)[1] - F.knots[k][1]) / (F.at.at(-1) - F.at[k]); F.lean = F.down.map((d, i) => i >= k ? even : d); return { rail: F, r, way, list, off: shape.off }
 }
-export function trackWorld(points, fps, [from, to], { size = null, slow = null, until = null } = {}) {
-  const got = readTrack(points, [from, to]); if (!got) throw Error('This does not look like something that rolls down a ramp and out over a table.')
+export function trackWorld(points, fps, [from, to], { size = null, slow = null, until = null, late = false } = {}) {
+  const got = readTrack(points, [from, to], { late }); if (!got && late) return null; if (!got) throw Error('This does not look like something that rolls down a ramp and out over a table.')
   const { rail, r, list } = got, s = list.map(p => alongRail(rail, [p.x, p.y])), still = 1.2
   // Held at first? Then it starts without a push, at a moment between two pictures that has to be worked out.
   const top = mid(s.slice(0, 5)), leaves = s.findIndex((v, k) => v - top > still + .1 * r && s.slice(k, k + 4).every(q => q - top > still)), held = leaves > 4, begin = held ? Math.max(0, leaves - 24) : 0
@@ -103,11 +130,10 @@ export function learnTrack(v, { draws = 16, tell = () => {}, turn = .4 } = {}) {
   // How hard it should be pulled, if both the size and the speed of the film are known. Otherwise only roughly from how it starts.
   const px0 = v.size ? 2 * r / v.size : null, tell0 = px0 && rate ? G * px0 / rate ** 2 / (1 + turn) : null, k0 = Math.max(2, Math.floor(.25 * s.length)), fast = Math.max(...s.slice(1).map((q, i) => (q - s[i]) / (t[i + 1] - t[i])))
   let up = 0, down = 0; { const foot = s.findIndex(q => q > rail.at[Math.max(1, rail.first)]), n = foot > 8 ? foot : Math.min(s.length, 20), T = t.slice(0, n), S = s.slice(0, n); for (let i = 0; i < n; i++) { up += (S[i] - S[0]) * T[i] ** 2 / 2; down += (T[i] ** 2 / 2) ** 2 } } const seen = Math.max(1e-6, up / down) / Math.max(.02, rail.down[0])
-  const pull = tell0 ?? seen, moment = z => held ? { v: 0, times: times.map(q => Math.max(0, q - z[6])) } : { v: z[6], times }, moves = held ? s.findIndex((q, i) => q - v.top > 1.2 + .1 * r && s.slice(i, i + 4).every(w => w - v.top > 1.2)) : 0, at0 = held ? [v.top, Math.max(0, t[Math.max(0, moves)] - Math.sqrt(2 * Math.max(1, s[Math.max(0, moves)] - v.top) / Math.max(1e-6, .9 * pull * rail.down[0])))] : [s[0], Math.max(0, (near.at(-1) - near[0]) / (t[near.length - 1] || 1) / 2)], sd = Math.max(.6, .03 * r), times = t.slice(1), g = pull
-  const o = { prior: [[Math.log(pull), tell0 ? .12 : .6], [.006 * g, .01 * g], [.04 * g, .06 * g], [0, .005 * g / fast], [1, .3], null, null, [0, .018]], low: [Math.log(pull) - 2, 0, 0, 0, 0, -Infinity, 0, -.09], high: [Math.log(pull) + 2, .3 * g, .6 * g, .3 * g / fast, 3, Infinity, Infinity, .09], size: [1e-4, 1e-5 * g, 1e-5 * g, 1e-5 * g / fast, 1e-3, 1e-3, held ? 1e-3 : 1e-5 * fast, 1e-5], sigma: sd, rounds: 40 }
-  const stopped = s.length > 12 && Math.max(...s.slice(-6)) - Math.min(...s.slice(-6)) < 1.5 && rail.at.length > rail.first + 1
-  const misses = obs => z => { const q = moment(z), p = rollAlong(rail, numbers(z, turn), z[5], q.v, q.times); const own = numbers(z, turn), lean = own.pull * Math.sin(Math.asin(clamp(rail.lean.at(-1), -1, 1)) + own.level); return [z[5] - obs[0], ...p.map((q, i) => q[0] - obs[i + 1]), stopped ? 4 * sd * Math.max(0, 1.15 * Math.abs(lean) - own.table) / (.003 * g) : 0] }, start = d => [Math.log(pull), .006 * g, d * g, 0, 1, ...at0, 0]
-  // It lies still at the end: then the table has to hold it, however little it leans.
+  const pull = tell0 ?? seen, moment = z => held ? { v: 0, times: times.map(q => Math.max(0, q - z[6])) } : { v: z[6], times }, moves = held ? s.findIndex((q, i) => q - v.top > 1.2 + .1 * r && s.slice(i, i + 4).every(w => w - v.top > 1.2)) : 0, at0 = held ? [v.top, Math.max(0, t[Math.max(0, moves)] - Math.sqrt(2 * Math.max(1, s[Math.max(0, moves)] - v.top) / Math.max(1e-6, .9 * pull * rail.down[0])))] : [s[0], Math.max(0, (near.at(-1) - near[0]) / (t[near.length - 1] || 1) / 2)], sd = Math.max(.6, .03 * r), times = t.slice(1), g = pull, flat = -Math.asin(clamp(rail.lean.at(-1), -1, 1)) // Tables are level. If this one leans in the picture, the camera did.
+  const o = { prior: [[Math.log(pull), tell0 ? .12 : .6], [.006 * g, .01 * g], [.04 * g, .06 * g], [0, .005 * g / fast], [1, .3], null, null, [flat, .006]], low: [Math.log(pull) - 2, 0, 0, 0, 0, -Infinity, 0, flat - .04], high: [Math.log(pull) + 2, .3 * g, .6 * g, .3 * g / fast, 3, Infinity, Infinity, flat + .04], size: [1e-4, 1e-5 * g, 1e-5 * g, 1e-5 * g / fast, 1e-3, 1e-3, held ? 1e-3 : 1e-5 * fast, 1e-5], sigma: sd, rounds: 40 }
+  // A ball does not roll on by itself for ever or come back: the table holds it, however little it leans.
+  const misses = obs => z => { const q = moment(z), p = rollAlong(rail, numbers(z, turn), z[5], q.v, q.times); const own = numbers(z, turn), lean = own.pull * Math.sin(Math.asin(clamp(rail.lean.at(-1), -1, 1)) + own.level); return [z[5] - obs[0], ...p.map((q, i) => q[0] - obs[i + 1]), 4 * sd * Math.max(0, 1.15 * Math.abs(lean) - own.table) / (.003 * g)] }, start = d => [Math.log(pull), .006 * g, d * g, 0, 1, ...at0, flat]
   let best = null; for (const d of [.02, .06, .14]) { const f = explainBest(start(d), misses(s), o); if (f && (!best || f.e < best.e)) best = f } if (!best) throw Error('I could not explain how it rolls.')
   tell({ part: .4 })
   // Other numbers that explain the film about as well: shift the film by errors like those that are left, and doubt what was assumed.
@@ -117,12 +143,13 @@ export function learnTrack(v, { draws = 16, tell = () => {}, turn = .4 } = {}) {
   const m = numbers(best.z, turn); let R = rate, px = px0
   if (!R) { if (!px) throw Error('Give the width or the slow motion. From one I can work out the other.'); R = Math.sqrt(G * px / m.pull / (1 + turn)); const by = R / v.fps; if (by > .8 && by < 1.25) R = v.fps; else notes.push(by > 1 ? `The film looks slowed down ${by.toFixed(1)} times, judging by how the ball rolls.` : 'The film looks sped up, or the size is not right.') }
   px ??= m.pull * (1 + turn) * R * R / G
-  return { m, z: best.z, off: best.off, ways: ways.map(z => ({ ...numbers(z, turn), s: z[5], v: held ? 0 : z[6] })), begins: held ? best.z[6] : 0, rate: R, px, notes }
+  return { m, z: best.z, e: best.e, off: best.off, ways: ways.map(z => ({ ...numbers(z, turn), s: z[5], v: held ? 0 : z[6] })), begins: held ? best.z[6] : 0, rate: R, px, notes }
 }
 
 // Everything the app needs, as for other films.
 export function learnFilmTrack(points, fps, range, { tell, ...options } = {}) {
-  const raw = trackWorld(points, fps, range, options), got = learnTrack(raw, { tell }), { rate, px, m } = got, { rail } = raw, low = Math.max(...rail.knots.map(k => k[1])), size = 2 * raw.r / px, high = size / 2 + .02, view = { type: 'up', x: rail.knots[rail.first]?.[0] ?? rail.knots[0][0], y: low, high, px }
+  let raw = trackWorld(points, fps, range, options), got = learnTrack(raw, { tell }); const other = trackWorld(points, fps, range, { ...options, late: true }), better = other && learnTrack(other, {}); if (better && better.e < got.e - 2) { raw = other; got = better }
+  const { rate, px, m } = got, { rail } = raw, low = Math.max(...rail.knots.map(k => k[1])), size = 2 * raw.r / px, high = size / 2 + .02, view = { type: 'up', x: rail.knots[rail.first]?.[0] ?? rail.knots[0][0], y: low, high, px }
   const track = { rail, m, ways: got.ways, from: [got.z[5], raw.held ? 0 : got.z[6]], rate, px, view, size, held: raw.held }, world = sceneOf(track), frames = [], start = raw.start + got.begins; for (let i = Math.ceil(start); i <= raw.last; i++) frames.push(i)
   const at = new Map(raw.got.list.map(p => [p.i, p])), there = p => [(p.x - view.x) / px, high - (p.y - view.y) / px, 0], path = frames.map(i => at.has(i) ? there(at.get(i)) : null), g = m.pull * (1 + m.turn), cm = v => say(100 * v / px, v / px < .1 ? 1 : 0), foot = rail.at[rail.first]
   const end = comesTo(rail, m, ...track.from), says = [`It is let go ${cm(foot - got.z[5])} cm up the ramp, which goes down ${say((Math.asin(clamp((placeOn(rail, foot)[1] - placeOn(rail, got.z[5])[1]) / (foot - got.z[5]), -1, 1)) + m.level) * 180 / Math.PI, 0)}°.`, end.still ? `It stops ${cm(end.s - foot)} cm from the foot of the ramp.` : 'It does not stop on this table.', `The table holds it back with ${say(100 * (m.table / g + Math.max(0, -rail.lean.at(-1) - m.level)), 1)}% of its weight.`]
