@@ -38,11 +38,13 @@ export function pullOf(list) {
 export function stretches(list, g, { noise = .3 } = {}) {
   const N = list.length, cost = new Array(N + 1).fill(Infinity), from = new Array(N + 1).fill(null); cost[0] = 0
   for (let i = 0; i < N; i++) {
-    if (!Number.isFinite(cost[i])) continue; const f = new Fit(), t0 = list[i].i; let bad = 0
+    if (!Number.isFinite(cost[i])) continue; const f = new Fit(), t0 = list[i].i; let bad = 0, n = 0, past = 0, flies = null
     for (let j = i; j < N && bad < 6; j++) {
-      f.push(list[j].i - t0, list[j].x, list[j].y); const n = j - i + 1, s2 = noise * noise; let least = Infinity
-      const put = (kind, fit, c) => { least = Math.min(least, c); if (cost[i] + c < cost[j + 1]) { cost[j + 1] = cost[i] + c; from[j + 1] = { i, kind, fit: { ...fit, t0 } } } }
-      if (n >= 3) { const q = f.air(g); if (q) put('air', q, q.off / s2 + 15) }
+      // One place that is off while the next one is right again is a slip of the tracker, not a knock.
+      if (flies && n >= 4 && j + 1 < N) { const off = k => len(sub(at(flies, list[k].i - t0), [list[k].x, list[k].y])); if (off(j) > 1.1 && off(j + 1) < .75 && past < 3) { past++; continue } }
+      f.push(list[j].i - t0, list[j].x, list[j].y); n++; const s2 = noise * noise; let least = Infinity
+      const put = (kind, fit, c) => { c += 13 * past; least = Math.min(least, c); if (cost[i] + c < cost[j + 1]) { cost[j + 1] = cost[i] + c; from[j + 1] = { i, kind, fit: { ...fit, t0 } } } }
+      if (n >= 3) { const q = f.air(g); flies = q && Math.sqrt(q.off / n) < .6 ? { ...q, t0: 0 } : null; if (q) put('air', q, q.off / s2 + 15) }
       if (n >= 4) {
         const q = f.free(); if (q) {
           // It rolls along a line: then the speed changes along the way it goes and not across.
@@ -117,6 +119,8 @@ export function merged(read, a, b) {
   })
   return finish({ ...read, parts, joints, S })
 }
+// The same reading without one of them: the ball may only have rolled over an end just there.
+export function without(read, k) { const to = i => i === null || i === undefined || i === k ? null : i > k ? i - 1 : i; return { ...read, S: read.S.filter((_, i) => i !== k), parts: read.parts.map(p => ({ ...p, on: to(p.on) })), joints: read.joints.map(q => ({ ...q, on: to(q.on) })) } }
 function finish(read) {
   const { parts, joints, S, g } = read
   // How much of each was touched, how it bounces, and which ends were seen: where the ball rolled off.

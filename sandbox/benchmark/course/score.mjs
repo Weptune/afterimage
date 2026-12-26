@@ -2,7 +2,7 @@
 // of the ball, one click on each plank that the ball never touched, and how the plank was moved. The real runs come from MuJoCo and only score.
 // node benchmark/course/score.mjs FOLDER [seed ...]      With KEEP=1 the tracks are kept in the folder and used again.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { changeCourse, nameOf, plankAt, runCourse, topOf } from '../../src/film-course.js'
+import { changeCourse, nameOf, plankAt, runCourse, sureFor, topOf } from '../../src/film-course.js'
 import { halves, kindOf, learnFilm } from '../../src/video-world.js'
 import { initPhysics } from '../../src/physics.js'
 import { readFilm } from '../../mcp/film.mjs'
@@ -24,8 +24,8 @@ for (const seed of seeds) {
     if (only.length && got.test) console.log('blind', got.test.failed ?? `off ${(100 * got.test.mean).toFixed(1)} cm over ${(100 * got.test.ahead).toFixed(0)} cm`); if (got.test) row.blind = got.test.failed ?? { mean: got.test.mean, ahead: got.test.ahead }
     const ask = (q, changes) => {
       // As long as the ball is in the picture.
-      const end = q.path.findIndex(p => p[1] < 4 || p[1] > 636 || p[2] > 396), real = end < 0 ? q.path : q.path.slice(0, end), here = changeCourse(got, changes).course.world.surfaces[course.model.start.on ?? 0], s = q.kind === 'start' ? (real[0][1] - .5 - here.a[0]) * here.t[0] + (real[0][2] - .5 - here.a[1]) * here.t[1] : null, [path] = runCourse(changeCourse(got, { ...changes, at: s }), real.map(p => p[0])), off = path.map(([x, y], i) => near([course.view.x + x * course.px + .5, course.view.y + (course.view.high - y) * course.px + .5], real[i].slice(1)) / scale), bad = off.findIndex(v => v > .03)
-      return { mean: off.reduce((a, b) => a + b) / off.length, end: off.at(-1), until: real[bad < 0 ? real.length - 1 : bad][0], whole: real.at(-1)[0], all: bad < 0, far: real.slice(1).reduce((n, p, i) => n + near(p.slice(1), real[i].slice(1)), 0) / scale }
+      const end = q.path.findIndex(p => p[1] < 4 || p[1] > 636 || p[2] > 396), real = end < 0 ? q.path : q.path.slice(0, end), here = changeCourse(got, changes).course.world.surfaces[course.model.start.on ?? 0], s = q.kind === 'start' ? (real[0][1] - .5 - here.a[0]) * here.t[0] + (real[0][2] - .5 - here.a[1]) * here.t[1] : null, before = s === null ? (course.start - 14) / c.fps : 0, now = changeCourse(got, { ...changes, at: s }), /* it was let go in picture 14; where the ball was seen only later, the learned run begins later */ [path] = runCourse(now, real.map(p => Math.max(0, p[0] - before))), off = path.map(([x, y], i) => near([course.view.x + x * course.px + .5, course.view.y + (course.view.high - y) * course.px + .5], real[i].slice(1)) / scale), bad = off.findIndex(v => v > .03)
+      return { mean: off.reduce((a, b) => a + b) / off.length, sure: Math.min(real.at(-1)[0], sureFor(got, { ...changes, at: s })), before, kept: bad < 0 ? Infinity : real[bad][0], end: off.at(-1), until: real[bad < 0 ? real.length - 1 : bad][0], whole: real.at(-1)[0], all: bad < 0, far: real.slice(1).reduce((n, p, i) => n + near(p.slice(1), real[i].slice(1)), 0) / scale }
     }
     for (const q of questions) {
       if (q.kind === 'start') { row.tries.push({ kind: 'untold', ...ask(q, {}) }, { kind: 'start', ...ask(q, { added }) }); continue }
@@ -39,4 +39,5 @@ for (const seed of seeds) {
 }
 const all = rows.flatMap(r => r.tries)
 for (const [kind, text] of [['untold', 'let go elsewhere, no clicks'], ['start', 'let go elsewhere'], ['moved', 'plank moved']]) { const q = all.filter(t => t.kind === kind), ok = q.filter(t => Number.isFinite(t.mean)); if (q.length) console.log(`${text}: ${q.length} asked, ${q.length - ok.length} no answer, mean off median ${(100 * mid(q.map(t => t.mean))).toFixed(2)} cm, within 3 cm all the way ${q.filter(t => t.all).length}${kind === 'moved' ? `, if nothing had been moved ${(100 * mid(ok.filter(t => t.stay !== undefined).map(t => t.stay))).toFixed(1)} cm` : ''}`) }
+for (const kind of ['start', 'moved']) { const q = all.filter(t => t.kind === kind && t.sure !== undefined), whole = q.filter(t => t.sure >= t.whole - .02); console.log(`${kind}: sure to the end ${whole.length}, of these right ${whole.filter(t => t.all).length}; the prediction held for as long as it was sure ${q.filter(t => t.kept >= t.sure).length} of ${q.length}; sure for ${(100 * q.reduce((s, t) => s + t.sure, 0) / q.reduce((s, t) => s + t.whole, 0)).toFixed(0)}% of the time, really right for ${(100 * q.reduce((s, t) => s + Math.min(t.kept, t.whole), 0) / q.reduce((s, t) => s + t.whole, 0)).toFixed(0)}%`) }
 if (!only.length) writeFileSync(`${dir}/score.json`, JSON.stringify(rows))

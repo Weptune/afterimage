@@ -1,5 +1,5 @@
 // Learning from a video: following something, building its world, testing it, and asking what if.
-// Usage: node film.test.mjs [track|world|strings|arms|ramp|blind|panel ...]
+// Usage: node film.test.mjs [track|world|strings|arms|ramp|course|blind|panel ...]
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -181,7 +181,7 @@ if (want('ramp')) {
   // A ball on a bent ramp and a level table, by the book and not by the code that is tested: it speeds up by 5/7 of g along a slope and the
   // table slows it down by a fixed share of g. Three pieces, corners without loss.
   const { alongRail, letGoFor, placeOn } = await import('./src/film-track.js'), { intact, judgeTry, readTry, sayTry, writeDown } = await import('./src/film-try.js')
-  const G = 9.81, px = 520, size = .04, fps = 60, hold = 15, parts = [[.12, 16], [.12, 6]], drag = .05, noise = next, way = (up, turned = .015) => {
+  const G = 9.81, px = 520, size = .04, fps = 60, hold = 15, parts = [[.12, 16], [.12, 6]], drag = .05, noise = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(11), way = (up, turned = .015) => {
     // `up` the ramp from its foot. Places in metres along the track, with 0 at the foot, then in the picture, which leans a little.
     let s = -up, v = 0; const out = [], h = 1 / 6000, slope = s => s < -.12 ? 16 : s < 0 ? 6 : 0, put = s => { let x = 0, y = 0, left = s; if (s > 0) x = s; else for (const [long, deg] of [...parts].reverse()) { const l = Math.min(long, -left); x -= l * Math.cos(deg * Math.PI / 180); y += l * Math.sin(deg * Math.PI / 180); left += l; if (left > -1e-12) break } return [180 + px * (x * Math.cos(turned) + y * Math.sin(turned)), 300 - px * (y * Math.cos(turned) - x * Math.sin(turned))] }
     const see = () => { const [x, y] = put(s); out.push({ x: x + .25 * bellOf(noise), y: y + .25 * bellOf(noise), r: size * px / 2 }) }
@@ -218,6 +218,28 @@ if (want('ramp')) {
   // Something that stops and stays is not part of the empty scene.
   const { emptyScene } = await import('./src/track.js'), rest = Array.from({ length: 21 }, (_, i) => { const f = shot(false), x = Math.min(250, 40 + 40 * i); for (let q = -9; q <= 9; q++) for (let p = -9; p <= 9; p++) if (p * p + q * q < 81) f.set([230, 60, 30, 255], 4 * ((100 + q) * W + x + p)); return f }), clean = emptyScene(rest, W, H); assert(clean[4 * (100 * W + 250)] < 215 && Math.abs(clean[4 * (100 * W + 250)] - wave(250, 100)) < 14, 'What lies behind a ball that stopped')
   console.log('ramp: ok')
+}
+
+if (want('course')) {
+  // A ball that falls from plank to plank. The film and what happens after a change both come from MuJoCo.
+  const { changeCourse, nameOf, plankAt, runCourse, sayStory, sureFor, topOf } = await import('./src/film-course.js'), { run, surface } = await import('./src/course-run.js'), { default: ex } = await import('./benchmark/course/example.json', { with: { type: 'json' } }), points = ex.points.map(p => p && { x: p[0], y: p[1], r: p[2] }), all = [points.findIndex(Boolean), points.findLastIndex(Boolean)]
+  assert.equal(kindOf([points], all), 'course'); const [W, H] = [640, 400], floor = Math.max(...points.filter(Boolean).map(p => p.y)) - 20, empty = new Uint8ClampedArray(W * H * 4)
+  // The picture without the ball: a pale wall, a dark table seen from a little above, and the planks.
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const on = ex.planks.some(([a, b]) => { const u = (x - a[0]) / (b[0] - a[0]), top = a[1] + u * (b[1] - a[1]); return u >= 0 && u <= 1 && y >= top && y < top + 5 }); empty.set(on ? [120, 70, 40, 255] : y > floor ? [60, 50, 45, 255] : [205, 205, 200, 255], 4 * (y * W + x)) }
+  const got = learnFilm(points, ex.fps, all, { size: ex.size, slow: 1, scene: { empty, W, H } }), { v, course } = got; assert.equal(v.kind, 'course'); assert.match(got.says.join(' '), /3 things.*hollow ball/s); assert(got.off < .002)
+  const tops = changeCourse(got).course.world.surfaces.map(s => topOf(course, s)), near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), names = tops.map((_, k) => nameOf(course, k)); assert.deepEqual([...names].sort(), ['the first plank', 'the second plank', 'the table'])
+  for (const q of ex.questions) {
+    let changes = {}; const real = q.path.slice(0, q.path.findIndex(p => p[1] < 4 || p[1] > 636) >>> 0)
+    if (q.kind === 'moved') { const k = names.indexOf(['the first plank', 'the second plank'][q.plank]), [a, b] = tops[k], [i, j] = near(a, q.old[0]) < near(a, q.old[1]) ? [0, 1] : [1, 0]; changes = { moved: { [k]: { a: a.map((x, n) => x + q.new[i][n] - q.old[i][n]), b: b.map((x, n) => x + q.new[j][n] - q.old[j][n]) } } } }
+    else { const s = changeCourse(got).course.world.surfaces[course.model.start.on]; changes = { at: (real[0][1] - .5 - s.a[0]) * s.t[0] + (real[0][2] - .5 - s.a[1]) * s.t[1] } }
+    const now = changeCourse(got, changes), [path] = runCourse(now, real.map(p => p[0])), off = path.map(([x, y], i) => near([course.view.x + x * v.px + .5, course.view.y + (course.view.high - y) * v.px + .5], real[i].slice(1)) / ex.scale), until = sureFor(got, changes), mean = off.reduce((a, b) => a + b) / off.length; assert(mean < (q.kind === 'moved' ? .012 : .005) && until > .8, `${q.kind}: ${mean}, sure for ${until} s`); assert.match(sayStory(got, now, [640, 400]), /^It would go over the first plank, the second plank and then the table\./)
+  }
+  // A click on a plank finds its ends. A click on the wall finds nothing.
+  const p = plankAt(empty, W, H, course.r, ex.planks[1].reduce((s, q) => [s[0] + q[0] / 2, s[1] + q[1] / 2 + 1], [0, 0])), ends = [...ex.planks[1]].sort((a, b) => a[0] - b[0]); assert(near(p.a, ends[0]) < 5 && near(p.b, ends[1]) < 5, JSON.stringify([p, ends])); assert.equal(plankAt(empty, W, H, course.r, [30, 40]), null)
+  // The end of a plank is there too, and two things in one line meet without a step.
+  const plank = surface([100, 100], [200, 100], [0, -1], { drag: .02, e: .5, tip: [true, true], next: null, prev: null }), drop = x => run({ surfaces: [plank], g: [0, .4], r: 10, turn: .4 }, { p: [x, 0], v: [0, 0] }, [40]).events[0]; assert(drop(150) && !drop(150).tip && drop(206).tip && drop(206).p[1] > 100 && !drop(212))
+  assert.notEqual(kindOf([Array.from({ length: 60 }, (_, i) => ({ x: 40 + 6 * i, y: 200 + 1.2 * i + .3 * Math.sin(i), r: 20 }))], [0, 59]), 'course', 'Something that rolls straight on is no course')
+  console.log('course: ok')
 }
 
 if (want('blind')) {

@@ -2,7 +2,7 @@
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
 import { canAim, sayReach } from './film-aim.js'
-import { changeCourse, plankAt, sayStory, topOf } from './film-course.js'
+import { changeCourse, plankAt, sayStory, sureFor, topOf } from './film-course.js'
 import { getsTo, comesTo, placeOff, placeOn } from './film-track.js'
 import { intact, judgeTry, sayTry, writeDown } from './film-try.js'
 import { lineUp } from './line-up.js'
@@ -12,12 +12,13 @@ import { asScene, change, freePart, fromPicture, halves, kindOf, predictAll, rea
 import doublePendulum from '../samples/double-pendulum.webm'
 import emptyCan from '../samples/empty-can.webm'
 import fullCan from '../samples/full-can.webm'
+import planks from '../samples/planks.webm'
 import ramp from '../samples/ramp.webm'
 import rod from '../samples/ball-on-a-rod.webm'
 import twoBalls from '../samples/two-balls.webm'
 
 const CAN = { shape: 'Can', size: 6.6, slow: '8' }
-const SAMPLES = { ramp: [ramp, { shape: 'Ball', size: 4, slow: '1' }], arms: [doublePendulum, { shape: 'Ball', size: '', slow: '4', bar: true, seeds: { i: 0, x: 294, y: 187 } }], full: [fullCan, CAN], empty: [emptyCan, CAN], rod: [rod, { shape: 'Ball', size: '', slow: '4' }], two: [twoBalls, { shape: 'Ball', size: 1.2, slow: '8', seeds: [{ i: 0, x: 108, y: 224 }, { i: 0, x: 270, y: 224 }] }] }
+const SAMPLES = { planks: [planks, { shape: 'Ball', size: 2.6, slow: '1' }], ramp: [ramp, { shape: 'Ball', size: 4, slow: '1' }], arms: [doublePendulum, { shape: 'Ball', size: '', slow: '4', bar: true, seeds: { i: 0, x: 294, y: 187 } }], full: [fullCan, CAN], empty: [emptyCan, CAN], rod: [rod, { shape: 'Ball', size: '', slow: '4' }], two: [twoBalls, { shape: 'Ball', size: 1.2, slow: '8', seeds: [{ i: 0, x: 108, y: 224 }, { i: 0, x: 270, y: 224 }] }] }
 const WIDE = 640, MOST = 1200, COLOR = { real: '#0b7a63', found: '#e2632b', next: '#426cf4' }
 const speak = v => v < .01 ? (1000 * v).toFixed(v < .002 ? 1 : 0) + ' mm' : v < 1 ? (100 * v).toFixed(v < .1 ? 1 : 0) + ' cm' : v.toFixed(2) + ' m'
 const choice = (name, list) => `<div class="fmChoice" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-${name}="${v}" aria-pressed="false">${t}</button>`).join('')}</div>`
@@ -25,7 +26,7 @@ const template = `
 <div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
 <div class="fmBody">
   <div class="fmStage"><canvas></canvas>
-    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, two balls that run into each other, a ball that rolls down a ramp and out over the table, a ball that falls from plank to plank, or two arms joined end to end.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button>, <button type="button" data-sample="rod">a ball on a rod</button>, <button type="button" data-sample="arms">a double pendulum</button>. Or one that a computer drew: <button type="button" data-sample="ramp">a ball on a ramp</button>.</p></div>
+    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, two balls that run into each other, a ball that rolls down a ramp and out over the table, a ball that falls from plank to plank, or two arms joined end to end.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button>, <button type="button" data-sample="rod">a ball on a rod</button>, <button type="button" data-sample="arms">a double pendulum</button>. Or two that a computer drew: <button type="button" data-sample="ramp">a ball on a ramp</button>, <button type="button" data-sample="planks">a ball on planks</button>.</p></div>
     <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
   <aside>
     <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
@@ -353,7 +354,11 @@ export class FilmPanel {
       const say = (t, e) => e.left && down ? `is ${cm(getsTo(t.rail, t.m, t.from[0], down) - t.rail.end)} cm from the edge when it is down` : `stops ${cm(e.s - foot)} cm from the foot of the ramp`
       this.q('.fmThen').textContent = `The blue one is what would happen: it ${say(track, b)} instead of ${!!a.left === !!b.left ? cm(a.left && down ? getsTo(was.rail, was.m, was.from[0], down) - was.rail.end : a.s - foot) + ' cm' : 'what the film shows'}.`
     }
-    if (v.kind === 'course') { this.q('.fmUndo').hidden = !this.planks; if (this.paths.next) this.q('.fmThen').textContent = 'The blue one is what would happen. ' + sayStory(this.got, change(v, this.got, c), [this.W, this.H]) }
+    if (v.kind === 'course') { this.q('.fmUndo').hidden = !this.planks; if (this.paths.next) {
+      // How far ahead this can be trusted: solid as long as everything that explains the film agrees, dashed after that.
+      const story = sayStory(this.got, change(v, this.got, c), [this.W, this.H]), sure = sureFor(this.got, c), n = this.paths.next, first = v.frames[0], k = sure === Infinity ? Infinity : Math.max(0, Math.round((sure - this.worldTime(first)) * v.rate) - 1); n.sure = k; const shown = n.paths[0].findIndex(([x, y]) => x < 0 || y < 0 || x > this.W || y > this.H), all = k >= (shown < 0 ? n.paths[0].length : shown)
+      this.q('.fmThen').textContent = `The blue one is what would happen. ${story} ${all ? 'I am fairly sure of this.' : `I am fairly sure of the first ${sure.toFixed(1)} s, up to where the line is dashed.`}`
+    } }
     if (exact) return
     if (!this.playing) this.draw(); else if (this.at < v.frames[0]) this.seek(v.frames[0])
   }
@@ -380,7 +385,7 @@ export class FilmPanel {
         const N = this.paths.next, F = this.paths.found
         // What it rolls on and knocks against, as it was seen and as it would be.
         if (v.kind === 'course') { const was = topOfAll(this.got.course), now = this.planks ? this.planksNow().map(p => p.ends) : []; was.forEach((ends, k) => path(ends, this.planks?.moved?.[k] ? '#8b8f98' : COLOR.found, 2)); now.forEach((ends, k) => { if (k < was.length && !this.planks.moved?.[k]) return; path(ends, COLOR.next, 4) }); for (const { ends, long } of this.planksNow()) if (long < this.W) for (const p of ends) disc(p, 2.4, COLOR.next, true) }
-        N?.paths.forEach((a, n) => { path(last(a, Math.floor(where(N))), COLOR.next, 2.2); if (where(N) >= -1) { const p = now(a, where(N)); tie(n, p, COLOR.next); disc(p, r(n), COLOR.next, true) } })
+        N?.paths.forEach((a, n) => { const s = N.sure ?? Infinity; path(last(a, Math.floor(where(N))).slice(0, s === Infinity ? undefined : s + 1), COLOR.next, 2.2); if (s < a.length) path(a.slice(s), COLOR.next, 1.6, [3, 5]); if (where(N) >= -1) { const p = now(a, where(N)); tie(n, p, COLOR.next); disc(p, r(n), COLOR.next, true) } })
         F.paths.forEach((a, n) => {
           const k = Math.floor(where(F)); if (tail < a.length) { if (i > this.split) path(last(a, k), COLOR.found, 2, [5, 6]) } else path(a.slice(Math.max(0, this.split - F.first - 1)), COLOR.found, 2, [5, 6])
           path(tail < a.length ? seen[n].slice(-tail) : seen[n], COLOR.real, 2.4); if (where(F) >= -1) disc(now(a, where(F)), r(n), COLOR.found, false)
