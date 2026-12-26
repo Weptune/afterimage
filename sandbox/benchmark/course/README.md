@@ -45,6 +45,17 @@ Written on 26 December 2026 before the run. The films of the first test had a mi
 planks, and the planks that are clicked, by their colour. So: seeds 2101 to 2160, never used before, run once with the code of commit `1fac6e2`. The same counting as above, films that cannot be read count as wrong, and nothing is changed afterwards.
 It is a test of the new code on new films. A difference to the first test can come from the code, the drawing or the other films.
 
+**55 of the 60 films were read.** The five others count as wrong.
+
+| | asked | off on average along the way, median | within 3 cm all the way |
+|---|---|---|---|
+| Let go somewhere else | 240 | 0.4 cm | 143 (60%) |
+| The same without any clicks | 240 | 0.6 cm | 129 (54%) |
+| **One plank moved** | 180 | **0.3 cm** | 117 (65%) |
+| The same, if the move is ignored | 180 | 4.3 cm | |
+
+The prediction stayed within 3 cm for as long as Afterimage had said it was sure in 341 of 385 answers (89%): 157 of 165 for moved planks, but only 184 of 220 (84%) for new starts, where it is too sure of itself. When it was sure to the very end, it was right in 194 of 209.
+
 ## From the hand
 
 Afterwards, eight of the practice films were made worse on purpose: the camera wanders by up to 20 of 1280 pixels and turns a little, and 3% of the pictures are missing, as in films from many phones. Before this was dealt with none of them could be used.
