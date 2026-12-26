@@ -18,16 +18,18 @@ export function dropOff(list, r) {
   // A fall is a curve in time that bends the same everywhere. Go back from the end for as long as it stays one.
   // It may lie on the floor, or slow down in a cup, before the end: then try a little earlier. The longest fall counts.
   let best = null
-  for (let end = low; end >= low - 40 && end > 10 && !(best && best.last > end + 3); end--) {
+  for (const blur of [0, .05]) if (!best || best.last < low - 3) for (let end = low; end >= low - 40 && end > 10 && !(best && best.last > end + 3); end--) {
     let from = null, fit = null
     for (let k = end - 4; k >= 6; k--) {
       const part = list.slice(k, end + 1), u = part.map(p => p.i), y = bow(u, part.map(p => p.y)), x = bow(u, part.map(p => p.x), 1); if (!y || !x) break
-      const worst = Math.max(...part.map(p => Math.hypot(p.y - y.at(p.i), p.x - x.at(p.i)))); if (worst > .9 + .06 * r) { if (part.length < 7) { from = null } break }
+      // What is fast is blurred, and a place or two may be seen badly. But the first ones have to fit as well as the rest: there the table ends.
+      const off = part.map(p => Math.hypot(p.y - y.at(p.i), p.x - x.at(p.i))), fast = Math.hypot(part.at(-1).x - part[0].x, part.at(-1).y - part[0].y) / (part.at(-1).i - part[0].i), room = .9 + .06 * r + blur * Math.max(0, fast - 6), usual = [...off].sort((a, b) => a - b)[Math.floor(.85 * (off.length - 1))]; if (usual > room || (off[0] + off[1]) / 2 > room || Math.max(...off) > 4 * room) { if (part.length < 7) from = null; break }
       if (y.bend > 0) { from = k; fit = { y, x } }
     }
     if (from === null || end - from < 4 || list[end].y - list[from].y < 2.5 * r) continue
+    // The table may be short, so look back only as far as it is level.
     // It must have been rolling before, about level, at the same speed, and not held in a hand.
-    const before = list.slice(Math.max(0, from - 12), from - 1); if (before.length < 5) continue
+    let long = 12, before; do { before = list.slice(Math.max(0, from - long), from - 1); long -= 2 } while (long > 5 && before.length > 5 && Math.abs(bow(before.map(p => p.i), before.map(p => p.y), 1).speed(0)) > .12 * Math.abs(fit.x.speed(0))); if (before.length < 5) continue
     const u = before.map(p => p.i), x = bow(u, before.map(p => p.x), 1), y = bow(u, before.map(p => p.y), 1), i = list[from].i, vx = fit.x.speed(i); if (Math.abs(vx) < .15 * r / 4 || Math.abs(x.speed(i) - vx) > .3 * Math.abs(vx) || Math.abs(y.speed(i)) > .25 * Math.abs(vx)) continue
     // It leaves the table level, so the root of how deep it has fallen grows evenly from the moment when it was over the edge.
     const deep = list.slice(from, end + 1).map(p => ({ i: p.i, d: p.y - y.at(p.i) })).filter(q => q.d > 3); if (deep.length < 4) continue

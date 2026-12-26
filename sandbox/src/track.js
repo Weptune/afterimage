@@ -321,6 +321,21 @@ export function spotMover(few, empty, W, H) {
 // The whole job for a film: the empty scene, what moves, and where it is in every picture. `at` is where to look instead
 // of guessing what moves: { i, x, y }. frame(i) gives RGBA pixels, or a promise of them.
 export async function watch(picture, count, W, H, options = {}) {
+  const even = steadyLight(await picture(0), W, H), seen = new Map(), sharp = options.sharp
+  // One picture at a time is asked for, and most are asked for more than once.
+  const of = async i => { const f = await picture(i); if (!seen.has(i)) seen.set(i, even.of(f)); return even.made(f, seen.get(i)) }
+  return watchEven(of, count, W, H, sharp ? { ...options, sharp: { ...sharp, frame: async i => { if (!seen.has(i)) await of(i); return even.made(await sharp.frame(i), seen.get(i)) } } } : options)
+}
+// A phone changes how bright its pictures are while it films. Then everything differs a little from the empty scene. How much brighter each
+// colour is than in the first picture shows in most of the picture, whatever moves in it.
+function steadyLight(first, W, H) {
+  const at = []; for (let j = 0; j < 24; j++) for (let i = 0; i < 36; i++) at.push(4 * (Math.floor((j + .5) * H / 24) * W + Math.floor((i + .5) * W / 36)))
+  return {
+    of(f) { const by = [0, 1, 2].map(c => { const q = []; for (const k of at) if (first[k + c] > 25 && first[k + c] < 225 && f[k + c] < 250) q.push((f[k + c] + .5) / (first[k + c] + .5)); if (q.length < 100) return 1; q.sort((a, b) => a - b); return q[q.length >> 1] }); return by.some(v => Math.abs(v - 1) > .02) ? by : null },
+    made(f, by) { if (!by) return f; const o = new Uint8ClampedArray(f.length), T = by.map(v => Uint8ClampedArray.from({ length: 256 }, (_, i) => i / v)); for (let i = 0; i < f.length; i += 4) { o[i] = T[0][f[i]]; o[i + 1] = T[1][f[i + 1]]; o[i + 2] = T[2][f[i + 2]]; o[i + 3] = 255 } return o },
+  }
+}
+async function watchEven(picture, count, W, H, options = {}) {
   // Is the camera still? Look at a few pictures, in order. Then hold every picture to the first one if it is not.
   const { tell = () => {} } = options, first = await picture(0), hand = steadier(first, W, H), still = m => Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => { const q = hand.back(m, x, y); return Math.hypot(q[0] - x, q[1] - y) })) < 1.2
   let shaky = 0, seen = 0; const n = Math.min(10, count)

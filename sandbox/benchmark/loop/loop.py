@@ -4,7 +4,12 @@ world is MuJoCo; Afterimage sees only the two films, the size of the ball and th
 import json, math, os, subprocess, sys, tempfile
 import numpy as np
 from setup import camera, desk, line, run
-from film import film, shift
+from film import film as draw, shift
+
+def film(path, *a, **k):
+    """With REUSE set, films that are there already are not drawn again. With QUICK set, the second film is left out."""
+    if not (os.environ.get('REUSE') and os.path.exists(path)): draw(path, *a, **k)
+quick = bool(os.environ.get('QUICK'))
 
 HAND = .0015  # nobody lets go exactly on the mark: the spread of a careful hand, in metres
 node = subprocess.Popen(['node', os.path.join(os.path.dirname(__file__), 'loop.mjs')], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
@@ -37,6 +42,7 @@ def one(seed, folder):
     for name, p in (('ours', said['let_go']), ('length', said['length']), ('height', said['height'])):
         s0 = min(S, max(.003, put(p) + hand)); q = run(d, s0); tries[name] = q; row[name] = dict(let_go=s0, stop=q[-1][1], off=q[-1][1] - goal, end=bool(put(p) >= s[-1]))
     row['exact'] = float(run(d, put(said['let_go']))[-1][1] - goal)
+    if quick: row['hand'] = hand; return row
     b = f'{folder}/{seed}-b.mp4'; move = (r.normal(0, .003), 1 + r.normal(0, .004), *r.normal(0, 5, 2)); film(b, d, tries['ours'], int(r.integers(6, 25)), seed + 1, move)
     j = ask(op='judge', film=b, first=a, promise=said['promise']); row['judge'] = {k: j.get(k) for k in ('hand', 'asked', 'given', 'within', 'held', 'still', 'lined', 'says', 'failed')}; row['hand'] = hand
     return row
@@ -67,6 +73,7 @@ def two(seed, folder):
         if not said.get(name): row[name] = None; continue
         s0 = min(S, max(.003, put(said[name]) + hand)); q = run(d, s0); x = at(d, q); name = 'ours' if name == 'let_go' else name; tries[name] = q; row[name] = dict(let_go=s0, off=x - goal if x is not None else d['edge'] - goal, reached=x is not None, end=bool(put(said['let_go' if name == 'ours' else name]) >= s[-1]))
     q = at(d, run(d, put(said['let_go']))); row['exact'] = q - goal if q is not None else d['edge'] - goal; row['caught'] = abs(row['ours']['off']) < .04
+    if quick: row['hand'] = hand; return row
     b = f'{folder}/{seed}-b.mp4'; move = (r.normal(0, .003), 1 + r.normal(0, .004), *r.normal(0, 5, 2)); film(b, d, tries['ours'], int(r.integers(6, 25)), seed + 1, move, after=.1, cup=goal)
     j = ask(op='judge', film=b, first=a, promise=said['promise']); row['judge'] = {k: j.get(k) for k in ('hand', 'asked', 'given', 'within', 'held', 'still', 'lined', 'says', 'failed')}; row['hand'] = hand
     return row

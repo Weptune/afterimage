@@ -23,6 +23,11 @@ python3 benchmark/loop/loop.py 0 40 out.json cup    # fall into a cup
 
 Needs Python with `mujoco`, `numpy` and `opencv-python`, and ffmpeg. Seeds below 1000 were used to build this.
 
+### The test
+
+Written on 26 December 2026 before the run: seeds 2001 to 2050, never used before, once for each of the two tasks, with the code frozen. Counted: every desk, also those where Afterimage gives no answer. Looked at: how far the
+ball ends from the spot, how often that is within what Afterimage had said beforehand (meant to be about nine of ten), the same for the rules, and whether the second film is judged as it really was. Nothing is changed afterwards.
+
 RESULTS
 
 ## On a real desk

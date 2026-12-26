@@ -67,7 +67,7 @@ export function rollAlong(rail, { pull, ramp, table, air, corner, turn = .4, lev
       if (v * a < 0 && -v / a < h) { h = -v / a; stop = true }
       // Or gets to the next corner first?
       const edge = way > 0 ? k < n - 1 ? at[k + 1] : rail.end ?? Infinity : k > 0 ? at[k] : -Infinity, gone = v * h + a * h * h / 2
-      if (way > 0 ? s + gone >= edge : s + gone < edge) { const D = edge - s, root = v * v + 2 * a * D, q = root >= 0 ? 2 * D / (v + way * Math.sqrt(root)) : h; if (q >= 0 && q <= h + 1e-12) { h = Math.min(h, q); over = way; stop = false } }
+      if (way > 0 ? s + gone >= edge : s + gone < edge) { const D = edge - s, root = v * v + 2 * a * D, q = Math.abs(D) < 1e-9 ? 0 : root >= 0 ? 2 * D / (v + way * Math.sqrt(root)) : h; if (q >= 0 && q <= h + 1e-12) { h = Math.min(h, q); over = way; stop = false } }
       s += v * h + a * h * h / 2; v = stop ? 0 : v + a * h; t += h
       // Over the edge of the table.
       if (over > 0 && k === n - 1) { out.left = { t, v }; break }
@@ -208,7 +208,8 @@ export function letGoFor(track, goal, { most = null, down = 0 } = {}) {
   const best = find(m); if (best.short || best.long) return { ...best, reaches: stop(m, best.s), works: false }
   const ends = ways.map(w => stop(w, best.s)).sort((a, b) => a - b), pick = q => ends[Math.round(q * (ends.length - 1))]
   // Room for what these numbers leave out, and for a hand that is not exact: three millimetres up the ramp count too. Above where it
-  // started in the film, nothing is known about the ramp except that it probably goes on.
-  const hand = Math.abs(stop(m, best.s - .003 * px) - stop(m, best.s + .003 * px)) / 2, above = Math.max(0, track.from[0] - best.s), blind = above ? .2 * Math.abs(stop(m, best.s) - stop(m, track.from[0])) : 0, spread = ends.length > 4 ? Math.hypot(1.3 * Math.max(goal - pick(.1), pick(.9) - goal), hand, blind) : null
+  // started in the film, nothing is known about the ramp except that it probably goes on. And a camera never stands quite square to the table.
+  // How much of that there is was set on made-up desks, so that about nine of ten tries end inside.
+  const hand = Math.abs(stop(m, best.s - .003 * px) - stop(m, best.s + .003 * px)) / 2, above = Math.max(0, track.from[0] - best.s), blind = above ? .2 * Math.abs(stop(m, best.s) - stop(m, track.from[0])) : 0, spread = ends.length > 4 ? Math.hypot((down ? 1.95 : 1.45) * Math.max(goal - pick(.1), pick(.9) - goal), hand, blind, (down ? .03 : .015) * Math.abs(goal - (down ? rail.end : foot))) : null
   return { s: best.s, works: true, ends, spread, hand, foot, up: (foot - best.s) / px, moved: (track.from[0] - best.s) / px }
 }
