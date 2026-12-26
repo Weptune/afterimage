@@ -39,6 +39,11 @@ In 113 of the answered cases the move made a real difference (more than 3 cm). T
 
 On the 80 practice courses it had been much the same: 58% and 65%. The usual reason for a miss there: the ball lands on something that it never touched in the film, and nobody can know how it bounces off that.
 
+## From the hand
+
+Afterwards, eight of the practice films were made worse on purpose: the camera wanders by up to 20 of 1280 pixels and turns a little, and 3% of the pictures are missing, as in films from many phones. Before this was dealt with none of them could be used.
+Now seven of eight are read, and moved planks are off by 0.4 cm in the median, as with a camera that stands still. This is on practice films, not on kept back ones.
+
 ## What this does not show
 
 The films are drawn and the world is a simulation, a cleaner one than a kitchen table: planks do not wobble or bend, and the ball stays in one plane. Whether it works as well with real planks takes a person with a phone. The same

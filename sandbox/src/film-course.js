@@ -183,7 +183,7 @@ export function plankAt(empty, W, H, r, [x, y], low = Infinity) {
 
 // For the test: up to which picture does it have to see, so that it has touched everything there is? Null if nothing is left then.
 export function halfCourse(points, [from, to]) {
-  const c = courseOf(points, 30, [from, to]); if (!isCourse(c)) return null; const first = new Map(); c.parts.forEach(p => { if (p.on !== null && p.on !== undefined && !first.has(p.on)) first.set(p.on, p.first) }); c.joints.forEach(q => { if (q.on !== undefined && q.on !== null) first.set(q.on, Math.min(first.get(q.on) ?? Infinity, q.t)) })
+  const c = courseOf(points, 30, [from, to]); if (!isCourse(c) || c.cut) return null; const first = new Map(); c.parts.forEach(p => { if (p.on !== null && p.on !== undefined && !first.has(p.on)) first.set(p.on, p.first) }); c.joints.forEach(q => { if (q.on !== undefined && q.on !== null) first.set(q.on, Math.min(first.get(q.on) ?? Infinity, q.t)) })
   const last = c.list.at(-1).i, need = Math.ceil(Math.max(...first.values())) + 7, cut = Math.max(Math.floor((c.list[0].i + last) / 2), need); return last - cut < 12 ? null : cut
 }
 
