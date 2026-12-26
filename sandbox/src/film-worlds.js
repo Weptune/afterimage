@@ -4,6 +4,8 @@ import { make } from './world.js'
 import { emptySystems } from './systems.js'
 import { KINDS, Runner, cost, count, feel, improve, mismatch, withCause } from './learn.js'
 
+import { readTrack } from './film-track.js'
+
 export const G = 9.81
 const mid = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN }
 const sum = a => a.reduce((n, v) => n + v, 0), mean = a => sum(a) / Math.max(1, a.length), clamp = (v, a, b) => v < a ? a : v > b ? b : v
@@ -89,7 +91,7 @@ function tidy(tracks, [from, to], kind) {
   let end = to; for (const t of out) for (let i = from, lost = 0; i <= to; i++) { lost = t[i] ? 0 : lost + 1; if (lost > 8 && i > from + .3 * (to - from) && t.slice(i, to + 1).filter(Boolean).length < .3 * (to + 1 - i)) { end = Math.min(end, i - lost); break } }
   return { tracks: out, to: end }
 }
-// 'swing', 'spring', 'meet' or null for everything that video-world.js reads by itself.
+// 'swing', 'spring', 'meet', 'track' or null for everything that video-world.js reads by itself.
 export function kindOf(tracks, [from, to]) {
   const all = tracks.map(t => list(t, from, to)); if (all.some(p => p.i.length < 12)) return null
   if (all.length > 1) {
@@ -104,7 +106,8 @@ export function kindOf(tracks, [from, to]) {
   // Something that bounces spends most of its time high up. On a spring it is above the middle as long as below.
   const high = p.y.filter(v => v < (Math.max(...p.y) + Math.min(...p.y)) / 2).length / p.y.length
   if (wy > 1.5 * wx && turns(p.y) >= 3 && high > .38 && high < .62) { const s = bob(p); if (s && s.off < .12 * wy) return 'spring' }
-  return null
+  // Down a ramp and out over a table.
+  return readTrack(tracks[0], [from, to]) ? 'track' : null
 }
 
 // ---------- reading them ----------
@@ -168,7 +171,8 @@ Object.assign(KINDS, {
 export function filmWorld(tracks, fps, [from, to], kind, { size = null, slow = null, learnFrom = 1, names = null, bottom = null, shape = 'Ball' } = {}) {
   const r = tracks.map(radius), notes = [], two = tracks.length > 1
   if (kind !== 'spring') ({ tracks, to } = tidy(tracks, [from, to], kind))
-  if (kind !== 'meet') { const at = tracks.map(t => release(t, [from, to])); from = Math.max(...at) }
+  // Both have to be let go. But one that hangs still until the other runs into it was never held.
+  if (kind !== 'meet') { const at = tracks.map(t => release(t, [from, to])), hit = i => two && [-3, -2, -1, 0, 1, 2].some(k => apart(tracks, i + k) < 1.25 * (r[0] + r[1])), free = at.filter(i => !hit(i)); from = Math.max(...free.length ? free : [Math.min(...at)]) }
   while (from < to && tracks.some(t => !t[from])) from++
   // They touch where the distance between them stops getting smaller. That also says how large they are, better than an edge.
   let touch = null, solid = r

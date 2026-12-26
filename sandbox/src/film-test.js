@@ -20,7 +20,7 @@ export function judge(tracks) { const seen = ends(tracks); if (seen[0] < 0) retu
 export function foresee(tracks, fps, { cut, until, from = null, on = null, ...options }) {
   if (tracks.some(t => t.length > cut + 1)) throw Error('This is more than the first part of the film.')
   on ??= judge(tracks); if (!on) throw Error('In the first half nothing can be followed.')
-  const seen = ends(tracks), start = Math.max(from ?? 0, seen[0]), range = ['swing', 'spring', 'meet', 'arms'].includes(on) ? [start, seen[1]] : (([a, b]) => [from === null ? a : Math.max(from, Math.min(a, b - 8)), b])(freePart(from === null ? tracks[0] : tracks[0].map((p, i) => i < from ? null : p)))
+  const seen = ends(tracks), start = Math.max(from ?? 0, seen[0]), range = ['swing', 'spring', 'meet', 'arms', 'track'].includes(on) ? [start, seen[1]] : (([a, b]) => [from === null ? a : Math.max(from, Math.min(a, b - 8)), b])(freePart(from === null ? tracks[0] : tracks[0].map((p, i) => i < from ? null : p)))
   const got = learnFilm(tracks[0], fps, range, { ...options, on, until, others: tracks.slice(1), test: false }), { v } = got
   const first = v.frames[0], end = v.frames.at(-1), pictures = []; for (let i = first + 1; i <= until; i++) pictures.push(i)
   // Time goes on from the last picture that was seen, one step for each picture.
