@@ -35,7 +35,7 @@ export async function readFilm(file, { start = 0, end = null, click = null, seco
     if (!got.points) throw Error('I could not tell what moves in this video. Give "click": where the thing is in one picture.')
     // For the test, follow it once more in a film that ends in the middle.
     const plan = half?.(got.points, got.others ?? []); let prefix = null
-    if (plan) { const at = pointAt([got.points, ...got.others ?? []], plan.range[0], plan.cut); if (at) { const g = await watch(frame, plan.cut + 1, W, H, { sharp: sharp && { k, frame: sharp.frame }, at: at.length > 1 ? at : at[0], bar }).catch(() => ({})); prefix = [g.points ?? [], ...g.others ?? []] } }
-    return { points: got.points, others: got.others ?? [], fps, W, H, start, prefix, ...plan }
+    if (plan && plan.cut !== null) { const at = pointAt([got.points, ...got.others ?? []], plan.range[0], plan.cut); if (at) { const g = await watch(frame, plan.cut + 1, W, H, { sharp: sharp && { k, frame: sharp.frame }, at: at.length > 1 ? at : at[0], bar }).catch(() => ({})); prefix = [g.points ?? [], ...g.others ?? []] } }
+    return { points: got.points, others: got.others ?? [], fps, W, H, start, prefix, empty: got.moves ? null : got.empty, ...plan }
   } finally { if (fd !== null) closeSync(fd); sharp?.close(); rmSync(dir, { recursive: true, force: true }) }
 }

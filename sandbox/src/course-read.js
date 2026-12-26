@@ -69,7 +69,10 @@ export function between(a, b) {
 function lineOf(places) { const n = places.length, m = [0, 0]; for (const p of places) { m[0] += p.x / n; m[1] += p.y / n } let xx = 0, xy = 0, yy = 0; for (const p of places) { const a = p.x - m[0], b = p.y - m[1]; xx += a * a; xy += a * b; yy += b * b } const w = Math.atan2(2 * xy, xx - yy) / 2, t = [Math.cos(w), Math.sin(w)], s = places.map(p => dot([p.x - m[0], p.y - m[1]], t)); return { m, t, lo: Math.min(...s), hi: Math.max(...s), sure: Math.sqrt(12 / n) * .3 / Math.max(1, Math.max(...s) - Math.min(...s)) } }
 
 // Planks, table, floor: from where it rolled and where it knocked. Each with the part that was seen and what is known of its ends.
+// `join`: how easily a knock counts as one on a plank that is known already. `same`: whether knocks in one line are the same thing. There is not always
+// one right answer, so the caller tries several and keeps what explains the film best.
 export function readCourse(list, g, r, options = {}) {
+  const { join: easy = 1, same: together = true } = options
   const up = [-g[0] / len(g), -g[1] / len(g)], { parts, odd, cost } = stretches(list, g, options), joints = parts.slice(1).map((b, k) => between(parts[k], b)), S = [], room = 1.3 + .05 * r
   const side = (t, v) => { let n = [-t[1], t[0]]; if (dot(n, v) < 0) n = [-n[0], -n[1]]; return n }
   // Surfaces it rolled on, longest first.
@@ -88,23 +91,36 @@ export function readCourse(list, g, r, options = {}) {
     const a = parts[k], b = parts[k + 1]; q.from = k; if (a.kind !== 'air') return
     const kick = sub(q.after, q.before); if (len(kick) < .25 * len(g) * 3 && b.kind === 'air') return
     if (b.kind === 'roll' && b.on !== null && b.on !== undefined) { q.on = b.on; S[b.on].hits.push(q); return }
-    const fit = S.map((o, i) => ({ i, d: Math.abs(dot(sub(q.p, o.m), o.n)), s: dot(sub(q.p, o.m), o.t), o })).filter(({ d, s, o }) => { const far = Math.max(0, o.lo - s, s - o.hi), way = dot(kick, o.n) / len(kick); return d < 1.7 * room + .006 * far && (far < 40 || way > .9 && !(o.end?.hi !== undefined && s > o.hi) && !(o.end?.lo !== undefined && s < o.lo)) && way > .5 && dot(q.before, o.n) < 0 && dot(q.after, o.n) > -1 }).sort((x, y) => x.d - y.d)[0]
+    const fit = S.map((o, i) => ({ i, d: Math.abs(dot(sub(q.p, o.m), o.n)), s: dot(sub(q.p, o.m), o.t), o })).filter(({ d, s, o }) => { const far = Math.max(0, o.lo - s, s - o.hi), way = dot(kick, o.n) / len(kick); return d < easy * (1.7 * room + Math.min(20, (.006 + 2 * o.sure) * far)) && (far < 40 || way > .9 && !(o.end?.hi !== undefined && s > o.hi) && !(o.end?.lo !== undefined && s < o.lo)) && way > .5 && dot(q.before, o.n) < 0 && dot(q.after, o.n) > -1 }).sort((x, y) => x.d - y.d)[0]
     if (fit) { q.on = fit.i; S[fit.i].hits.push(q) } else loose.push(q)
   })
   // Knocks into something it never rolled on. The surface gripped the ball, so along it the speed changed little: that gives the direction.
   while (loose.length) {
     const q = loose.shift(), kick = sub(q.after, q.before); let n = [kick[0] / len(kick), kick[1] / len(kick)]
     // Several in one line are the same thing, for example a floor.
-    const same = loose.filter(w => { const d = sub(w.p, q.p), l = len(d); return l > 6 && Math.abs(dot(d, n)) / l < .2 && dot(sub(w.after, w.before), n) > .8 * len(sub(w.after, w.before)) }); let t = [-n[1], n[0]]
+    const same = !together ? [] : loose.filter(w => { const d = sub(w.p, q.p), l = len(d); return l > 6 && Math.abs(dot(d, n)) / l < .2 && dot(sub(w.after, w.before), n) > .8 * len(sub(w.after, w.before)) }); let t = [-n[1], n[0]]
     if (same.length) { const far = same.reduce((x, y) => len(sub(y.p, q.p)) > len(sub(x.p, q.p)) ? y : x), d = sub(far.p, q.p); t = [d[0] / len(d), d[1] / len(d)] } else if (Math.abs(dot(n, up)) > .985) t = [-up[1], up[0]]
     n = side(t, n); const all = [q, ...same], s = all.map(w => dot(sub(w.p, q.p), t)); all.forEach(w => { w.on = S.length; const i = loose.indexOf(w); if (i >= 0) loose.splice(i, 1) })
     S.push({ m: q.p, t, n, lo: Math.min(...s), hi: Math.max(...s), sure: .1, places: [], hits: all })
   }
+  return finish({ parts, joints, S, odd, cost, g, r })
+}
+// The same reading with two surfaces taken for one.
+export function merged(read, a, b) {
+  const to = k => k === null || k === undefined ? k : k === b ? a : k > b ? k - 1 : k, parts = read.parts.map(p => ({ ...p, on: to(p.on) })), joints = read.joints.map(q => ({ ...q, on: to(q.on) })), up = [-read.g[0] / len(read.g), -read.g[1] / len(read.g)]
+  const S = read.S.filter((_, k) => k !== b).map((o, k) => {
+    const hits = joints.filter(q => q.on === k && q.before && read.S.some(w => w.hits.some(h => h.from === q.from))), places = k === a ? [...read.S[a].places, ...read.S[b].places] : o.places; if (k !== a) return { m: o.m, t: o.t, n: o.n, lo: o.lo, hi: o.hi, sure: o.sure, places, hits }
+    const all = [...places, ...hits.map(q => ({ x: q.p[0], y: q.p[1] }))], l = lineOf(all), wide = l.hi - l.lo > 6 ? l : { ...l, t: read.S[a].t }, d = [-wide.t[1], wide.t[0]]; return { ...wide, n: dot(d, up) < 0 ? [-d[0], -d[1]] : d, places, hits }
+  })
+  return finish({ ...read, parts, joints, S })
+}
+function finish(read) {
+  const { parts, joints, S, g } = read
   // How much of each was touched, how it bounces, and which ends were seen: where the ball rolled off.
   S.forEach((o, i) => {
     for (const q of o.hits) { const s = dot(sub(q.p, o.m), o.t); o.lo = Math.min(o.lo, s); o.hi = Math.max(o.hi, s) }
     const e = o.hits.map(q => [-dot(q.after, o.n) / dot(q.before, o.n), -dot(q.before, o.n)]).filter(([e, v]) => e > .05 && e < 1.05 && v > .8 * len(g)); o.e = e.length ? Math.min(.95, e.reduce((s, [q, v]) => s + q * v, 0) / e.reduce((s, [, v]) => s + v, 0)) : .3; o.bounced = e.length
     parts.forEach((p, k) => { if (p.on !== i || p.kind !== 'roll' || !parts[k + 1]) return; const q = joints[k], b = parts[k + 1], s = dot(sub(q.p, o.m), o.t), way = dot(q.before, o.t); if (b.kind === 'air') { if (way > 0) o.end = { hi: s, ...o.end?.lo !== undefined ? { lo: o.end.lo } : {} }; else o.end = { lo: s, ...o.end?.hi !== undefined ? { hi: o.end.hi } : {} } } else if (b.on !== i && b.on !== null) (o.link ??= []).push({ to: b.on, s, way }) })
   })
-  return { parts, joints, S, odd, cost, g, r }
+  return read
 }

@@ -33,7 +33,9 @@ export function run(world, start, times, { most = 60, until = Infinity } = {}) {
       if (!hit || t + T >= stop) { v = add(v, g, stop - t); p = place && add(add(P, V, stop - t), g, (stop - t) ** 2 / 2); t = stop; break }
       t += T; const q = S[hit.i], w = add(v, g, T), vn = dot(w, q.n), vt = dot(w, q.t), sense = Math.sign(q.n[0] * q.t[1] - q.n[1] * q.t[0]) || 1, spun = u * sense
       // The surface grips the ball: afterwards it turns as fast as it moves along.
-      const slip = vt - spun, most = (q.grip ?? .6) * (1 + q.e) * Math.abs(vn), need = slip * turn / (1 + turn), J = Math.abs(need) <= most ? need : Math.sign(slip) * most, along = vt - J, spin = spun + J / turn, up = -q.e * vn
+      const slip = vt - spun, most = (q.grip ?? .6) * (1 + q.e) * Math.abs(vn), need = slip * turn / (1 + turn), J = Math.abs(need) <= most ? need : Math.sign(slip) * most, after = vt - J, spin0 = spun + J / turn, up = -q.e * vn
+      // What holds a rolling ball back also does so in the moment of the knock, when it is pressed on hard.
+      const held = Math.min(Math.abs(after), q.drag * (1 + q.e) * Math.abs(vn) / (1 + turn)) * Math.sign(after), along = after - held, spin = spin0 - held
       events.push({ kind: 'hit', t, on: hit.i, s: hit.along, p: hit.w, vn, vt, up }); p = hit.w; left = hit.i; bored = t - (events.at(-2)?.t ?? -1) < 1e-6 ? bored + 1 : 0
       if (up < soft || bored > 6) { mode = 'roll'; j = hit.i; s = Math.max(0, Math.min(q.long, hit.along)); v = along; u = along } else { v = [along * q.t[0] + up * q.n[0], along * q.t[1] + up * q.n[1]]; u = spin * sense }
       continue

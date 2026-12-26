@@ -4,6 +4,7 @@ import { make } from './world.js'
 import { emptySystems } from './systems.js'
 import { KINDS, Runner, cost, count, feel, improve, mismatch, withCause } from './learn.js'
 
+import { courseOf, isCourse } from './film-course.js'
 import { readTrack } from './film-track.js'
 
 export const G = 9.81
@@ -91,7 +92,7 @@ function tidy(tracks, [from, to], kind) {
   let end = to; for (const t of out) for (let i = from, lost = 0; i <= to; i++) { lost = t[i] ? 0 : lost + 1; if (lost > 8 && i > from + .3 * (to - from) && t.slice(i, to + 1).filter(Boolean).length < .3 * (to + 1 - i)) { end = Math.min(end, i - lost); break } }
   return { tracks: out, to: end }
 }
-// 'swing', 'spring', 'meet', 'track' or null for everything that video-world.js reads by itself.
+// 'swing', 'spring', 'meet', 'track', 'course' or null for everything that video-world.js reads by itself.
 export function kindOf(tracks, [from, to]) {
   const all = tracks.map(t => list(t, from, to)); if (all.some(p => p.i.length < 12)) return null
   if (all.length > 1) {
@@ -107,7 +108,7 @@ export function kindOf(tracks, [from, to]) {
   const high = p.y.filter(v => v < (Math.max(...p.y) + Math.min(...p.y)) / 2).length / p.y.length
   if (wy > 1.5 * wx && turns(p.y) >= 3 && high > .38 && high < .62) { const s = bob(p); if (s && s.off < .12 * wy) return 'spring' }
   // Down a ramp and out over a table.
-  return readTrack(tracks[0], [from, to]) ? 'track' : null
+  return readTrack(tracks[0], [from, to]) ? 'track' : isCourse(courseOf(tracks[0], 30, [from, to])) ? 'course' : null
 }
 
 // ---------- reading them ----------

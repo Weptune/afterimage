@@ -1,5 +1,6 @@
 // The question the other way round: what would have to change so that it gets to a certain place in the film?
 import { alongRail, letGoFor, offRail } from './film-track.js'
+import { letGoOnCourse } from './film-course.js'
 import { change, predictAll, toPicture } from './video-world.js'
 
 // What may be changed for each kind of film, from the least to the most it can be.
@@ -19,6 +20,7 @@ const at = (k, u) => k.log ? k.lo * (k.hi / k.lo) ** u : k.lo + (k.hi - k.lo) * 
 export function reach(v, learned, spot, { which = v.kind === 'meet' ? 1 : 0, seconds = null, time = null } = {}) {
   // Down a ramp there is only one thing to choose: where to let it go. The answer also says how sure it is.
   if (v.kind === 'track') { const { track } = learned, { rail } = track, where = toPicture(v, spot), [far, below] = offRail(rail, where), down = rail.end !== undefined && (below > .8 * rail.r || far > rail.end) ? Math.max(below, .1 * rail.r) : 0, goal = down ? far : alongRail(rail, where), a = letGoFor(track, goal, { down }), px = track.px; return { changes: { at: a.s }, works: a.works, stops: !down, goal, down, beyond: down ? (goal - rail.end) / px : null, answer: a, off: a.works ? 0 : Math.abs(a.reaches - goal) / px, spread: a.spread === null || !a.works ? null : a.spread / px, far: (goal - track.rail.at[track.rail.first]) / px, unseen: a.works && a.s < track.from[0] - .15 * (track.rail.at[track.rail.first] - track.from[0]) } }
+  if (v.kind === 'course') { const a = letGoOnCourse(learned.course, toPicture(v, spot)); return a && { changes: { at: a.s }, works: a.works, off: a.off / v.px, answer: a, stops: a.how === 'stops' } }
   const list = canAim(v) ? knobs(v) : null; if (!list) return null
   const stops = v.kind === 'meet' || v.straight && Math.abs(v.slope) < 3, long = seconds ?? (stops ? 12 : v.kind ? 0 : Math.max(2 * v.times.at(-1), 1.5)), here = v.paths?.[which]?.[0] ?? v.path[0], size = v.size
   const run = changes => {
@@ -42,6 +44,10 @@ export function sayReach(v, r) {
     if (!r.works && r.down) return r.beyond <= 0 ? 'That is under the table. Click a place beyond its edge.' : a.short ? `It would have to start higher than this ramp shows. From there it would still come down ${cm(r.off)} short of the mark.` : 'That is so near the edge that it always flies past it.'
     if (!r.works) return r.far <= 0 ? 'That is on the ramp. Click a place on the table.' : a.short ? `It would have to start higher than this ramp shows. From there it would still stop ${cm(r.off)} before the mark.` : 'That is so near the ramp that it always rolls past it.'
     return `Let it go ${cm(a.up)} up the ramp, measured along it from its foot to the middle of the ball. That is ${Math.abs(a.moved) < .001 ? 'where it started in this film' : `${cm(a.moved)} ${a.moved > 0 ? 'higher' : 'lower'} than in this film`}. ${r.spread === null ? 'I cannot say how exact that is.' : r.down ? `It should pass within ${cm(r.spread)} of the mark${r.spread < .06 ? `, so a cup that is ${Math.ceil(200 * r.spread + 100 * v.size)} cm wide should catch it` : ''}.` : `It should stop within ${cm(r.spread)} of the mark.`}${r.unseen ? ' It starts higher than anything this film shows, so the ramp has to go on there as it is below.' : ''}`
+  }
+  if (v.kind === 'course') {
+    const cm = x => Number((100 * Math.abs(x)).toFixed(1)).toString() + ' cm', a = r.answer; if (!a.works) return `I found no way to get it there from the first plank. The closest it comes is ${cm(r.off)}.`
+    return `Let it go ${cm(a.up)} from the lower end of the first plank, measured along it to the middle of the ball. That is ${Math.abs(a.moved) < .001 ? 'where it started in this film' : `${cm(a.moved)} ${a.moved > 0 ? 'higher' : 'lower'} than in this film`}. ${a.how === 'stops' ? 'It should stop there.' : 'It should come past there.'} ${a.sure === null ? '' : a.sure > .85 ? 'That is fairly sure.' : `Small errors matter here: it would work about ${Math.round(10 * a.sure)} times in 10.`}`
   }
   const { speed, aim, cut } = r.changes, n = (x, d = 2) => Number(x.toFixed(d)).toString(), who = v.kind === 'meet' ? 'Ball 1' : 'It', how = [speed !== undefined && (Math.abs(speed - 1) < .02 ? 'just as fast' : `${n(speed)} times as fast`), aim !== undefined && Math.abs(aim) >= .5 && `aimed ${n(Math.abs(aim), 0)}° ${aim > 0 ? 'higher' : 'lower'}`].filter(Boolean).join(', ')
   const what = cut !== undefined ? `The ${v.count > 1 ? 'first ' : ''}string has to break after ${n(cut)} s` : `${who} has to leave ${how}`

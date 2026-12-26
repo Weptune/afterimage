@@ -15,9 +15,9 @@ def course(seed):
     planks.append(dict(a=(lo - 1, floor), b=(hi + 1, floor), e=float(u(.2, .7)), drag=float(np.exp(u(math.log(.01), math.log(.06))))))
     return dict(seed=seed, size=size, inertia=.4 if solid else .667, planks=planks, floor=floor, grip=float(u(.35, .9)), fps=int(r.choice([60, 60, 120])))
 
-def run(c, up, seconds=6., dt=1 / 20000, every=1 / 480, planks=None):
+def run(c, up, seconds=6., dt=1 / 38400, every=1 / 480, planks=None):
     """Let go from rest `up` metres above the lower end of the first plank, measured along it. Rows: time, x, z of the middle of the ball."""
-    R = c['size'] / 2; geoms = ''; P = planks or c['planks']; k = 1.2e6; t = .004
+    R = c['size'] / 2; geoms = ''; P = planks or c['planks']; k = 8e6; t = .004
     for p in P:
         (x0, z0), (x1, z1) = p['a'], p['b']; a = math.atan2(z1 - z0, x1 - x0); a = a if abs(a) < math.pi / 2 else a - math.copysign(math.pi, a); L = math.hypot(x1 - x0, z1 - z0) / 2; cx, cz = (x0 + x1) / 2 + t * math.sin(a), (z0 + z1) / 2 - t * math.cos(a)
         q = math.log(p['e']); zeta = -q / math.sqrt(math.pi ** 2 + q * q); geoms += f'<geom type="box" size="{L} .05 {t}" pos="{cx} 0 {cz}" euler="0 {-math.degrees(a)} 0" friction="{c["grip"]} .001 {p["drag"] * R}" solref="{-k} {-2 * zeta * math.sqrt(k)}"/>'

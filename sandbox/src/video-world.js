@@ -1,6 +1,7 @@
 // From a path in a video to a world that can be asked questions. The camera looks from the side, at right angles to
 // the motion. The world is upright: x to the right, y up, and nothing moves towards the camera.
 import { changeArms, learnFilmArms, runArms } from './film-arms.js'
+import { changeCourse, halfCourse, learnFilmCourse, runCourse } from './film-course.js'
 import { changeTrack, learnFilmTrack, runTrack, trackEnds } from './film-track.js'
 import { drawEffects } from './effects.js'
 import { tryHalf } from './film-test.js'
@@ -199,26 +200,29 @@ export function settle(world, cause) {
   const w = withCause(world, cause, 0), more = w.start ?? [0, 0, 0]; delete w.start
   return { world: w, vel: vel => vel.map((x, k) => x + more[k]) }
 }
-export function predict(v, learned, times = v.times.slice(1)) { return v.kind === 'arms' ? runArms(learned.world, times)[0] : v.kind === 'track' ? runTrack(learned, times)[0] : v.kind ? runMore(v, learned.world, times)[0] : new Runner(new Map()).run(learned.world, { ...v.clip, launch: { body: 0, vel: learned.vel }, times, tracks: [] })[0] }
+export function predict(v, learned, times = v.times.slice(1)) { return v.kind === 'arms' ? runArms(learned.world, times)[0] : v.kind === 'track' ? runTrack(learned, times)[0] : v.kind === 'course' ? runCourse(learned, times)[0] : v.kind ? runMore(v, learned.world, times)[0] : new Runner(new Map()).run(learned.world, { ...v.clip, launch: { body: 0, vel: learned.vel }, times, tracks: [] })[0] }
 
 // The same for every thing in the film.
-export const predictAll = (v, learned, times = v.times.slice(1)) => v.kind === 'arms' ? runArms(learned.world, times) : v.kind === 'track' ? runTrack(learned, times) : v.kind ? runMore(v, learned.world, times) : [predict(v, learned, times)]
+export const predictAll = (v, learned, times = v.times.slice(1)) => v.kind === 'arms' ? runArms(learned.world, times) : v.kind === 'track' ? runTrack(learned, times) : v.kind === 'course' ? runCourse(learned, times) : v.kind ? runMore(v, learned.world, times) : [predict(v, learned, times)]
 
 // Learn from a film, and first try whether it would have known: see film-test.js. `others` holds the path of a second
-// thing. `on` says what kind of film it is: air, surface, swing, spring, meet, arms or track. `prefix` holds the tracks of
+// thing. `on` says what kind of film it is: air, surface, swing, spring, meet, arms, track or course. `prefix` holds the tracks of
 // a tracker that saw only the pictures up to `cut`.
 // What the film shows is cut in two for the test: where it is learned from, up to which picture, and what is predicted. A ball that rolls off
-// a table is learned from up to the edge, and the fall is predicted.
+// a table is learned from up to the edge, and the fall is predicted. On a course it has to have touched everything first.
 export function halves(tracks, range, on = null) {
-  const e = (on === 'track' || !on && tracks.length === 1 && kindOf(tracks, range) === 'track') && trackEnds(tracks[0], range); return e ? { range: [range[0], e.last], cut: e.cut, edge: true } : { range, cut: Math.floor((range[0] + range[1]) / 2), edge: false }
+  const kind = on ?? (tracks.length === 1 ? kindOf(tracks, range) : null); if (kind === 'course') return { range, cut: halfCourse(tracks[0], range), edge: false }
+  const e = kind === 'track' && trackEnds(tracks[0], range); return e ? { range: [range[0], e.last], cut: e.cut, edge: true } : { range, cut: Math.floor((range[0] + range[1]) / 2), edge: false }
 }
 export function learnFilm(points, fps, range, { test = true, others = [], prefix = null, cut = null, trimmed = false, auto = false, tell, ...options } = {}) {
   const tracks = [points, ...others]
   // A track may end in a fall, and what comes after it hits the floor does not count. Where the table ends can be seen in the picture, so the test may know it.
   if (options.on === 'track' || !options.on && !others.length && kindOf(tracks, range) === 'track') { const e = trackEnds(points, range); if (e) { range = [range[0], e.last]; cut ??= e.cut; options = { ...options, edge: e.edge } } }
+  const course = options.on === 'course' || !options.on && !others.length && kindOf(tracks, range) === 'course'; if (course) { cut ??= halfCourse(points, range); test &&= cut !== null }
   const check = test ? tryHalf(tracks, fps, range, { ...options, prefix, cut, trimmed, auto, tell: p => tell?.({ part: .4 * p.part }) }) : null, more = { ...options, tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }
   if (options.on === 'arms') return { ...learnFilmArms(points, fps, range, more), test: check }
   if (options.on === 'track' || !options.on && !others.length && kindOf(tracks, range) === 'track') return { ...learnFilmTrack(points, fps, range, more), test: check }
+  if (course) return { ...learnFilmCourse(points, fps, range, more), test: check }
   const kind = ['swing', 'spring', 'meet'].includes(options.on) ? options.on : options.on && !others.length ? null : kindOf(tracks, range)
   if (kind) return { ...learnFilmMore(tracks, fps, range, kind, { ...more, known: check?.got?.cause }), test: check }
   if (others.length) throw Error('Two things have to hang on strings side by side, or run into each other on something level.')
@@ -233,6 +237,7 @@ const turnBy = ([x, y, z], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.si
 export function change(v, learned, changes = {}) {
   if (v.kind === 'arms') return changeArms(learned, changes)
   if (v.kind === 'track') return changeTrack(learned, changes)
+  if (v.kind === 'course') return changeCourse(learned, changes)
   if (v.kind) return changeMore(v, learned, changes)
   const { tilt = 0, speed = 1, aim = 0, spread, bounce, grip, gravity } = changes
   const world = structuredClone(learned.world), [thing, ground] = world.items; let vel = learned.vel.map(x => x * speed)
