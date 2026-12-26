@@ -149,7 +149,7 @@ export class FilmPanel {
     if (job !== this.job) return
     this.ready = true
     if (!got.points) { this.busy(); await this.seek(0); return this.status('I could not tell what to follow. Go to a moment where it stands out and click it.') }
-    this.empty = got.moves ? null : got.empty ?? null; this.points = got.points; this.others = got.others ?? []; this.moves = got.moves ?? null; this.busy()
+    this.empty = got.empty ?? null; this.points = got.points; this.others = got.others ?? []; this.moves = got.moves ?? null; this.busy()
     try {
       const all = [this.points, ...this.others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))]
       this.kind = this.bar ? 'arms' : kindOf(all, seen); if (!this.kind && all.length > 1) this.kind = 'meet'
@@ -288,7 +288,7 @@ export class FilmPanel {
     const all = [this.points, ...this.others ?? []], at = pointAt(all, this.range[0], cut)?.map(({ i, x, y }) => { const [p, q] = this.held([x, y], i); return { i, x: p, y: q } })
     if (!at) return [[[]], null]
     const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, cut + 1, this.W, this.H, { sharp: this.sharp(), at: all.length > 1 ? at : at[0], bar: this.bar, tell: p => this.status(`Following the first half on its own… ${Math.round(100 * p)}%`) }).catch(e => { if (e.message === 'stopped') throw e; return {} })
-    return [[got.points ?? [], ...got.others ?? []], got.empty && !got.moves ? { empty: got.empty, W: this.W, H: this.H } : null]
+    return [[got.points ?? [], ...got.others ?? []], got.empty ? { empty: got.empty, W: this.W, H: this.H } : null]
   }
   // Where everything is in each picture of the film, from the first one it was learned from. In pixels.
   inPictures(world) {

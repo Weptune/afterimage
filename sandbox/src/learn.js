@@ -349,8 +349,8 @@ export function guesses(world, clip, rows, S = scaleOf(world, clip)) {
   push('roll', [.1], me); push('roll', [6], me)
   for (const i of new Set([me, ...clip.bodies, ...touched])) if (world.items[i].dynamic) for (const k of [-1, 1]) push('weight', [k], i)
   for (const s of [[0, 25, 0], [0, -25, 0], [25, 0, 0], [-25, 0, 0], [0, 0, 25], [0, 0, -25]]) push('spin', s, me)
-  // A spring pulls in proportion to the distance, which is a straight line in each direction. It has to be tied to something that
-  // never moves, not to something that is only held still for this part of the search.
+  // A spring pulls in proportion to the distance, which is a straight line in each direction. It has to be tied to something that never moves,
+  // not to something that is only held still for a part of the search.
   const anchor = world.items.findIndex((o, i) => !o.dynamic && !o.held && i !== me)
   if (anchor >= 0) {
     const c = mean3(P), dev = P.map(p => sub(p, c)), a = mean3(rows.map(r => r.push)), s2 = dev.reduce((q, d) => q + dot(d, d), 0), k = -dev.reduce((q, d, i) => q + dot(d, sub(rows[i].push, a)), 0) / Math.max(1e-9, s2)
@@ -460,7 +460,6 @@ const clean = c => ({ ...c, bodies: [c.bodies[0]], times: c.times.slice(0, c.kno
 
 // Tries causes with one more part than `front` has, looking at the start of the recording first and longer only for
 // the guesses that do well.
-const E = globalThis.process?.env ?? {}, K3 = +(E.K3 ?? 6), K4 = +(E.K4 ?? 5), KF = +(E.KF ?? 3), KA = +(E.KA ?? 1)
 async function search(ctx, front, { only, wide, tell, breathe }) {
   const { runner, base, clips, thrown, S } = ctx, N = count(clips), worth = c => c.cost + price(c.cause, N), size = front[0].cause.length + 1
   const at = (cause, share) => { try { return cost(mismatch(runner, withCause(base, cause, thrown), clips, share)) } catch { return Infinity } }
@@ -481,7 +480,7 @@ async function search(ctx, front, { only, wide, tell, breathe }) {
     }
     await breathe()
   }
-  const plan = [[upto(.35), wide, 0], [upto(.35), wide >> 1, 4], [upto(.65), size > 1 ? K3 : Math.max(6, wide >> 2), 5], [1, size > 1 ? K4 : 5, 8]]
+  const plan = [[upto(.35), wide, 0], [upto(.35), wide >> 1, 4], [upto(.65), Math.max(6, wide >> 2), 5], [1, 5, 8]]
   for (const [stage, [share, keep, rounds]] of plan.entries()) {
     const next = []
     for (const c of pool) {
@@ -504,19 +503,6 @@ async function search(ctx, front, { only, wide, tell, breathe }) {
   // Would a shorter sentence do as well?
   if (size > 1) for (const c of pool.slice(0, 3)) for (let i = 0; i < size; i++) pool.push(improve(ctx, c.cause.filter((_, k) => k !== i), 1, 8))
   return pool
-}
-
-// With two causes, the first one that is found has bent itself to explain a part of the other. Seen next to a second cause it is closer to the
-// truth. So take the parts of the best pairs one at a time, as they are now, and look again for what is missing beside each.
-async function again(ctx, got, opts, times = 2) {
-  let all = got; const { S, clips } = ctx, N = count(clips), worth = c => c.cost + price(c.cause, N), name = c => c.kind + (c.on ?? ''), tried = new Map()
-  for (let n = 0; n < times; n++) {
-    const pairs = [...all].filter(c => c.cause.length === 2).sort((a, b) => worth(a) - worth(b)), front = [], was = pairs[0]?.cost ?? Infinity
-    for (const c of pairs) for (const part of c.cause) { if (front.length > 3) break; const k = name(part), x = part.p.map((v, i) => Math.round(v / stepOf(part, i, S) * 2)).join(); if (front.some(f => name(f.cause[0]) === k) || tried.get(k) === x) continue; tried.set(k, x); front.push({ cause: [part], cost: 0 }) }
-    if (!front.length) break
-    all = [...all, ...await search(ctx, front, opts)]; const now = Math.min(...all.map(c => c.cost)); if (opts.enough?.(now) || now > .97 * was) break
-  }
-  return all
 }
 
 // Learn the missing push itself: what it is at spots along the paths, and how it depends on speed. Measure what is
@@ -559,9 +545,6 @@ function measurePush(ctx, cause, { rounds = 9, reaches = [.3, .6] } = {}) {
 export async function explain(world, clips, assets = new Map(), { tell = () => {}, parts = 2, wide = 26, only: allowed = null, from = [], patience = 25000, unknown = true, breathe = async () => {} } = {}) {
   const began = Date.now(), runner = new Runner(assets), thrown = clips[0].bodies[0], list = clips.map(c => weigh(world, c)), S = scaleOf(world, clips[0]), only = allowed && (p => allowed.includes(p.kind))
   const ctx = { runner, base: world, clips: list, thrown, S }, N = count(list), good = c => c.cost < .5 * N * 1.35 + 10
-  // What is left if everything is right: less than one tolerance for each point after a knock, where the tolerance is wide. Something that
-  // fits, but not as well as the truth would, may still lack a second cause. So go on looking until it fits like this.
-  const left = list => .5 * 3 * list.reduce((n, c) => n + c.tracks.reduce((q, t, k) => q + t.reduce((w, p, i) => w + (p ? (c.sigma / c.tol[k][i]) ** 2 : 0), 0), 0), 0), done = c => c.cost < 1.3 * left(list) + .06 * N + 10
   const rate = (ctx, cause) => { let e = Infinity; try { e = cost(mismatch(runner, withCause(ctx.base, cause, thrown), ctx.clips)) } catch { /* not a world that runs */ } return { cause, cost: e } }
   const seen = new Map(), note = c => { c.total = c.cost + price(c.cause, N); const k = JSON.stringify(c.cause); if (!seen.has(k) || seen.get(k).total > c.total) seen.set(k, c); return c }, ranked = () => [...seen.values()].sort((a, b) => a.total - b.total)
   const none = note(rate(ctx, [])), opts = { only, wide, breathe }
@@ -569,15 +552,14 @@ export async function explain(world, clips, assets = new Map(), { tell = () => {
   // First the clean part of the flight, with everything else held still. It is quick, and nothing in it is chaotic.
   let early = null
   const crowd = world.items.filter(o => o.dynamic).length > 8, plain = !world.systems && list.every(c => c.launch), simple = plain && list.map(clean)
-  if (!done(ranked()[0]) && plain && simple.every(c => c.times.length > 7)) {
+  if (!good(ranked()[0]) && plain && simple.every(c => c.times.length > 7)) {
     const base = { ...world, items: world.items.map((o, i) => i === thrown || !o.dynamic ? o : { ...o, dynamic: false, held: true }) }, small = { ...ctx, base, clips: simple }, n = count(simple), fits = c => c.cost < .5 * n * 1.35 + 8
     // Weights and grip of other things only show in what comes after.
     const here = p => (!only || only(p)) && !(p.kind === 'weight' && p.on !== thrown)
     let front = [rate(small, [])], best = []
     if (!fits(front[0])) for (let size = 1; size <= parts; size++) {
-      let got = await search(small, front, { ...opts, only: here, tell: p => tell({ ...p, part: (size - 1 + p.part) / parts * .7 }) })
-      if (KA & 1 && size === 2 && !got.some(fits) && Date.now() - began < patience) got = await again(small, got, { ...opts, only: here, enough: e => fits({ cost: e }), tell: p => tell({ ...p, part: .7 }) })
-      best = [...best, ...got].sort((a, b) => a.cost + price(a.cause, n) - b.cost - price(b.cause, n)); front = best.filter(c => c.cause.length === size).slice(0, KF)
+      const got = await search(small, front, { ...opts, only: here, tell: p => tell({ ...p, part: (size - 1 + p.part) / parts * .7 }) })
+      best = [...best, ...got].sort((a, b) => a.cost + price(a.cause, n) - b.cost - price(b.cause, n)); front = best.filter(c => c.cause.length === size).slice(0, 3)
       if (!front.length || fits(best[0]) || Date.now() - began > patience) break
     }
     const lead = best.length ? best[0].cost + price(best[0].cause, n) : 0
@@ -597,7 +579,7 @@ export async function explain(world, clips, assets = new Map(), { tell = () => {
   const where = (() => { for (const c of list) { const got = runner.run(world, c)[0], i = got.findIndex((p, k) => c.tracks[0][k] && len(sub(p, c.tracks[0][k])) > 6 * c.sigma); if (i >= 0) return c.tracks[0][i] } return null })()
   // In a crowd, a difference that only shows after the first knock could be almost anything.
   const unclear = crowd && !early && !good(ranked()[0])
-  if (!(crowd ? good : done)(ranked()[0]) && !crowd) {
+  if (!good(ranked()[0]) && !crowd) {
     // Build on the best so far. With many things knocking about, only what they are made of is left to ask.
     const top = ranked()[0], sizes = top.cause.length ? [top.cause.length + 1] : [1, 2]
     let front = [top]
@@ -605,12 +587,8 @@ export async function explain(world, clips, assets = new Map(), { tell = () => {
       if (size > parts || Date.now() - began > patience) break
       const got = await search(ctx, front, { ...opts, wide: crowd ? 14 : wide, only: p => (!only || only(p)) && (!crowd || !top.cause.length || ['weight', 'friction', 'bounce'].includes(p.kind)), tell: p => tell({ ...p, part: .7 + .3 * p.part }) })
       got.forEach(note); front = ranked().filter(c => c.cause.length === size).slice(0, 3)
-      if (!front.length || done(ranked()[0])) break
+      if (!front.length || good(ranked()[0])) break
     }
-  }
-  // Two causes together can copy two others closely enough to pass. So look once more around the best pairs, with everything in the recording.
-  if (KA & 2 && !crowd && parts > 1 && ranked()[0].cause.length === 2 && Date.now() - began < patience) {
-    const top = ranked().filter(c => c.cause.length === 2).slice(0, 6), got = await again(ctx, top, { ...opts, only, wide: 18, tell: p => tell({ ...p, part: .96 }) }, 2); got.forEach(note)
   }
   // Among many things that knock into each other, a cause can be right and still miss what they do afterwards.
   if (unclear) return { explained: false, usual: false, messy: false, unclear, where, n: N, runs: runner.runs, found: [{ cause: [], chance: 1, off: Math.sqrt(2 * none.cost / N) }], before: Math.sqrt(2 * none.cost / N) }

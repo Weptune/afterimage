@@ -324,7 +324,15 @@ export async function watch(picture, count, W, H, options = {}) {
   const even = steadyLight(await picture(0), W, H), seen = new Map(), sharp = options.sharp
   // One picture at a time is asked for, and most are asked for more than once.
   const of = async i => { const f = await picture(i); if (!seen.has(i)) seen.set(i, even.of(f)); return even.made(f, seen.get(i)) }
-  return watchEven(of, count, W, H, sharp ? { ...options, sharp: { ...sharp, frame: async i => { if (!seen.has(i)) await of(i); return even.made(await sharp.frame(i), seen.get(i)) } } } : options)
+  return single(await watchEven(of, count, W, H, sharp ? { ...options, sharp: { ...sharp, frame: async i => { if (!seen.has(i)) await of(i); return even.made(await sharp.frame(i), seen.get(i)) } } } : options), picture)
+}
+// Phones now and then leave out a picture, and whoever reads the film shows the one before it again. The thing seems to stand still for a moment then.
+// Such a repeat says nothing about where it is, so it does not count.
+async function single(got, picture) {
+  for (const P of got.points ? [got.points, ...got.others ?? []] : []) for (let i = P.length - 2; i > 0; i--) {
+    const a = P[i - 1], p = P[i], b = P[i + 1] ?? P[i + 2]; if (!a || !p || !b || Math.hypot(p.x - a.x, p.y - a.y) > .3 || Math.hypot(b.x - p.x, b.y - p.y) < 1) continue
+    const f = (await picture(i - 1)).slice(), g = await picture(i); let same = true; for (let k = 0; k < f.length && same; k += 52) same = f[k] === g[k]; if (same) P[i] = null
+  } return got
 }
 // A phone changes how bright its pictures are while it films. Then everything differs a little from the empty scene. How much brighter each
 // colour is than in the first picture shows in most of the picture, whatever moves in it.
