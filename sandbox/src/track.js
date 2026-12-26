@@ -1,4 +1,5 @@
 import { chase, shakes } from './chase.js'
+import { followBar } from './bar.js'
 import { steadier } from './steady.js'
 
 // Follow one moving thing through a video from a camera that stands still, or that a hand holds. No trained network: what differs from the
@@ -277,9 +278,12 @@ export async function watch(picture, count, W, H, options = {}) {
   const held = p => { const [a, b, c, d] = moves[p.i], x = p.x - c, y = p.y - d, k = a * a + b * b; return { ...p, x: (a * x + b * y) / k, y: (a * y - b * x) / k } }, at = options.at && (Array.isArray(options.at) ? options.at.map(held) : held(options.at))
   return { ...await track(async i => calm.hold(await picture(i), moves[i]), count, W, H, { ...options, at, tell: (p, doing) => tell(.5 + .5 * p, doing) }), moves }
 }
-async function track(frame, count, W, H, { at = null, empty = null, tell = () => {} } = {}) {
+async function track(frame, count, W, H, { at = null, empty = null, bar = false, tell = () => {} } = {}) {
+  if (bar && Array.isArray(at)) at = at[0]
   if (Array.isArray(at)) { if (at.length === 1) at = at[0]; else { let n = 0; const all = await chase(frame, count, W, H, at, { tell: () => tell(Math.min(1, ++n / count), 'follow') }); return { empty, at: at[0], points: all[0].points, others: all.slice(1).map(t => t.points), size: all[0].size, round: null } } }
   const clicked = !!at; if (!empty) { const n = Math.min(21, count), all = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); all.push(await frame(Math.floor(k * (count - 1) / Math.max(1, Math.min(20, count - 1))))) } empty = emptyScene(all, W, H) }
+  // An arm that turns: its direction counts as well as its place.
+  if (bar) { if (!at) throw Error('Click the middle of the last arm.'); const got = await followBar(frame, count, W, H, at, { empty, tell: p => tell(.3 + .7 * p, 'follow') }); return { empty, at, ...got } }
   if (!at) { const n = Math.min(12, count), few = []; for (let k = 0; k < n; k++) { tell(.3 + .15 * k / n, 'look'); const i = Math.floor((k + .5) * count / n); few.push({ i, pixels: await frame(i) }) } at = spotMover(few, empty, W, H) }
   // While following, also note everything that stands out in each picture.
   const all = Array.from({ length: count }, () => null), note = async i => { const f = await frame(i); all[i] ??= patches(f, empty, W, H, 12).sort((a, b) => b.n * b.sum - a.n * a.sum).slice(0, 14); return f }

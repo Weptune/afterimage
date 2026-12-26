@@ -1,5 +1,5 @@
 // Learning from a video: following something, building its world, testing it, and asking what if.
-// Usage: node film.test.mjs [track|world|strings|panel ...]
+// Usage: node film.test.mjs [track|world|strings|arms|panel ...]
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { initPhysics } from './src/physics.js'
@@ -150,6 +150,27 @@ if (want('track')) {
   console.log('track: ok')
 }
 
+if (want('arms')) {
+  // Two arms that are known, drawn as a film. Only the last one is followed. The first and the joints have to be worked out.
+  const { swingArms } = await import('./src/film-arms.js')
+  const W = 320, H = 256, m = [18, 1.77, .075, .0065, .0008, .006, .0002, .0035, 0], N = 420, q = swingArms(m, [2, .02, -1.2, 0], Array.from({ length: N }, (_, i) => i)), O = [160, 125], L = 40, R = 19, frame = i => {
+    const f = new Uint8ClampedArray(W * H * 4), [a, b] = q[i], e = [O[0] + L * Math.sin(a), O[1] + L * Math.cos(a)], bars = [[e[0] + R * Math.sin(b), e[1] + R * Math.cos(b), b, 14, 5, [225, 90, 40]], [O[0] + L / 2 * Math.sin(a), O[1] + L / 2 * Math.cos(a), a, L / 2 + 4, 4.5, [95, 70, 55]]]
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = 4 * (y * W + x); let c = [200 + (x * 7 + y * 3) % 11, 180, 130 + y / 8]; for (const [cx, cy, t, half, wide, ink] of bars) { const u = (x - cx) * Math.sin(t) + (y - cy) * Math.cos(t), v = (x - cx) * Math.cos(t) - (y - cy) * Math.sin(t), s = Math.max(0, Math.min(1, half - Math.abs(u) + .5)) * Math.max(0, Math.min(1, wide - Math.abs(v) + .5)); c = c.map((p, j) => p + s * (ink[j] - p)) } f.set([...c, 255], k) }
+    return f
+  }
+  const [a, b] = q[120], got = await watch(async i => frame(i), N, W, H, { at: { i: 120, x: O[0] + L * Math.sin(a) + R * Math.sin(b), y: O[1] + L * Math.cos(a) + R * Math.cos(b) }, bar: true })
+  assert(got.points.filter(p => p?.whole).length > .6 * N, 'the arm is followed'); const film = learnFilm(got.points, 30, [0, N - 1], { on: 'arms', slow: 4 }), { arms } = film, c = film.test, real = 9.81 * m[1] / m[3] / (120 * 120)
+  assert(Math.abs(arms.L / real - 1) < .03, `first arm ${arms.L} instead of ${real}`); assert(Math.abs(film.v.view.x - O[0]) < 1 && Math.abs(film.v.view.y - O[1]) < 1, 'the first joint is found')
+  assert(c.kept > .7 && c.kept > .6 * c.sure, `right for ${c.kept} of ${c.unseen} s, expected ${c.sure}`)
+  // Nothing changed is the same again. A longer last arm that starts the same goes elsewhere.
+  const t = [.2, .5, 1], far = (a, b) => Math.max(...a.map((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]))), same = predictAll(film.v, film, t)[0]
+  assert(far(same, predictAll(film.v, change(film.v, film, { heavy: 1, length: 1 }), t)[0]) < 1e-9); assert(far(same, predictAll(film.v, change(film.v, film, { length: 1.5 }), t)[0]) > .02)
+  const scene = asScene(film.v, film); validate(scene, new Map()); assert.equal(scene.arms, undefined)
+  // The scene in the editor starts out the same way, on real hinges.
+  const w = new Runner(new Map()).run(scene, { own: true, times: [.05], bodies: [0], tracks: [] })[0][0], [p] = predictAll(film.v, film, [.05])[0], way = [p[0] - p[3], p[1] - p[4]].map(x => x / arms.r), mid = [p[3] + arms.r2 * way[0], p[4] + arms.r2 * way[1]]
+  assert(Math.hypot(w[0] - mid[0], w[1] - mid[1]) < .01, 'the hinged scene starts out like the film'); console.log(`arms: ok (right for ${c.kept.toFixed(1)} of ${c.unseen.toFixed(1)} s)`)
+}
+
 if (want('panel')) {
   const browser = await openBrowser(), page = await browser.newPage({ viewport: { width: 1360, height: 840 } }), bad = []
   page.on('pageerror', e => bad.push(e.message)); page.on('console', m => { if (m.type() === 'error') bad.push(m.text()) }); page.on('request', r => { if (/^https?:/.test(r.url())) bad.push('Went online: ' + r.url()) })
@@ -173,5 +194,9 @@ if (want('panel')) {
   // Asked to stop somewhere, it finds the speed and sets the slider.
   await page.click('.fmAim'); const box = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 512); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 512 * k) / 2, k } }); await page.mouse.click(box.x + 430 * box.k, box.y + 226 * box.k)
   await page.waitForFunction(() => /Ball 2 stops there/.test(document.querySelector('.fmThen').textContent), null, { timeout: 60000 }); assert(Number(await page.inputValue('.fmKnobs [data-key=speed]')) < .8)
+  // A real double pendulum, from its last arm alone.
+  await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=arms]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 }); assert.equal(await page.inputValue('.fmOn'), 'arms'); assert.equal(await page.getAttribute('.fmTime input', 'max'), '491', 'It counts the pictures of a film right'); assert.equal(await page.textContent('.fmWide'), 'Its length (cm)')
+  await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 120000 }); assert.match(await page.textContent('.fmSays'), /hidden first arm is 1[789] cm long/); assert(Number((await page.textContent('.fmScore')).match(/stayed with the film for ([\d.]+) s/)?.[1] ?? 9) > 1)
+  await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 80; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400); const still = await blue(); await page.$eval('.fmKnobs [data-key=length]', e => { e.value = 1.5; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(300); assert(await blue() > still + 200, 'The longer arm is drawn'); await page.screenshot({ path: out('film-arms.png') })
   await page.click('.fmClose'); assert.deepEqual(bad, []); await browser.close(); console.log('panel: ok')
 }

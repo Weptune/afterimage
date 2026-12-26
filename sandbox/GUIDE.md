@@ -60,7 +60,7 @@ If no launch succeeds, the closest attempts remain available with unmet conditio
 
 ## Learn from a video
 
-Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it from the side, with the camera as still as you can: something thrown, dropped or bounced, something that rolls or slides down a slope, swings on a string or bobs on a spring, or two balls that run into each other on a table or side by side on strings. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
+Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it from the side, with the camera as still as you can: something thrown, dropped or bounced, something that rolls or slides down a slope, swings on a string or bobs on a spring, two balls that run into each other on a table or side by side on strings, or two arms joined end to end. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
 
 1. Afterimage finds what moves and draws its path. If it follows the wrong thing, click the right one. **Start here** and **End here** cut away a hand that still holds it. For two things, click the first one, choose **Follow a second thing too** and click the other, best in a picture in which they are apart.
 2. Say what it is. Something that falls freely needs only one of its width and the slow motion, because falling itself is the ruler. The same goes for swinging: the length of the string comes out of how fast it swings. On a surface, a table or a spring it needs both.
@@ -68,6 +68,8 @@ Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it f
 4. Under **What if**, change the slope, the speed, the bounce, what is inside, the length of the string, the weight or the planet, or let the string break. The blue path is what would happen.
 5. **Make it get somewhere** asks the other way round. Click a place in the picture, and it works out how to throw, when the string has to break, or how fast the first ball has to be so that the second stops there.
 6. **Open it as a world** puts the thing and its floor or ramp into the editor.
+
+For two arms joined end to end, choose **The last of two arms** under *Where is it?* and click the middle of that arm in a picture where all of it can be seen. It has to have a colour of its own. The first arm does not have to be clicked: its length and its joints follow from how the last one moves. Arms like these soon depend on the smallest differences, so it also says for how long it can be right. After that its arms are drawn dashed.
 
 A film from a hand is held still first, but stand in one place and do not follow the thing with the camera. It cannot follow more than two things, or read a film taken from above unless two things meet on something level, and something very fast needs at least ten pictures. A weight can only be compared with that of the other thing: a film alone does not give kilograms. [What was measured, and what fails](benchmark/film/README.md).
 
@@ -168,7 +170,7 @@ Use Import or drop the model and its companion files together. Select the primar
 
 [Open Parcel in the local editor](http://127.0.0.1:4176/#parcel) or drag [Parcel.aiworld](examples/Parcel.aiworld) onto the viewport. Choose **World → World data** to inspect the import and export a portable world. In **V2 Compare**, choose **Open bundled demo** to replay the example, or record a push and choose **Export world + demo**. The example uses synthetic source records.
 
-See the [world format and importer guide](INTERCHANGE.md) for supported files, source coordinates, optional telemetry, native engine requirements and the adapter interface. Video, Unity, Unreal and full robotics integrations remain future work.
+See the [world format and importer guide](INTERCHANGE.md) for supported files, source coordinates, optional telemetry, native engine requirements and the adapter interface. Unity, Unreal and full robotics integrations remain future work.
 
 ## Compare V2 in the editor
 

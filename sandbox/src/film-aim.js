@@ -9,7 +9,7 @@ function knobs(v) {
   return v.straight ? [{ key: 'speed', lo: .05, hi: 3, n: 40, log: true }] : [{ key: 'speed', lo: .25, hi: 3, n: 14, log: true }, { key: 'aim', lo: -70, hi: 70, n: 15 }]
 }
 // On a slope it goes past every place below it anyway, and on a spring there is only up and down.
-export const canAim = v => v.kind !== 'spring' && !(v.straight && Math.abs(v.slope) >= 3)
+export const canAim = v => v.kind !== 'spring' && v.kind !== 'arms' && !(v.straight && Math.abs(v.slope) >= 3)
 const at = (k, u) => k.log ? k.lo * (k.hi / k.lo) ** u : k.lo + (k.hi - k.lo) * u
 
 // `spot` is a place in the world, `which` the thing that should get there. Things that roll out have to stop there, the

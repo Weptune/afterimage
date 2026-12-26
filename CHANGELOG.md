@@ -12,7 +12,8 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 - Then ask what if. What if the slope were steeper, the can were empty, the throw were harder, this were the Moon? What if the string were longer, or broke, or one ball were heavier? The answer is drawn over the film. **Make it get somewhere** asks the other way round: click a place, and it works out what gets it there. **Open it as a world** puts everything into the editor.
 - Asked what a full can would do if it were empty (and the reverse), it was off by 2.0 cm at the end of a 46 cm path, compared with real films of the other can. Without that change it is off by 16 cm. On 61 real films that were not used to build it, dropped balls were predicted to within 5.6 cm (median) over the unseen half. Many thrown balls were lost in that test. That has been worked on since, but not yet tested on new films. See the [results](sandbox/benchmark/film/README.md).
 - On 48 more real films that were kept back, it read 44. Over the unseen half, two balls on strings that knock into each other again and again were off by 8 mm (median, over 28 to 60 cm of path), one ball on a string by 9 mm over 6 m, and two steel balls on a ruler by 4.5 mm over 9 cm.
-- Four short films are built in to try it with: two rolling cans, two steel balls and a ball on a rod.
+- **Two arms joined end to end.** Click the last arm of a double pendulum. From that arm alone it works out where the hidden joints are, how long both arms are and what rubs, and predicts where they go. It also says for how long that can be right. On a film kept back it was right for 1.5 of the 2.1 unseen seconds. It had expected 1.9. Two even bars of the same size, without learning, went wrong at once.
+- Five short films are built in to try it with: two rolling cans, two steel balls, a ball on a rod and a double pendulum.
 
 ### Learn what is different about a world
 

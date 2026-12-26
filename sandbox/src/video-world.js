@@ -1,5 +1,6 @@
 // From a path in a video to a world that can be asked questions. The camera looks from the side, at right angles to
 // the motion. The world is upright: x to the right, y up, and nothing moves towards the camera.
+import { changeArms, learnFilmArms, runArms } from './film-arms.js'
 import { drawEffects } from './effects.js'
 import { make } from './world.js'
 import { Runner, cost, count, feel, improve, mismatch, price, scaleOf, weigh, withCause, describe } from './learn.js'
@@ -196,14 +197,15 @@ export function settle(world, cause) {
   const w = withCause(world, cause, 0), more = w.start ?? [0, 0, 0]; delete w.start
   return { world: w, vel: vel => vel.map((x, k) => x + more[k]) }
 }
-export function predict(v, learned, times = v.times.slice(1)) { return v.kind ? runMore(v, learned.world, times)[0] : new Runner(new Map()).run(learned.world, { ...v.clip, launch: { body: 0, vel: learned.vel }, times, tracks: [] })[0] }
+export function predict(v, learned, times = v.times.slice(1)) { return v.kind === 'arms' ? runArms(learned.world, times)[0] : v.kind ? runMore(v, learned.world, times)[0] : new Runner(new Map()).run(learned.world, { ...v.clip, launch: { body: 0, vel: learned.vel }, times, tracks: [] })[0] }
 
 // The same for every thing in the film.
-export const predictAll = (v, learned, times = v.times.slice(1)) => v.kind ? runMore(v, learned.world, times) : [predict(v, learned, times)]
+export const predictAll = (v, learned, times = v.times.slice(1)) => v.kind === 'arms' ? runArms(learned.world, times) : v.kind ? runMore(v, learned.world, times) : [predict(v, learned, times)]
 
 // First a test: learn from the first half and see how well it predicts the second. Then learn from all of it.
-// `others` holds the path of a second thing. `on` says what kind of film it is: air, surface, swing, spring or meet.
+// `others` holds the path of a second thing. `on` says what kind of film it is: air, surface, swing, spring, meet or arms.
 export function learnFilm(points, fps, range, { test = true, others = [], ...options } = {}) {
+  if (options.on === 'arms') return learnFilmArms(points, fps, range, { ...options, test })
   const tracks = [points, ...others], kind = ['swing', 'spring', 'meet'].includes(options.on) ? options.on : options.on && !others.length ? null : kindOf(tracks, range)
   if (kind) return learnFilmMore(tracks, fps, range, kind, { ...options, test })
   if (others.length) throw Error('Two things have to hang on strings side by side, or run into each other on something level.')
@@ -221,6 +223,7 @@ const turnBy = ([x, y, z], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.si
 // The same start with something changed. `tilt` is how much steeper the slope is, in degrees, `speed` multiplies how
 // fast it left, `aim` turns the throw (degrees, up is positive), and the rest replaces what was learned.
 export function change(v, learned, changes = {}) {
+  if (v.kind === 'arms') return changeArms(learned, changes)
   if (v.kind) return changeMore(v, learned, changes)
   const { tilt = 0, speed = 1, aim = 0, spread, bounce, grip, gravity } = changes
   const world = structuredClone(learned.world), [thing, ground] = world.items; let vel = learned.vel.map(x => x * speed)
@@ -238,7 +241,7 @@ export function change(v, learned, changes = {}) {
 }
 // A scene for the editor, with the thing leaving as it did in the film.
 export function asScene(v, learned) {
-  const world = structuredClone(learned.world), o = world.items[0], round = v => Number(v.toFixed(4))
+  const world = structuredClone(learned.world), o = world.items[0], round = v => Number(v.toFixed(4)); if (v.kind === 'arms') { delete world.arms; return world }
   if (v.kind) { for (const i of world.items) { for (const k of ['pos', 'size', 'vel']) i[k] = i[k].map(round); if (i.kind === 'Ball') i.size = i.size.map(() => i.size[0]); if (i.spin) i.spin = i.spin.map(round) } for (const l of world.systems.links ?? []) for (const k of ['length', 'restLength', 'stiffness']) if (l[k] !== undefined) l[k] = round(l[k]); drawEffects(world); return world }
   o.vel = learned.vel.map(round); if (v.clip.rolls) o.spin = [0, 0, round(-Math.sign(o.vel[0]) * Math.hypot(...o.vel) / (o.size[0] / 2))]
   world.items.forEach(i => { i.pos = i.pos.map(round); i.size = i.kind === 'Ball' ? i.size : i.size.map(round); i.rot = i.rot.map(round) })
