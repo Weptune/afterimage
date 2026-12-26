@@ -174,3 +174,17 @@ them had been used to build the learner, so this is not a clean test.
 
 38 pairs of films: off by 10% (median, worst 32%). Without learning, with weights from the sizes, no rolling drag and a usual
 bounce, off by 42%. Closer after learning in 37 of 38.
+
+## Two arms joined end to end
+
+Written before the third film was tried. Morpheus has three films of a real double pendulum, let go in different ways. Only the
+last arm is followed, from one click on it. Where the hidden joints are, how long and heavy the arms are and what rubs all comes from
+how that arm moves. The program is told that the film plays 4 times slower than life and nothing else.
+
+Films 0 and 1 were used to build this. Film 2 is the test. It was not looked at, apart from its first picture for the click and a
+count of the pictures in which a first colour filter found the arm. The same code runs once on film 2, and once for each pair with it.
+
+- Learn from the first half and predict the second. How long does the prediction stay within a quarter of the arms' reach?
+  Before it sees the second half, it also says how long it expects that to be.
+- The same without learning: two even bars as large as in the picture, with nothing that rubs, and the start that fits best.
+- Learn from one film. Then, from the first 15% of another one, predict the rest of it.
