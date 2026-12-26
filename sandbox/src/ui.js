@@ -45,6 +45,15 @@ const jointNames={hinge:'Hinge',ball:'Pivot',spherical:'Pivot',slider:'Slider',p
 const near=(a,b)=>Math.abs(a-b)<.03*b
 const capital=t=>String(t).charAt(0).toUpperCase()+String(t).slice(1)
 const effectNames={links:o=>capital(o.type),water:()=>'Water',pushes:()=>'Learned push',surfaces:o=>({conveyor:'Conveyor belt',pad:'Launch pad'})[o.type]??capital(o.type)+' surface',magnets:o=>o.strength<0||o.force<0?'Repeller':'Magnet',triggers:()=>'Trigger'}
+// What can be set on each, as [key, label, unit, lowest, highest, step].
+const effectFields={
+  links:o=>o.type==='rope'?[['length','Length','m',.01,1000,.1]]:[['stiffness','Stiffness','N/m',.000001,1000000,1],['restLength','Rest length','m',0,1000,.1]],
+  water:()=>[['density','Density','kg/m³',1,25000,10],['drag','Drag','/s',0,20,.1]],
+  magnets:()=>[['strength','Pull','N',-1000000,1000000,.1],['range','Reach','m',.01,1000,.1]],
+  pushes:()=>[['slow','Slowing','/s',-20,100,.1],['turn','Swerve','/s',-100,100,.1],['rub','Rubbing','m/s²',0,100,.1],['air','Against the air','/m',0,100,.01]],
+}
+// Rounded for reading; small values keep their digits.
+const brief=v=>String(Number(Number(v).toPrecision(4)))
 function systemsPanel(world,sim){
   const s=world.systems
   const names=new Map(world.items.map((o,i)=>[o.id,'#'+(i+1)+' '+escape(o.name)]))
@@ -53,7 +62,9 @@ function systemsPanel(world,sim){
   const patrolField=(idx,prop,label,val,unit,lo,hi,step)=>
     '<label class="line">'+label+'<span class="value"><input aria-label="'+label+'" type="number" data-patrol="'+idx+'" data-prop="'+prop+'" value="'+num(val)+'" step="'+step+'" min="'+lo+'" max="'+hi+'">'+unit+'</span></label>'
   const links=s?s.joints.map((j,i)=>row('<b>'+(jointNames[j.type]??'Joint')+'</b> · '+names.get(j.a)+' / '+names.get(j.b),'joints',i)).join('')+
-    effectLists.flatMap(list=>(s[list]??[]).map(o=>'<div class="line"><span style="overflow-wrap:anywhere"><b>'+effectNames[list](o)+'</b>'+(o.name?' · '+escape(o.name):o.a&&names.get(o.a)?' · '+names.get(o.a)+' / '+names.get(o.b):'')+'</span></div>')).join('')+
+    effectLists.flatMap(list=>(s[list]??[]).map((o,i)=>'<div class="line"><span style="overflow-wrap:anywhere"><b>'+effectNames[list](o)+'</b>'+(o.name?' · '+escape(o.name):o.a&&names.get(o.a)?' · '+names.get(o.a)+' / '+names.get(o.b):'')+'</span>'+drop(list,i)+'</div>'+
+      (sim?'':(effectFields[list]?.(o)??[]).filter(([k])=>o[k]!==undefined).map(([k,label,unit,lo,hi,step])=>
+        '<label class="line">'+label+'<span class="value"><input aria-label="'+effectNames[list](o)+' '+(i+1)+' '+label.toLowerCase()+'" type="number" data-effect="'+list+'" data-index="'+i+'" data-prop="'+k+'" value="'+brief(o[k])+'" step="'+step+'" min="'+lo+'" max="'+hi+'">'+unit+'</span></label>').join('')))).join('')+
     s.agents.map((c,i)=>c.type==='patrol'
       ?row('<b>Patrol '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' · ±'+num(c.amplitude)+' m @ '+num(c.frequency)+' Hz · φ='+num(c.phase)+' rad · '+num(c.limit)+' m/s²','agents',i)
       :row('<b>Follow '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' → '+names.get(c.target)+' · '+c.limit+' m/s²','agents',i)).join(''):''

@@ -241,7 +241,7 @@ export class LearnPanel {
   }
   // The world with the finding in it, as an ordinary scene.
   learned() {
-    const w = structuredClone(withCause(this.world, this.picked.cause, this.launch.body)); for (const k of ['fields', 'magnets', 'water', 'links']) for (const r of w.systems[k] ?? []) if (/^found-/.test(r.id)) r.id = 'found-' + crypto.randomUUID().slice(0, 8)
+    const w = structuredClone(withCause(this.world, this.picked.cause, this.launch.body)); for (const k of ['fields', 'magnets', 'water', 'links', 'pushes']) for (const r of w.systems[k] ?? []) if (/^found-/.test(r.id)) r.id = 'found-' + crypto.randomUUID().slice(0, 8)
     if (Object.values(w.systems).every(a => !a.length)) delete w.systems; else drawEffects(w)
     w.items[this.launch.body].vel = [...this.launch.vel]; return w
   }

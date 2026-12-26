@@ -7,7 +7,8 @@ import { Runner, describe, explain, readRecording, roughness, withCause } from '
 import { alternatives, planEither, tellingPush } from './src/learn-plan.js'
 import { compileScenario } from './src/scenario.js'
 import { drawEffects } from './src/effects.js'
-import { make } from './src/world.js'
+import { make, sample } from './src/world.js'
+import { emptySystems } from './src/systems.js'
 import { validate, serialize, deserialize } from './src/document.js'
 import { openBrowser, out } from './test-env.mjs'
 
@@ -69,5 +70,16 @@ if (want('panel')) {
   // A new secret starts from nothing: the answer to the last one must not be on screen any more.
   await page.$eval('#learnPanel', e => { e.dataset.seed = 30 }); await page.click('.lnMystery'); assert.equal(await page.textContent('.lnTruth'), ''); assert(await page.isHidden('.lnFound'))
   await page.setInputFiles('.lnFile', { name: 'r.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') }); await page.waitForFunction(() => /not a recording/.test(document.querySelector('.lnStatus').textContent))
-  await page.click('#learnExit'); assert(await page.isVisible('#learnBtn')); assert.deepEqual(bad, []); await browser.close(); console.log('panel: ok')
+  await page.click('#learnExit'); assert(await page.isVisible('#learnBtn'))
+  // What was found is an ordinary part of a world: change its numbers, take it out, and undo both.
+  const w = { ...sample('empty'), items: [make('Ball', [0, 1, 0], { id: 'ball', name: 'Ball' }), make('Box', [2, 1, 0], { id: 'post', name: 'Post', dynamic: false })],
+    systems: { ...emptySystems(), magnets: [{ id: 'm', name: 'Found magnet', center: [1, 1, 1], strength: 2, range: 3, falloff: 'linear' }], pushes: [{ id: 'p', name: 'Swerve', spots: [], reach: 1, turn: .75 }],
+      links: [{ id: 'l', type: 'spring', a: 'ball', b: 'post', anchorA: [0, 0, 0], anchorB: [0, 0, 0], restLength: 1, stiffness: 20, damping: 0 }], triggers: [{ id: 't', mode: 'once', when: { type: 'time', at: 1 }, do: [{ action: 'off', target: 'm' }] }] } }
+  await page.setInputFiles('#picker', { name: 'found.json', mimeType: 'application/json', buffer: Buffer.from(await serialize(w, new Map())) }); await page.click('#worldTab')
+  const set = page.locator('[aria-label="Magnet 1 pull"]'); await set.fill('5'); await set.press('Enter'); assert.equal(await page.inputValue('[aria-label="Magnet 1 pull"]'), '5')
+  assert.equal(await page.inputValue('[aria-label="Learned push 1 swerve"]'), '0.75'); assert.equal(await page.inputValue('[aria-label="Spring 1 stiffness"]'), '20')
+  await page.click('[aria-label="Remove magnets 1"]'); assert.equal(await page.locator('[data-effect="magnets"]').count(), 0); assert.equal(await page.locator('[data-drop="triggers"]').count(), 0)
+  await page.click('[aria-label="Remove pushes 1"]'); await page.click('[aria-label="Remove links 1"]'); assert.equal(await page.locator('[data-effect]').count(), 0)
+  await page.click('#undo'); await page.click('#undo'); await page.click('#undo'); assert.equal(await page.inputValue('[aria-label="Magnet 1 pull"]'), '5')
+  await page.screenshot({ path: out('learn-edit.png') }); assert.deepEqual(bad, []); await browser.close(); console.log('panel: ok')
 }

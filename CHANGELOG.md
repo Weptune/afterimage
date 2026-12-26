@@ -34,6 +34,7 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 - Small detailed things stand still. A real chess set opens with all 32 pieces standing and movable, named White king, Black pawn 3 and so on.
 - After opening, it says what it found, suggests goals that fit the scene and runs one with a click. If nothing is easy to throw, it adds a ball.
 - Sizes, weights and what can move are guesses. **Correct my guesses** sets one real size (the rest keeps its proportion), any weight, and what can move. It stays available under World.
+- Magnets, water, springs, ropes and learned pushes can be changed and removed under **World**, including the ones that were found from a recording.
 - Weights, grip and bounce in an opened scene are guesses, so after finding a throw it tries it with twelve other sets of them, says in how many it still works, and offers a throw that works in more.
 - "Get the ball into the bowl" works for hollow things in opened scenes, and still counts if the bowl was pushed along.
 - "Within 15 cm of the bench" measures from surface to surface in opened scenes. Between centers, a long bench was out of reach. Balls there slow down as they roll, so "stop on the table" can have an answer.

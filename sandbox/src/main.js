@@ -1,10 +1,10 @@
-import {keepEffects} from './effects.js'
+import {drawEffects,keepEffects} from './effects.js'
 import * as T from 'three'
 import { initPhysics, rad } from './physics.js'
 import { FilmPanel } from './film-panel.js'
 import { Simulation } from './runtime.js'
 import { pendulum, pin } from './mechanism.js'
-import { emptySystems, removeBody } from './systems.js'
+import { dropSystem, emptySystems, removeBody } from './systems.js'
 import { shapes, make, sample, thumbnail } from './world.js'
 import { Viewport } from './viewport.js'
 import { keepPlan } from './plan-view.js'
@@ -438,6 +438,7 @@ function inspectorEvents(){
           ag[n.dataset.prop]=clamp(n.valueAsNumber,Number(n.min),Number(n.max))
         }
       }
+      if(n.dataset.effect)world.systems[n.dataset.effect][n.dataset.index][n.dataset.prop]=clamp(n.valueAsNumber,Number(n.min),Number(n.max)),drawEffects(world)
       if(n.id==='sceneName')world.name=n.value.trim()||'Untitled world'
       if(n.id==='ground')world.floor=n.checked
       if(n.id==='name')i.name=n.value.trim()||i.kind
@@ -466,7 +467,7 @@ function inspectorEvents(){
     if(b.id==='connectBodies')connectionDialog()
     if(b.id==='reviewGuesses'&&!sim){showFound(world,foundIn(world));$('guesses').open=true}
     if(b.dataset.drop)change(()=>{
-      world.systems[b.dataset.drop].splice(Number(b.dataset.index),1)
+      dropSystem(world,b.dataset.drop,Number(b.dataset.index))
       if(Object.values(world.systems).every(rows=>!rows.length))delete world.systems
     })
     if(b.id==='addZone')change(()=>{

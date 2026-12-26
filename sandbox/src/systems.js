@@ -157,3 +157,10 @@ export function bindMotion(rules,bodies){
   motion.effects=effects
   return motion
 }
+
+// Takes one part out, and what only pointed at it.
+export function dropSystem(world,list,index){
+  const s=world.systems,[gone]=s[list].splice(index,1)
+  if(s.triggers)s.triggers=s.triggers.map(t=>({...t,do:t.do.filter(d=>d.target!==gone.id)})).filter(t=>t.do.length&&!(t.when.type==='broken'&&t.when.target===gone.id))
+  if(effectLists.includes(list))drawEffects(world)
+}
