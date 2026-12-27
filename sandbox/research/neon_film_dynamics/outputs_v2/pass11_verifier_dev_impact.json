@@ -1,0 +1,18 @@
+{
+  "scope": "Real decoded H.264 development panel (dev_86000: 12 courses x 4 conditions = 48 clip pairs x 2 workflows = 96 fusion attempts). No prevalence claim from forced fault injection.",
+  "n_clip_pairs": 48,
+  "n_workflow_attempts": 96,
+  "n_clip1_fit_ok": 74,
+  "status_counts": {
+    "accepted_final_fit": 62,
+    "failed": 12
+  },
+  "prefix_only_wins": 0,
+  "preferred_full_over_prefix": 0,
+  "total_share1_nulls": 0,
+  "acceptance_changed_pairs": 0,
+  "request_outcomes_changed_policy": 0,
+  "request_outcomes_changed_always2f": 0,
+  "max_z_diff_on_shared_accept": 0.0,
+  "changed_details": []
+}

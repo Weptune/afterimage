@@ -16,11 +16,20 @@ import { run } from '../../../src/course-run.js'
 import {
   canonicalizeFusedResult,
   DUAL_CLIP_GATE_POLICY,
+  OPTIMIZER_STATUSES,
   safeLearnSecond,
   verifyDualClipFusion,
 } from '../safe_second_fit.mjs'
+import { learnSecondInstrumented } from './instrumented_learn_second.mjs'
 
-export { canonicalizeFusedResult, DUAL_CLIP_GATE_POLICY, safeLearnSecond, verifyDualClipFusion }
+export {
+  canonicalizeFusedResult,
+  DUAL_CLIP_GATE_POLICY,
+  learnSecondInstrumented,
+  OPTIMIZER_STATUSES,
+  safeLearnSecond,
+  verifyDualClipFusion,
+}
 
 export const EPISTEMIC_POLICY_SPEC = Object.freeze({
   version: '3.0.0',

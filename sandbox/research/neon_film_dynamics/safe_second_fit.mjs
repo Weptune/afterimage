@@ -1,26 +1,39 @@
-// Pass 10 (Priority 2B): Fail-closed, browser-loadable independent dual-clip replay verifier
-// v3.1.0 for learnSecond(). ZERO node:* imports — safe for direct browser and Node ESM!
+// Pass 11 (Workstream 1): Fail-closed, browser-loadable independent dual-clip replay verifier
+// v3.2.0 for dual-clip fusion. ZERO node:* imports — safe for direct browser and Node ESM!
 //
-// Hardening added in v3.1.0 (addressing all 11 independent `more_gate.mjs` probes):
-//   1. Rebuilds canonical expected scene world from `course` and verifies ACTUAL item coordinates,
-//      3D vector dimensions (`pos.length === 3`, `size.length === 3`), and physical properties
-//      (`r`, `e`, `drag`, `rot`, `angle`) on BOTH `fusedGot.world` AND `fusedGot.v.world`.
-//   2. Enforces strictly positive finite `fps`, `rate`, `px`, `r` AND binds Clip 1's clock &
-//      calibration (`films[0].fps`, `rate`, `px`, `r`) directly to `firstGot.course`, while
-//      allowing legitimate unequal Clip-2 frame rates (`films[1].fps > 0` after time conversion).
-//   3. Exposes explicit `solver_final_stage_status` independent of `replay_passed` and rejects
-//      explicit `solver_completed === false` or `final_stage_ok === false`.
-//   4. Separates `structural_ok` (malformed/corrupted data rejection) from `statistical_ok`
-//      (Clip-1 regression cap / Clip-2 RMS / tail thresholds) so callers & benchmarks can audit
-//      them independently (`rejection_category: null | 'structural' | 'statistical'`).
+// Hardening added in v3.2.0 (addressing completion.mjs & Pass 10 audit findings):
+//   1. Never stamps `solver_completed: true` in wrappers or harnesses! Uses the instrumented
+//      research solver (`learnSecondInstrumented`) which carries true final-stage status from
+//      the actual winning solve across both progressive-share loops.
+//   2. Strictly distinguishes four explicit optimizer statuses:
+//        - 'accepted_final_fit'  (required for strict fusion acceptance)
+//        - 'earlier_fit'         (prefix-only win; retained as diagnostic ONLY, rejected in strict mode!)
+//        - 'invalid_candidate'   (non-finite / failed full-data eval / malformed)
+//        - 'unavailable_status'  (missing status or uninstrumented direct call; rejected in strict mode!)
+//   3. Rejects missing, non-boolean, malformed, failed, or contradictory status fields in strict
+//      mode, and preserves failures across `canonicalizeFusedResult`.
+//   4. Requires secondary `v.world` whenever `firstGot.v?.world` or `fusedGot.v` exists
+//      (closing `no_secondary_world` probe where `delete g.v.world` previously skipped validation).
+//   5. Binds Clip 2 to its original raw tracked sample indices, native FPS, and timebase
+//      independently of the converted `list`, verifying `list[k].i == raw_indices[k] * f0.fps / f1.fps`.
+//      Keeps legitimate 60/30 fps fusion working while rejecting post-fit FPS tampering (60 -> 120)!
 import { begin, build, changeCourse, EACH, HEAD, times } from '../../src/film-course.js'
 import { learnSecond } from '../../src/course-more.js'
 import { run } from '../../src/course-run.js'
+import { learnSecondInstrumented } from './export_production/instrumented_learn_second.mjs'
 
 const EXTRA = 2
 
+export const OPTIMIZER_STATUSES = Object.freeze([
+  'accepted_final_fit',
+  'earlier_fit',
+  'invalid_candidate',
+  'unavailable_status',
+  'failed',
+])
+
 export const DUAL_CLIP_GATE_POLICY = Object.freeze({
-  version: '3.1.0',
+  version: '3.2.0',
   maxClip2RmsPx: 2.5,
   maxClip1AbsRmsPx: 2.5,
   maxClip1RegressionRatio: 1.5,
@@ -33,6 +46,8 @@ export const DUAL_CLIP_GATE_POLICY = Object.freeze({
   worldCoordTol: 1e-4,
   calibRelTol: 1e-6,
   structuralOnly: false,
+  allowEarlierFit: false,
+  allowUnavailableStatus: false,
 })
 
 function validateTrackList(list, minFrames, label) {
@@ -58,6 +73,36 @@ function validateConsistentTimes(list, tArr, tol, label) {
     if (!Number.isFinite(tk)) return `${label}_nonfinite_t_array`
     const expected = list[k].i - i0
     if (Math.abs(tk - expected) > tol) return `${label}_inconsistent_retained_timestamps`
+  }
+  return null
+}
+
+function validateClip2SourceProvenance(f0, f1, src, cfg) {
+  if (!src || typeof src !== 'object') return 'clip2_source_missing'
+  const posFin = v => Number.isFinite(v) && v > 0
+  if (!posFin(src.source_fps) || !posFin(src.source_timebase_s)) return 'clip2_source_invalid_timebase'
+  if (Math.abs(src.source_timebase_s - 1 / src.source_fps) > 1e-9) return 'clip2_source_timebase_fps_mismatch'
+  const relDiff = (a, b) => Math.abs(a - b) / Math.max(1e-9, Math.abs(b))
+  if (relDiff(f1.fps, src.source_fps) > cfg.calibRelTol) return 'clip2_source_fps_mismatch'
+  if (!Number.isInteger(src.raw_frame_count) || src.raw_frame_count < f1.list.length) return 'clip2_source_invalid_frame_count'
+  if (!Array.isArray(src.raw_indices) || src.raw_indices.length !== f1.list.length) return 'clip2_source_indices_length_mismatch'
+  if (!Array.isArray(src.raw_xy) || src.raw_xy.length !== f1.list.length) return 'clip2_source_xy_length_mismatch'
+
+  let prevIdx = -1
+  for (let k = 0; k < f1.list.length; k++) {
+    const rawIdx = src.raw_indices[k]
+    const xy = src.raw_xy[k]
+    if (!Number.isInteger(rawIdx) || rawIdx < 0 || rawIdx >= src.raw_frame_count) return 'clip2_source_invalid_raw_index'
+    if (k > 0 && !(rawIdx > prevIdx)) return 'clip2_source_out_of_order_raw_index'
+    prevIdx = rawIdx
+    if (!Array.isArray(xy) || xy.length !== 2 || !Number.isFinite(xy[0]) || !Number.isFinite(xy[1])) return 'clip2_source_invalid_raw_xy'
+
+    const obs = f1.list[k]
+    const expectedConvertedI = rawIdx * f0.fps / f1.fps
+    if (Math.abs(obs.i - expectedConvertedI) > cfg.timestampTol) return 'clip2_source_fps_conversion_mismatch'
+    if (Math.abs(obs.x - xy[0]) > cfg.provenanceTolPx || Math.abs(obs.y - xy[1]) > cfg.provenanceTolPx) {
+      return 'clip2_source_coord_mismatch'
+    }
   }
   return null
 }
@@ -115,14 +160,12 @@ function validateCanonicalWorldMatches(worldObj, expectedWorld, expectedSurfaces
     const act = worldObj.items[k]
     const exp = expectedWorld.items[k]
     if (!act || typeof act !== 'object') return `${label}_missing_item`
-    // Check 3D position vector dimension & coordinates against canonical rebuild
     if (!Array.isArray(act.pos) || act.pos.length !== exp.pos.length || act.pos.length !== 3) {
       return `${label}_bad_pos_dim`
     }
     if (!vecEqual(act.pos, exp.pos, 3, tol)) {
       return `${label}_displaced_pos`
     }
-    // Check size / rot / vel vectors if present on expected item
     for (const vecKey of ['size', 'rot', 'vel', 'v']) {
       if (exp[vecKey] !== undefined) {
         if (!vecEqual(act[vecKey], exp[vecKey], exp[vecKey].length, tol)) {
@@ -130,7 +173,6 @@ function validateCanonicalWorldMatches(worldObj, expectedWorld, expectedSurfaces
         }
       }
     }
-    // Check relevant physical scalar parameters if present on expected item
     for (const numKey of ['r', 'mass', 'e', 'restitution', 'friction', 'drag', 'angle']) {
       if (Number.isFinite(exp[numKey])) {
         if (!Number.isFinite(act[numKey]) || Math.abs(act[numKey] - exp[numKey]) > tol) {
@@ -145,15 +187,198 @@ function validateCanonicalWorldMatches(worldObj, expectedWorld, expectedSurfaces
   return null
 }
 
+// Preserves failures and existing solver status across canonicalization; NEVER upgrades a failed
+// or missing status to `accepted_final_fit` / `solver_completed: true`.
 export function canonicalizeFusedResult(fusedGot, meta = {}) {
   if (!fusedGot?.course) return fusedGot
   const canonicalWorld = changeCourse({ course: fusedGot.course }).world
-  return {
+  const out = {
     ...fusedGot,
     world: canonicalWorld,
     v: fusedGot.v ? { ...fusedGot.v, world: canonicalWorld } : fusedGot.v,
-    ...(meta.solver_completed !== undefined ? { solver_completed: Boolean(meta.solver_completed) } : {}),
-    ...(meta.solver_final_stage_status !== undefined ? { solver_final_stage_status: meta.solver_final_stage_status } : {}),
+  }
+  // Only allow meta to attach status if fusedGot did NOT already record a failure/non-accepted status,
+  // and NEVER allow meta to overwrite a failure or invent `accepted_final_fit` without real solver_status.
+  const existingBad =
+    fusedGot.solver_completed === false ||
+    fusedGot.final_stage_ok === false ||
+    (fusedGot.solver_final_stage_status !== undefined && fusedGot.solver_final_stage_status !== 'accepted_final_fit')
+  if (!existingBad) {
+    if (meta.solver_completed === false) out.solver_completed = false
+    if (meta.final_stage_ok === false) out.final_stage_ok = false
+    if (typeof meta.solver_final_stage_status === 'string' && meta.solver_final_stage_status !== 'accepted_final_fit') {
+      out.solver_final_stage_status = meta.solver_final_stage_status
+    }
+    if (meta.solver_status && typeof meta.solver_status === 'object' && !out.solver_status) {
+      out.solver_status = meta.solver_status
+    }
+  }
+  return out
+}
+
+function classifySolverStatus(fusedGot, cfg) {
+  const sc = fusedGot.solver_completed
+  const st = fusedGot.solver_final_stage_status
+  const fsOk = fusedGot.final_stage_ok
+  const ss = fusedGot.solver_status
+
+  // 1. Missing status altogether
+  if (sc === undefined && st === undefined && ss === undefined) {
+    return {
+      ok: Boolean(cfg.allowUnavailableStatus),
+      reason: cfg.allowUnavailableStatus ? null : 'solver_status_missing_or_unavailable',
+      optimizer_status: 'unavailable_status',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: false,
+      prefix_only_win: false,
+      winning_share: null,
+    }
+  }
+
+  // 2. Malformed non-boolean or non-string status fields
+  if (typeof sc !== 'boolean') {
+    return {
+      ok: false,
+      reason: 'solver_status_malformed_nonboolean',
+      optimizer_status: 'invalid_candidate',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: false,
+      prefix_only_win: false,
+      winning_share: null,
+    }
+  }
+  if (typeof st !== 'string' || !OPTIMIZER_STATUSES.includes(st)) {
+    return {
+      ok: false,
+      reason: 'solver_status_malformed_enum',
+      optimizer_status: 'invalid_candidate',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: false,
+      prefix_only_win: false,
+      winning_share: null,
+    }
+  }
+  if (fsOk !== undefined && typeof fsOk !== 'boolean') {
+    return {
+      ok: false,
+      reason: 'solver_status_malformed_final_stage_ok',
+      optimizer_status: 'invalid_candidate',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: false,
+      prefix_only_win: false,
+      winning_share: null,
+    }
+  }
+
+  // 3. Explicit failures / earlier_fit / unavailable_status / invalid_candidate
+  if (st === 'failed') {
+    return {
+      ok: false,
+      reason: 'solver_final_stage_failed',
+      optimizer_status: 'failed',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: Boolean(ss?.full_data_eval_ok ?? false),
+      prefix_only_win: Boolean(ss?.prefix_only_win ?? false),
+      winning_share: Number.isFinite(ss?.winning_share) ? ss.winning_share : null,
+    }
+  }
+  if (st === 'invalid_candidate') {
+    return {
+      ok: false,
+      reason: 'solver_invalid_candidate',
+      optimizer_status: 'invalid_candidate',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: Boolean(ss?.full_data_eval_ok ?? false),
+      prefix_only_win: Boolean(ss?.prefix_only_win ?? false),
+      winning_share: Number.isFinite(ss?.winning_share) ? ss.winning_share : null,
+    }
+  }
+  if (st === 'unavailable_status') {
+    return {
+      ok: Boolean(cfg.allowUnavailableStatus),
+      reason: cfg.allowUnavailableStatus ? null : 'solver_status_unavailable',
+      optimizer_status: 'unavailable_status',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: false,
+      prefix_only_win: false,
+      winning_share: null,
+    }
+  }
+  if (st === 'earlier_fit') {
+    return {
+      ok: Boolean(cfg.allowEarlierFit),
+      reason: cfg.allowEarlierFit ? null : 'solver_prefix_only_earlier_fit',
+      optimizer_status: 'earlier_fit',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: Boolean(ss?.full_data_eval_ok ?? false),
+      prefix_only_win: true,
+      winning_share: Number.isFinite(ss?.winning_share) ? ss.winning_share : null,
+    }
+  }
+
+  // 4. Claimed 'accepted_final_fit': require full internal consistency across all status fields!
+  if (sc !== true || fsOk === false) {
+    return {
+      ok: false,
+      reason: 'solver_status_contradictory',
+      optimizer_status: 'invalid_candidate',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: false,
+      prefix_only_win: false,
+      winning_share: null,
+    }
+  }
+  if (!ss || typeof ss !== 'object') {
+    return {
+      ok: false,
+      reason: 'solver_status_missing_details',
+      optimizer_status: 'unavailable_status',
+      solver_completed: false,
+      final_stage_succeeded: false,
+      full_data_eval_ok: false,
+      prefix_only_win: false,
+      winning_share: null,
+    }
+  }
+  if (
+    ss.status !== 'accepted_final_fit' ||
+    ss.solver_completed !== true ||
+    ss.final_stage_ok !== true ||
+    ss.final_stage_attempted !== true ||
+    ss.final_stage_succeeded !== true ||
+    ss.full_data_eval_ok !== true ||
+    ss.prefix_only_win !== false ||
+    ss.winning_share !== 1
+  ) {
+    return {
+      ok: false,
+      reason: 'solver_status_contradictory',
+      optimizer_status: 'invalid_candidate',
+      solver_completed: false,
+      final_stage_succeeded: Boolean(ss.final_stage_succeeded),
+      full_data_eval_ok: Boolean(ss.full_data_eval_ok),
+      prefix_only_win: Boolean(ss.prefix_only_win),
+      winning_share: Number.isFinite(ss.winning_share) ? ss.winning_share : null,
+    }
+  }
+  return {
+    ok: true,
+    reason: null,
+    optimizer_status: 'accepted_final_fit',
+    solver_completed: true,
+    final_stage_succeeded: true,
+    full_data_eval_ok: true,
+    prefix_only_win: false,
+    winning_share: 1,
   }
 }
 
@@ -166,7 +391,12 @@ export function verifyDualClipFusion(firstGot, fusedGot, overrides = {}) {
     structural_ok: false,
     statistical_ok: false,
     solver_completed: Boolean(extra.solver_completed ?? false),
-    solver_final_stage_status: extra.solver_final_stage_status ?? 'failed',
+    solver_final_stage_status: extra.solver_final_stage_status ?? extra.optimizer_status ?? 'failed',
+    optimizer_status: extra.optimizer_status ?? extra.solver_final_stage_status ?? 'failed',
+    final_stage_succeeded: Boolean(extra.final_stage_succeeded ?? false),
+    full_data_eval_ok: Boolean(extra.full_data_eval_ok ?? false),
+    prefix_only_win: Boolean(extra.prefix_only_win ?? false),
+    winning_share: extra.winning_share ?? null,
     replay_passed: false,
     policy_version: cfg.version,
     ...extra,
@@ -194,38 +424,40 @@ export function verifyDualClipFusion(firstGot, fusedGot, overrides = {}) {
   if (!model || !Array.isArray(model.S) || model.S.length === 0) return failStruct('missing_model_surfaces')
   if (!Array.isArray(z) || !z.every(Number.isFinite)) return failStruct('nonfinite_parameters')
 
-  // Explicit optimizer final-stage check (independent of replay agreement!)
-  const explicitFailed = fusedGot.solver_completed === false || fusedGot.final_stage_ok === false
-  const finiteOff = Number.isFinite(fusedGot.off) && fusedGot.off >= 0
-  const solverFinalStatus = explicitFailed
-    ? 'failed'
-    : fusedGot.solver_final_stage_status ?? (fusedGot.solver_completed === true ? 'verified_by_wrapper' : 'unverified_direct_call')
-  const solverCompleted = !explicitFailed && finiteOff && Number.isFinite(course.px) && course.px > 0
-  if (explicitFailed) {
-    return failStruct('solver_final_stage_incomplete', {
-      solver_completed: false,
-      solver_final_stage_status: 'failed',
-    })
+  // Explicit strict optimizer status validation (independent of replay agreement!)
+  const sInfo = classifySolverStatus(fusedGot, cfg)
+  const sMeta = {
+    solver_completed: sInfo.solver_completed,
+    solver_final_stage_status: sInfo.optimizer_status,
+    optimizer_status: sInfo.optimizer_status,
+    final_stage_succeeded: sInfo.final_stage_succeeded,
+    full_data_eval_ok: sInfo.full_data_eval_ok,
+    prefix_only_win: sInfo.prefix_only_win,
+    winning_share: sInfo.winning_share,
   }
-  if (!solverCompleted) {
+  if (!sInfo.ok) {
+    return failStruct(sInfo.reason, sMeta)
+  }
+  if (!Number.isFinite(fusedGot.off) || fusedGot.off < 0) {
     return failStruct('solver_incomplete_or_nonfinite_off', {
+      ...sMeta,
       solver_completed: false,
-      solver_final_stage_status: 'failed',
+      solver_final_stage_status: 'invalid_candidate',
+      optimizer_status: 'invalid_candidate',
     })
   }
 
   // Strictly enforce exact 2-film contract
   if (!Array.isArray(films) || films.length !== 2) {
-    return failStruct(Array.isArray(films) && films.length > 2 ? 'extra_unsupported_clips' : 'missing_second_film', {
-      solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus,
-    })
+    return failStruct(Array.isArray(films) && films.length > 2 ? 'extra_unsupported_clips' : 'missing_second_film', sMeta)
   }
 
   const expectedZLen = HEAD + EACH * model.S.length + EXTRA
   if (z.length !== expectedZLen) {
     return failStruct('parameter_length_mismatch', {
-      solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus,
-      expected_z_len: expectedZLen, actual_z_len: z.length,
+      ...sMeta,
+      expected_z_len: expectedZLen,
+      actual_z_len: z.length,
     })
   }
 
@@ -235,91 +467,80 @@ export function verifyDualClipFusion(firstGot, fusedGot, overrides = {}) {
   const baseF0 = baseCourse.films[0]
   const posFin = v => Number.isFinite(v) && v > 0
   if (!posFin(baseF0?.fps) || !posFin(baseCourse.rate) || !posFin(baseCourse.px) || !posFin(baseCourse.r)) {
-    return failStruct('invalid_first_calibration', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+    return failStruct('invalid_first_calibration', sMeta)
   }
-  if (!posFin(f0?.fps)) {
-    return failStruct('invalid_clip1_fps', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
-  if (!posFin(f1?.fps)) {
-    return failStruct('invalid_clip2_fps', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
-  if (!posFin(course.rate)) {
-    return failStruct('invalid_course_rate', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
-  if (!posFin(course.px)) {
-    return failStruct('invalid_course_px', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
-  if (!posFin(course.r)) {
-    return failStruct('invalid_course_r', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
+  if (!posFin(f0?.fps)) return failStruct('invalid_clip1_fps', sMeta)
+  if (!posFin(f1?.fps)) return failStruct('invalid_clip2_fps', sMeta)
+  if (!posFin(course.rate)) return failStruct('invalid_course_rate', sMeta)
+  if (!posFin(course.px)) return failStruct('invalid_course_px', sMeta)
+  if (!posFin(course.r)) return failStruct('invalid_course_r', sMeta)
+
   const relDiff = (a, b) => Math.abs(a - b) / Math.max(1e-9, Math.abs(b))
-  if (relDiff(f0.fps, baseF0.fps) > cfg.calibRelTol) {
-    return failStruct('clip1_fps_calibration_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
-  if (relDiff(course.rate, baseCourse.rate) > cfg.calibRelTol) {
-    return failStruct('course_rate_calibration_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
-  if (relDiff(course.px, baseCourse.px) > cfg.calibRelTol) {
-    return failStruct('course_px_calibration_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
-  if (relDiff(course.r, baseCourse.r) > cfg.calibRelTol) {
-    return failStruct('course_radius_calibration_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
+  if (relDiff(f0.fps, baseF0.fps) > cfg.calibRelTol) return failStruct('clip1_fps_calibration_mismatch', sMeta)
+  if (relDiff(course.rate, baseCourse.rate) > cfg.calibRelTol) return failStruct('course_rate_calibration_mismatch', sMeta)
+  if (relDiff(course.px, baseCourse.px) > cfg.calibRelTol) return failStruct('course_px_calibration_mismatch', sMeta)
+  if (relDiff(course.r, baseCourse.r) > cfg.calibRelTol) return failStruct('course_radius_calibration_mismatch', sMeta)
 
   const baseList0 = baseF0.list
   const errBase0 = validateTrackList(baseList0, cfg.minFrames, 'base_clip1')
-  if (errBase0) return failStruct(errBase0, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (errBase0) return failStruct(errBase0, sMeta)
   const err0 = validateTrackList(f0?.list, cfg.minFrames, 'clip1')
-  if (err0) return failStruct(err0, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (err0) return failStruct(err0, sMeta)
   const err1 = validateTrackList(f1?.list, cfg.minFrames, 'clip2')
-  if (err1) return failStruct(err1, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (err1) return failStruct(err1, sMeta)
 
   // Clip-1 provenance match against firstGot
-  if (f0.list.length !== baseList0.length) {
-    return failStruct('clip1_provenance_length_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  }
+  if (f0.list.length !== baseList0.length) return failStruct('clip1_provenance_length_mismatch', sMeta)
   for (let k = 0; k < baseList0.length; k++) {
-    const a = baseList0[k], b = f0.list[k]
+    const a = baseList0[k]
+    const b = f0.list[k]
     if (
       Math.abs(a.i - b.i) > cfg.timestampTol ||
       Math.abs(a.x - b.x) > cfg.provenanceTolPx ||
       Math.abs(a.y - b.y) > cfg.provenanceTolPx
     ) {
-      return failStruct('clip1_provenance_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus, mismatch_idx: k })
+      return failStruct('clip1_provenance_mismatch', { ...sMeta, mismatch_idx: k })
     }
   }
 
-  // Retained timestamp consistency (allows legitimate unequal f1.fps after time conversion i * f0.fps / f1.fps!)
+  // Retained timestamp consistency
   const errT0 = validateConsistentTimes(f0.list, model.t, cfg.timestampTol, 'clip1')
-  if (errT0) return failStruct(errT0, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (errT0) return failStruct(errT0, sMeta)
   const errT1 = validateConsistentTimes(f1.list, f1.t, cfg.timestampTol, 'clip2')
-  if (errT1) return failStruct(errT1, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (errT1) return failStruct(errT1, sMeta)
+
+  // Independent Clip-2 raw source provenance binding (checks raw_indices, timebase, native FPS & conversion!)
+  const clip2Src = overrides.clip2Source ?? fusedGot.clip2_source ?? f1.source
+  const errSrc = validateClip2SourceProvenance(f0, f1, clip2Src, cfg)
+  if (errSrc) return failStruct(errSrc, sMeta)
 
   // Build fused physics world & canonical expected scene world
-  let w, expectedWorld
+  let w
+  let expectedWorld
   try {
     w = build(model, z, 0)
     expectedWorld = changeCourse({ course }).world
   } catch (e) {
-    return failStruct('world_build_failed', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus, detail: String(e.message ?? e) })
+    return failStruct('world_build_failed', { ...sMeta, detail: String(e.message ?? e) })
   }
 
-  // Validate ACTUAL returned world & v.world coordinates, vector dimensions & parameters against rebuild!
+  // Validate ACTUAL returned world & secondary v.world coordinates, vector dimensions & parameters!
+  // If firstGot had `v.world` OR fusedGot has `v`, then `fusedGot.v.world` MUST be present and match.
   const wErr = validateCanonicalWorldMatches(fusedGot.world, expectedWorld, model.S.length, cfg.worldCoordTol, 'returned_world')
-  if (wErr) return failStruct(wErr, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
-  if (fusedGot.v?.world !== undefined) {
-    const vwErr = validateCanonicalWorldMatches(fusedGot.v.world, expectedWorld, model.S.length, cfg.worldCoordTol, 'returned_v_world')
-    if (vwErr) return failStruct(vwErr, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (wErr) return failStruct(wErr, sMeta)
+  if (firstGot.v?.world !== undefined || fusedGot.v !== undefined) {
+    const vwErr = validateCanonicalWorldMatches(fusedGot.v?.world, expectedWorld, model.S.length, cfg.worldCoordTol, 'returned_v_world')
+    if (vwErr) return failStruct(vwErr, sMeta)
   }
 
   // Validate Clip-2 surface index & start params structurally before replay
   const k1 = HEAD + EACH * model.S.length
   const surf1 = w.surfaces[f1.on]
-  if (!surf1) return failStruct('clip2_surface_missing', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (!surf1) return failStruct('clip2_surface_missing', sMeta)
   const sStart1 = z[k1] - surf1.from
   const tau1 = z[k1 + 1]
   if (!Number.isFinite(sStart1) || !Number.isFinite(tau1)) {
-    return failStruct('clip2_nonfinite_start', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+    return failStruct('clip2_nonfinite_start', sMeta)
   }
 
   // Replay baseline Clip-1 fit on identical points/denominator
@@ -330,41 +551,40 @@ export function verifyDualClipFusion(firstGot, fusedGot, overrides = {}) {
     const wBase = build(baseModel, baseZ, 0)
     const tBase = times(baseModel, baseZ)
     if (!Array.isArray(tBase) || tBase.length !== baseList0.length || !tBase.every(Number.isFinite)) {
-      return failStruct('base_clip1_time_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+      return failStruct('base_clip1_time_mismatch', sMeta)
     }
     const pBase = run(wBase, begin(baseModel, baseZ, wBase), tBase).at
     const rBase = replayRmsAndMax(pBase, baseList0, 'base_clip1')
-    if (rBase.error) return failStruct(rBase.error, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+    if (rBase.error) return failStruct(rBase.error, sMeta)
     baseRmsPx = rBase.rms
   } catch (e) {
-    return failStruct('base_clip1_replay_failed', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus, detail: String(e.message ?? e) })
+    return failStruct('base_clip1_replay_failed', { ...sMeta, detail: String(e.message ?? e) })
   }
 
   // Independent replay of fused Clip 1 and Clip 2
   const t0 = times(model, z)
   if (!Array.isArray(t0) || t0.length !== f0.list.length || !t0.every(Number.isFinite)) {
-    return failStruct('clip1_time_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+    return failStruct('clip1_time_mismatch', sMeta)
   }
   const p0 = run(w, begin(model, z, w), t0).at
   const r0 = replayRmsAndMax(p0, f0.list, 'clip1')
-  if (r0.error) return failStruct(r0.error, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (r0.error) return failStruct(r0.error, sMeta)
 
   const t1 = f1.t.map(t => Math.max(0, t - tau1))
   if (t1.length !== f1.list.length || !t1.every(Number.isFinite)) {
-    return failStruct('clip2_time_mismatch', { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+    return failStruct('clip2_time_mismatch', sMeta)
   }
   const p1 = run(w, { on: f1.on, s: Math.max(0, Math.min(surf1.long, sStart1)), v: 0 }, t1).at
   const r1 = replayRmsAndMax(p1, f1.list, 'clip2')
-  if (r1.error) return failStruct(r1.error, { solver_completed: solverCompleted, solver_final_stage_status: solverFinalStatus })
+  if (r1.error) return failStruct(r1.error, sMeta)
 
   // 2. Statistical acceptance checks (kept strictly separate from structural validation above!)
   const cap1 = Math.min(
     cfg.maxClip1AbsRmsPx,
-    Math.max(cfg.minClip1FloorPx, cfg.maxClip1RegressionRatio * baseRmsPx)
+    Math.max(cfg.minClip1FloorPx, cfg.maxClip1RegressionRatio * baseRmsPx),
   )
   const stats = {
-    solver_completed: solverCompleted,
-    solver_final_stage_status: solverFinalStatus,
+    ...sMeta,
     structural_ok: true,
     clip1_n: f0.list.length,
     clip2_n: f1.list.length,
@@ -414,16 +634,47 @@ export function verifyDualClipFusion(firstGot, fusedGot, overrides = {}) {
 
 export function safeLearnSecond(firstGot, points2, fps2, options = {}) {
   try {
-    const rawFused = learnSecond(firstGot, points2, fps2, options)
-    // Note: learnSecond throws if !best || best.off > 2.5, so returning cleanly implies solver returned a finite fit.
-    // Still mark final stage status honestly: learnSecond's internal multi-stage climb may keep an earlier share if share=1 returns null.
-    const canonical = canonicalizeFusedResult(rawFused, {
-      solver_completed: true,
-      solver_final_stage_status: 'learnSecond_returned_converged_or_best_stage',
-    })
+    let rawFused
+    if (options.useShippingUninstrumented) {
+      // Shipping solver cannot report final-stage completion: mark unavailable honestly, NEVER stamp true!
+      rawFused = learnSecond(firstGot, points2, fps2, options)
+      rawFused = canonicalizeFusedResult(rawFused, {
+        solver_completed: false,
+        final_stage_ok: false,
+        solver_final_stage_status: 'unavailable_status',
+      })
+    } else {
+      rawFused = learnSecondInstrumented(firstGot, points2, fps2, options)
+    }
+    const canonical = canonicalizeFusedResult(rawFused)
     const gate = verifyDualClipFusion(firstGot, canonical, options.gate ?? {})
-    if (!gate.accepted) return { ok: false, got: firstGot, gate }
-    return { ok: true, got: canonical, gate }
+
+    // Keep earlier prefix-only fit as a diagnostic ONLY; return first-film prediction in strict mode!
+    let diagnosticEarlierFit = null
+    if (!gate.accepted && canonical.solver_final_stage_status === 'earlier_fit') {
+      const diagGate = verifyDualClipFusion(firstGot, canonical, { ...(options.gate ?? {}), allowEarlierFit: true })
+      diagnosticEarlierFit = {
+        winning_share: canonical.solver_status?.winning_share ?? null,
+        share1_attempts: canonical.solver_status?.share1_attempts ?? null,
+        share1_nulls: canonical.solver_status?.share1_nulls ?? null,
+        full_data_eval_ok: canonical.solver_status?.full_data_eval_ok ?? false,
+        replay_ok: diagGate.replay_passed,
+        statistical_ok: diagGate.statistical_ok,
+        clip1_rms_px: diagGate.clip1_rms_px ?? null,
+        clip2_rms_px: diagGate.clip2_rms_px ?? null,
+        off_px: canonical.solver_status?.off_px ?? null,
+      }
+    }
+
+    if (!gate.accepted) {
+      return {
+        ok: false,
+        got: firstGot,
+        gate: diagnosticEarlierFit ? { ...gate, diagnostic_earlier_fit: diagnosticEarlierFit } : gate,
+        diagnostic_earlier_fit: diagnosticEarlierFit,
+      }
+    }
+    return { ok: true, got: canonical, gate, diagnostic_earlier_fit: null }
   } catch (e) {
     return {
       ok: false,
@@ -436,9 +687,15 @@ export function safeLearnSecond(firstGot, points2, fps2, options = {}) {
         statistical_ok: false,
         solver_completed: false,
         solver_final_stage_status: 'failed',
+        optimizer_status: 'failed',
+        final_stage_succeeded: false,
+        full_data_eval_ok: false,
+        prefix_only_win: false,
+        winning_share: null,
         replay_passed: false,
         policy_version: DUAL_CLIP_GATE_POLICY.version,
       },
+      diagnostic_earlier_fit: null,
     }
   }
 }

@@ -10,6 +10,7 @@ CLI_JS = os.path.join(HERE, "export_production", "cli_selector.mjs")
 GATE_TEST_JS = os.path.join(HERE, "test_gate_failclosed.mjs")
 BROWSER_MODULES = [
     os.path.join(HERE, "safe_second_fit.mjs"),
+    os.path.join(HERE, "export_production", "instrumented_learn_second.mjs"),
     os.path.join(HERE, "export_production", "epistemic_selector.mjs"),
     os.path.join(HERE, "export_production", "epistemic_ensemble_planner.mjs"),
     os.path.join(HERE, "export_production", "video_track_stabilizer.mjs"),
