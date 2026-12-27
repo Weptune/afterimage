@@ -1,0 +1,188 @@
+{
+  "wall_s": 23.5,
+  "training_performed": false,
+  "results": {
+    "L4_air_drag_visual_p0": {
+      "true_c_drag": 0.35,
+      "estimated_c_drag_median": 0.213,
+      "estimated_c_drag_values": [
+        0.213,
+        0.212,
+        0.4,
+        0.15,
+        0.325,
+        0.163
+      ],
+      "median_fit_ms": {
+        "contact_only": 739.9,
+        "with_drag": 825.7
+      },
+      "standard_4q": {
+        "n_queries": 24,
+        "methods": {
+          "M1_contact_only_visual_p0": {
+            "pass30": 0.4583,
+            "n_pass": 11,
+            "median_peak_mm": 33.3
+          },
+          "M1_plus_drag_visual_p0": {
+            "pass30": 0.7083,
+            "n_pass": 17,
+            "median_peak_mm": 21.9
+          },
+          "Oracle_with_drag_visual_p0": {
+            "pass30": 0.5417,
+            "n_pass": 13,
+            "median_peak_mm": 24.4
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 25.0,
+        "ci95_pp": [
+          12.5,
+          37.5
+        ]
+      },
+      "ood_long_flight_2q": {
+        "n_queries": 12,
+        "methods": {
+          "M1_contact_only_visual_p0": {
+            "pass30": 0.25,
+            "n_pass": 3,
+            "median_peak_mm": 42.9
+          },
+          "M1_plus_drag_visual_p0": {
+            "pass30": 0.3333,
+            "n_pass": 4,
+            "median_peak_mm": 32.0
+          },
+          "Oracle_with_drag_visual_p0": {
+            "pass30": 0.5,
+            "n_pass": 6,
+            "median_peak_mm": 28.4
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 8.33,
+        "ci95_pp": [
+          -16.67,
+          33.33
+        ]
+      },
+      "all_6q": {
+        "n_queries": 36,
+        "methods": {
+          "M1_contact_only_visual_p0": {
+            "pass30": 0.3889,
+            "n_pass": 14,
+            "median_peak_mm": 35.1
+          },
+          "M1_plus_drag_visual_p0": {
+            "pass30": 0.5833,
+            "n_pass": 21,
+            "median_peak_mm": 29.0
+          },
+          "Oracle_with_drag_visual_p0": {
+            "pass30": 0.5278,
+            "n_pass": 19,
+            "median_peak_mm": 25.2
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 19.44,
+        "ci95_pp": [
+          8.33,
+          30.56
+        ]
+      }
+    },
+    "L0_neg_control_visual_p0": {
+      "true_c_drag": 0.0,
+      "estimated_c_drag_median": 0.006,
+      "estimated_c_drag_values": [
+        0.175,
+        0.0,
+        0.025,
+        0.0,
+        0.0,
+        0.013
+      ],
+      "median_fit_ms": {
+        "contact_only": 665.6,
+        "with_drag": 806.2
+      },
+      "standard_4q": {
+        "n_queries": 24,
+        "methods": {
+          "M1_contact_only_visual_p0": {
+            "pass30": 0.6667,
+            "n_pass": 16,
+            "median_peak_mm": 18.8
+          },
+          "M1_plus_drag_visual_p0": {
+            "pass30": 0.6667,
+            "n_pass": 16,
+            "median_peak_mm": 18.8
+          },
+          "Oracle_with_drag_visual_p0": {
+            "pass30": 0.6667,
+            "n_pass": 16,
+            "median_peak_mm": 8.3
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "ood_long_flight_2q": {
+        "n_queries": 12,
+        "methods": {
+          "M1_contact_only_visual_p0": {
+            "pass30": 0.4167,
+            "n_pass": 5,
+            "median_peak_mm": 35.5
+          },
+          "M1_plus_drag_visual_p0": {
+            "pass30": 0.3333,
+            "n_pass": 4,
+            "median_peak_mm": 50.5
+          },
+          "Oracle_with_drag_visual_p0": {
+            "pass30": 0.8333,
+            "n_pass": 10,
+            "median_peak_mm": 9.1
+          }
+        },
+        "gain_drag_vs_contact_only_pp": -8.33,
+        "ci95_pp": [
+          -25.0,
+          0.0
+        ]
+      },
+      "all_6q": {
+        "n_queries": 36,
+        "methods": {
+          "M1_contact_only_visual_p0": {
+            "pass30": 0.5833,
+            "n_pass": 21,
+            "median_peak_mm": 21.6
+          },
+          "M1_plus_drag_visual_p0": {
+            "pass30": 0.5556,
+            "n_pass": 20,
+            "median_peak_mm": 23.0
+          },
+          "Oracle_with_drag_visual_p0": {
+            "pass30": 0.7222,
+            "n_pass": 26,
+            "median_peak_mm": 8.7
+          }
+        },
+        "gain_drag_vs_contact_only_pp": -2.78,
+        "ci95_pp": [
+          -8.33,
+          0.0
+        ]
+      }
+    }
+  }
+}
