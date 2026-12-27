@@ -154,7 +154,7 @@ def main():
         ax.set_xticklabels([sl for _, sl in splits])
         ax.set_ylim(0, 112)
         ax.set_ylabel("All-Steps <=30mm Pass Rate (%)")
-        ax.set_title("D. Diff-Physics Sim-to-Real Proof: Viscoelastic Contact (Pass 9B)")
+        ax.set_title("D. Controlled Synthetic Collision-Law Recovery (Pass 9B, agg-only)")
         ax.legend(loc="lower right", fontsize=8, framealpha=0.92)
     else:
         ax.text(0.5, 0.5, "Pending pass9b JSON", ha="center", va="center", transform=ax.transAxes)

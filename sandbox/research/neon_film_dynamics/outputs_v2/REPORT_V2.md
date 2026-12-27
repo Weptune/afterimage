@@ -1,4 +1,4 @@
-# Afterimage Neon ML Research — Comprehensive Technical Report v2 (Passes 1–9)
+# Afterimage Neon ML Research — Comprehensive Technical Report v2 (Passes 1–10)
 
 **Branch:** `research/neon-film-dynamics` (isolated clone `<research checkout>`, verified against base `03ffdfa`; primary checkout `<main checkout>` and shipping `sandbox/src/` + `sandbox/benchmark/` left 100% untouched).  
 **Hardware:** NVIDIA RTX 3050 Laptop GPU (4.29 GB VRAM, PyTorch `2.6.0+cu124`) + local CPU, MuJoCo `3.17.0` (`dt=1/38400`, plus `dt=1/76800` sensitivity check), Node `v24.5.0`, `ffmpeg`, Playwright Chromium.  
@@ -141,41 +141,74 @@ Evaluating `buildPlausibleEnsemble` + `updateEnsembleWithClip2` on `dev_ood` (60
 - **Strictly proper Energy Score / CRPS:** Prior 15-world ensemble slashes proper CRPS by **22.5%** on `dev_ood` (`50.20 → 38.93 mm`) and **12.4%** on `dev_unfamiliar` (`149.02 → 130.58 mm`), and posterior Top-3 coverage on `dev_ood` rises `48.9% → 56.7%` (`+7.8 pp`).
 - **Honest negative finding (Particle Degeneracy):** Fixed-support 15-particle Bayesian reweighting collapses under misspecification on `dev_unfamiliar` (`ESS 15.0 → 4.28`, `PostEns CRPS 163.22 mm`, `PostMAP 21.7% < Det 31.7%`), proving discrete particle reweighting is **not** a substitute for nonlinear dual-clip re-optimization (`learnSecond`).
 
-### E. Pass 9B — Differentiable-Physics Sim-to-Real Proof on Non-Ideal Viscoelastic Contact Physics
-*(Controlled synthetic non-Newtonian stress test — explicitly NOT real phone footage!)* Training our exact 3,219-parameter **`UniversalCollisionLaw`** (3 seeds, only 60 ID train courses, 2D trajectory supervision only through `torch_course_sim.py`, zero access to the hidden viscoelastic formula) when true physics exhibits velocity-dependent Hertzian/Tabor hysteresis + compliant tangential slip:
+### E. Pass 9B — Controlled Synthetic Collision-Law Recovery (Aggregate-Only; Reproducibility Audited in Pass 10)
+*(Controlled synthetic non-Newtonian stress test — explicitly NOT real phone footage and NOT sim-to-real proof!)* Reuses the exact cached fitted 2D worlds from `outputs_v2/collision_cache/` and exact `torch_course_sim.py` solver with ONE shared global viscoelastic callback injected across all splits. Because original Pass 9B `.pt` checkpoints were not saved to disk, the reported neural counts (`807/1,158`, `+712/-0`) are formally marked **aggregate-only (weights not archived)**; the frozen baseline (`95/1,158`) and all **42 excluded queries** (`12` `dev_id` + `18` `dev_ood` + `12` `dev_unfamiliar`, all 42 = 7 failed Demo-1 fits × 6 queries) were independently verified in [pass9b_audit_and_replay.json](pass9b_audit_and_replay.json) via our zero-training replay-only harness [pass9b_replay_and_audit.py](../pass9b_replay_and_audit.py).
 
-| Held-Out Split | Frozen Newtonian `course-run.js` | **`UniversalCollisionLaw` (3.2K, 3-seed)** | Rescued / Broken | Median Peak Err | Gain (95% Course CI) |
-|---|---:|---:|---:|---:|---:|
-| **`dev_id` (468q)** | `17.7%` (83) | **`89.7%` (420)** | **`+337 / -0`** | `52.4 → 7.3 mm` | **`+72.01 pp` (`[+64.96, +78.85]`)** |
-| **`dev_ood` (462q)** | `2.6%` (12) | **`72.7%` (336)** | **`+324 / -0`** | `104.8 → 18.3 mm` | **`+70.13 pp` (`[+62.99, +76.84]`)** |
-| **`dev_unfamiliar` (228q)** | `0.0%` (0) | **`22.4%` (51)** | **`+51 / -0`** | `370.1 → 113.5 mm` | **`+22.37 pp` (`[+11.84, +34.65]`)** |
+| Held-Out Split | Frozen Newtonian (Reproduced) | Reported `UniversalCollisionLaw` (3.2K, agg-only) | Excluded (`fit_ok=False`) |
+|---|---:|---:|---:|
+| **`dev_id` (468 / 480q)** | `17.7%` (83, `med 52.4 mm`) | `89.7%` (420, agg-only) | `12` (2 courses) |
+| **`dev_ood` (462 / 480q)** | `2.6%` (12, `med 104.8 mm`) | `72.7%` (336, agg-only) | `18` (3 courses) |
+| **`dev_unfamiliar` (228 / 240q)** | `0.0%` (0, `med 370.1 mm`) | `22.4%` (51, agg-only) | `12` (2 courses) |
 
-**Conclusive ML verdict:** Across 1,158 held-out queries (`+712` rescued, **`0` broken**), `UniversalCollisionLaw` + `torch_course_sim.py` learns a transferable contact law from just 60 courses and generalizes zero-shot to unseen topologies—proving that the `+0.33 pp` null result on idealized MuJoCo was because MuJoCo leaves virtually no 1-film collision gap, NOT because differentiable collision learning fails. The ML architecture is proven ready for real phone footage.
+**Next authorized ML plan:** See [PLAN_PER_SCENE_PHYSICS_ML.md](PLAN_PER_SCENE_PHYSICS_ML.md) (design only — zero new training started) for the approved-later experiment where contact physics varies by scene in an independent backend and a demonstration-conditioned encoder must infer which law applies.
 
 ---
 
-## 5. Production Export Contract & Verification Checksums
+## 5. Pass 10: Decoded-Video Vertical Workflow, Optical-Radius Observability, Pure-JS 2D FFT Stabilization & Verifier Hardening
 
-All **5 browser-facing exports** contain **zero `node:*` imports and zero `process.*` references**, verified by `test_cross_runtime_export.py` alongside `test_gate_failclosed.mjs` (13/13 adversarial probes), `test_video_track_stabilizer.mjs` (6/6), `test_perspective_rectifier.mjs` (4/4), `test_experimental_controls.py`, `test_torch_course_sim.py`, `test_epistemic_demo.cjs`, and shipping `sandbox/film.test.mjs blind course`:
+Following the independent Pass-9 audit, Pass 10 ran **zero new neural training** and completed one cohesive vertical workflow through **actual decoded H.264 video (`readFilm()` / `watch()`)** with zero changes to shipping `sandbox/src/` or `sandbox/mcp/`:
+
+1. **Per-Frame Optical Rim Radius & Strict Observability Gate (`export_production/optical_radius_tracker.mjs`, upgraded `perspective_rectifier.mjs`):**
+   - Root cause verified on `86001/02/03`: shipping `src/track.js` (`closer` L398, `whole` L417, `follow` L237, `link` L453) intentionally replaces per-frame radii with a single median radius (`uniqR = 1`) for stable center tracking.
+   - Kept robust center-tracking `points[i].r` untouched and built a separate 72-spoke native-resolution (`k = 2.0`, `1280×800`) optical rim extractor with transverse motion-blur filtering (`|spoke · vHat| <= 0.42`), two-sided occlusion rejection, and explicit `{ r_px, pixel_scale, quality, fit_residual_px, provenance, occluded, measured }` metadata (`uniqR`: `1 → 39..74` on `86001/02/03`).
+   - Replaced path-length confidence with true 2D spatial conditioning (`minorAxis >= 0.020`, `condNumber <= 16`), constant-radius rejection, 5-fold cross-validated radius RMSE & $R^2$, and parameter SEs—cleanly distinguishing `known_frontal`, `rectify_supported`, and `abstain_unsupported`. **Across all 72 decoded H.264 clip-sets (`dev_86000` + `rep_86500`), silent high-confidence `known_frontal` errors on tilted views dropped to `0/52` (`0%`)!**
+2. **Pure-JS 2D FFT Video Stabilizer & Unified Coordinate Pipeline (`export_production/video_fft_stabilizer.mjs`, `export_production/video_pipeline_local.mjs`):**
+   - Ported 2D windowed FFT phase-correlation alignment (`512×256` Radix-2 FFT + symmetric subpixel peak, `0.09 px` unit residual) into pure browser-loadable JavaScript (zero Python dependency).
+   - Anchors **Clip 1, Clip 2 (`sharedAligner`), fitted background, clicked endpoints, and projected overlays** to ONE shared stabilized coordinate frame, reporting explicit `probe / decode / js_fft_align / watch / optical_radius` latencies (`~7–9 s` clean, `~18–23 s` shaky including `~5.5–6.5 s` JS FFT).
+3. **Hardened Fail-Closed Dual-Clip Verifier `v3.1.0` (`safe_second_fit.mjs`, `test_gate_failclosed.mjs`):**
+   - Fixed **all 11/11** `more_gate.mjs` bypass probes (full canonical world coordinate/vector-dim/parameter verification on both `world` and `v.world`; positive finite `fps/rate/px/r`; Clip-1 clock/calibration binding; legitimate 60fps/30fps unequal-rate support; explicit `solver_final_stage_status`; and explicit separation of `structural_ok` vs `statistical_ok` rejection categories). Passes **22 adversarial probes + 2 positive pairs**.
+4. **End-to-End Decoded H.264 Video Benchmark (`pass10_decoded_video_benchmark.json` & raw `pass10_decoded_video_rows.csv`, scored in true 3D meters on `y=0`):**
+
+| Decoded H.264 Panel & Condition *(Synthetic Video, NOT Phone Footage)* | `pre_fix_raw` (`1f / tp_stat`) | `js_fft_plus_clean` (`1f / tp_stat`) | `js_fft + optical_auto` (`1f / tp_stat`) | **`js_fft + 4-Pt Card (60×40 cm, ±1.5 px)`** | `oracle_assisted_imu_control` *(known yaw ±1.5°)* |
+|---|---:|---:|---:|---:|---:|
+| **`dev_86000` Clean Frontal** (`12c, 72q`) | `52.8% / 58.3%` | `52.8% / 58.3%` | `52.8% / 51.4%` *(2/12 false)* | `59.7% / 58.3%` | `51.4% / 54.2%` |
+| **`dev_86000` Clean Moderate** (`±8°/±5°`) | `29.2% / 18.1%` | `29.2% / 18.1%` | `30.6% / 26.4%` *(5/12 acc)* | **`69.4% / 69.4%`** | `66.7% / 66.7%` |
+| **`dev_86000` Clean Severe** (`±15°/±10°`) | `1.4% / 1.4%` | `1.4% / 1.4%` | `4.2% / 4.2%` *(yawMAE 2.45°)* | **`58.3% / 55.6%`** | `52.8% / 54.2%` |
+| **`dev_86000` Shaky + Blur + 6% Drop + CRF 32** | `0.0% / 4.2%` (`2/12`) | `18.1% / 23.6%` (`8/12`) | `13.9% / 19.4%` *(11/12 abstain)* | **`37.5% / 37.5%`** | `41.7% / 41.7%` |
+| **`rep_86500` Clean Frontal** *(frozen, 8c, 48q)* | `72.9% / 81.2%` | `72.9% / 81.2%` | **`72.9% / 81.2%`** *(0/8 false)* | `64.6% / 68.8%` | `68.8% / 77.1%` |
+| **`rep_86500` Clean Severe** *(frozen, 8c, 48q)* | `2.1% / 2.1%` | `2.1% / 2.1%` | `16.7% / 27.1%` *(yawMAE 2.84°)* | **`66.7% / 85.4%`** (`+10/-1`) | `75.0% / 77.1%` |
+| **`rep_86500` Shaky + CRF 32 + Mod** *(frozen)* | `0.0% / 2.1%` (`1/8`) | `8.3% / 16.7%` (`4/8`) | `8.3% / 16.7%` *(6/8 abstain)* | **`45.8% / 64.6%`** (`+9/-0`) | `52.1% / 54.2%` |
+
+- **Interactive Before/After Decoded-Video Demo:** [Afterimage-video-rescue-demo.html](Afterimage-video-rescue-demo.html) ([video_rescue_demo_preview.png](video_rescue_demo_preview.png)), verified in headless Chromium (`0` page errors): shows `Seed 86002` (`418.4 → 41.8 mm`), `Seed 86003` (honest optical abstention `high_cv_radius_error`), and `Seed 86006` Shaky+Tilt+CRF32 (`179.3 → 9.3 mm` PASS!).
+- **Honest Remaining Limitations:**
+  1. Optical-radius auto-rectification achieves `2.5–2.8°` yaw MAE when observable (`0/52` silent errors), yet abstains on `58–92%` of narrow/low-contrast/shaky clips and leaves `~4°` pitch error—so **4-corner calibration (`+51 to +83 pp` on decoded video)** is the reliable user-facing rectification path, with optical radius acting as a safe tilt-warning diagnostic.
+  2. Pure-JS 2D FFT takes `~5.5–6.5 s` per shaky clip on CPU (`512×256` per frame); WebAssembly/GPU FFT or downsampled `256×256` stride-2 alignment would cut latency ~4× for browser UX.
+  3. All evaluations remain synthetic H.264 video—real smartphone footage with rolling shutter, lens distortion, lighting shifts, and real non-rigid contact has not yet been tested.
+
+---
+
+## 6. Production Export Contract & Verification Checksums
+
+All **7 browser-facing exports** contain **zero `node:*` imports and zero `process.*` references**, verified by `test_cross_runtime_export.py` alongside `test_gate_failclosed.mjs` (22 adversarial probes + unequal fps), `test_video_track_stabilizer.mjs` (6/6), `test_perspective_rectifier.mjs` (7/7), `test_optical_and_fft.mjs`, `test_experimental_controls.py`, `test_torch_course_sim.py`, `test_epistemic_demo.cjs`, `test_video_rescue_demo.cjs`, and shipping `sandbox/film.test.mjs blind course`:
 
 | Key Artifact | Role | SHA-256 (first 16 hex) |
 |---|---|---|
-| `safe_second_fit.mjs` | Fail-closed dual-clip replay verifier v3.0.0 (browser-loadable) | `0c17e06fca574a4a` |
+| `safe_second_fit.mjs` | Fail-closed dual-clip replay verifier v3.1.0 (browser-loadable) | `6a9910c739010e33` |
 | `export_production/epistemic_selector.mjs` | Single canonical spread & Two-Part 45 mm selector (browser-loadable) | `d2da8c51d27ac6fd` |
 | `export_production/epistemic_ensemble_planner.mjs` | 15-world ensemble + BOED + Bayesian Clip-2 updater (browser-loadable) | `9cf95d49252be334` |
-| `export_production/video_track_stabilizer.mjs` | Frozen-frame + spike + jerk-gated cusp-preserving track cleaner & 2D shift (browser-loadable) | `4aa3751f510cd82e` |
-| `export_production/perspective_rectifier.mjs` | IMU, 4-pt card & zero-sensor radius homography rectifier (browser-loadable) | `dd2a21433fa67d97` |
-| `export_production/cli_selector.mjs` | Node-only JSONL parity CLI wrapper | `87e08414e6cb28e1` |
-| `sim_controls_v2.py` | Calibrated 3D pinhole camera + real shake/blur/drop H.264 controls | `6ed30b9b83fd9c46` |
-| `torch_course_sim.py` | Differentiable PyTorch port of `course-run.js` (`0.0000 mm` parity) | `f5d3d3d8e1de09fa` |
-| `outputs_v2/Afterimage-epistemic-demo.html` | Interactive multi-hypothesis epistemic uncertainty browser demo | `2faba0ec8c7e3044` |
+| `export_production/video_track_stabilizer.mjs` | Frozen-frame + spike + jerk-gated cusp-preserving track cleaner (browser-loadable) | `4aa3751f510cd82e` |
+| `export_production/video_fft_stabilizer.mjs` | Pure-JS Radix-2 2D FFT phase-correlation frame stabilizer (browser-loadable) | `f11cd9685ead0466` |
+| `export_production/optical_radius_tracker.mjs` | 72-spoke per-frame optical rim radius extractor with blur/occlusion gates (browser-loadable) | `41d452e3fba11f61` |
+| `export_production/perspective_rectifier.mjs` | Observability-gated optical, 4-pt card & IMU homography rectifier (browser-loadable) | `e576334665c4f4ba` |
+| `export_production/video_pipeline_local.mjs` | Local Node decoded-video orchestrator (ffmpeg + JS FFT + optical radius) | `3626a71268afe1c9` |
+| `outputs_v2/Afterimage-video-rescue-demo.html` | Interactive decoded-video before/after rescue browser demo | `e3b87ff7ca87015a` |
+| `outputs_v2/pass9b_audit_and_replay.json` | Pass 9B reproducibility audit & 42-excluded-case accounting | `0a96be948a39a37b` |
+| `outputs_v2/PLAN_PER_SCENE_PHYSICS_ML.md` | Proposed Pass 11 per-scene unknown-physics discovery plan (awaiting approval) | `80ca0263af4a2d1b` |
 
 ---
 
-## 6. Final Product & ML Recommendation
+## 7. Final Product & ML Recommendation
 
-1. **Ship now (zero ML risk, all 5 browser-loadable ES modules verified):**
-   - Frozen `course-run.js` + **`epistemic_selector.mjs`** (`Two-Part 45 mm` + `50%` halfway second release) + **`safe_second_fit.mjs`** fail-closed verifier (with `minClip1FloorPx` tuned on real video ~`1.0–1.2 px`).
-   - Add **2D handheld frame stabilization + `video_track_stabilizer.mjs`** (`+29 to +46 pp` rescue on shaky/dropped H.264 with `0.0 pp` clean regression).
-   - Add **Phone IMU / 4-corner card homography rectification (`perspective_rectifier.mjs`)** or an on-screen camera-squareness guide (`+47.6 to +61.6 pp` rescue under oblique viewpoints).
-2. **Next real-world ML milestone:** Collect **30–50 real smartphone recordings** (stabilized & rectified with Pass 8A/8D) and fine-tune our proven `3.2K`-parameter **`UniversalCollisionLaw`** through `torch_course_sim.py` on genuine real-world contact/viscoelastic physics. Do **not** rent GPUs or open locked seed panels (`<1000`, `2001–2060`, `2101–2160`, `9001–9060`) until real smartphone footage is collected.
+1. **Ship now (zero ML risk, browser-ready & decoded-video verified):**
+   - Integrate **Pure-JS 2D FFT stabilization (`video_fft_stabilizer.mjs`) + `video_track_stabilizer.mjs`** (`+20–62 pp` on shaky compressed H.264) + **4-corner calibration (`perspective_rectifier.mjs`)** (`+51–83 pp` on decoded tilted H.264, with optical-radius observability gate as a zero-silent-error tilt warning) + **`epistemic_selector.mjs`** (`Two-Part 45 mm` + `50%` halfway second clip) + hardened **`safe_second_fit.mjs` v3.1.0**.
+2. **Next ML milestone (only once approved):** Execute [PLAN_PER_SCENE_PHYSICS_ML.md](PLAN_PER_SCENE_PHYSICS_ML.md) (independent backend, per-scene varying contact laws, demonstration-conditioned context encoder vs non-neural fitted speed-dependent baseline, archived checkpoints + SHA-256 replay manifest) alongside 30–50 real smartphone recordings. Keep all reserved panels (`<1000`, `2001–2060`, `2101–2160`, `9001–9060`) untouched.
