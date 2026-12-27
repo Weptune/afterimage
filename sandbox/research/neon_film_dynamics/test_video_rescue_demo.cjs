@@ -22,16 +22,30 @@ const { chromium } = require('../../node_modules/playwright')
     await page.locator('#caseTabs button').nth(c).click()
     for (let m = 0; m < modeBtns; m++) {
       await page.locator('#modeTabs button').nth(m).click()
-      await page.waitForTimeout(60)
+      await page.waitForTimeout(40)
+    }
+    const startBtns = await page.locator('#startTabs button').count()
+    if (startBtns !== 3) throw Error(`Expected 3 start buttons for case ${c}, got ${startBtns}`)
+    for (let s = 0; s < startBtns; s++) {
+      await page.locator('#startTabs button').nth(s).click()
+      await page.waitForTimeout(30)
     }
   }
-  // Screenshot Case 0 Mode 4 (After: JS FFT + 4-Pt + Clip 2)
-  await page.locator('#caseTabs button').nth(0).click()
+  // Verify Seed 86006 (case 2) retains both Demo & Benchmark tap sets in 4-pt policy mode
+  await page.locator('#caseTabs button').nth(2).click()
   await page.locator('#modeTabs button').nth(3).click()
+  const tapBtns = await page.locator('#tapTabs button').count()
+  if (tapBtns < 2) throw Error(`Expected >= 2 tap sets on Seed 86006, got ${tapBtns}`)
+  for (let t = 0; t < tapBtns; t++) {
+    await page.locator('#tapTabs button').nth(t).click()
+    await page.waitForTimeout(40)
+  }
+  // Screenshot Case 2 (Seed 86006) Mode 4 showing unified evaluator, all 3 starts & explicit fallback
+  await page.locator('#tapTabs button').nth(0).click()
   await page.waitForTimeout(150)
   await page.screenshot({ path: pngPath, fullPage: true })
   await browser.close()
 
   if (errors.length) throw Error(`Page errors in video rescue demo: ${errors.join('; ')}`)
-  console.log('[PASS] Afterimage-video-rescue-demo.html verified in headless Chromium (3 decoded-video cases, 4 modes, 0 page errors)')
+  console.log('[PASS] Afterimage-video-rescue-demo.html verified in headless Chromium (3 decoded-video cases, 4 modes, 3 starts each, Seed 86006 tap sets, 0 page errors)')
 })()

@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs'
 import {
   applyHomographyPt,
   buildImuRectifyHomography,
+  deriveCanonicalCardDestination,
   estimateObliqueAnglesFromBallRadius,
+  estimateObliqueAnglesLegacyFrozen,
   homographyLocalScale,
   invert3x3,
   solveHomography4Pt,
@@ -93,4 +95,21 @@ assert.equal(estLine.status, 'abstain_unsupported')
 assert.equal(estLine.reason, 'poor_2d_spatial_conditioning')
 assert.equal(estLine.yawDeg, null)
 
-console.log('[PASS] test_perspective_rectifier.mjs: all 7 unit tests passed (browser-loadable, 4-pt, IMU, tilted, known_frontal, constant-radius abstain, collinear abstain)!')
+// 5. Literal frozen legacy estimator reproduces pre-gate constant-radius failure (legacy_frontal + high conf)
+const legConst = estimateObliqueAnglesLegacyFrozen(tConst.pts, 560, 640, 400)
+assert.equal(legConst.status, 'legacy_frontal')
+assert.equal(legConst.yawDeg, 0)
+assert.equal(legConst.pitchDeg, 0)
+assert.ok(legConst.confidence >= 0.65)
+
+// 6. Metadata-free canonical card destination preserves centroid, exact aspect ratio, and isotropic scale
+const offCenterSrc = [[350, 220], [510, 215], [500, 110], [345, 118]]
+const derived = deriveCanonicalCardDestination(offCenterSrc, 0.60, 0.40)
+assert.ok(derived && derived.dstCorners.length === 4)
+const dW = derived.dstCorners[1][0] - derived.dstCorners[0][0]
+const dH = derived.dstCorners[0][1] - derived.dstCorners[3][1]
+assert.ok(Math.abs(dW / dH - 0.60 / 0.40) < 1e-3, `Aspect ratio mismatch: ${dW}/${dH}`)
+const H_mf = solveHomography4Pt(offCenterSrc, derived.dstCorners)
+assert.ok(H_mf && H_mf.length === 9)
+
+console.log('[PASS] test_perspective_rectifier.mjs: all 9 unit tests passed (browser-loadable, 4-pt, IMU, tilted, known_frontal, constant-radius abstain, collinear abstain, frozen legacy, metadata-free card dst)!')

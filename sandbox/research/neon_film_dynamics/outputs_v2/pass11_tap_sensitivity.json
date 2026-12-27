@@ -1,0 +1,1125 @@
+{
+  "wall_s": 1460.5,
+  "metric_name": "within 30 mm while visible, up to 4 s",
+  "partA_86006_shaky_trace": {
+    "tracking": {
+      "clip1_valid_pts": 89,
+      "clip2_valid_pts": 82,
+      "clip1_fps": 60,
+      "clip2_fps": 60,
+      "stab_d1": {
+        "requested": true,
+        "applied": true,
+        "est_shake_rms_work_px": 0.93,
+        "est_shake_rms_native_px": 1.86,
+        "shared_reference_used": false
+      }
+    },
+    "variants": [
+      {
+        "variant": "0",
+        "label": "exact_corners",
+        "plank0_rect_deg": 17.526,
+        "plank1_rect_deg": 168.657,
+        "fit1_ok": true,
+        "fit1_off_px": 0.356,
+        "course_px": 522.435,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.442
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.597
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.935
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.272
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.499
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.653
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.757
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.827
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.874
+          },
+          {
+            "kind": "rest",
+            "on": 2,
+            "t_s": 3.811
+          }
+        ],
+        "q65_policy_ask": false,
+        "q65_branch": "clip1_not_requested",
+        "q65_peak_mm": 41.6,
+        "q65_pass30": false,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": 1.183,
+        "starts_peaks_mm": [
+          127.9,
+          41.6,
+          295.1
+        ],
+        "all6_pass_count": 0,
+        "q65_retap_dev_px": 21.16,
+        "q65_retap_policy_flips": 2,
+        "q65_recommend_retap": true
+      },
+      {
+        "variant": "1",
+        "label": "demo_taps",
+        "plank0_rect_deg": 16.894,
+        "plank1_rect_deg": 168.978,
+        "fit1_ok": true,
+        "fit1_off_px": 0.345,
+        "course_px": 535.937,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.44
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.594
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.931
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.265
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.488
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.637
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.737
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.803
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.847
+          }
+        ],
+        "q65_policy_ask": false,
+        "q65_branch": "clip1_not_requested",
+        "q65_peak_mm": 9.3,
+        "q65_pass30": true,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": null,
+        "starts_peaks_mm": [
+          936.7,
+          9.3,
+          155.6
+        ],
+        "all6_pass_count": 3,
+        "q65_retap_dev_px": 2.36,
+        "q65_retap_policy_flips": 0,
+        "q65_recommend_retap": false
+      },
+      {
+        "variant": "benchmark",
+        "label": "benchmark_taps",
+        "plank0_rect_deg": 17.972,
+        "plank1_rect_deg": 168.646,
+        "fit1_ok": true,
+        "fit1_off_px": 0.378,
+        "course_px": 525.604,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.442
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.598
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.936
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.273
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.501
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.655
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.759
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.829
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.876
+          },
+          {
+            "kind": "rest",
+            "on": 2,
+            "t_s": 3.556
+          }
+        ],
+        "q65_policy_ask": true,
+        "q65_branch": "clip1_fallback_after_clip2_rejected",
+        "q65_peak_mm": 46.2,
+        "q65_pass30": false,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": 1.117,
+        "starts_peaks_mm": [
+          152.1,
+          46.2,
+          300.6
+        ],
+        "all6_pass_count": 0,
+        "q65_retap_dev_px": 23.92,
+        "q65_retap_policy_flips": 3,
+        "q65_recommend_retap": true
+      },
+      {
+        "variant": "2",
+        "label": "alt_noisy_2",
+        "plank0_rect_deg": 17.684,
+        "plank1_rect_deg": 168.441,
+        "fit1_ok": true,
+        "fit1_off_px": 0.382,
+        "course_px": 513.089,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.443
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.598
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.936
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.274
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.503
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.659
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.764
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.835
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.884
+          },
+          {
+            "kind": "rest",
+            "on": 2,
+            "t_s": 3.448
+          }
+        ],
+        "q65_policy_ask": true,
+        "q65_branch": "clip1_fallback_after_clip2_rejected",
+        "q65_peak_mm": 50.4,
+        "q65_pass30": false,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": 1.067,
+        "starts_peaks_mm": [
+          164.8,
+          50.4,
+          303.9
+        ],
+        "all6_pass_count": 0,
+        "q65_retap_dev_px": 23.29,
+        "q65_retap_policy_flips": 3,
+        "q65_recommend_retap": true
+      },
+      {
+        "variant": "3",
+        "label": "alt_noisy_3",
+        "plank0_rect_deg": 17.481,
+        "plank1_rect_deg": 168.422,
+        "fit1_ok": true,
+        "fit1_off_px": 0.375,
+        "course_px": 518.244,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.442
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.598
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.936
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.274
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.504
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.659
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.765
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.837
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.886
+          },
+          {
+            "kind": "rest",
+            "on": 2,
+            "t_s": 3.548
+          }
+        ],
+        "q65_policy_ask": true,
+        "q65_branch": "clip1_fallback_after_clip2_rejected",
+        "q65_peak_mm": 58.7,
+        "q65_pass30": false,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": 1.0,
+        "starts_peaks_mm": [
+          185.6,
+          58.7,
+          298.3
+        ],
+        "all6_pass_count": 0,
+        "q65_retap_dev_px": 31.11,
+        "q65_retap_policy_flips": 3,
+        "q65_recommend_retap": true
+      },
+      {
+        "variant": "4",
+        "label": "alt_noisy_4",
+        "plank0_rect_deg": 17.282,
+        "plank1_rect_deg": 168.155,
+        "fit1_ok": true,
+        "fit1_off_px": 0.365,
+        "course_px": 530.615,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.443
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.597
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.935
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.272
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.498
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.65
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.753
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.822
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.868
+          },
+          {
+            "kind": "rest",
+            "on": 2,
+            "t_s": 3.962
+          }
+        ],
+        "q65_policy_ask": false,
+        "q65_branch": "clip1_not_requested",
+        "q65_peak_mm": 38.7,
+        "q65_pass30": false,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": 1.233,
+        "starts_peaks_mm": [
+          103.4,
+          38.7,
+          291.5
+        ],
+        "all6_pass_count": 1,
+        "q65_retap_dev_px": 25.51,
+        "q65_retap_policy_flips": 2,
+        "q65_recommend_retap": true
+      },
+      {
+        "variant": "5",
+        "label": "alt_noisy_5",
+        "plank0_rect_deg": 17.846,
+        "plank1_rect_deg": 168.996,
+        "fit1_ok": true,
+        "fit1_off_px": 0.369,
+        "course_px": 526.385,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.44
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.596
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.935
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.272
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.501
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.656
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.761
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.832
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.88
+          },
+          {
+            "kind": "rest",
+            "on": 2,
+            "t_s": 3.536
+          }
+        ],
+        "q65_policy_ask": false,
+        "q65_branch": "clip1_not_requested",
+        "q65_peak_mm": 62.8,
+        "q65_pass30": false,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": 0.983,
+        "starts_peaks_mm": [
+          208.5,
+          62.8,
+          294.6
+        ],
+        "all6_pass_count": 0,
+        "q65_retap_dev_px": 35.03,
+        "q65_retap_policy_flips": 0,
+        "q65_recommend_retap": true
+      },
+      {
+        "variant": "6",
+        "label": "alt_noisy_6",
+        "plank0_rect_deg": 17.762,
+        "plank1_rect_deg": 168.626,
+        "fit1_ok": true,
+        "fit1_off_px": 0.38,
+        "course_px": 519.637,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.443
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.598
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.936
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.275
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.505
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.661
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.767
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.839
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.888
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.922
+          },
+          {
+            "kind": "rest",
+            "on": 2,
+            "t_s": 3.572
+          }
+        ],
+        "q65_policy_ask": true,
+        "q65_branch": "clip1_fallback_after_clip2_rejected",
+        "q65_peak_mm": 62.5,
+        "q65_pass30": false,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": 0.967,
+        "starts_peaks_mm": [
+          188.3,
+          62.5,
+          298.7
+        ],
+        "all6_pass_count": 0,
+        "q65_retap_dev_px": 19.72,
+        "q65_retap_policy_flips": 2,
+        "q65_recommend_retap": true
+      },
+      {
+        "variant": "7",
+        "label": "alt_noisy_7",
+        "plank0_rect_deg": 17.338,
+        "plank1_rect_deg": 168.608,
+        "fit1_ok": true,
+        "fit1_off_px": 0.373,
+        "course_px": 519.336,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.441
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.597
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.933
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.271
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.5
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.655
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.76
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.832
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.88
+          }
+        ],
+        "q65_policy_ask": false,
+        "q65_branch": "clip1_not_requested",
+        "q65_peak_mm": 4.4,
+        "q65_pass30": true,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": null,
+        "starts_peaks_mm": [
+          109.3,
+          4.4,
+          281.1
+        ],
+        "all6_pass_count": 3,
+        "q65_retap_dev_px": 8.64,
+        "q65_retap_policy_flips": 0,
+        "q65_recommend_retap": false
+      },
+      {
+        "variant": "8",
+        "label": "alt_noisy_8",
+        "plank0_rect_deg": 17.693,
+        "plank1_rect_deg": 169.1,
+        "fit1_ok": true,
+        "fit1_off_px": 0.384,
+        "course_px": 524.093,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.443
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.597
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.935
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.269
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.491
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.638
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.735
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.8
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.843
+          }
+        ],
+        "q65_policy_ask": false,
+        "q65_branch": "clip1_not_requested",
+        "q65_peak_mm": 31.9,
+        "q65_pass30": false,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": 1.367,
+        "starts_peaks_mm": [
+          76.4,
+          31.9,
+          284.0
+        ],
+        "all6_pass_count": 2,
+        "q65_retap_dev_px": 16.72,
+        "q65_retap_policy_flips": 0,
+        "q65_recommend_retap": false
+      },
+      {
+        "variant": "9",
+        "label": "alt_noisy_9",
+        "plank0_rect_deg": 17.654,
+        "plank1_rect_deg": 168.867,
+        "fit1_ok": true,
+        "fit1_off_px": 0.362,
+        "course_px": 524.935,
+        "n_fit_surfaces": 3,
+        "same_planks": [
+          0,
+          1
+        ],
+        "clip2_gate_accepted": false,
+        "clip2_gate_reason": "I cannot explain both films with the same planks. Did something move in between?",
+        "q65_events_1f": [
+          {
+            "kind": "edge",
+            "on": 0,
+            "t_s": 0.443
+          },
+          {
+            "kind": "hit",
+            "on": 1,
+            "t_s": 0.597
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 0.935
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.27
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.495
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.646
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.747
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.815
+          },
+          {
+            "kind": "hit",
+            "on": 2,
+            "t_s": 1.861
+          }
+        ],
+        "q65_policy_ask": false,
+        "q65_branch": "clip1_not_requested",
+        "q65_peak_mm": 17.5,
+        "q65_pass30": true,
+        "q65_scored_duration_s": 1.417,
+        "q65_first_exceed_30mm_s": null,
+        "starts_peaks_mm": [
+          38.1,
+          17.5,
+          288.6
+        ],
+        "all6_pass_count": 3,
+        "q65_retap_dev_px": 18.49,
+        "q65_retap_policy_flips": 1,
+        "q65_recommend_retap": true
+      }
+    ]
+  },
+  "partB_general_tap_sensitivity_policy": {
+    "dev_86000": {
+      "n_layouts": 6,
+      "n_total_requests": 216,
+      "always_proceed_acc": 0.3657,
+      "by_condition_default_22px": {
+        "clean_severe": {
+          "n_total": 108,
+          "always_proceed_acc": 0.4722,
+          "coverage": 0.4352,
+          "accepted_acc": 0.6809,
+          "misses_among_refusals": 42,
+          "n_refused": 61,
+          "misses_among_refusals_rate": 0.6885
+        },
+        "shaky_compressed_moderate": {
+          "n_total": 108,
+          "always_proceed_acc": 0.2593,
+          "coverage": 0.1574,
+          "accepted_acc": 0.8824,
+          "misses_among_refusals": 78,
+          "n_refused": 91,
+          "misses_among_refusals_rate": 0.8571
+        }
+      },
+      "threshold_sweep": [
+        {
+          "spread_px_threshold": 12.0,
+          "n_total": 216,
+          "n_accepted": 62,
+          "n_refused": 154,
+          "coverage": 0.287,
+          "always_proceed_acc": 0.3657,
+          "accepted_subset_acc": 0.7419,
+          "gain_over_always_proceed_pp": 37.62,
+          "misses_among_refusals": 121,
+          "misses_among_refusals_rate": 0.7857,
+          "good_among_refusals": 33,
+          "good_among_refusals_rate": 0.2143,
+          "random_matched_coverage_expected_acc": 0.3657
+        },
+        {
+          "spread_px_threshold": 18.0,
+          "n_total": 216,
+          "n_accepted": 63,
+          "n_refused": 153,
+          "coverage": 0.2917,
+          "always_proceed_acc": 0.3657,
+          "accepted_subset_acc": 0.7302,
+          "gain_over_always_proceed_pp": 36.44,
+          "misses_among_refusals": 120,
+          "misses_among_refusals_rate": 0.7843,
+          "good_among_refusals": 33,
+          "good_among_refusals_rate": 0.2157,
+          "random_matched_coverage_expected_acc": 0.3657
+        },
+        {
+          "spread_px_threshold": 22.0,
+          "n_total": 216,
+          "n_accepted": 64,
+          "n_refused": 152,
+          "coverage": 0.2963,
+          "always_proceed_acc": 0.3657,
+          "accepted_subset_acc": 0.7344,
+          "gain_over_always_proceed_pp": 36.86,
+          "misses_among_refusals": 120,
+          "misses_among_refusals_rate": 0.7895,
+          "good_among_refusals": 32,
+          "good_among_refusals_rate": 0.2105,
+          "random_matched_coverage_expected_acc": 0.3657
+        },
+        {
+          "spread_px_threshold": 30.0,
+          "n_total": 216,
+          "n_accepted": 67,
+          "n_refused": 149,
+          "coverage": 0.3102,
+          "always_proceed_acc": 0.3657,
+          "accepted_subset_acc": 0.7313,
+          "gain_over_always_proceed_pp": 36.56,
+          "misses_among_refusals": 119,
+          "misses_among_refusals_rate": 0.7987,
+          "good_among_refusals": 30,
+          "good_among_refusals_rate": 0.2013,
+          "random_matched_coverage_expected_acc": 0.3657
+        },
+        {
+          "spread_px_threshold": 45.0,
+          "n_total": 216,
+          "n_accepted": 70,
+          "n_refused": 146,
+          "coverage": 0.3241,
+          "always_proceed_acc": 0.3657,
+          "accepted_subset_acc": 0.7286,
+          "gain_over_always_proceed_pp": 36.28,
+          "misses_among_refusals": 118,
+          "misses_among_refusals_rate": 0.8082,
+          "good_among_refusals": 28,
+          "good_among_refusals_rate": 0.1918,
+          "random_matched_coverage_expected_acc": 0.3657
+        }
+      ]
+    },
+    "rep_86500": {
+      "n_layouts": 8,
+      "n_total_requests": 288,
+      "always_proceed_acc": 0.6389,
+      "by_condition_default_22px": {
+        "clean_severe": {
+          "n_total": 144,
+          "always_proceed_acc": 0.7083,
+          "coverage": 0.5625,
+          "accepted_acc": 0.8642,
+          "misses_among_refusals": 31,
+          "n_refused": 63,
+          "misses_among_refusals_rate": 0.4921
+        },
+        "shaky_compressed_moderate": {
+          "n_total": 144,
+          "always_proceed_acc": 0.5694,
+          "coverage": 0.5,
+          "accepted_acc": 0.8611,
+          "misses_among_refusals": 52,
+          "n_refused": 72,
+          "misses_among_refusals_rate": 0.7222
+        }
+      },
+      "threshold_sweep": [
+        {
+          "spread_px_threshold": 12.0,
+          "n_total": 288,
+          "n_accepted": 139,
+          "n_refused": 149,
+          "coverage": 0.4826,
+          "always_proceed_acc": 0.6389,
+          "accepted_subset_acc": 0.8921,
+          "gain_over_always_proceed_pp": 25.32,
+          "misses_among_refusals": 89,
+          "misses_among_refusals_rate": 0.5973,
+          "good_among_refusals": 60,
+          "good_among_refusals_rate": 0.4027,
+          "random_matched_coverage_expected_acc": 0.6389
+        },
+        {
+          "spread_px_threshold": 18.0,
+          "n_total": 288,
+          "n_accepted": 148,
+          "n_refused": 140,
+          "coverage": 0.5139,
+          "always_proceed_acc": 0.6389,
+          "accepted_subset_acc": 0.8784,
+          "gain_over_always_proceed_pp": 23.95,
+          "misses_among_refusals": 86,
+          "misses_among_refusals_rate": 0.6143,
+          "good_among_refusals": 54,
+          "good_among_refusals_rate": 0.3857,
+          "random_matched_coverage_expected_acc": 0.6389
+        },
+        {
+          "spread_px_threshold": 22.0,
+          "n_total": 288,
+          "n_accepted": 153,
+          "n_refused": 135,
+          "coverage": 0.5312,
+          "always_proceed_acc": 0.6389,
+          "accepted_subset_acc": 0.8627,
+          "gain_over_always_proceed_pp": 22.39,
+          "misses_among_refusals": 83,
+          "misses_among_refusals_rate": 0.6148,
+          "good_among_refusals": 52,
+          "good_among_refusals_rate": 0.3852,
+          "random_matched_coverage_expected_acc": 0.6389
+        },
+        {
+          "spread_px_threshold": 30.0,
+          "n_total": 288,
+          "n_accepted": 155,
+          "n_refused": 133,
+          "coverage": 0.5382,
+          "always_proceed_acc": 0.6389,
+          "accepted_subset_acc": 0.8581,
+          "gain_over_always_proceed_pp": 21.92,
+          "misses_among_refusals": 82,
+          "misses_among_refusals_rate": 0.6165,
+          "good_among_refusals": 51,
+          "good_among_refusals_rate": 0.3835,
+          "random_matched_coverage_expected_acc": 0.6389
+        },
+        {
+          "spread_px_threshold": 45.0,
+          "n_total": 288,
+          "n_accepted": 160,
+          "n_refused": 128,
+          "coverage": 0.5556,
+          "always_proceed_acc": 0.6389,
+          "accepted_subset_acc": 0.8438,
+          "gain_over_always_proceed_pp": 20.49,
+          "misses_among_refusals": 79,
+          "misses_among_refusals_rate": 0.6172,
+          "good_among_refusals": 49,
+          "good_among_refusals_rate": 0.3828,
+          "random_matched_coverage_expected_acc": 0.6389
+        }
+      ]
+    }
+  }
+}

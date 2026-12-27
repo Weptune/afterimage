@@ -434,3 +434,111 @@ export function estimateObliqueAnglesFromBallRadius(points, focalHalfPx = 560, W
     nPts: res.nMeasured ?? 0,
   }
 }
+
+/**
+ * Literal frozen legacy Pass-9A oblique angle estimator (for honest old-vs-new comparisons ONLY).
+ * Reproduces the exact pre-gate Pass-9A behavior: uses raw `points[i].r` without constant-radius
+ * or 2D-conditioning abstention, and sets confidence = min(1, nPts / 120).
+ */
+export function estimateObliqueAnglesLegacyFrozen(points, focalHalfPx = 560, W = 640, H_img = 400, opts = {}) {
+  const maxYawDeg = opts.maxYawDeg ?? 20.0
+  const maxPitchDeg = opts.maxPitchDeg ?? 15.0
+  const ridge = opts.ridge ?? 0.002
+  const rows = []
+  for (const p of (points || [])) {
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.r) || p.r < 2.0) continue
+    const uc = (p.x + 0.5 - W / 2) / focalHalfPx
+    const vc = (H_img / 2 - (p.y + 0.5)) / focalHalfPx
+    rows.push({ uc, vc, r: p.r, invR: 1.0 / p.r })
+  }
+  const uniqueRadii = new Set(rows.map(q => q.r.toFixed(4))).size
+  if (rows.length < 18) {
+    return { status: 'legacy_insufficient_pts', yawDeg: 0, pitchDeg: 0, confidence: 0, nPts: rows.length, uniqueRadii }
+  }
+  const medInv = [...rows].map(q => q.invR).sort((a, b) => a - b)[rows.length >> 1] || 1.0
+  const yNorm = rows.map(q => q.invR / medInv)
+  let w = new Float64Array(rows.length).fill(1.0)
+  let coef = [1.0, 0.0, 0.0]
+  for (let iter = 0; iter < 6; iter++) {
+    const A = [[0, 0, 0], [0, ridge, 0], [0, 0, ridge]]
+    const b = [0, 0, 0]
+    for (let k = 0; k < rows.length; k++) {
+      const wk = w[k], x0 = 1.0, x1 = rows[k].uc, x2 = rows[k].vc, yk = yNorm[k]
+      A[0][0] += wk * x0 * x0; A[0][1] += wk * x0 * x1; A[0][2] += wk * x0 * x2
+      A[1][0] += wk * x1 * x0; A[1][1] += wk * x1 * x1; A[1][2] += wk * x1 * x2
+      A[2][0] += wk * x2 * x0; A[2][1] += wk * x2 * x1; A[2][2] += wk * x2 * x2
+      b[0] += wk * x0 * yk; b[1] += wk * x1 * yk; b[2] += wk * x2 * yk
+    }
+    const sol = solveLinear(A, b)
+    if (!sol || sol[0] <= 0.1) break
+    coef = sol
+    const delta = 0.035
+    for (let k = 0; k < rows.length; k++) {
+      const res = Math.abs(yNorm[k] - (coef[0] + coef[1] * rows[k].uc + coef[2] * rows[k].vc))
+      w[k] = res <= delta ? 1.0 : delta / res
+    }
+  }
+  const su = coef[1] / coef[0]
+  const sv = coef[2] / coef[0]
+  const pitchRad = Math.asin(Math.max(-0.5, Math.min(0.5, sv)))
+  const yawRad = Math.asin(Math.max(-0.6, Math.min(0.6, su / Math.max(0.5, Math.cos(pitchRad)))))
+  const yawDeg = Math.max(-maxYawDeg, Math.min(maxYawDeg, yawRad * 180 / Math.PI))
+  const pitchDeg = Math.max(-maxPitchDeg, Math.min(maxPitchDeg, pitchRad * 180 / Math.PI))
+  const confidence = Number(Math.min(1.0, rows.length / 120.0).toFixed(3))
+  return {
+    status: Math.hypot(yawDeg, pitchDeg) < 3.5 ? 'legacy_frontal' : 'legacy_tilted',
+    yawDeg: Number(yawDeg.toFixed(2)),
+    pitchDeg: Number(pitchDeg.toFixed(2)),
+    confidence,
+    nPts: rows.length,
+    uniqueRadii,
+  }
+}
+
+/**
+ * Pass 11: Derive canonical rectified destination corners strictly from known physical rectangle
+ * dimensions `(widthM, heightM)` and the 4 tapped source corners `srcCorners` — using ZERO
+ * simulator camera metadata (`see_f`, focal length, camera distance, or world center)!
+ *
+ * Declared corner convention (counter-clockwise in world (x, z), matching standard wall card):
+ *   0: bottom-left  (-widthM/2, -heightM/2) -> (cx - halfW, cy + halfH) in image pixels (v down)
+ *   1: bottom-right (+widthM/2, -heightM/2) -> (cx + halfW, cy + halfH)
+ *   2: top-right    (+widthM/2, +heightM/2) -> (cx + halfW, cy - halfH)
+ *   3: top-left     (-widthM/2, +heightM/2) -> (cx - halfW, cy - halfH)
+ *
+ * The declared output convention preserves the tapped rectangle's image centroid `(cx, cy)` and
+ * uses an isotropic pixel-per-meter scale derived solely from the tapped edges divided by
+ * `(widthM, heightM)`, keeping off-centre cards inside the viewport while guaranteeing metric
+ * square pixels and vertical gravity orientation.
+ */
+export function deriveCanonicalCardDestination(srcCorners, widthM = 0.60, heightM = 0.40) {
+  if (!Array.isArray(srcCorners) || srcCorners.length !== 4) return null
+  if (!Number.isFinite(widthM) || widthM <= 0 || !Number.isFinite(heightM) || heightM <= 0) return null
+  for (const p of srcCorners) {
+    if (!Array.isArray(p) || p.length < 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) return null
+  }
+  const [bl, br, tr, tl] = srcCorners
+  const cx = 0.25 * (bl[0] + br[0] + tr[0] + tl[0])
+  const cy = 0.25 * (bl[1] + br[1] + tr[1] + tl[1])
+  const wBot = Math.hypot(br[0] - bl[0], br[1] - bl[1])
+  const wTop = Math.hypot(tr[0] - tl[0], tr[1] - tl[1])
+  const hRight = Math.hypot(tr[0] - br[0], tr[1] - br[1])
+  const hLeft = Math.hypot(tl[0] - bl[0], tl[1] - bl[1])
+  const pxPerM = 0.5 * ((0.5 * (wBot + wTop)) / widthM + (0.5 * (hLeft + hRight)) / heightM)
+  if (!Number.isFinite(pxPerM) || pxPerM <= 1e-3) return null
+  const halfW = 0.5 * widthM * pxPerM
+  const halfH = 0.5 * heightM * pxPerM
+  return {
+    convention: 'metadata_free_isotropic_centroid_preserving',
+    width_m: widthM,
+    height_m: heightM,
+    centroid_px: [Number(cx.toFixed(3)), Number(cy.toFixed(3))],
+    px_per_m: Number(pxPerM.toFixed(3)),
+    dstCorners: [
+      [Number((cx - halfW).toFixed(3)), Number((cy + halfH).toFixed(3))], // 0: bottom-left
+      [Number((cx + halfW).toFixed(3)), Number((cy + halfH).toFixed(3))], // 1: bottom-right
+      [Number((cx + halfW).toFixed(3)), Number((cy - halfH).toFixed(3))], // 2: top-right
+      [Number((cx - halfW).toFixed(3)), Number((cy - halfH).toFixed(3))], // 3: top-left
+    ],
+  }
+}
