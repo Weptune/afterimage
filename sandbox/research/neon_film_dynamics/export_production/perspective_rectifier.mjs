@@ -165,74 +165,272 @@ export function rectifyRgbaImage(srcRgba, W, H_img, H) {
 }
 
 /**
- * Pass 9A: Zero-Sensor, Zero-Reference-Card Self-Supervised Oblique Angle Estimator!
- * Exploits the exact projective sphere-radius invariant of a rigid ball moving in a plane:
- *   1 / r_obs(u, v) = c0 + cu * ((u - W/2) / f) + cv * ((H/2 - v) / f)
- * where cu / c0 ~ sin(yaw)*cos(pitch) and cv / c0 ~ sin(pitch).
- * Fits [c0, cu, cv] via 4-iteration Huber IRLS (robust to tracker radius outliers) with
- * gentle L2 ridge shrinkage toward frontal (0, 0) when vertical/horizontal span is narrow!
- * Returns `{ yawDeg, pitchDeg, confidence, nPts }` in < 0.1 ms.
+ * Pass 10 (Priority 1): Observability-Gated Oblique Angle Estimator from Measured Per-Frame Optical Radii.
+ *
+ * Strictly distinguishes three regimes:
+ *   1. 'abstain_unsupported': unmeasured/constant/imputed radii, collinear (1D) trajectory,
+ *      poor 2D conditioning, high cross-validated radius residual, or high SE(yaw/pitch).
+ *      Returns yawDeg=null, pitchDeg=null and recommends original forecast + warning or 4-pt card.
+ *   2. 'known_frontal': well-conditioned measured 2D optical radii consistent with frontal view
+ *      (|angle| < 3.5 deg, low parameter SE, low held-out CV error).
+ *   3. 'rectify_supported': well-conditioned measured 2D optical radii with statistically
+ *      supported tilt (|angle| >= 3.5 deg, low SE, positive held-out CV R^2).
+ *
+ * NEVER uses path length alone as confidence, and NEVER returns silent 0 deg / high confidence
+ * when radii are constant, median-replaced, occluded, or collinear!
  */
-export function estimateObliqueAnglesFromBallRadius(points, focalHalfPx = 560, W = 640, H_img = 400, opts = {}) {
+export function estimateObliqueAnglesFromOpticalRadius(points, opticalList = null, focalHalfPx = 560, W = 640, H_img = 400, opts = {}) {
   const maxYawDeg = opts.maxYawDeg ?? 20.0
   const maxPitchDeg = opts.maxPitchDeg ?? 15.0
-  const ridge = opts.ridge ?? 0.002
+  const ridge = opts.ridge ?? 0.001
+  const minMeasured = opts.minMeasured ?? 20
+  const minQuality = opts.minQuality ?? 0.55
+  const minMinorAxis = opts.minMinorAxis ?? 0.020    // >= ~11 px orthogonal std (rejects 1D lines like 86001)
+  const maxCondNumber = opts.maxCondNumber ?? 16.0
+  const maxCvRmseRel = opts.maxCvRmseRel ?? 0.045
+  const maxSeRectifyDeg = opts.maxSeRectifyDeg ?? 3.8
+  const maxSeFrontalDeg = opts.maxSeFrontalDeg ?? 2.8
+  const minCvR2Rectify = opts.minCvR2Rectify ?? 0.22
+  const deadbandDeg = opts.deadbandDeg ?? 3.5
+
+  const abstain = (reason, extra = {}) => ({
+    status: 'abstain_unsupported',
+    observable: false,
+    reason,
+    yawDeg: null,
+    pitchDeg: null,
+    seYawDeg: null,
+    sePitchDeg: null,
+    observabilityScore: 0,
+    fallback: 'keep_original_forecast_with_warning_or_offer_4pt_calibration',
+    ...extra,
+  })
+
+  if (!Array.isArray(points) || points.length === 0) {
+    return abstain('empty_track', { nMeasured: 0, nTotalValid: 0 })
+  }
+
   const rows = []
+  let nTotalValid = 0
+  let sumQuality = 0
+  const hasOpticalArray = Array.isArray(opticalList)
+
   for (let i = 0; i < points.length; i++) {
     const p = points[i]
-    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.r) || p.r < 2.0) continue
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue
+    nTotalValid++
+    let rMeas = null
+    let qMeas = 1.0
+    if (hasOpticalArray) {
+      const opt = opticalList[i]
+      if (!opt || opt.measured !== true || opt.occluded === true) continue
+      if (!Number.isFinite(opt.r_px) || opt.r_px < 2.0) continue
+      if (Number.isFinite(opt.quality) && opt.quality < minQuality) continue
+      rMeas = opt.r_px
+      qMeas = Number.isFinite(opt.quality) ? opt.quality : 1.0
+    } else {
+      // Legacy fallback: only accept raw points[i].r if NOT constant/median-replaced!
+      if (!Number.isFinite(p.r) || p.r < 2.0) continue
+      rMeas = p.r
+    }
     const uc = (p.x + 0.5 - W / 2) / focalHalfPx
     const vc = (H_img / 2 - (p.y + 0.5)) / focalHalfPx
-    rows.push({ uc, vc, invR: 1.0 / p.r })
+    rows.push({ uc, vc, r: rMeas, invR: 1.0 / rMeas, quality: qMeas })
+    sumQuality += qMeas
   }
-  if (rows.length < 25) return { yawDeg: 0, pitchDeg: 0, confidence: 0, nPts: rows.length }
 
-  // Normalize target by median invR so ridge regularization is scale-invariant
+  const uniqueRadii = new Set(rows.map(q => q.r.toFixed(4))).size
+  const rMean = rows.length ? rows.reduce((s, q) => s + q.r, 0) / rows.length : 0
+  const rStd = rows.length ? Math.sqrt(rows.reduce((s, q) => s + (q.r - rMean) ** 2, 0) / rows.length) : 0
+
+  if (rows.length < minMeasured) {
+    return abstain('insufficient_measured_radii', { nMeasured: rows.length, nTotalValid, uniqueRadii })
+  }
+  // Reject constant / median-replaced / imputed radius sequences immediately!
+  if (uniqueRadii < 5 || rStd < 1e-3) {
+    return abstain('constant_or_imputed_radius', {
+      nMeasured: rows.length, nTotalValid, uniqueRadii, rStdPx: Number(rStd.toFixed(5)),
+    })
+  }
+
+  // Check 2D spatial distribution & conditioning (catches 1D straight-line / collinear motion!)
+  const meanU = rows.reduce((s, q) => s + q.uc, 0) / rows.length
+  const meanV = rows.reduce((s, q) => s + q.vc, 0) / rows.length
+  let suu = 0, svv = 0, suv = 0
+  for (const q of rows) {
+    const du = q.uc - meanU, dv = q.vc - meanV
+    suu += du * du; svv += dv * dv; suv += du * dv
+  }
+  suu /= rows.length; svv /= rows.length; suv /= rows.length
+  const tr = suu + svv
+  const det = Math.max(0, suu * svv - suv * suv)
+  const disc = Math.sqrt(Math.max(0, tr * tr / 4 - det))
+  const lamMax = tr / 2 + disc
+  const lamMin = Math.max(0, tr / 2 - disc)
+  const majorAxis = Math.sqrt(lamMax)
+  const minorAxis = Math.sqrt(lamMin)
+  const condNum = minorAxis > 1e-9 ? majorAxis / minorAxis : Infinity
+
+  if (minorAxis < minMinorAxis || condNum > maxCondNumber) {
+    return abstain('poor_2d_spatial_conditioning', {
+      nMeasured: rows.length, nTotalValid, uniqueRadii,
+      majorAxis: Number(majorAxis.toFixed(4)),
+      minorAxis: Number(minorAxis.toFixed(4)),
+      condNumber: Number.isFinite(condNum) ? Number(condNum.toFixed(2)) : null,
+    })
+  }
+
   const invSorted = rows.map(q => q.invR).sort((a, b) => a - b)
   const medInv = invSorted[invSorted.length >> 1] || 1.0
   const yNorm = rows.map(q => q.invR / medInv)
-  const w = new Float64Array(rows.length).fill(1.0)
 
-  let coef = [1.0, 0.0, 0.0]
-  for (let iter = 0; iter < 5; iter++) {
-    const A = [[0, 0, 0], [0, ridge, 0], [0, 0, ridge]]
-    const b = [0, 0, 0]
-    for (let k = 0; k < rows.length; k++) {
-      const wk = w[k], x0 = 1.0, x1 = rows[k].uc, x2 = rows[k].vc, yk = yNorm[k]
-      A[0][0] += wk * x0 * x0; A[0][1] += wk * x0 * x1; A[0][2] += wk * x0 * x2
-      A[1][0] += wk * x1 * x0; A[1][1] += wk * x1 * x1; A[1][2] += wk * x1 * x2
-      A[2][0] += wk * x2 * x0; A[2][1] += wk * x2 * x1; A[2][2] += wk * x2 * x2
-      b[0] += wk * x0 * yk; b[1] += wk * x1 * yk; b[2] += wk * x2 * yk
+  const fitIrls = (subsetIndices) => {
+    const w = new Float64Array(subsetIndices.length)
+    for (let k = 0; k < subsetIndices.length; k++) w[k] = rows[subsetIndices[k]].quality
+    let coef = [1.0, 0.0, 0.0]
+    let lastA = null
+    for (let iter = 0; iter < 6; iter++) {
+      const A = [[0, 0, 0], [0, ridge, 0], [0, 0, ridge]]
+      const b = [0, 0, 0]
+      for (let k = 0; k < subsetIndices.length; k++) {
+        const idx = subsetIndices[k]
+        const wk = w[k], x0 = 1.0, x1 = rows[idx].uc, x2 = rows[idx].vc, yk = yNorm[idx]
+        A[0][0] += wk * x0 * x0; A[0][1] += wk * x0 * x1; A[0][2] += wk * x0 * x2
+        A[1][0] += wk * x1 * x0; A[1][1] += wk * x1 * x1; A[1][2] += wk * x1 * x2
+        A[2][0] += wk * x2 * x0; A[2][1] += wk * x2 * x1; A[2][2] += wk * x2 * x2
+        b[0] += wk * x0 * yk; b[1] += wk * x1 * yk; b[2] += wk * x2 * yk
+      }
+      const sol = solveLinear(A, b)
+      if (!sol || sol[0] <= 0.1) break
+      coef = sol
+      lastA = A
+      const delta = 0.035
+      for (let k = 0; k < subsetIndices.length; k++) {
+        const idx = subsetIndices[k]
+        const res = Math.abs(yNorm[idx] - (coef[0] + coef[1] * rows[idx].uc + coef[2] * rows[idx].vc))
+        w[k] = rows[idx].quality * (res <= delta ? 1.0 : delta / res)
+      }
     }
-    const sol = solveLinear(A, b)
-    if (!sol || sol[0] <= 0.1) break
-    coef = sol
-    // Huber weights (delta = 0.035 in normalized inv-radius ~ 0.3 px)
-    const delta = 0.035
-    for (let k = 0; k < rows.length; k++) {
-      const res = Math.abs(yNorm[k] - (coef[0] + coef[1] * rows[k].uc + coef[2] * rows[k].vc))
-      w[k] = res <= delta ? 1.0 : delta / res
-    }
+    return { coef, w, A: lastA }
   }
 
-  const su = coef[1] / coef[0]
-  const sv = coef[2] / coef[0]
-  // Exact inverse of (su = sin(yaw)*cos(pitch), sv = sin(pitch))
+  const allIdx = rows.map((_, i) => i)
+  const full = fitIrls(allIdx)
+  if (!full.A || full.coef[0] <= 0.1) {
+    return abstain('singular_fit', { nMeasured: rows.length, nTotalValid, uniqueRadii })
+  }
+
+  // 5-fold interleaved cross-validation for held-out radius error & signal-to-noise R^2
+  let cvSqErr = 0, cvSqTot = 0
+  const yMeanAll = yNorm.reduce((s, v) => s + v, 0) / yNorm.length
+  for (let fold = 0; fold < 5; fold++) {
+    const tr = allIdx.filter(i => i % 5 !== fold)
+    const te = allIdx.filter(i => i % 5 === fold)
+    const f = fitIrls(tr)
+    for (const i of te) {
+      const pred = f.coef[0] + f.coef[1] * rows[i].uc + f.coef[2] * rows[i].vc
+      cvSqErr += (yNorm[i] - pred) ** 2
+      cvSqTot += (yNorm[i] - yMeanAll) ** 2
+    }
+  }
+  const cvRmseRel = Math.sqrt(cvSqErr / rows.length)
+  const cvR2 = cvSqTot > 1e-12 ? 1.0 - cvSqErr / cvSqTot : 0.0
+
+  // Estimate parameter standard errors from (X^T W X)^{-1} * s^2
+  const Ainv = invert3x3([
+    full.A[0][0], full.A[0][1], full.A[0][2],
+    full.A[1][0], full.A[1][1], full.A[1][2],
+    full.A[2][0], full.A[2][1], full.A[2][2],
+  ])
+  if (!Ainv) return abstain('ill_conditioned_covariance', { nMeasured: rows.length, nTotalValid, uniqueRadii })
+
+  const dof = Math.max(1, rows.length - 3)
+  let wRes2 = 0
+  for (let k = 0; k < rows.length; k++) {
+    const e = yNorm[k] - (full.coef[0] + full.coef[1] * rows[k].uc + full.coef[2] * rows[k].vc)
+    wRes2 += full.w[k] * e * e
+  }
+  const s2 = wRes2 / dof
+  const seSu = Math.sqrt(Math.max(0, s2 * Ainv[4])) / full.coef[0]
+  const seSv = Math.sqrt(Math.max(0, s2 * Ainv[8])) / full.coef[0]
+  const seYawDeg = seSu * 180 / Math.PI
+  const sePitchDeg = seSv * 180 / Math.PI
+
+  const su = full.coef[1] / full.coef[0]
+  const sv = full.coef[2] / full.coef[0]
   const sinPitch = Math.max(-0.5, Math.min(0.5, sv))
   const pitchRad = Math.asin(sinPitch)
   const sinYaw = Math.max(-0.6, Math.min(0.6, su / Math.max(0.5, Math.cos(pitchRad))))
   const yawRad = Math.asin(sinYaw)
-
   const yawDeg = Math.max(-maxYawDeg, Math.min(maxYawDeg, yawRad * 180 / Math.PI))
   const pitchDeg = Math.max(-maxPitchDeg, Math.min(maxPitchDeg, pitchRad * 180 / Math.PI))
-  // Check spatial spread of trajectory to estimate confidence
-  const uSpan = Math.max(...rows.map(q => q.uc)) - Math.min(...rows.map(q => q.uc))
-  const vSpan = Math.max(...rows.map(q => q.vc)) - Math.min(...rows.map(q => q.vc))
-  const confidence = Math.min(1.0, Math.hypot(uSpan, vSpan) / 0.6)
+  const tiltMag = Math.hypot(yawDeg, pitchDeg)
+  const meanQuality = sumQuality / rows.length
+
+  const diag = {
+    nMeasured: rows.length,
+    nTotalValid,
+    uniqueRadii,
+    meanQuality: Number(meanQuality.toFixed(3)),
+    majorAxis: Number(majorAxis.toFixed(4)),
+    minorAxis: Number(minorAxis.toFixed(4)),
+    condNumber: Number(condNum.toFixed(2)),
+    cvRmseRel: Number(cvRmseRel.toFixed(4)),
+    cvR2: Number(cvR2.toFixed(4)),
+    rawYawDeg: Number(yawDeg.toFixed(2)),
+    rawPitchDeg: Number(pitchDeg.toFixed(2)),
+    seYawDeg: Number(seYawDeg.toFixed(2)),
+    sePitchDeg: Number(sePitchDeg.toFixed(2)),
+  }
+
+  if (cvRmseRel > maxCvRmseRel) {
+    return abstain('high_cv_radius_error', diag)
+  }
+
+  const maxSe = Math.max(seYawDeg, sePitchDeg)
+  const obsScore = Number(Math.max(0, Math.min(1, (1 - cvRmseRel / maxCvRmseRel) * (1 - maxSe / 8.0) * meanQuality)).toFixed(3))
+
+  if (tiltMag < deadbandDeg) {
+    if (maxSe <= maxSeFrontalDeg) {
+      return {
+        status: 'known_frontal',
+        observable: true,
+        reason: null,
+        yawDeg: Number(yawDeg.toFixed(2)),
+        pitchDeg: Number(pitchDeg.toFixed(2)),
+        observabilityScore: obsScore,
+        fallback: null,
+        ...diag,
+      }
+    }
+    return abstain('uncertain_near_frontal', diag)
+  }
+
+  if (maxSe <= maxSeRectifyDeg && cvR2 >= minCvR2Rectify) {
+    return {
+      status: 'rectify_supported',
+      observable: true,
+      reason: null,
+      yawDeg: Number(yawDeg.toFixed(2)),
+      pitchDeg: Number(pitchDeg.toFixed(2)),
+      observabilityScore: obsScore,
+      fallback: null,
+      ...diag,
+    }
+  }
+
+  return abstain(cvR2 < minCvR2Rectify ? 'low_cv_signal_r2' : 'high_angle_uncertainty', diag)
+}
+
+/**
+ * Backwards-compatible wrapper for legacy callers passing only `points` (now strictly gated by
+ * constant-radius, 2D conditioning, and held-out CV observability!).
+ */
+export function estimateObliqueAnglesFromBallRadius(points, focalHalfPx = 560, W = 640, H_img = 400, opts = {}) {
+  const res = estimateObliqueAnglesFromOpticalRadius(points, null, focalHalfPx, W, H_img, opts)
   return {
-    yawDeg: Number(yawDeg.toFixed(2)),
-    pitchDeg: Number(pitchDeg.toFixed(2)),
-    confidence: Number(confidence.toFixed(3)),
-    nPts: rows.length,
+    ...res,
+    confidence: res.observabilityScore,
+    nPts: res.nMeasured ?? 0,
   }
 }

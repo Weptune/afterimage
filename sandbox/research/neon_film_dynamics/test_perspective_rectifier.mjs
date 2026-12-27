@@ -41,17 +41,56 @@ assert.ok(Math.hypot(pBack[0] - 200, pBack[1] - 150) < 1e-6)
 const sc = homographyLocalScale(H15, 200, 150)
 assert.ok(sc > 0.7 && sc < 1.4, `Unexpected local scale ${sc}`)
 
-// 4. Zero-sensor self-supervised ball-radius oblique angle estimator
-const synPts = []
-const yawTrue = 12 * Math.PI / 180, pitchTrue = -8 * Math.PI / 180
-for (let i = 0; i < 80; i++) {
-  const x = 100 + 5.5 * i
-  const y = 70 + 3.0 * i + 25 * Math.sin(i / 8)
-  const uc = (x + 0.5 - 320) / 560, vc = (200 - (y + 0.5)) / 560
-  const invRatio = 1 + uc * Math.sin(yawTrue) * Math.cos(pitchTrue) + vc * Math.sin(pitchTrue)
-  synPts.push({ x, y, r: 9.0 / invRatio })
+// 4. Observability-gated oblique angle estimator: 2D tilted, known frontal, constant-radius abstention, & straight-line abstention!
+const make2DPath = (yawDeg, pitchDeg, constR = null) => {
+  const pts = [], opt = []
+  const yawR = yawDeg * Math.PI / 180, pitchR = pitchDeg * Math.PI / 180
+  for (let i = 0; i < 80; i++) {
+    // Realistic 2D multi-plank zigzag trajectory (high spread in both X and Y!)
+    const seg = i < 40 ? i / 40 : (i - 40) / 40
+    const x = i < 40 ? 90 + 390 * seg : 480 - 360 * seg
+    const y = i < 40 ? 55 + 115 * seg : 195 + 155 * seg
+    const uc = (x + 0.5 - 320) / 560, vc = (200 - (y + 0.5)) / 560
+    const invRatio = 1 + uc * Math.sin(yawR) * Math.cos(pitchR) + vc * Math.sin(pitchR)
+    const noise = ((i * 7919) % 100 / 100 - 0.5) * 0.04
+    const rVal = constR ?? (9.0 / invRatio + noise)
+    pts.push({ x, y, r: rVal })
+    opt.push({ r_px: rVal, pixel_scale: 2.0, quality: 0.9, fit_residual_px: 0.25, occluded: false, measured: true, provenance: 'rim_fullres' })
+  }
+  return { pts, opt }
 }
-const estAng = estimateObliqueAnglesFromBallRadius(synPts, 560, 640, 400)
+
+// 4a. Genuine 2D tilted trajectory -> rectify_supported
+const t12 = make2DPath(12, -8)
+const estAng = estimateObliqueAnglesFromBallRadius(t12.pts, 560, 640, 400)
+assert.equal(estAng.status, 'rectify_supported', `Expected rectify_supported, got ${JSON.stringify(estAng)}`)
 assert.ok(Math.abs(estAng.yawDeg - 12) < 1.2 && Math.abs(estAng.pitchDeg - (-8)) < 1.5, `Bad radius angle est: ${JSON.stringify(estAng)}`)
 
-console.log('[PASS] test_perspective_rectifier.mjs: all 4 unit tests passed (browser-loadable, 4-pt homography, IMU, zero-sensor radius estimator)!')
+// 4b. Genuine 2D frontal trajectory -> known_frontal (NOT confused with unsupported!)
+const t0 = make2DPath(0, 0)
+const est0 = estimateObliqueAnglesFromBallRadius(t0.pts, 560, 640, 400)
+assert.equal(est0.status, 'known_frontal', `Expected known_frontal, got ${JSON.stringify(est0)}`)
+assert.equal(est0.observable, true)
+
+// 4c. Constant-radius sequence (simulating pre-fix readFilm median replacement!) -> MUST abstain!
+const tConst = make2DPath(15, -10, 9.0)
+const estConst = estimateObliqueAnglesFromBallRadius(tConst.pts, 560, 640, 400)
+assert.equal(estConst.status, 'abstain_unsupported')
+assert.equal(estConst.reason, 'constant_or_imputed_radius')
+assert.equal(estConst.yawDeg, null)
+assert.equal(estConst.observabilityScore, 0)
+
+// 4d. Straight-line 1D collinear motion -> MUST abstain (poor 2D conditioning)!
+const linePts = []
+for (let i = 0; i < 80; i++) {
+  const x = 80 + 5.5 * i, y = 70 + 3.0 * i
+  const uc = (x + 0.5 - 320) / 560, vc = (200 - (y + 0.5)) / 560
+  const r = 9.0 / (1 + uc * 0.22 + vc * (-0.14))
+  linePts.push({ x, y, r })
+}
+const estLine = estimateObliqueAnglesFromBallRadius(linePts, 560, 640, 400)
+assert.equal(estLine.status, 'abstain_unsupported')
+assert.equal(estLine.reason, 'poor_2d_spatial_conditioning')
+assert.equal(estLine.yawDeg, null)
+
+console.log('[PASS] test_perspective_rectifier.mjs: all 7 unit tests passed (browser-loadable, 4-pt, IMU, tilted, known_frontal, constant-radius abstain, collinear abstain)!')
