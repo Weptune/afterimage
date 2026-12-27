@@ -55,3 +55,26 @@ When training is authorized:
 - Save ALL checkpoints (`*.pt`) with SHA-256 checksums in `manifest.json` alongside exact train/val/eval seed lists and hyperparameters.
 - Save **per-model AND ensemble trajectories** (`trajectories_eval.npz`), visibility masks, and per-request scores (`per_request_scores.jsonl`), explicitly reporting **single physical rollout (`member_0` / median seed)** alongside trajectory-averaged ensemble scores.
 - Provide a replay-only script (`--checkpoint-dir`) verifying 100% deterministic reproduction without retraining.
+
+---
+
+## 6. Stage-1 Training-Free Headroom Gate Results (Pass 11, Zero Training)
+
+Before authorizing any GPU training, we executed the training-free Stage-1 benchmark (`pass11_per_scene_headroom.py`, `pass11_stage_b_joint_diagnostic.py`, `pass11_stage_b_coopt_oracle.py`) in an independent continuous-time SI RK4 engine (`42/42` worlds verified `<= 5.0 mm` between `dt=1/2400 s` and `dt/2=1/4800 s`, `0.0000 mm` on all 4 contact laws and `0.0146 mm` on RK4 air drag):
+
+1. **Stage A (Isolated Dynamics, Matched Exact Geometry) — CLEARS the Pre-Registered `>= +10 pp` Gate:**
+   - **Core matched laws (`L0_constant`, `L1_softening`, `L5_hardening`, N=120 across 10 layouts):** `M0_1demo = 32.5%` (`111.3 mm`) → `best(M1) = M1_global_2demo = 66.7%` (`13.8 mm`, `1.28 s` fit) → **`Oracle_same_backend = 90.0%` (`0.0 mm`)** → **Recoverable headroom = `+23.33 pp` (95% CI `[+11.67, +35.00 pp]`, `Oracle >= 80%`)**.
+   - **Unseen nonlinear law (`L2_threshold_spin` on 6 disjoint new layouts, N=24):** `M0 = 4.2%` → `best(M1) = M1_per_surf_2demo = 29.2%` (`49.0 mm`) → **`Oracle_same_backend = 95.8%` (`0.0 mm`)** → **Recoverable headroom = `+66.67 pp` (95% CI `[+41.67, +91.67 pp]`)**.
+   - **Declared unsupported free-flight stress test (`L4_air_drag`, N=24):** Contact-only `Oracle_same_backend = 0.0%` (`98.2 mm`), confirming empirically that free-flight forces MUST be modeled separately from contact-only callbacks.
+   - **Local-Hidden-Law Twins & Causal Controls (6 matched identical-Demo-1 pairs):** `0.0 mm` Demo-1 diff, `0.0 mm` negative-control Clip-2 diff (5/6 pairs; distributional Energy Score remains wide & unchanged), `126–1,015 mm` distinguishing Clip-2 diff → `M1_per_surface` recovers signed direction cosine `0.980–0.998` on 4/6 pairs (`6.2–31.8 mm` matched vs `104–236 mm` swapped) and collapses Energy Score sharply (`63.3 → 17.9`, `6.9 → 2.3`, `9.9 → 2.1`, `5.2 → 2.9 mm`).
+
+2. **Stage B (Noisy Observations & Fitted Geometry) — Critical Architectural Prerequisite Discovered:**
+   - Bolting ANY contact law onto **frozen Newtonian `learnFilm()`** collapses (`OrFrozen = 27.8%` on `L0/L1/L5`, `0.0%` on `L2`, losing to `M0 = 38.9%`) because shipping Newtonian `learnFilm()` cannibalizes kinematic & geometric nuisance parameters (`2.92×` drag inflation on `L1`, `1.67°` gravity tilt & `0.184` bite distortion on `L5`, `1.54°` tilt & `0.176` bite distortion on `L2`, vs `0.09°` & `1.04×` on `L0`).
+   - Replacing frozen `learnFilm()` with **differentiable visual-`plankAt()` + kinematic/contact joint co-optimization** (`pass11_stage_b_coopt_oracle.py`, `58/58` planks detected visually) immediately rescues Stage B: `L1` Oracle jumps `4.2% → 54.2%`, unseen `L2` Oracle jumps `0.0% → 56.2%` (median peak **`156.7 mm → 4.9 mm`**!), and `L0` shows zero regression (`58.3%` across `M0/M1/Oracle`), opening `+25.0 pp` (`[0.0, +50.0]`) Stage-B headroom on `L2` (`+6.94 pp` on `L0/L1/L5`).
+
+3. **Concrete Conditioned Residual Architecture Proposal (Ready When GPU Training Is Authorized):**
+   - **Per-surface vs global latent comparison (mandatory ablation):** Encode per-contact residual tuples `(surf_id, vn_in, vt_in, spin_in, obs_pos_err, obs_vel_err)` from Demo 1 (+ Demo 2) with a lightweight set/attention encoder producing BOTH a global context `z_global` AND per-surface posteriors `q(z_surf_k | demos)` (testing `per-surface` vs `global-only` directly on local-hidden-law twins!).
+   - **Clean zero-correction option:** Gated residual output `g(z) * f_theta(x_hit; z)` initialized with `g(0) = 0` plus an explicit `L0` zero-correction prior so clean Newtonian scenes experience `< 0.5 pp` degradation.
+   - **Separate free-flight force head:** Optional scalar aerodynamic drag coefficient `c_drag(z_global) >= 0` integrated inside flight steps (kept strictly distinct from contact callbacks so `L4_air_drag` is no longer unsupported).
+   - **Joint Stage-B inference:** Always run differentiable joint refinement of visual plank geometry `(d_h, d_w, d_lo, d_hi)` + `(d_e, d_log_drag, d_log_g)` WITH the conditioned residual (never freezing Newtonian `learnFilm()` nuisances!).
+   - **Strict archival contract:** Save exact train/val manifests, SHA-256 checkpoint digests, per-member single-world physical rollouts, visibility masks, and full row-level scores.
