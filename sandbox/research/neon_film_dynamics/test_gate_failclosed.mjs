@@ -68,7 +68,7 @@ const rCorrupt = safeLearnSecond(got1, badPts, fx.fps, { draws: 4 })
 assert.equal(rCorrupt.ok, false, 'Corrupted Clip 2 must be rejected')
 assert.equal(rCorrupt.got, got1, 'Rejected fusion must preserve original Clip 1 reference intact')
 
-// 3. Direct verifier adversarial corruptions (ALL 11 must fail closed!)
+// 3. Direct verifier adversarial corruptions (ALL 21 must fail closed!)
 const probes = {
   missing_obs_x: g => { delete g.course.films[1].list[18].x },
   nan_clip1: g => { g.course.films[0].list[18].x = Number.NaN },
@@ -77,6 +77,15 @@ const probes = {
   out_of_order_time: g => { const tmp = g.course.films[1].list[10].i; g.course.films[1].list[10].i = g.course.films[1].list[12].i; g.course.films[1].list[12].i = tmp },
   stale_world_surfaces: g => { g.world.surfaces = []; g.v.world.surfaces = [] },
   stale_world_items: g => { g.world.items = []; g.v.world.items = [] },
+  displaced_world: g => { g.world.items[0].pos[0] += 5 },
+  bad_dim: g => { g.world.items[0].pos = [] },
+  bad_clip1_fps: g => { g.course.films[0].fps *= 2 },
+  clip2_fps_zero: g => { g.course.films[1].fps = 0 },
+  bad_rate: g => { g.course.rate *= 2 },
+  bad_px: g => { g.course.px *= 2 },
+  stale_v_only: g => { g.v.world = structuredClone(g.world); g.v.world.items[0].pos[0] += 4 },
+  bad_second_index: g => { g.course.films[1].on = 100 },
+  unknown_final_stage: g => { g.solver_completed = false },
   third_corrupted_track: g => { g.course.films.push({ list: [], t: [] }) },
   bad_base_fit_tampered_clip1: g => { g.course.films[0].list.forEach(p => { p.x += 1.8 }) },
   truncated_clip2: g => { g.course.films[1].list = g.course.films[1].list.slice(0, 10) },
@@ -91,14 +100,36 @@ for (const [name, mutate] of Object.entries(probes)) {
   const out = verifyDualClipFusion(got1, cand)
   assert.equal(out.accepted, false, `Adversarial probe ${name} MUST be rejected, got: ${JSON.stringify(out)}`)
   assert.equal(out.replay_passed, false, `Adversarial probe ${name} must not report replay_passed=true`)
+  assert.equal(out.structural_ok, false, `Adversarial probe ${name} must be rejected structurally`)
   console.log(`  [PASS] rejected ${name.padEnd(32)} -> reason=${out.reason}`)
 }
 
-// 4. Verify canonicalizeFusedResult restores valid world/v.world on raw learnSecond output
+// 4. Legitimate unequal frame rate positive test (30 fps Clip 2 on 60 fps Clip 1 after valid time conversion!)
+const halfRatePts2 = shortPts.filter((_, idx) => idx % 2 === 0)
+const rUnequalFps = safeLearnSecond(got1, halfRatePts2, fx.fps / 2, { added: [], draws: 4 })
+assert.equal(rUnequalFps.ok, true, `Legitimate 30fps Clip 2 on 60fps Clip 1 must pass: ${JSON.stringify(rUnequalFps.gate)}`)
+assert.equal(rUnequalFps.gate.clip1_fps, fx.fps)
+assert.equal(rUnequalFps.gate.clip2_fps, fx.fps / 2)
+assert.equal(rUnequalFps.gate.structural_ok, true)
+assert.equal(rUnequalFps.gate.statistical_ok, true)
+console.log(`  [PASS] accepted legitimate unequal fps (clip1=${rUnequalFps.gate.clip1_fps}fps, clip2=${rUnequalFps.gate.clip2_fps}fps)`)
+
+// 5. Structural-only vs statistical separation check
+const tightStat = verifyDualClipFusion(got1, rUnequal.got, { maxClip2RmsPx: 0.001 })
+assert.equal(tightStat.accepted, false)
+assert.equal(tightStat.structural_ok, true)
+assert.equal(tightStat.statistical_ok, false)
+assert.equal(tightStat.rejection_category, 'statistical')
+const structOnly = verifyDualClipFusion(got1, rUnequal.got, { maxClip2RmsPx: 0.001, structuralOnly: true })
+assert.equal(structOnly.accepted, true)
+assert.equal(structOnly.structural_ok, true)
+assert.equal(structOnly.statistical_ok, false)
+
+// 6. Verify canonicalizeFusedResult restores valid world/v.world on raw learnSecond output
 const rawCopy = structuredClone(rUnequal.got)
 rawCopy.v.world = { items: [] }
 assert.equal(verifyDualClipFusion(got1, rawCopy).accepted, false, 'Stale v.world must be rejected')
 const fixed = canonicalizeFusedResult(rawCopy)
 assert.equal(verifyDualClipFusion(got1, fixed).accepted, true, 'Canonicalized object must pass')
 
-console.log(`[PASS] safe_second_fit fail-closed suite: 1 positive unequal pair + ${Object.keys(probes).length} adversarial probes + canonical world check all passed`)
+console.log(`[PASS] safe_second_fit fail-closed suite: 2 positive pairs (unequal length & unequal fps) + ${Object.keys(probes).length} adversarial probes + structural/statistical separation + canonical world check all passed`)
