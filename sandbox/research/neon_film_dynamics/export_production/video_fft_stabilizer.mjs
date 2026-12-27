@@ -11,7 +11,7 @@
 //   - Pixel-level exact duplicate / frozen-frame detection alongside shift estimation.
 
 export const VIDEO_FFT_STABILIZER_DEFAULTS = Object.freeze({
-  version: '1.0.0',
+  version: '1.1.0',
   fftW: 512,             // Power-of-2 horizontal FFT grid (1.25 px/bin on 640px frame!)
   fftH: 256,             // Power-of-2 vertical FFT grid (1.56 px/bin on 400px frame!)
   maxShiftPx: 16,        // Maximum recoverable camera translation in input-frame px
@@ -19,33 +19,50 @@ export const VIDEO_FFT_STABILIZER_DEFAULTS = Object.freeze({
   refFramesCount: 5,     // Mean reference over initial frames reduces sensor grain
 })
 
-// In-place iterative Cooley-Tukey Radix-2 1D FFT (re, im are Float32Array of power-of-2 length n)
-function fft1d(re, im, invert = false) {
-  const n = re.length
+// Precompute bit-reversal & twiddle tables once per FFT size (100% exact Radix-2 Cooley-Tukey!)
+function makeFftPlan(n) {
+  const rev = new Uint32Array(n)
   for (let i = 1, j = 0; i < n; i++) {
     let bit = n >> 1
     for (; j & bit; bit >>= 1) j ^= bit
     j ^= bit
+    rev[i] = j
+  }
+  const cosFwd = new Float32Array(n >> 1)
+  const sinFwd = new Float32Array(n >> 1)
+  for (let k = 0; k < (n >> 1); k++) {
+    const ang = -2 * Math.PI * k / n
+    cosFwd[k] = Math.cos(ang)
+    sinFwd[k] = Math.sin(ang)
+  }
+  return { n, rev, cosFwd, sinFwd, bufRe: new Float32Array(n), bufIm: new Float32Array(n) }
+}
+
+function fft1dPlanned(re, im, plan, invert = false) {
+  const { n, rev, cosFwd, sinFwd } = plan
+  for (let i = 1; i < n; i++) {
+    const j = rev[i]
     if (i < j) {
       let t = re[i]; re[i] = re[j]; re[j] = t
       t = im[i]; im[i] = im[j]; im[j] = t
     }
   }
+  const sign = invert ? -1 : 1
   for (let len = 2; len <= n; len <<= 1) {
-    const ang = (invert ? 2 : -2) * Math.PI / len
-    const wlenRe = Math.cos(ang), wlenIm = Math.sin(ang)
+    const half = len >> 1
+    const step = n / len
     for (let i = 0; i < n; i += len) {
-      let wRe = 1, wIm = 0
-      const half = len >> 1
-      for (let j = 0; j < half; j++) {
-        const uRe = re[i + j], uIm = im[i + j]
-        const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm
-        const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe
-        re[i + j] = uRe + vRe; im[i + j] = uIm + vIm
-        re[i + j + half] = uRe - vRe; im[i + j + half] = uIm - vIm
-        const nRe = wRe * wlenRe - wIm * wlenIm
-        wIm = wRe * wlenIm + wIm * wlenRe
-        wRe = nRe
+      for (let j = 0, tw = 0; j < half; j++, tw += step) {
+        const wRe = cosFwd[tw]
+        const wIm = sign * sinFwd[tw]
+        const k1 = i + j
+        const k2 = k1 + half
+        const uRe = re[k1], uIm = im[k1]
+        const r2 = re[k2], i2 = im[k2]
+        const vRe = r2 * wRe - i2 * wIm
+        const vIm = r2 * wIm + i2 * wRe
+        re[k1] = uRe + vRe; im[k1] = uIm + vIm
+        re[k2] = uRe - vRe; im[k2] = uIm - vIm
       }
     }
   }
@@ -55,19 +72,22 @@ function fft1d(re, im, invert = false) {
   }
 }
 
-function fft2d(re, im, W, H, invert = false) {
-  const rowRe = new Float32Array(W), rowIm = new Float32Array(W)
+function fft2dPlanned(re, im, planW, planH, invert = false) {
+  const W = planW.n, H = planH.n
+  const rowRe = planW.bufRe, rowIm = planW.bufIm
   for (let y = 0; y < H; y++) {
     const off = y * W
-    for (let x = 0; x < W; x++) { rowRe[x] = re[off + x]; rowIm[x] = im[off + x] }
-    fft1d(rowRe, rowIm, invert)
-    for (let x = 0; x < W; x++) { re[off + x] = rowRe[x]; im[off + x] = rowIm[x] }
+    rowRe.set(re.subarray(off, off + W))
+    rowIm.set(im.subarray(off, off + W))
+    fft1dPlanned(rowRe, rowIm, planW, invert)
+    re.set(rowRe, off)
+    im.set(rowIm, off)
   }
-  const colRe = new Float32Array(H), colIm = new Float32Array(H)
+  const colRe = planH.bufRe, colIm = planH.bufIm
   for (let x = 0; x < W; x++) {
-    for (let y = 0; y < H; y++) { colRe[y] = re[y * W + x]; colIm[y] = im[y * W + x] }
-    fft1d(colRe, colIm, invert)
-    for (let y = 0; y < H; y++) { re[y * W + x] = colRe[y]; im[y * W + x] = colIm[y] }
+    for (let y = 0, idx = x; y < H; y++, idx += W) { colRe[y] = re[idx]; colIm[y] = im[idx] }
+    fft1dPlanned(colRe, colIm, planH, invert)
+    for (let y = 0, idx = x; y < H; y++, idx += W) { re[idx] = colRe[y]; im[idx] = colIm[y] }
   }
 }
 
@@ -82,29 +102,42 @@ function makeHann2D(W, H) {
   return out
 }
 
-// Bilinearly resample RGBA image into (fftW x fftH) zero-mean Hann-windowed grayscale Float32Array
-function extractWindowedLuma(rgba, W, H, fftW, fftH, hann) {
-  const out = new Float32Array(fftW * fftH)
-  const sx = (W - 1) / (fftW - 1)
-  const sy = (H - 1) / (fftH - 1)
-  let sum = 0
+function makeResampleLut(W, H, fftW, fftH) {
+  const sx = (W - 1) / (fftW - 1), sy = (H - 1) / (fftH - 1)
+  const x0 = new Int32Array(fftW), x1 = new Int32Array(fftW), dx = new Float32Array(fftW)
+  const y0 = new Int32Array(fftH), y1 = new Int32Array(fftH), dy = new Float32Array(fftH)
+  for (let x = 0; x < fftW; x++) {
+    const fx = x * sx, i0 = Math.floor(fx)
+    x0[x] = i0 * 4; x1[x] = Math.min(W - 1, i0 + 1) * 4; dx[x] = fx - i0
+  }
   for (let y = 0; y < fftH; y++) {
-    const fy = y * sy, y0 = Math.floor(fy), y1 = Math.min(H - 1, y0 + 1), dy = fy - y0
-    for (let x = 0; x < fftW; x++) {
-      const fx = x * sx, x0 = Math.floor(fx), x1 = Math.min(W - 1, x0 + 1), dx = fx - x0
-      const i00 = 4 * (y0 * W + x0), i10 = 4 * (y0 * W + x1), i01 = 4 * (y1 * W + x0), i11 = 4 * (y1 * W + x1)
+    const fy = y * sy, j0 = Math.floor(fy)
+    y0[y] = j0 * W * 4; y1[y] = Math.min(H - 1, j0 + 1) * W * 4; dy[y] = fy - j0
+  }
+  return { x0, x1, dx, y0, y1, dy }
+}
+
+// Bilinearly resample RGBA image into pre-allocated (fftW x fftH) zero-mean Hann-windowed luma
+function extractWindowedLumaInto(rgba, fftW, fftH, hann, lut, out) {
+  const { x0, x1, dx, y0, y1, dy } = lut
+  let sum = 0
+  let p = 0
+  for (let y = 0; y < fftH; y++) {
+    const r0 = y0[y], r1 = y1[y], wy = dy[y], wy0 = 1 - wy
+    for (let x = 0; x < fftW; x++, p++) {
+      const c0 = x0[x], c1 = x1[x], wx = dx[x], wx0 = 1 - wx
+      const i00 = r0 + c0, i10 = r0 + c1, i01 = r1 + c0, i11 = r1 + c1
       const l00 = 0.299 * rgba[i00] + 0.587 * rgba[i00 + 1] + 0.114 * rgba[i00 + 2]
       const l10 = 0.299 * rgba[i10] + 0.587 * rgba[i10 + 1] + 0.114 * rgba[i10 + 2]
       const l01 = 0.299 * rgba[i01] + 0.587 * rgba[i01 + 1] + 0.114 * rgba[i01 + 2]
       const l11 = 0.299 * rgba[i11] + 0.587 * rgba[i11 + 1] + 0.114 * rgba[i11 + 2]
-      const val = (l00 * (1 - dx) + l10 * dx) * (1 - dy) + (l01 * (1 - dx) + l11 * dx) * dy
-      out[y * fftW + x] = val
+      const val = (l00 * wx0 + l10 * wx) * wy0 + (l01 * wx0 + l11 * wx) * wy
+      out[p] = val
       sum += val
     }
   }
-  const mean = sum / (fftW * fftH)
+  const mean = sum / out.length
   for (let i = 0; i < out.length; i++) out[i] = (out[i] - mean) * hann[i]
-  return out
 }
 
 /**
@@ -124,22 +157,27 @@ export function createFftAligner(refRgbaFrames, W, H, opts = {}) {
   const fftH = prevPow2(H, cfg.fftH)
   const { maxShiftPx } = cfg
   const hann = makeHann2D(fftW, fftH)
+  const lut = makeResampleLut(W, H, fftW, fftH)
+  const planW = makeFftPlan(fftW)
+  const planH = makeFftPlan(fftH)
   const scaleX = W / fftW
   const scaleY = H / fftH
 
   const frames = Array.isArray(refRgbaFrames) ? refRgbaFrames : [refRgbaFrames]
   const refRe = new Float32Array(fftW * fftH)
   const refIm = new Float32Array(fftW * fftH)
+  const tmpLuma = new Float32Array(fftW * fftH)
   for (const fr of frames) {
-    const l = extractWindowedLuma(fr, W, H, fftW, fftH, hann)
-    for (let i = 0; i < refRe.length; i++) refRe[i] += l[i] / frames.length
+    extractWindowedLumaInto(fr, fftW, fftH, hann, lut, tmpLuma)
+    for (let i = 0; i < refRe.length; i++) refRe[i] += tmpLuma[i] / frames.length
   }
-  fft2d(refRe, refIm, fftW, fftH, false)
+  fft2dPlanned(refRe, refIm, planW, planH, false)
 
   const maxDxFft = Math.max(2, Math.ceil(maxShiftPx / scaleX))
   const maxDyFft = Math.max(2, Math.ceil(maxShiftPx / scaleY))
   const curRe = new Float32Array(fftW * fftH)
   const curIm = new Float32Array(fftW * fftH)
+  const mags = new Float32Array(fftW * fftH)
 
   // Symmetric Hann-safe subpixel phase-correlation peak (zero bias at d=0 AND accurate at |d|<=0.5!)
   const subPeak = (vm, v0, vp) => {
@@ -149,27 +187,29 @@ export function createFftAligner(refRgbaFrames, W, H, opts = {}) {
   }
 
   function estimateShift(curRgba) {
-    const l = extractWindowedLuma(curRgba, W, H, fftW, fftH, hann)
-    curRe.set(l)
+    extractWindowedLumaInto(curRgba, fftW, fftH, hann, lut, curRe)
     curIm.fill(0)
-    fft2d(curRe, curIm, fftW, fftH, false)
+    fft2dPlanned(curRe, curIm, planW, planH, false)
 
     // Regularized cross-power spectrum (suppresses noisy/aliased Nyquist frequencies!)
     let magSum = 0
-    for (let i = 0; i < curRe.length; i++) {
+    const N = curRe.length
+    for (let i = 0; i < N; i++) {
       const ar = curRe[i], ai = curIm[i], br = refRe[i], bi = -refIm[i]
       const rr = ar * br - ai * bi
       const ri = ar * bi + ai * br
       curRe[i] = rr; curIm[i] = ri
-      magSum += Math.hypot(rr, ri)
+      const m = Math.sqrt(rr * rr + ri * ri)
+      mags[i] = m
+      magSum += m
     }
-    const reg = 0.015 * (magSum / curRe.length) + 1e-6
-    for (let i = 0; i < curRe.length; i++) {
-      const mag = Math.hypot(curRe[i], curIm[i]) + reg
-      curRe[i] /= mag
-      curIm[i] /= mag
+    const reg = 0.015 * (magSum / N) + 1e-6
+    for (let i = 0; i < N; i++) {
+      const inv = 1 / (mags[i] + reg)
+      curRe[i] *= inv
+      curIm[i] *= inv
     }
-    fft2d(curRe, curIm, fftW, fftH, true)
+    fft2dPlanned(curRe, curIm, planW, planH, true)
 
     // Search wrap-around correlation peak within [-maxDyFft..maxDyFft, -maxDxFft..maxDxFft]
     const at = (dx, dy) => curRe[((dy + fftH) % fftH) * fftW + ((dx + fftW) % fftW)]

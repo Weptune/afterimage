@@ -157,7 +157,9 @@ def main():
                 r_bm = np.random.default_rng(seed * 37 + len("shaky_compressed_moderate"))
                 _ = r_bm.normal(0, 1.5); _ = r_bm.normal(0, 1.5); _ = r_bm.normal(0, 1.0)
                 bm_corners = [[round(float(see(p)[0][0] / 2.0 + r_bm.normal(0, 1.5)), 3), round(float(see(p)[0][1] / 2.0 + r_bm.normal(0, 1.5)), 3)] for p in card_world]
+                avg_corners = [[round(0.5 * (demo_corners[i][0] + bm_corners[i][0]), 3), round(0.5 * (demo_corners[i][1] + bm_corners[i][1]), 3)] for i in range(4)]
                 tap_sets["benchmark_metadata_free"] = {"label": "Benchmark Taps (metadata-free dst)", "corners": bm_corners, "use_metadata_free": True}
+                tap_sets["retap_averaged_metadata_free"] = {"label": "2× Retap Averaged (Demo+Bench Avg)", "corners": avg_corners, "use_metadata_free": True}
                 tap_sets["exact_metadata_free"] = {"label": "Exact Card Corners (0 px noise)", "corners": exact_corners, "use_metadata_free": True}
                 tap_sets["demo_legacy_dst"] = {"label": "Demo Taps (Pass-10 legacy dst)", "corners": demo_corners, "use_metadata_free": False}
                 tap_sets["benchmark_legacy_dst"] = {"label": "Benchmark Taps (Pass-10 legacy dst)", "corners": bm_corners, "use_metadata_free": False}

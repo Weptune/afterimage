@@ -1,6 +1,7 @@
 // Unit tests for Pass 8D browser-loadable `export_production/perspective_rectifier.mjs`
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { averageTapSets, EVALUATOR_VERSION } from './export_production/decoded_video_evaluator.mjs'
 import {
   applyHomographyPt,
   buildImuRectifyHomography,
@@ -112,4 +113,15 @@ assert.ok(Math.abs(dW / dH - 0.60 / 0.40) < 1e-3, `Aspect ratio mismatch: ${dW}/
 const H_mf = solveHomography4Pt(offCenterSrc, derived.dstCorners)
 assert.ok(H_mf && H_mf.length === 9)
 
-console.log('[PASS] test_perspective_rectifier.mjs: all 9 unit tests passed (browser-loadable, 4-pt, IMU, tilted, known_frontal, constant-radius abstain, collinear abstain, frozen legacy, metadata-free card dst)!')
+// 7. Closed-loop retap averaging helper (`averageTapSets`) & malformed input rejection
+assert.equal(EVALUATOR_VERSION, '1.1.0')
+const avg = averageTapSets([
+  [[100, 200], [300, 202], [304, 80], [98, 82]],
+  [[102, 198], [298, 200], [300, 84], [102, 78]],
+])
+assert.deepEqual(avg, [[101, 199], [299, 201], [302, 82], [100, 80]])
+assert.equal(averageTapSets([[[100, NaN], [300, 200], [300, 80], [100, 80]]]), null)
+assert.equal(averageTapSets([[[100, 200], [300, 200]]]), null)
+assert.equal(averageTapSets([]), null)
+
+console.log('[PASS] test_perspective_rectifier.mjs: all 10 unit tests passed (browser-loadable, 4-pt, IMU, tilted, known_frontal, constant-radius abstain, collinear abstain, frozen legacy, metadata-free card dst, closed-loop averageTapSets)!')
