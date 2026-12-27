@@ -179,6 +179,7 @@ def coopt_pass13_stage_b(
     oracle_law: str = None,
     phase1_steps: int = 35,
     phase2_steps: int = 25,
+    allow_tilt: bool = False,
 ):
     """Phase 1A (Causal Plank-by-Plank 1D Grid) -> Phase 1B (Locked-Geom Materials) -> Phase 2 (Joint Polish)."""
     t0 = time.perf_counter()
@@ -297,6 +298,7 @@ def coopt_pass13_stage_b(
     d_log_drag = torch.zeros(K, dtype=torch.float64, requires_grad=True)
     d_grip = torch.tensor(grip_init, dtype=torch.float64, requires_grad=True)
     d_log_g = torch.zeros((), dtype=torch.float64, requires_grad=True)
+    d_tilt = torch.zeros((), dtype=torch.float64, requires_grad=allow_tilt)
     alpha_vn = torch.tensor(a_init, dtype=torch.float64, requires_grad=(mode == "m1_global"))
     beta_slip = torch.zeros((), dtype=torch.float64, requires_grad=(mode == "m1_global"))
     m1_ps = torch.tensor([[a_init, 0.0]] * K, dtype=torch.float64, requires_grad=(mode == "m1_per_surf"))
@@ -322,9 +324,12 @@ def coopt_pass13_stage_b(
                 {"params": [d_h], "lr": 0.10},
                 {"params": [d_w], "lr": 0.0014},
                 {"params": [d_lo, d_hi], "lr": 0.35},
-                {"params": [d_log_g], "lr": 0.0018},
+                {"params": [d_log_g], "lr": 0.0025 if allow_tilt else 0.0018},
             ])
             params.extend([d_h, d_w, d_lo, d_hi, d_log_g])
+            if allow_tilt:
+                pg.append({"params": [d_tilt], "lr": 0.002})
+                params.append(d_tilt)
         opt = torch.optim.Adam(pg)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=0.15)
         dh_lim = torch.tensor([1.2 if k in snapped_surfs else 3.5 for k in range(K)], dtype=torch.float64)
@@ -338,10 +343,13 @@ def coopt_pass13_stage_b(
                 "d_e": torch.clamp(d_e, -0.45, 0.45),
                 "d_log_drag": torch.clamp(d_log_drag, -1.5, 1.5),
             }
+            g_lim = 0.065 if allow_tilt else 0.035
             gd = {
-                "d_log_g": torch.clamp(d_log_g, -0.035, 0.035) if unlock_geom else torch.zeros((), dtype=torch.float64),
+                "d_log_g": torch.clamp(d_log_g, -g_lim, g_lim) if unlock_geom else torch.zeros((), dtype=torch.float64),
                 "d_grip": torch.clamp(d_grip, -0.35, 0.45),
             }
+            if allow_tilt:
+                gd["d_tilt"] = torch.clamp(d_tilt, -0.045, 0.045) if unlock_geom else torch.zeros((), dtype=torch.float64)
             wc = build_perturbed_world(w0, surf_deltas=sd, global_deltas=gd)
             cb = build_cb(wc, alpha_vn, beta_slip, m1_ps)
             loss = torch.tensor(0.0, dtype=torch.float64)
@@ -355,7 +363,8 @@ def coopt_pass13_stage_b(
                 + 0.03 * ((sd["d_lo"] ** 2).sum() + (sd["d_hi"] ** 2).sum())
                 + 0.30 * (sd["d_log_drag"] ** 2).sum()
                 + 0.60 * (gd["d_grip"] ** 2)
-                + 40.0 * (gd["d_log_g"] ** 2)
+                + (15.0 if allow_tilt else 40.0) * (gd["d_log_g"] ** 2)
+                + (80.0 * (gd["d_tilt"] ** 2) if allow_tilt else 0.0)
             )
             if mode == "m1_global":
                 reg = reg + 1.0 * (alpha_vn ** 2 + beta_slip ** 2)

@@ -322,6 +322,28 @@ Controlled factorization on the 6-core / 4-L2 Stage-B benchmark (`diagnose_stage
 
 ---
 
+## 6E. Pass 14: Upgraded Stage-B Twins, Fast 2-Draw Tap Sensitivity (`-39%` Latency) & Honest End-to-End Decoded Oblique H.264 Non-Newtonian Stress Test
+
+*(Zero neural training, zero paid compute, zero changes to shipping `sandbox/src/`, `sandbox/mcp/`, `sandbox/benchmark/`, or `<main checkout>`, and zero access to reserved seed panels.)*
+
+### 1. Stage-B Identical-Demo-1 Twins Upgraded with Phase-0 Snapper & Causal Grid (`pass14_stage_b_twins_p13.py`)
+- Evaluated on the exact same `6` identical-Demo-1 twin pairs (ZERO GT geometry, ZERO GT `h_idx`, `0.25 px` noise, ZERO `learnFilm()`):
+  - **`P14_M1_per_surface`:** Signed direction cosine rose `0.956 (4/6) →` **`0.968` (`5/6` pairs `> 0.5`)**, matched pass30 rose `25.0% →` **`33.3%` (`4/12`)** (vs **`0.0%`** `M0_1demo`, **`0.0%`** swapped `191.6 mm`, and **`2×` higher** than `P14_M1_global 16.7%` [`2/12`, `69.0 mm`]) — confirming per-surface conditioning beats scene-wide global latents `2×` on Stage-B local-hidden-law twins!
+  - **Calibrated observable-only Bayesian posterior (`sigma_mm = 8.0`):** Entropy stays wide on Demo 1 (`0.916`) and Negative-Control Clip 2 (`0.735`), then collapses crisply to **`0.096`** on Distinguishing Clip 2, tripling distinguishing pass30 (`8.3% → 25.0%`; honestly noting mean Energy Score `67.2 mm` was pulled up by one outlier pair where `plankAt()` missed a downstream endpoint prior to Clip-2 refinement).
+
+### 2. Zero-Loss `evaluateTapSensitivity` Speedup (`pass14_tap_sensitivity_fast_ablation.py`, `decoded_video_evaluator.mjs` v1.2.0)
+- Benchmarked `nDraws = 2` vs `4` vs `6` on all `8` disjoint replication layouts (`rep_86500`, clean severe + shaky moderate, pre-drop removable card, `N=96` requests):
+  - **`nDraws = 2` (2 balanced opposing keystone draws):** Exact tie with `nDraws = 4` on BOTH closed-loop `selective_2x_retap_avg` (**`66.67%` vs `66.67%`**) AND abstention accuracy (**`87.50%` at `50.0%` coverage**) while cutting median latency **`-39.4%`** (**`3,368 → 2,039 ms`**; `-62.3%` vs `nDraws = 6` `5,410 ms`).
+  - Upgraded `export_production/decoded_video_evaluator.mjs` to **`v1.2.0`** defaulting `nDraws = 2` AND reusing `precomputedBaseRes` inside `evaluateWithClosedLoopRetap` (cutting extra tap-check solves from `5` fits down to `2` fits — **`~2.5×` faster closed-loop browser UX with zero accuracy loss**, verified in `test_cross_runtime_export.py` across all 10 browser exports!).
+
+### 3. Honest End-to-End Stress Test: Real Decoded Severe-Oblique H.264 Video + Non-Newtonian Physics (`pass14_decoded_oblique_nonnewtonian.py`)
+- Connected **every component end-to-end** across `20` clip-pairs (`40` rendered `1280×800` `60 fps` H.264 MP4s at severe `±15°/±10°/±5°` tilt, `80` counterfactual queries across all 5 physics families `L0/L1/L5/L2/L4`) decoded through `ffmpeg` + shipping `watch()`, rectified with metadata-free `60×40 cm` card (`±1.5 px` noisy taps, card-derived scale), trimmed via sub-frame $\sqrt{\text{dist}(t)}$ release intercept, and scored in **true 3D meters on `y=0`**:
+  - **Where Pass 14 improved sharply (continuous error):** On the 4 non-Newtonian families (`N=64`), `P14_Visual_P0_Oracle` slashed median peak error **`6.1×`** vs `Shipping_Raw` (`317.9 → 52.2 mm`) and **`1.8×`** vs `Shipping_Card_Strict_2Film` (`95.2 → 52.2 mm` — including `201.8 → 45.9 mm` on `L1_softening` and `298.2 → 75.8 mm` on `L5_hardening`), while training-free `P14_M1` halved `L5` median error (`298.2 → 128.8 mm`) and tied `Shipping_Card` on `L2` (`31.25%`).
+  - **Brutally honest negative on strict `30 mm` pass30 under severe decoded oblique video:** Overall strict `30 mm` pass30 across full visible trajectories remained low for **ALL** methods (`Shipping_Raw = 10.0%`, `Shipping_Card = 17.5%`, `P14_M1 = 7.5%`, `P14_Oracle = 7.5%`, even `12.5% / 0.0%` on `L0_constant` — vs `69–92%` on frontal Stage B!). Diagnostic (`dbg_p14_oblique.py`) confirmed `P14_Oracle` stays dead-on through `1.0 s` (`1.7 mm` at `0.5 s`, `3.1 mm` at `1.0 s`), then diverges after bounce 2 due to the compounding of (a) `watch()`'s `~2 px` oblique silhouette bias, (b) `±1.5 px` card-tap projective distortion, (c) homography-blurred `plankAt()` edges, and (d) fixed `t0` (missing a differentiable `d_t0` release-time parameter analogous to `learnFilm()`'s `z[3]`).
+  - **Takeaway:** Bridging Pass 13's `69–92%` frontal Stage-B breakthrough to **severe oblique decoded H.264 video** specifically requires adding differentiable `d_t0` release-time refinement + sub-pixel card-tap averaging (`v1.2.0`) before claiming `30 mm` non-Newtonian oblique-video accuracy.
+
+---
+
 ## 7. Final Product & ML Recommendation
 
 1. **Ready for integration (10 browser-loadable ES modules, zero `node:*`, zero ML risk, 100% verified):**
