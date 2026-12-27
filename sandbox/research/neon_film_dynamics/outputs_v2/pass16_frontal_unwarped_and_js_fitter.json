@@ -1,0 +1,299 @@
+{
+  "wall_s": 355.0,
+  "mode": "frontal_unwarped_plus_browser_js_m1_drag",
+  "training_performed": false,
+  "latency_ms": {
+    "BrowserJS_M1_Drag_median_ms": 57.6,
+    "BrowserJS_M1_Drag_max_ms": 106.3,
+    "PyTorch_M1_median_ms": 5651.9
+  },
+  "overall_all_5_families": {
+    "n_queries": 80,
+    "n_courses": 20,
+    "methods": {
+      "Shipping_learnFilm_Strict_2Film": {
+        "pass30": 0.4,
+        "n_pass": 32,
+        "median_peak_mm": 49.0
+      },
+      "P16_BrowserJS_M1_Drag": {
+        "pass30": 0.3875,
+        "n_pass": 31,
+        "median_peak_mm": 43.0
+      },
+      "P16_PyTorch_M1": {
+        "pass30": 0.4625,
+        "n_pass": 37,
+        "median_peak_mm": 36.5
+      },
+      "P16_PyTorch_Oracle": {
+        "pass30": 0.6375,
+        "n_pass": 51,
+        "median_peak_mm": 21.6
+      }
+    },
+    "gain_BrowserJS_vs_Shipping_pp": -1.25,
+    "ci95_BrowserJS_vs_Shipping_pp": [
+      -13.75,
+      8.75
+    ],
+    "headroom_Oracle_vs_PyTorch_M1_pp": 17.5,
+    "ci95_headroom_vs_PyTorch_M1_pp": [
+      5.0,
+      32.5
+    ],
+    "headroom_Oracle_vs_BrowserJS_pp": 25.0,
+    "ci95_headroom_vs_BrowserJS_pp": [
+      8.75,
+      42.5
+    ]
+  },
+  "non_newtonian_only_4_families": {
+    "n_queries": 64,
+    "n_courses": 16,
+    "methods": {
+      "Shipping_learnFilm_Strict_2Film": {
+        "pass30": 0.3438,
+        "n_pass": 22,
+        "median_peak_mm": 54.8
+      },
+      "P16_BrowserJS_M1_Drag": {
+        "pass30": 0.3594,
+        "n_pass": 23,
+        "median_peak_mm": 44.7
+      },
+      "P16_PyTorch_M1": {
+        "pass30": 0.4219,
+        "n_pass": 27,
+        "median_peak_mm": 42.8
+      },
+      "P16_PyTorch_Oracle": {
+        "pass30": 0.6406,
+        "n_pass": 41,
+        "median_peak_mm": 20.9
+      }
+    },
+    "gain_BrowserJS_vs_Shipping_pp": 1.56,
+    "ci95_BrowserJS_vs_Shipping_pp": [
+      -12.5,
+      12.5
+    ],
+    "headroom_Oracle_vs_PyTorch_M1_pp": 21.88,
+    "ci95_headroom_vs_PyTorch_M1_pp": [
+      6.25,
+      39.06
+    ],
+    "headroom_Oracle_vs_BrowserJS_pp": 28.12,
+    "ci95_headroom_vs_BrowserJS_pp": [
+      7.81,
+      48.44
+    ]
+  },
+  "by_law": {
+    "L0_constant": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_learnFilm_Strict_2Film": {
+          "pass30": 0.625,
+          "n_pass": 10,
+          "median_peak_mm": 7.8
+        },
+        "P16_BrowserJS_M1_Drag": {
+          "pass30": 0.5,
+          "n_pass": 8,
+          "median_peak_mm": 29.7
+        },
+        "P16_PyTorch_M1": {
+          "pass30": 0.625,
+          "n_pass": 10,
+          "median_peak_mm": 23.5
+        },
+        "P16_PyTorch_Oracle": {
+          "pass30": 0.625,
+          "n_pass": 10,
+          "median_peak_mm": 24.1
+        }
+      },
+      "gain_BrowserJS_vs_Shipping_pp": -12.5,
+      "ci95_BrowserJS_vs_Shipping_pp": [
+        -25.0,
+        12.5
+      ],
+      "headroom_Oracle_vs_PyTorch_M1_pp": 0.0,
+      "ci95_headroom_vs_PyTorch_M1_pp": [
+        0.0,
+        0.0
+      ],
+      "headroom_Oracle_vs_BrowserJS_pp": 12.5,
+      "ci95_headroom_vs_BrowserJS_pp": [
+        0.0,
+        25.0
+      ]
+    },
+    "L1_softening": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_learnFilm_Strict_2Film": {
+          "pass30": 0.3125,
+          "n_pass": 5,
+          "median_peak_mm": 104.7
+        },
+        "P16_BrowserJS_M1_Drag": {
+          "pass30": 0.375,
+          "n_pass": 6,
+          "median_peak_mm": 54.4
+        },
+        "P16_PyTorch_M1": {
+          "pass30": 0.375,
+          "n_pass": 6,
+          "median_peak_mm": 53.0
+        },
+        "P16_PyTorch_Oracle": {
+          "pass30": 0.5625,
+          "n_pass": 9,
+          "median_peak_mm": 26.2
+        }
+      },
+      "gain_BrowserJS_vs_Shipping_pp": 6.25,
+      "ci95_BrowserJS_vs_Shipping_pp": [
+        0.0,
+        18.75
+      ],
+      "headroom_Oracle_vs_PyTorch_M1_pp": 18.75,
+      "ci95_headroom_vs_PyTorch_M1_pp": [
+        0.0,
+        37.5
+      ],
+      "headroom_Oracle_vs_BrowserJS_pp": 18.75,
+      "ci95_headroom_vs_BrowserJS_pp": [
+        0.0,
+        37.5
+      ]
+    },
+    "L5_hardening": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_learnFilm_Strict_2Film": {
+          "pass30": 0.25,
+          "n_pass": 4,
+          "median_peak_mm": 159.0
+        },
+        "P16_BrowserJS_M1_Drag": {
+          "pass30": 0.0625,
+          "n_pass": 1,
+          "median_peak_mm": 64.7
+        },
+        "P16_PyTorch_M1": {
+          "pass30": 0.3125,
+          "n_pass": 5,
+          "median_peak_mm": 52.3
+        },
+        "P16_PyTorch_Oracle": {
+          "pass30": 0.5,
+          "n_pass": 8,
+          "median_peak_mm": 31.2
+        }
+      },
+      "gain_BrowserJS_vs_Shipping_pp": -18.75,
+      "ci95_BrowserJS_vs_Shipping_pp": [
+        -56.25,
+        12.5
+      ],
+      "headroom_Oracle_vs_PyTorch_M1_pp": 18.75,
+      "ci95_headroom_vs_PyTorch_M1_pp": [
+        0.0,
+        37.5
+      ],
+      "headroom_Oracle_vs_BrowserJS_pp": 43.75,
+      "ci95_headroom_vs_BrowserJS_pp": [
+        12.5,
+        81.25
+      ]
+    },
+    "L2_threshold_spin": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_learnFilm_Strict_2Film": {
+          "pass30": 0.3125,
+          "n_pass": 5,
+          "median_peak_mm": 43.9
+        },
+        "P16_BrowserJS_M1_Drag": {
+          "pass30": 0.375,
+          "n_pass": 6,
+          "median_peak_mm": 40.3
+        },
+        "P16_PyTorch_M1": {
+          "pass30": 0.375,
+          "n_pass": 6,
+          "median_peak_mm": 48.6
+        },
+        "P16_PyTorch_Oracle": {
+          "pass30": 0.9375,
+          "n_pass": 15,
+          "median_peak_mm": 11.4
+        }
+      },
+      "gain_BrowserJS_vs_Shipping_pp": 6.25,
+      "ci95_BrowserJS_vs_Shipping_pp": [
+        -12.5,
+        25.0
+      ],
+      "headroom_Oracle_vs_PyTorch_M1_pp": 56.25,
+      "ci95_headroom_vs_PyTorch_M1_pp": [
+        18.75,
+        87.5
+      ],
+      "headroom_Oracle_vs_BrowserJS_pp": 56.25,
+      "ci95_headroom_vs_BrowserJS_pp": [
+        0.0,
+        93.75
+      ]
+    },
+    "L4_air_drag": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_learnFilm_Strict_2Film": {
+          "pass30": 0.5,
+          "n_pass": 8,
+          "median_peak_mm": 31.6
+        },
+        "P16_BrowserJS_M1_Drag": {
+          "pass30": 0.625,
+          "n_pass": 10,
+          "median_peak_mm": 22.4
+        },
+        "P16_PyTorch_M1": {
+          "pass30": 0.625,
+          "n_pass": 10,
+          "median_peak_mm": 22.4
+        },
+        "P16_PyTorch_Oracle": {
+          "pass30": 0.5625,
+          "n_pass": 9,
+          "median_peak_mm": 27.0
+        }
+      },
+      "gain_BrowserJS_vs_Shipping_pp": 12.5,
+      "ci95_BrowserJS_vs_Shipping_pp": [
+        0.0,
+        25.0
+      ],
+      "headroom_Oracle_vs_PyTorch_M1_pp": -6.25,
+      "ci95_headroom_vs_PyTorch_M1_pp": [
+        -25.0,
+        12.5
+      ],
+      "headroom_Oracle_vs_BrowserJS_pp": -6.25,
+      "ci95_headroom_vs_BrowserJS_pp": [
+        -25.0,
+        12.5
+      ]
+    }
+  }
+}
