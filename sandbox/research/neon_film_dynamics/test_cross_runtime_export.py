@@ -18,6 +18,7 @@ BROWSER_MODULES = [
     os.path.join(HERE, "export_production", "perspective_rectifier.mjs"),
     os.path.join(HERE, "export_production", "optical_radius_tracker.mjs"),
     os.path.join(HERE, "export_production", "video_fft_stabilizer.mjs"),
+    os.path.join(HERE, "export_production", "contact_geometry_snapper.mjs"),
 ]
 
 
@@ -78,7 +79,7 @@ def main():
     res_g = subprocess.run(["node", GATE_TEST_JS], capture_output=True, text=True, check=True)
     assert "all passed" in res_g.stdout.lower(), res_g.stdout
     print("  [PASS] test_gate_failclosed.mjs: 2 positive pairs (unequal length & fps) + 22 adversarial probes + structural/statistical separation passed", flush=True)
-    for ut in ("test_video_track_stabilizer.mjs", "test_perspective_rectifier.mjs", "test_optical_and_fft.mjs"):
+    for ut in ("test_video_track_stabilizer.mjs", "test_perspective_rectifier.mjs", "test_optical_and_fft.mjs", "test_contact_geometry_snapper.mjs"):
         res_u = subprocess.run(["node", os.path.join(HERE, ut)], capture_output=True, text=True, check=True)
         print(f"  {res_u.stdout.strip()}", flush=True)
 
