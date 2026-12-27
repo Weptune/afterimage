@@ -12,7 +12,7 @@
 //   3. `transformStartForPlank0Move`: Observable rigid transform of Demo-1 start pixel when Plank 0
 //      is edited, matching shipping `changeCourse` local `begin.s` semantics.
 
-export const CONTACT_GEOMETRY_SNAPPER_VERSION = '1.0.0'
+export const CONTACT_GEOMETRY_SNAPPER_VERSION = '1.1.0'
 
 function median(arr) {
   if (!arr.length) return 0
@@ -65,24 +65,44 @@ function fitQuadraticC2(ts, ys) {
   return det2 / det
 }
 
-function normalizeTrajPoints(traj) {
-  if (!Array.isArray(traj)) return []
-  const out = []
-  for (let i = 0; i < traj.length; i++) {
-    const p = traj[i]
-    if (!p) break
+function normalizeTrajPointsWithTime(traj, defaultFps = 60.0) {
+  let ptsRaw = traj
+  let vis = null
+  let tsSec = null
+  let fps = defaultFps
+  if (traj && !Array.isArray(traj) && typeof traj === 'object') {
+    ptsRaw = traj.uv ?? traj.points
+    vis = Array.isArray(traj.vis) ? traj.vis : null
+    tsSec = Array.isArray(traj.timestampsSec) ? traj.timestampsSec : null
+    if (Number.isFinite(traj.fps) && traj.fps > 0) fps = Number(traj.fps)
+  }
+  if (!Array.isArray(ptsRaw)) return { pts: [], t60: [], timestampsSec: [] }
+  const pts = []
+  const t60 = []
+  const outTs = []
+  for (let i = 0; i < ptsRaw.length; i++) {
+    if (vis && !vis[i]) continue
+    const p = ptsRaw[i]
+    if (!p) continue
     const x = Array.isArray(p) ? p[0] : p.x
     const y = Array.isArray(p) ? p[1] : p.y
-    if (!Number.isFinite(x) || !Number.isFinite(y)) break
-    // Convert 1/2-pixel centered [u, v] or object {x, y} consistently:
-    out.push(Array.isArray(p) ? [x - 0.5, y - 0.5] : [x, y])
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+    const tSec = tsSec && Number.isFinite(tsSec[i]) ? Number(tsSec[i]) : (i / fps)
+    if (outTs.length && tSec <= outTs[outTs.length - 1] + 1e-7) continue
+    pts.push(Array.isArray(p) ? [x - 0.5, y - 0.5] : [x, y])
+    outTs.push(tSec)
+    t60.push(tSec * 60.0)
   }
-  return out
+  if (t60.length) {
+    const t0 = t60[0]
+    for (let i = 0; i < t60.length; i++) t60[i] -= t0
+  }
+  return { pts, t60, timestampsSec: outTs }
 }
 
 /**
  * Snap Plank 0 centerline `(a, b, t, n)` to pre-departure rolling frames and recover closed-form
- * rolling resistance `drag_0` (100% contact-law invariant!).
+ * rolling resistance `drag_0` using physical elapsed time (100% contact-law & FPS invariant!).
  */
 export function snapPlank0AndDrag(surface0, demoTrajs, gPx, turn = 0.4) {
   const q0 = {
@@ -98,10 +118,10 @@ export function snapPlank0AndDrag(surface0, demoTrajs, gPx, turn = 0.4) {
   const rollArcs = []
 
   for (const rawTraj of demoTrajs || []) {
-    const pts = normalizeTrajPoints(rawTraj)
-    if (pts.length < 10) continue
+    const { pts, t60 } = normalizeTrajPointsWithTime(rawTraj)
+    if (pts.length < 6) continue
     const arc = []
-    for (let k = 0; k < pts.length - 3; k++) {
+    for (let k = 0; k < pts.length - 2; k++) {
       const dx = pts[k][0] - a0x, dy = pts[k][1] - a0y
       const dn = dx * n0x + dy * n0y
       const drop = -dn
@@ -109,14 +129,14 @@ export function snapPlank0AndDrag(surface0, demoTrajs, gPx, turn = 0.4) {
       if (drop > 2.2 && dropNext > 3.2) break
       if (Math.abs(dn) < 3.5) {
         ptsRoll.push(pts[k])
-        arc.push([k, pts[k]])
+        arc.push([t60[k], pts[k]])
       }
     }
-    if (arc.length >= 8) rollArcs.push(arc)
+    if (arc.length >= 6) rollArcs.push(arc)
   }
 
   let dragEstimated = false
-  if (ptsRoll.length >= 10) {
+  if (ptsRoll.length >= 8) {
     const { mu, t, n } = fitLine2D(ptsRoll, [t0x, t0y])
     const projA = (q0.a[0] - mu[0]) * t[0] + (q0.a[1] - mu[1]) * t[1]
     const projB = (q0.b[0] - mu[0]) * t[0] + (q0.b[1] - mu[1]) * t[1]
@@ -133,9 +153,9 @@ export function snapPlank0AndDrag(surface0, demoTrajs, gPx, turn = 0.4) {
     const dragEsts = []
     for (const arc of rollArcs) {
       const sub = arc.length > 10 ? arc.slice(0, -2) : arc
-      const ts = sub.map(([k]) => k)
+      const ts = sub.map(([tk]) => tk)
       const ss = sub.map(([, p]) => (p[0] - pa[0]) * t[0] + (p[1] - pa[1]) * t[1])
-      if (ts.length >= 8 && Math.abs(ss[ss.length - 1] - ss[0]) > 4 && press > 1e-6) {
+      if (ts.length >= 6 && Math.abs(ss[ss.length - 1] - ss[0]) > 4 && press > 1e-6) {
         const c2 = fitQuadraticC2(ts, ss)
         if (c2 !== null) {
           const way = ss[ss.length - 1] > ss[0] ? 1 : -1
@@ -150,15 +170,15 @@ export function snapPlank0AndDrag(surface0, demoTrajs, gPx, turn = 0.4) {
     }
   }
 
-  return { surface: q0, snapped: ptsRoll.length >= 10, nRollPoints: ptsRoll.length, dragEstimated }
+  return { surface: q0, snapped: ptsRoll.length >= 8, nRollPoints: ptsRoll.length, dragEstimated }
 }
 
 /**
  * Snap downstream planks `k >= startIndex` normal height `dn_k` using parabolic bounce-cusp
- * vertices and rolling segments from observed trajectories (100% contact-law invariant!).
+ * vertices and rolling segments in physical elapsed time (100% contact-law & FPS invariant!).
  */
 export function snapHitPlanksByBounceCusps(surfaces, demoTrajs, gPx, { startIndex = 1, maxLong = 640 } = {}) {
-  const normTrajs = (demoTrajs || []).map(normalizeTrajPoints).filter(pts => pts.length >= 15)
+  const normTrajs = (demoTrajs || []).map(tr => normalizeTrajPointsWithTime(tr)).filter(o => o.pts.length >= 10)
   const out = surfaces.map(s => ({ ...s, a: [...s.a], b: [...s.b], t: [...s.t], n: [...s.n] }))
   const snappedIndices = []
   const shiftPxBySurface = {}
@@ -170,7 +190,7 @@ export function snapHitPlanksByBounceCusps(surfaces, demoTrajs, gPx, { startInde
     const gN = gPx * nky
     const dnObs = []
 
-    for (const pts of normTrajs) {
+    for (const { pts, t60 } of normTrajs) {
       const nv = pts.length
       const h = new Float64Array(nv)
       const al = new Float64Array(nv)
@@ -181,19 +201,27 @@ export function snapHitPlanksByBounceCusps(surfaces, demoTrajs, gPx, { startInde
       }
       for (let t = 3; t < nv - 3; t++) {
         if (al[t] < -8 || al[t] > Lk + 8 || h[t] < -6 || h[t] > 6) continue
+        const dtM2 = t60[t - 2] - t60[t], dtM1 = t60[t - 1] - t60[t]
+        const dtP1 = t60[t + 1] - t60[t], dtP2 = t60[t + 2] - t60[t]
+        // Skip across large occlusion gaps (> 4 frames at 60Hz)
+        if (Math.abs(dtM1) > 4.0 || Math.abs(dtP1) > 4.0 || Math.abs(dtM2 - dtM1) > 4.0 || Math.abs(dtP2 - dtP1) > 4.0) continue
         if (h[t] <= h[t - 1] && h[t] <= h[t + 1] && h[t - 2] > h[t] + 0.8 && h[t + 2] > h[t] + 0.5) {
-          const yIn0 = h[t - 2] - 0.5 * gN * 4, yIn1 = h[t - 1] - 0.5 * gN * 1
-          const vIn = yIn1 - yIn0, cIn = yIn1 + vIn
-          const yOut0 = h[t + 1] - 0.5 * gN * 1, yOut1 = h[t + 2] - 0.5 * gN * 4
-          const vOut = yOut1 - yOut0, cOut = yOut0 - vOut
+          const yIn0 = h[t - 2] - 0.5 * gN * dtM2 * dtM2
+          const yIn1 = h[t - 1] - 0.5 * gN * dtM1 * dtM1
+          const vIn = (yIn1 - yIn0) / Math.max(1e-6, dtM1 - dtM2)
+          const cIn = yIn1 - vIn * dtM1
+          const yOut0 = h[t + 1] - 0.5 * gN * dtP1 * dtP1
+          const yOut1 = h[t + 2] - 0.5 * gN * dtP2 * dtP2
+          const vOut = (yOut1 - yOut0) / Math.max(1e-6, dtP2 - dtP1)
+          const cOut = yOut0 - vOut * dtP1
           if (Math.abs(vOut - vIn) > 0.3) {
-            const tau = Math.max(-1, Math.min(1, (cIn - cOut) / (vOut - vIn)))
+            const tau = Math.max(dtM1, Math.min(dtP1, (cIn - cOut) / (vOut - vIn)))
             const hHit = cIn + vIn * tau + 0.5 * gN * tau * tau
             if (hHit >= -5 && hHit <= 5) dnObs.push(hHit)
           }
         } else if (
-          Math.abs(h[t] - h[t - 1]) < 0.4 &&
-          Math.abs(h[t + 1] - h[t]) < 0.4 &&
+          Math.abs(h[t] - h[t - 1]) / Math.max(0.5, Math.abs(dtM1)) < 0.4 &&
+          Math.abs(h[t + 1] - h[t]) / Math.max(0.5, Math.abs(dtP1)) < 0.4 &&
           Math.abs(h[t]) < 4 &&
           al[t] >= 0 && al[t] <= Lk
         ) {

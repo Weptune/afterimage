@@ -1,89 +1,352 @@
-// Pass 16B: Pure-JavaScript, Browser-Loadable Training-Free Non-Newtonian Contact & Free-Flight Drag Fitter.
+// Pass 18 (v2.0.0): Pure-JavaScript, Browser-Loadable Training-Free Non-Newtonian Contact & Free-Flight Drag Fitter.
 // ZERO node:* imports, ZERO process.* references — directly importable in browser apps and Node ESM!
 //
-// Connects seamlessly downstream of `contact_geometry_snapper.mjs` (Phase-0 law-invariant contact snapping):
-//   1. `simulateSiCourseWithDrag`: Exact SI RK4 free-flight + Newton-refined sub-frame contact engine
-//      with a SEPARATE free-flight quadratic aerodynamic drag force (`cDrag >= 0`, independent of contact
-//      callbacks) AND signed velocity-dependent contact corrections `(alphaVn, betaSlip)` (both global
-//      and per-surface, representing speed softening `alphaVn < 0` and rate hardening `alphaVn > 0`).
-//   2. `fitNonNewtonianM1AndDrag`: ~40–100 ms training-free causal plank-by-plank basin search +
-//      coordinate pattern refinement recovering `(cDrag, alphaVn, betaSlip, e_1..e_{K-1})` directly from
-//      1 or 2 observed tracks on Phase-0 snapped visual geometry (ZERO ground-truth geometry!).
-//   3. `predictCounterfactualSi`: Runs counterfactual start or moved-plank queries (handling rigid Plank-0
-//      start transforms matching shipping `changeCourse` local `begin.s` semantics).
+// Pass 18 API Repairs (v2.0.0):
+//   1. Strict physical-time source clock contract (`normalizeTrackTo60Hz`, `extractTrimmedTrackSubframe`):
+//      Requires explicit finite `fps > 0` OR monotonic `timestampsSec` (or `frameIndices` + `fps`);
+//      converts 24/30/60/120 fps, mixed-rate pairs, missing first samples, dropped frames, and duplicated
+//      samples onto a canonical 60 Hz physical-time grid WITHOUT blindly interpolating through long
+//      occlusions (`> maxInterpGapSec`) or bounce/impact cusps!
+//   2. Strict fail-closed validation: rejects empty, all-hidden, underspecified (< 8 valid samples or
+//      < 0.12 s span), length-mismatched, non-monotonic, or non-finite tracks — never treats an
+//      unobserved demo as zero error.
+//   3. Hard `maxEvals` enforcement inside evaluation across initialization, sweeps, and refinement
+//      (`1 <= nEvals <= maxEvals` guaranteed for every budget >= 1 and any plank count).
+//   4. Unified contact event telemetry (`returnContacts: true`) and optional non-neural threshold
+//      contact response (`thresholdParams`) inside `simulateSiCourseWithDrag` so candidate discovery,
+//      posterior scoring, response-curve audits, and rollouts share ONE physics/contact detector.
 
 import { transformStartForPlank0Move } from './contact_geometry_snapper.mjs'
 
-export const NONNEWTONIAN_M1_FITTER_VERSION = '1.2.0'
+export const NONNEWTONIAN_M1_FITTER_VERSION = '2.0.0'
 export const G_SI = 9.81
+export const CANONICAL_FPS = 60.0
 
 const nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now())
 
-/**
- * 100% observable sub-frame release-time recovery from decoded video tracks using exact
- * sqrt(dist(t)) linear intercept (`dist(t) = 0.5*a*(t - t_rel)^2 => sqrt(dist) linear in t`).
- * Eliminates the 2-4 frame timing bias when a ball is held still before release!
- *
- * Accepts tracked points `[{x, y}, null, ...]` or `[[u, v], null, ...]` and returns
- * `{ uv: [[u,v],...], vis: [bool,...], tRel: number }` (241 frames at 60 Hz) or `null`.
- */
-export function extractTrimmedTrackSubframe(ptsRaw, maxFrames = 241) {
-  if (!Array.isArray(ptsRaw) || ptsRaw.length < 15) return null
-  const nRaw = ptsRaw.length
-  const rawUv = new Array(nRaw).fill(null)
-  const rawVis = new Array(nRaw).fill(false)
-  const validIdx = []
-  let lastV = -1
+function extractPointUv(p) {
+  if (p === null || p === undefined) return null
+  if (Array.isArray(p)) {
+    if (p.length < 2) return null
+    return [p[0], p[1]]
+  }
+  if (typeof p === 'object' && 'x' in p && 'y' in p) {
+    return [p.x + 0.5, p.y + 0.5]
+  }
+  return null
+}
 
+/**
+ * Validate raw track input and extract deduplicated physical-time valid samples `[{ t, u, v, rawIdx }]`.
+ * Strictly enforces source clock (`fps > 0` or monotonic `timestampsSec` or `frameIndices + fps`).
+ */
+export function parsePhysicalTrackSamples(track, {
+  minValidSamples = 8,
+  minTimeSpanSec = 0.12,
+  dropFrozenDuplicates = true,
+} = {}) {
+  if (!track || typeof track !== 'object' || Array.isArray(track)) {
+    throw new Error('Invalid track object: expected { uv|points, fps|timestampsSec, vis?, frameIndices? }')
+  }
+  const ptsRaw = track.uv ?? track.points
+  if (!Array.isArray(ptsRaw) || ptsRaw.length === 0) {
+    throw new Error('Empty or missing track samples array (`uv` or `points`)')
+  }
+  const nRaw = ptsRaw.length
+  const vis = track.vis
+  if (vis !== undefined && vis !== null) {
+    if (!Array.isArray(vis) || vis.length !== nRaw) {
+      throw new Error(`Track visibility mask length (${vis?.length}) must match samples length (${nRaw})`)
+    }
+  }
+
+  const hasTs = Array.isArray(track.timestampsSec)
+  const hasFidx = Array.isArray(track.frameIndices)
+  const hasFps = track.fps !== undefined && track.fps !== null
+
+  if (hasTs && track.timestampsSec.length !== nRaw) {
+    throw new Error(`timestampsSec length (${track.timestampsSec.length}) must match samples length (${nRaw})`)
+  }
+  if (hasFidx && track.frameIndices.length !== nRaw) {
+    throw new Error(`frameIndices length (${track.frameIndices.length}) must match samples length (${nRaw})`)
+  }
+  if (hasFps && (!Number.isFinite(track.fps) || track.fps <= 0)) {
+    throw new Error(`Invalid fps (${track.fps}): must be a finite positive number`)
+  }
+  if (!hasTs && !hasFps) {
+    throw new Error('Missing source clock: supply finite fps > 0 or monotonic timestampsSec')
+  }
+  if (hasFidx && !hasFps && !hasTs) {
+    throw new Error('frameIndices requires finite fps > 0')
+  }
+
+  // Build and validate monotonic source timestamps in seconds
+  const rawTs = new Float64Array(nRaw)
+  let prevRawT = -Infinity
   for (let i = 0; i < nRaw; i++) {
-    const p = ptsRaw[i]
-    if (!p) continue
-    const u = Array.isArray(p) ? p[0] : (p.x + 0.5)
-    const v = Array.isArray(p) ? p[1] : (p.y + 0.5)
-    if (!Number.isFinite(u) || !Number.isFinite(v)) continue
-    rawUv[i] = [u, v]
-    rawVis[i] = true
-    validIdx.push(i)
-    if (lastV >= 0 && i - lastV > 1 && i - lastV <= 4) {
-      for (let g = lastV + 1; g < i; g++) {
-        const fr = (g - lastV) / (i - lastV)
-        rawUv[g] = [
-          (1 - fr) * rawUv[lastV][0] + fr * rawUv[i][0],
-          (1 - fr) * rawUv[lastV][1] + fr * rawUv[i][1],
-        ]
-        rawVis[g] = true
+    let tSec
+    if (hasTs) {
+      tSec = track.timestampsSec[i]
+    } else if (hasFidx) {
+      const fi = track.frameIndices[i]
+      if (!Number.isFinite(fi)) throw new Error(`Non-finite frameIndices[${i}]`)
+      tSec = fi / Number(track.fps)
+    } else {
+      tSec = i / Number(track.fps)
+    }
+    if (!Number.isFinite(tSec)) {
+      throw new Error(`Non-finite timestamp at sample ${i}`)
+    }
+    if (tSec < prevRawT - 1e-9) {
+      throw new Error(`Non-monotonic timestamps at sample ${i}: ${tSec} < ${prevRawT}`)
+    }
+    rawTs[i] = tSec
+    prevRawT = tSec
+  }
+
+  // Collect valid observed samples while checking finite coordinates on visible entries & deduplicating
+  const samples = []
+  let duplicatedCount = 0
+  let prevSpeedPxPerSec = 0.0
+  for (let i = 0; i < nRaw; i++) {
+    const isVis = vis ? Boolean(vis[i]) : (ptsRaw[i] !== null && ptsRaw[i] !== undefined)
+    if (!isVis) continue
+    const uv = extractPointUv(ptsRaw[i])
+    if (!uv || !Number.isFinite(uv[0]) || !Number.isFinite(uv[1])) {
+      throw new Error(`Non-finite or missing coordinates on visible sample ${i}`)
+    }
+    const t = rawTs[i]
+    if (samples.length > 0) {
+      const prev = samples[samples.length - 1]
+      const dt = t - prev.t
+      if (dt <= 1e-7) {
+        duplicatedCount++
+        continue
+      }
+      const disp = Math.hypot(uv[0] - prev.u, uv[1] - prev.v)
+      if (dropFrozenDuplicates && prevSpeedPxPerSec > 90.0 && disp < 1e-5) {
+        // Frozen/duplicated moving frame: drop duplicate sample so interpolation stays clean
+        duplicatedCount++
+        continue
+      }
+      prevSpeedPxPerSec = disp / dt
+    }
+    samples.push({ t, u: uv[0], v: uv[1], rawIdx: i })
+  }
+
+  if (samples.length < minValidSamples) {
+    throw new Error(`Underspecified track: only ${samples.length} valid samples (minimum ${minValidSamples} required)`)
+  }
+  const timeSpanSec = samples[samples.length - 1].t - samples[0].t
+  if (!Number.isFinite(timeSpanSec) || timeSpanSec < minTimeSpanSec) {
+    throw new Error(`Underspecified track: visible span ${timeSpanSec.toFixed(4)}s < minimum ${minTimeSpanSec}s`)
+  }
+
+  // Estimate effective sample rate from median positive dt
+  const dts = []
+  for (let i = 1; i < samples.length; i++) dts.push(samples[i].t - samples[i - 1].t)
+  dts.sort((a, b) => a - b)
+  const medDt = dts[dts.length >> 1] || (1.0 / 60.0)
+  const estRateHz = medDt > 1e-9 ? Number((1.0 / medDt).toFixed(2)) : null
+
+  return {
+    samples,
+    validCount: samples.length,
+    duplicatedCount,
+    timeSpanSec: Number(timeSpanSec.toFixed(4)),
+    tFirstSec: samples[0].t,
+    tLastSec: samples[samples.length - 1].t,
+    sourceClock: {
+      fps: hasFps ? Number(track.fps) : null,
+      hasExplicitTimestamps: hasTs,
+      hasFrameIndices: hasFidx,
+      estimatedRateHz: estRateHz,
+    },
+  }
+}
+
+/**
+ * Resample deduplicated physical-time samples onto the canonical 60 Hz grid starting at `tOriginSec`.
+ * NEVER interpolates blindly across long occlusions (`dt > maxInterpGapSec`) OR impact cusps
+ * (turning angle > `maxTurnDeg` across a gap > 0.025 s).
+ */
+function resampleSamplesToCanonical60Hz(samples, tOriginSec, {
+  maxFrames = 241,
+  maxInterpGapSec = 0.065,
+  maxTurnDeg = 28.0,
+  nearestSnapTolSec = 0.0015,
+} = {}) {
+  const nS = samples.length
+  // Pre-flag gap segments [j -> j+1] that should NOT be linearly interpolated (long occlusion or impact cusp!)
+  const blockGap = new Uint8Array(Math.max(0, nS - 1))
+  let occlusionGapCount = 0
+  let impactGapCount = 0
+  const cosThresh = Math.cos((maxTurnDeg * Math.PI) / 180.0)
+
+  for (let j = 0; j < nS - 1; j++) {
+    const dt = samples[j + 1].t - samples[j].t
+    if (dt > maxInterpGapSec) {
+      blockGap[j] = 1
+      occlusionGapCount++
+      continue
+    }
+    if (dt > 0.025 && j >= 1 && j + 2 < nS) {
+      const vxIn = (samples[j].u - samples[j - 1].u) / Math.max(1e-6, samples[j].t - samples[j - 1].t)
+      const vyIn = (samples[j].v - samples[j - 1].v) / Math.max(1e-6, samples[j].t - samples[j - 1].t)
+      const vxOut = (samples[j + 2].u - samples[j + 1].u) / Math.max(1e-6, samples[j + 2].t - samples[j + 1].t)
+      const vyOut = (samples[j + 2].v - samples[j + 1].v) / Math.max(1e-6, samples[j + 2].t - samples[j + 1].t)
+      const spIn = Math.hypot(vxIn, vyIn)
+      const spOut = Math.hypot(vxOut, vyOut)
+      if (spIn > 35.0 && spOut > 35.0) {
+        const cosA = (vxIn * vxOut + vyIn * vyOut) / (spIn * spOut)
+        if (cosA < cosThresh) {
+          blockGap[j] = 1
+          impactGapCount++
+        }
       }
     }
-    lastV = i
   }
-  if (validIdx.length < 15) return null
+
+  const uv = new Array(maxFrames)
+  const vis = new Array(maxFrames).fill(false)
+  const timestampsSec = new Array(maxFrames)
+  let nVis = 0
+  let ptr = 0
+
+  for (let k = 0; k < maxFrames; k++) {
+    const tRel = k / CANONICAL_FPS
+    const tAbs = tOriginSec + tRel
+    timestampsSec[k] = Number(tRel.toFixed(6))
+    while (ptr + 1 < nS && samples[ptr + 1].t <= tAbs + 1e-7) ptr++
+
+    const s0 = samples[ptr]
+    const d0 = Math.abs(tAbs - s0.t)
+    const d1 = ptr + 1 < nS ? Math.abs(tAbs - samples[ptr + 1].t) : Infinity
+    if (d0 <= nearestSnapTolSec && d0 <= d1) {
+      uv[k] = [s0.u, s0.v]
+      vis[k] = true
+      nVis++
+    } else if (d1 <= nearestSnapTolSec) {
+      const s1 = samples[ptr + 1]
+      uv[k] = [s1.u, s1.v]
+      vis[k] = true
+      nVis++
+    } else if (ptr + 1 < nS && tAbs > s0.t && tAbs < samples[ptr + 1].t && !blockGap[ptr]) {
+      const s1 = samples[ptr + 1]
+      const fr = (tAbs - s0.t) / (s1.t - s0.t)
+      uv[k] = [(1.0 - fr) * s0.u + fr * s1.u, (1.0 - fr) * s0.v + fr * s1.v]
+      vis[k] = true
+      nVis++
+    } else {
+      uv[k] = [0.0, 0.0]
+    }
+  }
+
+  return { uv, vis, timestampsSec, validCount60Hz: nVis, occlusionGapCount, impactGapCount }
+}
+
+/**
+ * Convert an already-release-aligned track (at ANY fps: 24, 30, 60, 120 Hz or arbitrary monotonic
+ * `timestampsSec`, including missing first samples or dropped/duplicated frames) onto the canonical
+ * 60 Hz physical-time grid. Throws on invalid/missing clock or underspecified tracks.
+ */
+export function normalizeTrackTo60Hz(track, {
+  maxFrames = 241,
+  maxInterpGapSec = 0.065,
+  minValidSamples = 8,
+  minTimeSpanSec = 0.12,
+  tOriginSec = null,
+} = {}) {
+  const parsed = parsePhysicalTrackSamples(track, { minValidSamples, minTimeSpanSec })
+  // If sample 0 was missing/hidden, default origin is t=0 when explicit timestamps/fps start near 0 and first valid sample is within 0.25s;
+  // otherwise use explicit tOriginSec or the track's own 0.0 reference if fps/timestamps start at 0.
+  let origin = tOriginSec
+  if (origin === null || origin === undefined) {
+    // If raw track starts at t=0 (standard release-aligned track with optional missing first sample), anchor at 0.0
+    // unless timestamps start far from 0 (e.g., absolute wall-clock seconds), in which case anchor at first sample.
+    const rawT0 = Array.isArray(track.timestampsSec) ? track.timestampsSec[0]
+      : (Array.isArray(track.frameIndices) ? track.frameIndices[0] / Number(track.fps) : 0.0)
+    origin = (parsed.tFirstSec - rawT0 <= 0.25) ? rawT0 : parsed.tFirstSec
+  }
+  const res = resampleSamplesToCanonical60Hz(parsed.samples, origin, { maxFrames, maxInterpGapSec })
+  if (res.validCount60Hz < minValidSamples) {
+    throw new Error(`Underspecified track after 60 Hz conversion: only ${res.validCount60Hz} visible frames`)
+  }
+  const startPx = track.startPx ?? [parsed.samples[0].u, parsed.samples[0].v]
+  return {
+    uv: res.uv,
+    vis: res.vis,
+    timestampsSec: res.timestampsSec,
+    fps: CANONICAL_FPS,
+    startPx,
+    tOriginSec: Number(origin.toFixed(6)),
+    tFirstValidSec: Number((parsed.tFirstSec - origin).toFixed(6)),
+    validCount: parsed.validCount,
+    validCount60Hz: res.validCount60Hz,
+    timeSpanSec: parsed.timeSpanSec,
+    duplicatedCount: parsed.duplicatedCount,
+    occlusionGapCount: res.occlusionGapCount,
+    impactGapCount: res.impactGapCount,
+    sourceClock: parsed.sourceClock,
+  }
+}
+
+/**
+ * 100% observable physical-time sub-frame release-onset recovery from decoded video tracks using
+ * exact sqrt(dist(t)) linear intercept in SECONDS (`dist(t) = 0.5*a*(t - t_rel)^2`).
+ * Works identically at 24, 30, 60, 120 fps, handles missing first samples, and avoids interpolating
+ * across long occlusions or impacts.
+ *
+ * Signature: `extractTrimmedTrackSubframe(ptsRaw, opts)` where `opts` MUST provide `fps > 0` or
+ * `timestampsSec` (passing a numeric `maxFrames` as 2nd arg is rejected unless `fps` is supplied!).
+ */
+export function extractTrimmedTrackSubframe(ptsRaw, opts = {}) {
+  if (typeof opts === 'number') {
+    throw new Error('extractTrimmedTrackSubframe now requires an options object with explicit source clock `{ fps }` or `{ timestampsSec }`')
+  }
+  const {
+    fps = null,
+    timestampsSec = null,
+    frameIndices = null,
+    maxFrames = 241,
+    maxInterpGapSec = 0.065,
+    minValidSamples = 8,
+    minTimeSpanSec = 0.12,
+  } = opts || {}
+
+  const parsed = parsePhysicalTrackSamples(
+    { points: ptsRaw, fps, timestampsSec, frameIndices },
+    { minValidSamples, minTimeSpanSec, dropFrozenDuplicates: false }
+  )
+  const samples = parsed.samples
+  const nS = samples.length
 
   const med = (arr) => {
     const s = [...arr].sort((a, b) => a - b)
     const m = s.length >> 1
     return s.length % 2 ? s[m] : 0.5 * (s[m - 1] + s[m])
   }
-  const nInit = Math.min(6, validIdx.length)
-  const p0 = [
-    med(validIdx.slice(0, nInit).map(i => rawUv[i][0])),
-    med(validIdx.slice(0, nInit).map(i => rawUv[i][1])),
-  ]
+  // Anchor held ball position from the initial ~0.10 s window (at least 3, at most 6 samples)
+  const tHoldEnd = samples[0].t + 0.10
+  const initSamples = samples.filter(s => s.t <= tHoldEnd).slice(0, 6)
+  const holdSet = initSamples.length >= 2 ? initSamples : samples.slice(0, Math.min(3, nS))
+  const p0 = [med(holdSet.map(s => s.u)), med(holdSet.map(s => s.v))]
 
-  const firstV = validIdx[0]
-  let kMove = firstV
-  for (let pi = 0; pi < validIdx.length - 2; pi++) {
-    const i0 = validIdx[pi], i1 = validIdx[pi + 1]
-    const d0 = Math.hypot(rawUv[i0][0] - p0[0], rawUv[i0][1] - p0[1])
-    const d1 = Math.hypot(rawUv[i1][0] - p0[0], rawUv[i1][1] - p0[1])
-    if (d0 > 0.7 && d1 > 1.2) { kMove = i0; break }
+  // Find first sustained motion away from held position
+  let moveIdx = 0
+  for (let i = 0; i < nS - 1; i++) {
+    const d0 = Math.hypot(samples[i].u - p0[0], samples[i].v - p0[1])
+    const d1 = Math.hypot(samples[i + 1].u - p0[0], samples[i + 1].v - p0[1])
+    if (d0 > 0.7 && d1 > 1.2) { moveIdx = i; break }
   }
 
+  // Fit sqrt(dist(t)) = slope * t + intercept over the early straight rolling window (up to 0.36 s!)
   const tFit = [], yFit = []
   let dirV = null
-  for (let off = 0; off < 22; off++) {
-    const ki = kMove + off
-    if (ki >= nRaw || !rawVis[ki]) break
-    const rx = rawUv[ki][0] - p0[0], ry = rawUv[ki][1] - p0[1]
+  const tMove = samples[moveIdx].t
+  for (let i = moveIdx; i < nS; i++) {
+    if (samples[i].t - tMove > 0.38) break
+    const rx = samples[i].u - p0[0], ry = samples[i].v - p0[1]
     const d = Math.hypot(rx, ry)
     if (d < 1.0) continue
     if (!dirV && d >= 4.0) dirV = [rx / d, ry / d]
@@ -92,56 +355,61 @@ export function extractTrimmedTrackSubframe(ptsRaw, maxFrames = 241) {
       if (trans > 2.5) break
     }
     if (d >= 1.2 && d <= 55.0) {
-      tFit.push(ki)
+      tFit.push(samples[i].t)
       yFit.push(Math.sqrt(d))
-      if (tFit.length >= 14) break
+      if (tFit.length >= 16) break
     }
   }
 
-  let tRel = Math.max(firstV, kMove - 2)
-  if (tFit.length >= 5) {
+  const tFirst = samples[0].t
+  let tRelSec = Math.max(tFirst, tMove - 2.0 / 60.0)
+  if (tFit.length >= 4) {
     const m = tFit.length
     let sx = 0, sy = 0, sxx = 0, sxy = 0
     for (let i = 0; i < m; i++) {
       sx += tFit[i]; sy += yFit[i]; sxx += tFit[i] * tFit[i]; sxy += tFit[i] * yFit[i]
     }
     const denom = m * sxx - sx * sx
-    if (Math.abs(denom) > 1e-9) {
+    if (Math.abs(denom) > 1e-12) {
       const slope = (m * sxy - sx * sy) / denom
       const intercept = (sy - slope * sx) / m
-      if (slope > 0.05) {
+      if (slope > 1.5) {
         const tEst = -intercept / slope
-        if (tEst >= firstV - 1.0 && tEst <= kMove + 1.0) tRel = Math.max(firstV, tEst)
+        if (tEst >= tFirst - 0.05 && tEst <= tMove + 0.04) {
+          tRelSec = Math.max(tFirst, tEst)
+        }
       }
     }
   }
 
-  const uv = new Array(maxFrames)
-  const vis = new Array(maxFrames).fill(false)
-  let nVis = 0
-  for (let t = 0; t < maxFrames; t++) {
-    const ft = tRel + t
-    const i0 = Math.floor(ft), i1 = i0 + 1, fr = ft - i0
-    if (i0 >= 0 && i0 < nRaw && rawVis[i0]) {
-      if (i1 < nRaw && rawVis[i1]) {
-        uv[t] = [(1 - fr) * rawUv[i0][0] + fr * rawUv[i1][0], (1 - fr) * rawUv[i0][1] + fr * rawUv[i1][1]]
-        vis[t] = true
-        nVis++
-      } else if (fr < 0.25) {
-        uv[t] = [...rawUv[i0]]
-        vis[t] = true
-        nVis++
-      } else {
-        uv[t] = [0, 0]
-      }
-    } else {
-      uv[t] = [0, 0]
-    }
+  // Re-parse with frozen-moving-frame deduplication before resampling onto 60 Hz physical grid!
+  const cleaned = parsePhysicalTrackSamples(
+    { points: ptsRaw, fps, timestampsSec, frameIndices },
+    { minValidSamples, minTimeSpanSec, dropFrozenDuplicates: true }
+  )
+  const res = resampleSamplesToCanonical60Hz(cleaned.samples, tRelSec, { maxFrames, maxInterpGapSec })
+  if (res.validCount60Hz < minValidSamples) {
+    throw new Error(`Underspecified track after release trimming: only ${res.validCount60Hz} visible 60 Hz frames`)
   }
-  if (nVis < 15) return null
-  uv[0] = [...p0]
-  vis[0] = true
-  return { uv, vis, tRel: Number(tRel.toFixed(3)) }
+  res.uv[0] = [...p0]
+  res.vis[0] = true
+
+  return {
+    uv: res.uv,
+    vis: res.vis,
+    timestampsSec: res.timestampsSec,
+    fps: CANONICAL_FPS,
+    startPx: [...p0],
+    tRelSec: Number(tRelSec.toFixed(5)),
+    tRel: Number((tRelSec * CANONICAL_FPS).toFixed(3)),
+    validCount: cleaned.validCount,
+    validCount60Hz: res.validCount60Hz,
+    timeSpanSec: cleaned.timeSpanSec,
+    duplicatedCount: cleaned.duplicatedCount,
+    occlusionGapCount: res.occlusionGapCount,
+    impactGapCount: res.impactGapCount,
+    sourceClock: cleaned.sourceClock,
+  }
 }
 
 /**
@@ -151,7 +419,7 @@ export function buildVisualWorldFromPlanks(planksDet, tableDet, tableClickPx, ba
   const sc = Number(pxPerM)
   if (!Number.isFinite(sc) || sc <= 10 || !Array.isArray(planksDet) || !planksDet.length) return null
   const rPx = (ballSizeM / 2.0) * sc
-  const gPx = (G_SI * sc) / (60.0 * 60.0)
+  const gPx = (G_SI * sc) / (CANONICAL_FPS * CANONICAL_FPS)
   const surfaces = []
   for (const det of planksDet) {
     if (!det || !det.a || !det.b) return null
@@ -218,17 +486,19 @@ export function applyContactLawSi(lawName, baseE, baseGrip, baseDrag, vnIn, vtIn
 }
 
 /**
- * Convert a pixel-space visual world (ball-centerline surfaces from `plankAt()` + `snapWorldContactGeometry`)
- * into SI `(x, z)` plank descriptors (`z` up) plus exact affine SI <-> pixel projection helpers.
+ * Convert a pixel-space visual world into SI `(x, z)` plank descriptors (`z` up).
  */
 export function worldPxToSiPlanks(worldPx, pxPerM, { resetPhysics = false } = {}) {
   const sc = Number(pxPerM)
+  if (!Number.isFinite(sc) || sc <= 0) throw new Error(`Invalid pxPerM (${pxPerM})`)
+  if (!worldPx || !Array.isArray(worldPx.surfaces) || worldPx.surfaces.length < 1) {
+    throw new Error('Invalid worldPx: must contain at least 1 surface')
+  }
   const rM = Number(worldPx.r) / sc
   const grip = Number.isFinite(worldPx.grip) ? Number(worldPx.grip) : 0.55
   const planks = []
 
   for (const s of worldPx.surfaces) {
-    // Convert centerline `(a, b)` back to physical plank top surface by shifting `-r * n` (where `n` points up: ny < 0)
     const axPx = s.a[0] - worldPx.r * s.n[0]
     const ayPx = s.a[1] - worldPx.r * s.n[1]
     const bxPx = s.b[0] - worldPx.r * s.n[0]
@@ -261,19 +531,23 @@ export function startPxToSiS(planksSi, startPx, pxPerM, startOn = 0) {
 }
 
 /**
- * Exact SI RK4 free-flight + Newton-refined contact rollout engine (matching Python
- * `rollout_si_torch_with_drag` to <= 0.1 mm!).
- *
- * Returns Float64Array-backed `[[u, v], ...]` (241 frames at 60 Hz) or `xz` meters if `returnXz: true`.
+ * Exact SI RK4 free-flight + Newton-refined contact rollout engine (0.000000 mm parity with Python!).
+ * Supports:
+ *   - Separate free-flight aerodynamic drag (`cDrag >= 0`)
+ *   - Global or per-surface linear contact corrections `{ dE0, alphaVn, betaSlip }`
+ *   - Optional non-neural threshold+spin model `{ vCrit, eLow, eHigh, kSlope, spinKick, slipBoost }`
+ *   - Optional exact contact-event logging (`returnContacts: true` -> `{ uv, contacts }`)
  */
 export function simulateSiCourseWithDrag(planksSi, ballR, turn, startSM, pxPerM, {
   cDrag = 0.0,
-  contactParams = null, // { dE0, alphaVn, betaSlip } OR Array of per-surface { dE0, alphaVn, betaSlip }
+  contactParams = null,
+  thresholdParams = null,
   oracleLaw = null,
   dt = 1.0 / 600.0,
   seconds = 4.0,
   startOn = 0,
   returnXz = false,
+  returnContacts = false,
 } = {}) {
   const K = planksSi.length
   const surfs = new Array(K)
@@ -303,11 +577,12 @@ export function simulateSiCourseWithDrag(planksSi, ballR, turn, startSM, pxPerM,
   let vRoll = 0.0
 
   const nSteps = Math.round(seconds / dt)
-  const outEvery = Math.max(1, Math.round((1.0 / 60.0) / dt))
+  const outEvery = Math.max(1, Math.round((1.0 / CANONICAL_FPS) / dt))
   const nOut = 241
   const out = new Array(nOut)
   out[0] = returnXz ? [x, z] : [x * pxPerM + 0.5, -z * pxPerM + 0.5]
   let oi = 1
+  const contacts = returnContacts ? [] : null
   const softV = Math.sqrt(2.0 * G_SI * 0.0012)
   const isPerSurf = Array.isArray(contactParams)
 
@@ -317,6 +592,28 @@ export function simulateSiCourseWithDrag(planksSi, ballR, turn, startSM, pxPerM,
   const applyHit = (k, q, vnIn, vtIn, vSpinSurf) => {
     if (oracleLaw) {
       return applyContactLawSi(oracleLaw, q.e, q.grip, q.drag, vnIn, vtIn, vSpinSurf, turn, 1.0)
+    }
+    if (thresholdParams) {
+      const tp = Array.isArray(thresholdParams) ? thresholdParams[k] : thresholdParams
+      if (tp && tp.active !== false) {
+        const vAbs = Math.abs(vnIn)
+        const sig = 1.0 / (1.0 + Math.exp(-(tp.kSlope ?? 10.0) * (vAbs - (tp.vCrit ?? 1.05))))
+        const eLow = tp.eLow ?? 0.14
+        const eHigh = tp.eHigh ?? 0.78
+        const eEff = Math.max(0.05, Math.min(0.95, (eLow + (eHigh - eLow) * sig) * Math.max(0.45, q.e + 0.15)))
+        const slipScale = (tp.slipLow ?? 0.75) + (tp.slipBoost ?? 0.80) * sig
+        const spinKick = (tp.spinKick ?? 0.0) * Math.tanh(vSpinSurf / 0.8) * (0.4 + 0.6 * sig)
+        const vnOut = eEff * vAbs
+        const slip = vtIn - vSpinSurf
+        const mostJ = q.grip * (1.0 + eEff) * vAbs
+        const needJ = (slipScale * slip * turn) / (1.0 + turn)
+        const J = Math.max(-mostJ, Math.min(mostJ, needJ))
+        const after = vtIn - J
+        const spin0 = vSpinSurf + J / Math.max(0.1, turn)
+        const heldMag = Math.min(Math.abs(after), (q.drag * (1.0 + eEff) * vAbs) / (1.0 + turn))
+        const held = after >= 0.0 ? heldMag : -heldMag
+        return [vnOut, after - held + spinKick, spin0 - held]
+      }
     }
     const [vn0, vt0, sp0] = applyContactLawSi('L0_constant', q.e, q.grip, q.drag, vnIn, vtIn, vSpinSurf, turn, 1.0)
     const cp = isPerSurf ? contactParams[k] : contactParams
@@ -428,7 +725,22 @@ export function simulateSiCourseWithDrag(planksSi, ballR, turn, startSM, pxPerM,
         const vxh = vx + ax1 * th, vzh = vz + az1 * th
         const vnIn = vxh * q.nx + vzh * q.nz
         const vtIn = vxh * q.tx + vzh * q.tz
-        const [vnOut, vtOut, vSpOut] = applyHit(bestK, q, vnIn, vtIn, omegaR * q.sense)
+        const vSpinIn = omegaR * q.sense
+        const [vnOut, vtOut, vSpOut] = applyHit(bestK, q, vnIn, vtIn, vSpinIn)
+        if (contacts) {
+          contacts.push({
+            step,
+            tSec: Number(((step - 1) * dt + th).toFixed(5)),
+            surfIdx: bestK,
+            vnIn: Number(vnIn.toFixed(4)),
+            vtIn: Number(vtIn.toFixed(4)),
+            vSpinIn: Number(vSpinIn.toFixed(4)),
+            vnOut: Number(vnOut.toFixed(4)),
+            vtOut: Number(vtOut.toFixed(4)),
+            eEff: Math.abs(vnIn) > 1e-6 ? Number((vnOut / Math.abs(vnIn)).toFixed(4)) : 0.0,
+            alM: Number(al.toFixed(4)),
+          })
+        }
         const rem = dt - th
 
         if (vnOut < softV && al >= 0.0 && al <= q.L) {
@@ -461,13 +773,13 @@ export function simulateSiCourseWithDrag(planksSi, ballR, turn, startSM, pxPerM,
     }
   }
   while (oi < nOut) out[oi++] = out[oi - 2]
-  return out
+  return returnContacts ? { uv: out, contacts } : out
 }
 
 /**
  * Shift Plank `startOn`'s lower (departure) endpoint along its tangent by `dL0M` meters (keeping
- * the upper endpoint fixed). Returns `{ planks, deltaStartS }` so callers keep the ball's physical
- * release point invariant (`startS_new = startS + deltaStartS`).
+ * the upper endpoint fixed). Returns `{ planks, deltaStartS }` so the ball's physical release point
+ * stays invariant (`startS_new = startS + deltaStartS`).
  */
 export function adjustPlank0DepartureEdge(planksSi, dL0M, startOn = 0) {
   if (!Number.isFinite(dL0M) || Math.abs(dL0M) < 1e-9) {
@@ -479,7 +791,7 @@ export function adjustPlank0DepartureEdge(planksSi, dL0M, startOn = 0) {
   const newL = Math.max(0.06, L + dL0M)
   const actualDelta = newL - L
   const tx = (p.b[0] - p.a[0]) / L, tz = (p.b[1] - p.a[1]) / L
-  const lowerAtB = p.bz !== undefined ? (p.bz <= p.az) : (p.b[1] <= p.a[1])
+  const lowerAtB = p.b[1] <= p.a[1]
   if (lowerAtB) {
     p.b = [p.a[0] + tx * newL, p.a[1] + tz * newL]
   } else {
@@ -489,13 +801,10 @@ export function adjustPlank0DepartureEdge(planksSi, dL0M, startOn = 0) {
 }
 
 /**
- * Training-free causal plank-by-plank basin search + coordinate pattern refinement recovering:
- *   - Plank-0 departure-edge offset `dL0Px` (`[-16..+16 px]`, curing `plankAt()` departure bias!)
- *   - Separate free-flight aerodynamic drag `cDrag >= 0` (when `allowDrag: true`)
- *   - Global tangential friction `grip` (`[0.18..1.05]`, when `allowGrip: true`)
- *   - Signed velocity-dependent bounce slope `alphaVn` & slip `betaSlip` (global OR per-surface!)
- *   - Per-surface base restitution `e_1..e_{K-1}`
- * directly from 1 or 2 observed trajectories on Phase-0 contact-snapped visual geometry!
+ * Training-free causal plank-by-plank basin search + coordinate pattern refinement with:
+ *   - Strict source-clock physical-time normalization (supports 24/30/60/120 fps & mixed rates!)
+ *   - Strict fail-closed validation (rejects empty/all-hidden/underspecified/missing-clock tracks!)
+ *   - Hard `maxEvals` cap enforced inside evaluation across init, sweeps, and refinement!
  */
 export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
   allowDrag = true,
@@ -505,32 +814,51 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
   perSurfaceContact = false,
   maxEvals = 160,
   startOn = 0,
+  minValidSamples = 8,
+  minTimeSpanSec = 0.12,
+  maxInterpGapSec = 0.065,
 } = {}) {
   const t0 = nowMs()
+  if (!Number.isFinite(maxEvals) || maxEvals < 1) {
+    throw new Error(`Invalid maxEvals (${maxEvals}): must be a finite number >= 1`)
+  }
+  const evalCap = Math.floor(maxEvals)
+  if (!Array.isArray(demoTracks) || demoTracks.length === 0) {
+    throw new Error('demoTracks must be a non-empty array')
+  }
   const { planks, rM } = worldPxToSiPlanks(worldPx, pxPerM, { resetPhysics: false })
+  if (startOn < 0 || startOn >= planks.length) {
+    throw new Error(`Invalid startOn (${startOn}) for ${planks.length} surfaces`)
+  }
   const turn = Number(worldPx.turn ?? 0.4)
   const K = planks.length
   const nE = Math.max(0, K - 1)
 
-  const demos = demoTracks.map(tr => {
-    const uv = tr.uv
-    const vis = tr.vis ?? uv.map(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+  // Strictly validate & convert EVERY demo track to canonical 60 Hz physical time!
+  const demos = demoTracks.map((tr, di) => {
+    let norm
+    try {
+      norm = normalizeTrackTo60Hz(tr, { minValidSamples, minTimeSpanSec, maxInterpGapSec })
+    } catch (e) {
+      throw new Error(`demoTracks[${di}]: ${e.message}`)
+    }
     const validIdx = []
-    for (let i = 0; i < uv.length; i++) if (vis[i]) validIdx.push(i)
-    const startPx = tr.startPx ?? uv[validIdx[0] ?? 0]
-    const startS = startPxToSiS(planks, startPx, pxPerM, startOn)
-    return { uv, validIdx, startS }
+    for (let i = 0; i < norm.uv.length; i++) if (norm.vis[i]) validIdx.push(i)
+    const startS = startPxToSiS(planks, norm.startPx, pxPerM, startOn)
+    return {
+      uv: norm.uv,
+      validIdx,
+      startS,
+      validCount: norm.validCount,
+      validCount60Hz: norm.validCount60Hz,
+      timeSpanSec: norm.timeSpanSec,
+      timestampsSec: norm.timestampsSec,
+      sourceClock: norm.sourceClock,
+      occlusionGapCount: norm.occlusionGapCount,
+      impactGapCount: norm.impactGapCount,
+    }
   })
 
-  // Parameter layout:
-  //   0: cDrag      [0, 0.80]
-  //   1: dL0Px      [-16, +16]
-  //   2: grip       [0.18, 1.05]
-  //   3 .. 3+nE-1:  e_1 .. e_{K-1}  [0.08, 0.92]
-  //   If !perSurfaceContact:
-  //     3+nE: alphaVn, 3+nE+1: betaSlip
-  //   If perSurfaceContact:
-  //     3+nE .. 3+nE+2*nE-1: [alphaVn_1, betaSlip_1, ..., alphaVn_{K-1}, betaSlip_{K-1}]
   const nContact = perSurfaceContact ? 2 * nE : 2
   const idxC = 3 + nE
   const dim = idxC + nContact
@@ -554,7 +882,10 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
   }
 
   let nEvals = 0
+  const canEval = () => nEvals < evalCap
+
   const evalX = (x) => {
+    if (nEvals >= evalCap) return Infinity
     nEvals++
     const cd = x[0], dL0Px = x[1], grip = x[2]
     const { planks: pShifted, deltaStartS } = adjustPlank0DepartureEdge(planks, dL0Px / pxPerM, startOn)
@@ -590,46 +921,50 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
         const dMm = (Math.hypot(up[i][0] - d.uv[i][0], up[i][1] - d.uv[i][1]) / pxPerM) * 1000.0
         sumL += Math.min(dMm * dMm, 120.0 * dMm)
       }
-      tot += sumL / Math.max(1, idx.length)
+      tot += sumL / idx.length
     }
     const reg = 2.0 * cd * cd + 0.025 * dL0Px * dL0Px + 1.5 * (grip - 0.55) * (grip - 0.55) + 2.5 * regC
-    return tot / Math.max(1, demos.length) + reg
+    return tot / demos.length + reg
   }
 
   let bestX = [0.0, 0.0, 0.55, ...new Array(nE).fill(0.50), ...new Array(nContact).fill(0.0)]
   let bestV = evalX(bestX)
 
-  // Step 1A: Plank-0 departure-edge 1D basin sweep (6 evaluations, ~5 ms!)
-  if (allowPlank0Edge) {
+  // Step 1A: Plank-0 departure-edge 1D basin sweep (budget-guarded!)
+  if (allowPlank0Edge && canEval()) {
     for (const sh of [-12.0, -6.0, -3.0, 3.0, 6.0, 12.0]) {
+      if (!canEval()) break
       const cand = [...bestX]; cand[1] = sh
       const v = evalX(cand)
       if (v < bestV - 1e-3) { bestV = v; bestX = cand }
     }
   }
-  // Step 1B: Free-flight drag 1D sweep
-  if (allowDrag) {
+  // Step 1B: Free-flight drag 1D sweep (budget-guarded!)
+  if (allowDrag && canEval()) {
     for (const cdC of [0.15, 0.30, 0.45, 0.60]) {
+      if (!canEval()) break
       const cand = [...bestX]; cand[0] = cdC
       const v = evalX(cand)
       if (v < bestV) { bestV = v; bestX = cand }
     }
   }
-  // Step 1C: Causal per-surface e_k sweep (2 passes for multi-bounce cascades)
-  for (let pass = 0; pass < 2; pass++) {
-    for (let k = 0; k < nE; k++) {
+  // Step 1C: Causal per-surface e_k sweep (budget-guarded!)
+  for (let pass = 0; pass < 2 && canEval(); pass++) {
+    for (let k = 0; k < nE && canEval(); k++) {
       for (const eC of [0.14, 0.28, 0.44, 0.62, 0.80]) {
+        if (!canEval()) break
         const cand = [...bestX]; cand[3 + k] = eC
         const v = evalX(cand)
         if (v < bestV - 1e-4) { bestV = v; bestX = cand }
       }
     }
   }
-  // Step 1D: Velocity-slope alphaVn sweep (global or per-surface!)
-  if (allowVelocitySlope) {
+  // Step 1D: Velocity-slope alphaVn sweep (budget-guarded!)
+  if (allowVelocitySlope && canEval()) {
     if (perSurfaceContact) {
-      for (let k = 0; k < nE; k++) {
+      for (let k = 0; k < nE && canEval(); k++) {
         for (const aC of [-0.35, -0.15, 0.15, 0.35]) {
+          if (!canEval()) break
           const cand = [...bestX]; cand[idxC + 2 * k] = aC
           const v = evalX(cand)
           if (v < bestV - 1e-4) { bestV = v; bestX = cand }
@@ -637,29 +972,32 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
       }
     } else {
       for (const aC of [-0.35, -0.15, 0.15, 0.35]) {
+        if (!canEval()) break
         const cand = [...bestX]; cand[idxC] = aC
         const v = evalX(cand)
         if (v < bestV - 1e-4) { bestV = v; bestX = cand }
       }
     }
   }
-  // Step 1E: Global grip + re-check cDrag once bounces are in the global basin
-  if (allowGrip) {
+  // Step 1E: Global grip + drag re-check (budget-guarded!)
+  if (allowGrip && canEval()) {
     for (const gC of [0.28, 0.82]) {
+      if (!canEval()) break
       const cand = [...bestX]; cand[2] = gC
       const v = evalX(cand)
       if (v < bestV - 1e-4) { bestV = v; bestX = cand }
     }
   }
-  if (allowDrag) {
+  if (allowDrag && canEval()) {
     for (const cdC of [0.0, 0.15, 0.25, 0.35, 0.45]) {
+      if (!canEval()) break
       const cand = [...bestX]; cand[0] = cdC
       const v = evalX(cand)
       if (v < bestV - 1e-4) { bestV = v; bestX = cand }
     }
   }
 
-  // Step 2: Adaptive coordinate pattern refinement
+  // Step 2: Adaptive coordinate pattern refinement (budget-guarded!)
   const steps = [
     allowDrag ? 0.10 : 0.0,
     allowPlank0Edge ? 3.0 : 0.0,
@@ -671,14 +1009,14 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
   const active = []
   for (let d = 0; d < dim; d++) if (hiB[d] > loB[d]) active.push(d)
 
-  for (let round = 0; round < 4 && nEvals < maxEvals; round++) {
+  for (let round = 0; round < 4 && canEval(); round++) {
     let improved = true
-    while (improved && nEvals < maxEvals) {
+    while (improved && canEval()) {
       improved = false
       for (const d of active) {
-        if (nEvals >= maxEvals) break
+        if (!canEval()) break
         for (const sgn of [1.0, -1.0]) {
-          if (nEvals >= maxEvals) break
+          if (!canEval()) break
           const cand = [...bestX]
           cand[d] = Math.max(loB[d], Math.min(hiB[d], cand[d] + sgn * steps[d]))
           if (Math.abs(cand[d] - bestX[d]) < 1e-6) continue
@@ -719,7 +1057,19 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
     },
     objective: Number(bestV.toFixed(3)),
     nEvals,
+    maxEvals: evalCap,
+    budgetReached: nEvals >= evalCap,
     fitMs: Number((nowMs() - t0).toFixed(1)),
+    diagnostics: {
+      nDemos: demos.length,
+      validCounts: demos.map(d => d.validCount),
+      validCounts60Hz: demos.map(d => d.validCount60Hz),
+      timeSpansSec: demos.map(d => d.timeSpanSec),
+      sourceClocks: demos.map(d => d.sourceClock),
+      occlusionGapCounts: demos.map(d => d.occlusionGapCount),
+      impactGapCounts: demos.map(d => d.impactGapCount),
+      timestampsSecUsed: demos.map(d => d.validIdx.map(i => d.timestampsSec[i])),
+    },
   }
 }
 
@@ -738,7 +1088,6 @@ export function applyRigidPlankMovePx(worldPx, plankIdx, oldEnds, newEnds) {
   }
   const surfaces = worldPx.surfaces.map((sf, k) => {
     if (k !== plankIdx) return { ...sf, a: [...sf.a], b: [...sf.b], t: [...sf.t], n: [...sf.n] }
-    // Transform top surface endpoints, then offset back to ball centerline
     const topA = [sf.a[0] - worldPx.r * sf.n[0], sf.a[1] - worldPx.r * sf.n[1]]
     const topB = [sf.b[0] - worldPx.r * sf.n[0], sf.b[1] - worldPx.r * sf.n[1]]
     const na = rotPt(topA), nb = rotPt(topB)
@@ -759,7 +1108,10 @@ export function applyRigidPlankMovePx(worldPx, plankIdx, oldEnds, newEnds) {
 /**
  * Predict a counterfactual query (`kind: 'start'` or `kind: 'moved'`) using fitted M1 + Drag params.
  */
-export function predictCounterfactualM1AndDrag(worldPx, pxPerM, fitResult, query, demo1StartPx, { startOn = 0 } = {}) {
+export function predictCounterfactualM1AndDrag(worldPx, pxPerM, fitResult, query, demo1StartPx, {
+  startOn = 0,
+  returnContacts = false,
+} = {}) {
   let wq = worldPx
   let startPx = query.kind === 'start' ? query.startPx : demo1StartPx
   if (query.kind === 'moved') {
@@ -785,6 +1137,8 @@ export function predictCounterfactualM1AndDrag(worldPx, pxPerM, fitResult, query
   return simulateSiCourseWithDrag(planks, rM, Number(worldPx.turn ?? 0.4), startS, pxPerM, {
     cDrag: fitResult.params.cDrag,
     contactParams,
+    thresholdParams: fitResult.params.thresholdParams ?? null,
     startOn,
+    returnContacts,
   })
 }

@@ -11,7 +11,7 @@ import {
 const src = readFileSync(new URL('./export_production/contact_geometry_snapper.mjs', import.meta.url), 'utf8')
 const code = src.split('\n').filter(l => !l.trim().startsWith('//')).join('\n')
 assert(!code.includes('node:') && !code.includes('process.'), 'contact_geometry_snapper.mjs must be browser-loadable')
-assert.equal(CONTACT_GEOMETRY_SNAPPER_VERSION, '1.0.0')
+assert.equal(CONTACT_GEOMETRY_SNAPPER_VERSION, '1.1.0')
 
 // 2. Synthetic rolling-down-Plank-0 + bounce-off-Plank-1 test with intentional +1.6 px / -1.9 px visual bias!
 const gPx = 1.50 // px/frame^2
@@ -92,4 +92,13 @@ assert.equal(s1.grip, null)
 const movedS = transformStartForPlank0Move([120, 100], [[100, 100], [200, 100]], [[250, 200], [250, 300]])
 assert.ok(Math.hypot(movedS[0] - 250, movedS[1] - 220) < 1e-6, `Bad transformStartForPlank0Move: ${movedS}`)
 
-console.log(`[PASS] test_contact_geometry_snapper.mjs: all checks passed (dn0: 1.60 -> ${dn0.toFixed(3)}px, dn1: 1.90 -> ${dn1.toFixed(3)}px, drag0: 0.010 -> ${s0.drag.toFixed(4)} vs ${trueDrag0})!`)
+// 4. Physical-time 30 fps invariance check (decimated 2:1 track with explicit fps: 30!)
+const traj30 = traj.filter((_, i) => i % 2 === 0)
+const res30 = snapWorldContactGeometry(biasedWorld, [{ uv: traj30, fps: 30 }])
+assert.equal(res30.plank0Snapped, true)
+assert.equal(res30.plank0DragEstimated, true)
+assert.ok(Math.abs(res30.world.surfaces[0].drag - trueDrag0) < 0.004, `30fps drag_0 mismatch: ${res30.world.surfaces[0].drag}`)
+const dn1_30 = Math.abs(res30.world.surfaces[1].a[1] - a1True[1])
+assert.ok(dn1_30 < 0.25, `30fps Plank 1 dn mismatch: ${dn1_30}`)
+
+console.log(`[PASS] test_contact_geometry_snapper.mjs (v1.1.0): all checks passed (60fps dn0=${dn0.toFixed(3)}px dn1=${dn1.toFixed(3)}px drag0=${s0.drag.toFixed(4)} | 30fps dn1=${dn1_30.toFixed(3)}px drag0=${res30.world.surfaces[0].drag.toFixed(4)})!`)
