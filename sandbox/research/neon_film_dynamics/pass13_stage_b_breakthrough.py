@@ -180,6 +180,7 @@ def coopt_pass13_stage_b(
     phase1_steps: int = 35,
     phase2_steps: int = 25,
     allow_tilt: bool = False,
+    sweep_plank0_edge: bool = False,
 ):
     """Phase 1A (Causal Plank-by-Plank 1D Grid) -> Phase 1B (Locked-Geom Materials) -> Phase 2 (Joint Polish)."""
     t0 = time.perf_counter()
@@ -245,15 +246,22 @@ def coopt_pass13_stage_b(
 
     # Phase 1A: Causal Plank-by-Plank 1D Grid Basin Search (~150 ms, zero local minima!)
     de_init = np.zeros(K, dtype=np.float64)
+    dlo_init = np.zeros(K, dtype=np.float64)
+    dhi_init = np.zeros(K, dtype=np.float64)
     a_init = 0.0
     grip_init = 0.0
     base_e = np.array([float(s["e"]) for s in w0["surfaces"]], dtype=np.float64)
 
-    def eval_nograd(de_vec, a_val, grip_d=0.0):
+    def eval_nograd(de_vec, a_val, grip_d=0.0, dlo_v=None, dhi_v=None):
         with torch.no_grad():
+            sd_ng = {"d_e": torch.tensor(de_vec, dtype=torch.float64)}
+            if dlo_v is not None:
+                sd_ng["d_lo"] = torch.tensor(dlo_v, dtype=torch.float64)
+            if dhi_v is not None:
+                sd_ng["d_hi"] = torch.tensor(dhi_v, dtype=torch.float64)
             wt = build_perturbed_world(
                 w0,
-                surf_deltas={"d_e": torch.tensor(de_vec, dtype=torch.float64)},
+                surf_deltas=sd_ng,
                 global_deltas={"d_grip": torch.tensor(grip_d, dtype=torch.float64)},
             )
             cbt = build_cb(wt, torch.tensor(a_val, dtype=torch.float64), torch.tensor(0.0, dtype=torch.float64), torch.tensor([[a_val, 0.0]] * K, dtype=torch.float64))
@@ -264,36 +272,56 @@ def coopt_pass13_stage_b(
                 tot += float(torch.mean(torch.sqrt((diff * diff).sum(dim=1) + 4.0) - 2.0))
             return tot / len(demo_starts_px)
 
+    # Optional 30 ms y=0 Plank-0 departure-edge sweep (cures 12-18 px 3D oblique plank-depth parallax!)
+    if sweep_plank0_edge:
+        # Determine which end of Plank 0 is the lower (departure) end (`b` if b.y > a.y else `a`)
+        dep_is_hi = float(w0["surfaces"][0]["b"][1]) >= float(w0["surfaces"][0]["a"][1])
+        best_el = eval_nograd(de_init, a_init, 0.0, dlo_init, dhi_init)
+        best_sh = 0.0
+        for sh in (-14.0, -8.0, -4.0, +4.0, +8.0, +14.0):
+            dl_c = dlo_init.copy(); dh_c = dhi_init.copy()
+            if dep_is_hi:
+                dh_c[0] = sh
+            else:
+                dl_c[0] = sh
+            lv = eval_nograd(de_init, a_init, 0.0, dl_c, dh_c)
+            if lv < best_el - 0.15:
+                best_el, best_sh = lv, sh
+        if dep_is_hi:
+            dhi_init[0] = best_sh
+        else:
+            dlo_init[0] = best_sh
+
     e_grid = [0.12, 0.24, 0.36, 0.48, 0.62, 0.78]
     if mode in ("m1_global", "m1_per_surf"):
         best_a_l = float("inf")
         for ac in (-0.35, -0.15, 0.0, 0.15, 0.30):
-            lv = eval_nograd(de_init, ac)
+            lv = eval_nograd(de_init, ac, 0.0, dlo_init, dhi_init)
             if lv < best_a_l:
                 best_a_l, a_init = lv, ac
     for _pass in range(2):
         for k in range(1, K):
-            best_k_l = eval_nograd(de_init, a_init)
+            best_k_l = eval_nograd(de_init, a_init, 0.0, dlo_init, dhi_init)
             best_de_k = de_init[k]
             for e_cand in e_grid:
                 cand_vec = de_init.copy()
                 cand_vec[k] = float(np.clip(e_cand - base_e[k], -0.45, 0.45))
-                lv = eval_nograd(cand_vec, a_init)
+                lv = eval_nograd(cand_vec, a_init, 0.0, dlo_init, dhi_init)
                 if lv < best_k_l - 0.15:
                     best_k_l, best_de_k = lv, cand_vec[k]
             de_init[k] = best_de_k
 
-    best_gl = eval_nograd(de_init, a_init, 0.0)
+    best_gl = eval_nograd(de_init, a_init, 0.0, dlo_init, dhi_init)
     for gc in (-0.25, +0.25):
-        lv = eval_nograd(de_init, a_init, gc)
+        lv = eval_nograd(de_init, a_init, gc, dlo_init, dhi_init)
         if lv < best_gl - 0.15:
             best_gl, grip_init = lv, gc
 
     # Phase 1B -> Phase 2: Decoupled Adam + CosineAnnealingLR
     d_h = torch.zeros(K, dtype=torch.float64, requires_grad=True)
     d_w = torch.zeros(K, dtype=torch.float64, requires_grad=True)
-    d_lo = torch.zeros(K, dtype=torch.float64, requires_grad=True)
-    d_hi = torch.zeros(K, dtype=torch.float64, requires_grad=True)
+    d_lo = torch.tensor(dlo_init, dtype=torch.float64, requires_grad=True)
+    d_hi = torch.tensor(dhi_init, dtype=torch.float64, requires_grad=True)
     d_e = torch.tensor(de_init, dtype=torch.float64, requires_grad=True)
     d_log_drag = torch.zeros(K, dtype=torch.float64, requires_grad=True)
     d_grip = torch.tensor(grip_init, dtype=torch.float64, requires_grad=True)
@@ -338,8 +366,8 @@ def coopt_pass13_stage_b(
             sd = {
                 "d_h": torch.clamp(d_h, -dh_lim, dh_lim) if unlock_geom else torch.zeros(K, dtype=torch.float64),
                 "d_w": torch.clamp(d_w, -0.03, 0.03) if unlock_geom else torch.zeros(K, dtype=torch.float64),
-                "d_lo": torch.clamp(d_lo, -14.0, 14.0) if unlock_geom else torch.zeros(K, dtype=torch.float64),
-                "d_hi": torch.clamp(d_hi, -14.0, 14.0) if unlock_geom else torch.zeros(K, dtype=torch.float64),
+                "d_lo": torch.clamp(d_lo, -18.0, 18.0) if unlock_geom else torch.tensor(dlo_init, dtype=torch.float64),
+                "d_hi": torch.clamp(d_hi, -18.0, 18.0) if unlock_geom else torch.tensor(dhi_init, dtype=torch.float64),
                 "d_e": torch.clamp(d_e, -0.45, 0.45),
                 "d_log_drag": torch.clamp(d_log_drag, -1.5, 1.5),
             }
