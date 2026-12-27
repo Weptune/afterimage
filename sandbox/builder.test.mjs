@@ -254,6 +254,7 @@ try{
     window.__ltObs?.disconnect()
     return window.__longTasks.length?Math.max(...window.__longTasks):0
   })
+  console.log('Comparison timing (ms)',{cfOpenMs,cfTabMs,maxLongTask})
   assert(maxLongTask<400,'Longest main-thread task during counterfactual comparison must stay below 400 ms (got '+maxLongTask.toFixed(1)+' ms)')
   const cfWorldText=await page.innerText('#cfWorldTable')
   assert.match(cfWorldText,/Double Launch ball mass/)
