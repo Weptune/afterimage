@@ -78,3 +78,16 @@ Before authorizing any GPU training, we executed the training-free Stage-1 bench
    - **Separate free-flight force head:** Optional scalar aerodynamic drag coefficient `c_drag(z_global) >= 0` integrated inside flight steps (kept strictly distinct from contact callbacks so `L4_air_drag` is no longer unsupported).
    - **Joint Stage-B inference:** Always run differentiable joint refinement of visual plank geometry `(d_h, d_w, d_lo, d_hi)` + `(d_e, d_log_drag, d_log_g)` WITH the conditioned residual (never freezing Newtonian `learnFilm()` nuisances!).
    - **Strict archival contract:** Save exact train/val manifests, SHA-256 checkpoint digests, per-member single-world physical rollouts, visibility masks, and full row-level scores.
+
+---
+
+## 7. Pass 12 Training-Free Follow-Up Results (Free-Flight Drag, Stage-B Twins & Stage-B Geometry Gate)
+
+1. **Separate Free-Flight Drag Branch Verified on BOTH Stage A & Stage B (`pass12_freeflight_drag_branch.py`, `pass12_stage_b_drag_test.py`):**
+   - **Stage A:** `L4_air_drag` Oracle jumped `0/36 (0.0%) → 36/36 (100.0%, 0.2 mm)`; training-free `M1_plus_freeflight_drag_2demo` (`819 ms` fit, est `c_drag = 0.315` vs `0.350`) jumped `58.3% → 86.1%` (`95.8%` standard 4q; `33.3% → 66.7%` on OOD `+14 cm` long-flight drops), with **`c_drag = 0.0` on all `6/6` `L0` negative controls** (`36/36 = 100%`).
+   - **Stage B (fitted `learnFilm()` geometry + `0.25 px` noise):** Restoring Newtonian `learnFilm()`'s `-2.1%..-7.4%` gravity shrinkage via co-optimized `g_mult` + `c_drag >= 0` recovers median `c_drag = 0.270` on `L4` (`0.015` on `L0`), lifting `L4` accuracy `6×` over shipping `learnFilm()` (`8.3% → 50.0%`, **`+33.3 pp`** over contact-only `M1` on OOD long-flight drops) with **`0.0 pp` penalty on `L0` (`58.3%` vs `58.3%`)**.
+2. **Stage-B Identical-Demo-1 Twins Verified with ZERO GT Geometry or `h_idx` (`pass12_stage_b_twins.py`):**
+   - Training-free `M1_per_surface` achieved median signed direction cosine **`0.956`** (`4/6` pairs `> 0.5`), halving median peak error vs `M1_global` (`53.5 mm` vs `105.2 mm`) and beating swapped evidence `4×` (`212.1 mm`), while our observable-only Bayesian posterior (discovering hidden surfaces from `hit_query − hit_demo1`) stayed wide on Demo 1 (`ES 25.0 mm`) and Negative-Control Clip 2 (`ES 24.8 mm`) and cut Energy Score `-52%` (`12.0 mm`) on Distinguishing Clip 2.
+3. **Updated Pre-Training Decision Gate (Honest Stage-B Geometry Prerequisite):**
+   - Across 6 Stage-B visual-geometry + physics ablations (`pass11_per_scene_headroom.py`, `pass11_stage_b_coopt_oracle.py`, `pass12_parabola_stage_b_solver.py`, `pass12_stage_b_clean_coopt.py`, `pass12_stage_b_unified_coopt.py`), Stage-B Oracle remains capped at **`45.8%–48.6%`** on Core (vs `90.0%` in Stage A — a `~42 pp` visual plank-endpoint ceiling), while training-free `M1_unified_coopt` already reaches **`45.8%`** on Core (`+11.1 pp` over `M0`) and **`37.5%`** on unseen `L2` (`+25.0 pp` over `M0`).
+   - **Go/No-Go Update:** Keep training-free `M1_unified_coopt` + `M1_plus_drag` + `M1_per_surface` for Stage B until direct visual plank-endpoint segmentation lifts the Stage-B Oracle ceiling above `>= 75–80%`, BEFORE investing GPU compute in training `M3`!
