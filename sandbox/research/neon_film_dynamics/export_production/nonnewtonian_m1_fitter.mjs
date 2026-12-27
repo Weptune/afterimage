@@ -14,7 +14,7 @@
 
 import { transformStartForPlank0Move } from './contact_geometry_snapper.mjs'
 
-export const NONNEWTONIAN_M1_FITTER_VERSION = '1.1.0'
+export const NONNEWTONIAN_M1_FITTER_VERSION = '1.2.0'
 export const G_SI = 9.81
 
 const nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now())
@@ -465,16 +465,45 @@ export function simulateSiCourseWithDrag(planksSi, ballR, turn, startSM, pxPerM,
 }
 
 /**
+ * Shift Plank `startOn`'s lower (departure) endpoint along its tangent by `dL0M` meters (keeping
+ * the upper endpoint fixed). Returns `{ planks, deltaStartS }` so callers keep the ball's physical
+ * release point invariant (`startS_new = startS + deltaStartS`).
+ */
+export function adjustPlank0DepartureEdge(planksSi, dL0M, startOn = 0) {
+  if (!Number.isFinite(dL0M) || Math.abs(dL0M) < 1e-9) {
+    return { planks: planksSi, deltaStartS: 0.0 }
+  }
+  const out = planksSi.map(p => ({ ...p, a: [...p.a], b: [...p.b] }))
+  const p = out[startOn]
+  const L = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1])
+  const newL = Math.max(0.06, L + dL0M)
+  const actualDelta = newL - L
+  const tx = (p.b[0] - p.a[0]) / L, tz = (p.b[1] - p.a[1]) / L
+  const lowerAtB = p.bz !== undefined ? (p.bz <= p.az) : (p.b[1] <= p.a[1])
+  if (lowerAtB) {
+    p.b = [p.a[0] + tx * newL, p.a[1] + tz * newL]
+  } else {
+    p.a = [p.b[0] - tx * newL, p.b[1] - tz * newL]
+  }
+  return { planks: out, deltaStartS: actualDelta }
+}
+
+/**
  * Training-free causal plank-by-plank basin search + coordinate pattern refinement recovering:
+ *   - Plank-0 departure-edge offset `dL0Px` (`[-16..+16 px]`, curing `plankAt()` departure bias!)
  *   - Separate free-flight aerodynamic drag `cDrag >= 0` (when `allowDrag: true`)
- *   - Signed velocity-dependent bounce slope `alphaVn` and slip correction `betaSlip`
+ *   - Global tangential friction `grip` (`[0.18..1.05]`, when `allowGrip: true`)
+ *   - Signed velocity-dependent bounce slope `alphaVn` & slip `betaSlip` (global OR per-surface!)
  *   - Per-surface base restitution `e_1..e_{K-1}`
  * directly from 1 or 2 observed trajectories on Phase-0 contact-snapped visual geometry!
  */
 export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
   allowDrag = true,
   allowVelocitySlope = true,
-  maxEvals = 140,
+  allowPlank0Edge = false,
+  allowGrip = false,
+  perSurfaceContact = false,
+  maxEvals = 160,
   startOn = 0,
 } = {}) {
   const t0 = nowMs()
@@ -482,9 +511,7 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
   const turn = Number(worldPx.turn ?? 0.4)
   const K = planks.length
   const nE = Math.max(0, K - 1)
-  const dim = 3 + nE // [cDrag, alphaVn, betaSlip, e_1, ..., e_{K-1}]
 
-  // Pre-extract valid frame indices and SI start positions for each demo track
   const demos = demoTracks.map(tr => {
     const uv = tr.uv
     const vis = tr.vis ?? uv.map(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
@@ -495,19 +522,65 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
     return { uv, validIdx, startS }
   })
 
-  const loB = [0.0, allowVelocitySlope ? -0.55 : 0.0, allowVelocitySlope ? -0.45 : 0.0, ...new Array(nE).fill(0.08)]
-  const hiB = [allowDrag ? 0.80 : 0.0, allowVelocitySlope ? 0.55 : 0.0, allowVelocitySlope ? 0.45 : 0.0, ...new Array(nE).fill(0.92)]
-  let nEvals = 0
+  // Parameter layout:
+  //   0: cDrag      [0, 0.80]
+  //   1: dL0Px      [-16, +16]
+  //   2: grip       [0.18, 1.05]
+  //   3 .. 3+nE-1:  e_1 .. e_{K-1}  [0.08, 0.92]
+  //   If !perSurfaceContact:
+  //     3+nE: alphaVn, 3+nE+1: betaSlip
+  //   If perSurfaceContact:
+  //     3+nE .. 3+nE+2*nE-1: [alphaVn_1, betaSlip_1, ..., alphaVn_{K-1}, betaSlip_{K-1}]
+  const nContact = perSurfaceContact ? 2 * nE : 2
+  const idxC = 3 + nE
+  const dim = idxC + nContact
 
+  const loB = [
+    0.0,
+    allowPlank0Edge ? -16.0 : 0.0,
+    allowGrip ? 0.18 : 0.55,
+    ...new Array(nE).fill(0.08),
+  ]
+  const hiB = [
+    allowDrag ? 0.80 : 0.0,
+    allowPlank0Edge ? 16.0 : 0.0,
+    allowGrip ? 1.05 : 0.55,
+    ...new Array(nE).fill(0.92),
+  ]
+  for (let j = 0; j < nContact; j++) {
+    const isAlpha = (j % 2 === 0)
+    loB.push(allowVelocitySlope ? (isAlpha ? -0.58 : -0.45) : 0.0)
+    hiB.push(allowVelocitySlope ? (isAlpha ? 0.58 : 0.45) : 0.0)
+  }
+
+  let nEvals = 0
   const evalX = (x) => {
     nEvals++
-    const cd = x[0], al = x[1], be = x[2]
-    const pMod = planks.map((p, k) => (k === 0 ? p : { ...p, e: x[3 + k - 1] }))
+    const cd = x[0], dL0Px = x[1], grip = x[2]
+    const { planks: pShifted, deltaStartS } = adjustPlank0DepartureEdge(planks, dL0Px / pxPerM, startOn)
+    const pMod = pShifted.map((p, k) => (k === 0 ? { ...p, grip } : { ...p, e: x[3 + k - 1], grip }))
+
+    let contactParams
+    let regC = 0.0
+    if (perSurfaceContact) {
+      contactParams = new Array(K)
+      contactParams[0] = { dE0: 0.0, alphaVn: 0.0, betaSlip: 0.0 }
+      for (let k = 0; k < nE; k++) {
+        const al = x[idxC + 2 * k], be = x[idxC + 2 * k + 1]
+        contactParams[k + 1] = { dE0: 0.0, alphaVn: al, betaSlip: be }
+        regC += al * al + be * be
+      }
+    } else {
+      const al = x[idxC], be = x[idxC + 1]
+      contactParams = { dE0: 0.0, alphaVn: al, betaSlip: be }
+      regC = al * al + be * be
+    }
+
     let tot = 0.0
     for (const d of demos) {
-      const up = simulateSiCourseWithDrag(pMod, rM, turn, d.startS, pxPerM, {
+      const up = simulateSiCourseWithDrag(pMod, rM, turn, d.startS + deltaStartS, pxPerM, {
         cDrag: cd,
-        contactParams: { dE0: 0.0, alphaVn: al, betaSlip: be },
+        contactParams,
         startOn,
       })
       let sumL = 0.0
@@ -519,14 +592,22 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
       }
       tot += sumL / Math.max(1, idx.length)
     }
-    const reg = 2.0 * cd * cd + 2.5 * (al * al + be * be)
+    const reg = 2.0 * cd * cd + 0.025 * dL0Px * dL0Px + 1.5 * (grip - 0.55) * (grip - 0.55) + 2.5 * regC
     return tot / Math.max(1, demos.length) + reg
   }
 
-  let bestX = [0.0, 0.0, 0.0, ...new Array(nE).fill(0.50)]
+  let bestX = [0.0, 0.0, 0.55, ...new Array(nE).fill(0.50), ...new Array(nContact).fill(0.0)]
   let bestV = evalX(bestX)
 
-  // Step 1: Causal 1D basin sweep (cDrag -> per-surface e_k -> alphaVn -> re-check cDrag)
+  // Step 1A: Plank-0 departure-edge 1D basin sweep (6 evaluations, ~5 ms!)
+  if (allowPlank0Edge) {
+    for (const sh of [-12.0, -6.0, -3.0, 3.0, 6.0, 12.0]) {
+      const cand = [...bestX]; cand[1] = sh
+      const v = evalX(cand)
+      if (v < bestV - 1e-3) { bestV = v; bestX = cand }
+    }
+  }
+  // Step 1B: Free-flight drag 1D sweep
   if (allowDrag) {
     for (const cdC of [0.15, 0.30, 0.45, 0.60]) {
       const cand = [...bestX]; cand[0] = cdC
@@ -534,16 +615,38 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
       if (v < bestV) { bestV = v; bestX = cand }
     }
   }
-  for (let k = 0; k < nE; k++) {
-    for (const eC of [0.16, 0.32, 0.50, 0.68, 0.84]) {
-      const cand = [...bestX]; cand[3 + k] = eC
-      const v = evalX(cand)
-      if (v < bestV - 1e-4) { bestV = v; bestX = cand }
+  // Step 1C: Causal per-surface e_k sweep (2 passes for multi-bounce cascades)
+  for (let pass = 0; pass < 2; pass++) {
+    for (let k = 0; k < nE; k++) {
+      for (const eC of [0.14, 0.28, 0.44, 0.62, 0.80]) {
+        const cand = [...bestX]; cand[3 + k] = eC
+        const v = evalX(cand)
+        if (v < bestV - 1e-4) { bestV = v; bestX = cand }
+      }
     }
   }
+  // Step 1D: Velocity-slope alphaVn sweep (global or per-surface!)
   if (allowVelocitySlope) {
-    for (const aC of [-0.35, -0.15, 0.15, 0.35]) {
-      const cand = [...bestX]; cand[1] = aC
+    if (perSurfaceContact) {
+      for (let k = 0; k < nE; k++) {
+        for (const aC of [-0.35, -0.15, 0.15, 0.35]) {
+          const cand = [...bestX]; cand[idxC + 2 * k] = aC
+          const v = evalX(cand)
+          if (v < bestV - 1e-4) { bestV = v; bestX = cand }
+        }
+      }
+    } else {
+      for (const aC of [-0.35, -0.15, 0.15, 0.35]) {
+        const cand = [...bestX]; cand[idxC] = aC
+        const v = evalX(cand)
+        if (v < bestV - 1e-4) { bestV = v; bestX = cand }
+      }
+    }
+  }
+  // Step 1E: Global grip + re-check cDrag once bounces are in the global basin
+  if (allowGrip) {
+    for (const gC of [0.28, 0.82]) {
+      const cand = [...bestX]; cand[2] = gC
       const v = evalX(cand)
       if (v < bestV - 1e-4) { bestV = v; bestX = cand }
     }
@@ -557,7 +660,14 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
   }
 
   // Step 2: Adaptive coordinate pattern refinement
-  const steps = [allowDrag ? 0.10 : 0.0, allowVelocitySlope ? 0.14 : 0.0, allowVelocitySlope ? 0.12 : 0.0, ...new Array(nE).fill(0.12)]
+  const steps = [
+    allowDrag ? 0.10 : 0.0,
+    allowPlank0Edge ? 3.0 : 0.0,
+    allowGrip ? 0.15 : 0.0,
+    ...new Array(nE).fill(0.12),
+  ]
+  for (let j = 0; j < nContact; j++) steps.push(allowVelocitySlope ? (j % 2 === 0 ? 0.14 : 0.12) : 0.0)
+
   const active = []
   for (let d = 0; d < dim; d++) if (hiB[d] > loB[d]) active.push(d)
 
@@ -584,14 +694,28 @@ export function fitNonNewtonianM1AndDrag(worldPx, pxPerM, demoTracks, {
     for (let d = 0; d < dim; d++) steps[d] *= 0.45
   }
 
-  const surfaceE = [planks[0].e, ...bestX.slice(3)]
+  const surfaceE = [planks[0].e, ...bestX.slice(3, 3 + nE)]
+  const surfaceContact = perSurfaceContact
+    ? [
+        { alphaVn: 0.0, betaSlip: 0.0 },
+        ...Array.from({ length: nE }, (_, k) => ({
+          alphaVn: Number(bestX[idxC + 2 * k].toFixed(4)),
+          betaSlip: Number(bestX[idxC + 2 * k + 1].toFixed(4)),
+        })),
+      ]
+    : null
+
   return {
     version: NONNEWTONIAN_M1_FITTER_VERSION,
+    perSurfaceContact,
     params: {
       cDrag: Number(bestX[0].toFixed(4)),
-      alphaVn: Number(bestX[1].toFixed(4)),
-      betaSlip: Number(bestX[2].toFixed(4)),
+      dL0Px: Number(bestX[1].toFixed(3)),
+      grip: Number(bestX[2].toFixed(4)),
+      alphaVn: perSurfaceContact ? 0.0 : Number(bestX[idxC].toFixed(4)),
+      betaSlip: perSurfaceContact ? 0.0 : Number(bestX[idxC + 1].toFixed(4)),
       surfaceE: surfaceE.map(v => Number(v.toFixed(4))),
+      surfaceContact,
     },
     objective: Number(bestV.toFixed(3)),
     nEvals,
@@ -644,14 +768,23 @@ export function predictCounterfactualM1AndDrag(worldPx, pxPerM, fitResult, query
       startPx = transformStartForPlank0Move(demo1StartPx, query.oldEnds, query.newEnds)
     }
   }
-  const { planks, rM } = worldPxToSiPlanks(wq, pxPerM, { resetPhysics: false })
-  for (let k = 1; k < planks.length && k < fitResult.params.surfaceE.length; k++) {
-    planks[k].e = fitResult.params.surfaceE[k]
+  const { planks: rawPlanks, rM } = worldPxToSiPlanks(wq, pxPerM, { resetPhysics: false })
+  const dL0Px = fitResult.params.dL0Px ?? 0.0
+  const grip = fitResult.params.grip ?? 0.55
+  const { planks, deltaStartS } = adjustPlank0DepartureEdge(rawPlanks, dL0Px / pxPerM, startOn)
+  for (let k = 0; k < planks.length; k++) {
+    planks[k].grip = grip
+    if (k >= 1 && k < fitResult.params.surfaceE.length) {
+      planks[k].e = fitResult.params.surfaceE[k]
+    }
   }
-  const startS = startPxToSiS(planks, startPx, pxPerM, startOn)
+  const startS = startPxToSiS(rawPlanks, startPx, pxPerM, startOn) + deltaStartS
+  const contactParams = fitResult.perSurfaceContact && Array.isArray(fitResult.params.surfaceContact)
+    ? fitResult.params.surfaceContact.map(c => ({ dE0: 0.0, alphaVn: c.alphaVn, betaSlip: c.betaSlip }))
+    : { dE0: 0.0, alphaVn: fitResult.params.alphaVn, betaSlip: fitResult.params.betaSlip }
   return simulateSiCourseWithDrag(planks, rM, Number(worldPx.turn ?? 0.4), startS, pxPerM, {
     cDrag: fitResult.params.cDrag,
-    contactParams: { dE0: 0.0, alphaVn: fitResult.params.alphaVn, betaSlip: fitResult.params.betaSlip },
+    contactParams,
     startOn,
   })
 }

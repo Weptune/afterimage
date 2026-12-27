@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { snapWorldContactGeometry } from './export_production/contact_geometry_snapper.mjs'
 import {
   NONNEWTONIAN_M1_FITTER_VERSION,
+  adjustPlank0DepartureEdge,
   extractTrimmedTrackSubframe,
   fitNonNewtonianM1AndDrag,
   predictCounterfactualM1AndDrag,
@@ -15,7 +16,7 @@ import {
 const src = readFileSync(new URL('./export_production/nonnewtonian_m1_fitter.mjs', import.meta.url), 'utf8')
 const code = src.split('\n').filter(l => !l.trim().startsWith('//')).join('\n')
 assert(!code.includes('node:') && !code.includes('process.'), 'nonnewtonian_m1_fitter.mjs must be browser-loadable!')
-assert.equal(NONNEWTONIAN_M1_FITTER_VERSION, '1.1.0')
+assert.equal(NONNEWTONIAN_M1_FITTER_VERSION, '1.2.0')
 
 // 1b. Sub-frame release-time recovery test (true release at frame 14.35!)
 const holdPts = []
@@ -127,12 +128,26 @@ const qL5Pred = predictCounterfactualM1AndDrag(wL5Snapped, pxPerM, fitL5, { kind
 const errL5 = peakErrMm(qL5Pred, qL5True, visOf(qL5True))
 assert.ok(errL5 < 25.0, `Expected < 25 mm on L5 counterfactual, got ${errL5.toFixed(1)} mm`)
 
-// 5. Verify worldPxToSiPlanks roundtrip + fast browser latency (< 500 ms!)
-assert.ok(fitL0.fitMs < 500 && fitL4.fitMs < 500 && fitL5.fitMs < 500, `Expected fast browser fit (<500ms), got ${fitL0.fitMs}/${fitL4.fitMs}/${fitL5.fitMs}`)
+// 4b. Verify exact start-point invariance under adjustPlank0DepartureEdge + perSurfaceContact mode!
+const { planks: shP, deltaStartS } = adjustPlank0DepartureEdge(truePlanks, 0.015, 0)
+const uOrig0 = simulateSiCourseWithDrag(truePlanks, ballR, turn, 0.65 * L0, pxPerM, { oracleLaw: 'L0_constant' })[0]
+const uSh0 = simulateSiCourseWithDrag(shP, ballR, turn, 0.65 * L0 + deltaStartS, pxPerM, { oracleLaw: 'L0_constant' })[0]
+assert.ok(Math.hypot(uOrig0[0] - uSh0[0], uOrig0[1] - uSh0[1]) < 1e-6, `Start point must stay invariant under adjustPlank0DepartureEdge!`)
+
+const fitPs = fitNonNewtonianM1AndDrag(wL5Snapped, pxPerM, [
+  { uv: d1L5, vis: visOf(d1L5) }, { uv: d2L5, vis: visOf(d2L5) },
+], { allowDrag: false, perSurfaceContact: true })
+assert.ok(fitPs.perSurfaceContact && Array.isArray(fitPs.params.surfaceContact) && fitPs.params.surfaceContact.length === truePlanks.length)
+const qPsPred = predictCounterfactualM1AndDrag(wL5Snapped, pxPerM, fitPs, { kind: 'start', startPx: qL5True[0] }, d1L5[0])
+const errPs = peakErrMm(qPsPred, qL5True, visOf(qL5True))
+assert.ok(errPs < 25.0, `Expected < 25 mm on per-surface L5 counterfactual, got ${errPs.toFixed(1)} mm`)
+
+// 5. Verify fast browser latency (< 500 ms!)
+assert.ok(fitL0.fitMs < 500 && fitL4.fitMs < 500 && fitL5.fitMs < 500 && fitPs.fitMs < 500, `Expected fast browser fit (<500ms)`)
 
 console.log(
-  `[PASS] test_nonnewtonian_m1_fitter.mjs: all checks passed! ` +
-  `L0: err=${errL0.toFixed(1)}mm cDrag=${fitL0.params.cDrag} (${fitL0.fitMs}ms) | ` +
+  `[PASS] test_nonnewtonian_m1_fitter.mjs (v1.2.0): all checks passed! ` +
+  `L0: err=${errL0.toFixed(1)}mm cDrag=${fitL0.params.cDrag} dL0=${fitL0.params.dL0Px}px (${fitL0.fitMs}ms) | ` +
   `L4: err=${errL4.toFixed(1)}mm vs noDrag=${errL4NoDrag.toFixed(1)}mm cDrag=${fitL4.params.cDrag} (${fitL4.fitMs}ms) | ` +
-  `L5: err=${errL5.toFixed(1)}mm alpha=${fitL5.params.alphaVn} (${fitL5.fitMs}ms)`
+  `L5: global=${errL5.toFixed(1)}mm (${fitL5.fitMs}ms) perSurf=${errPs.toFixed(1)}mm (${fitPs.fitMs}ms)`
 )
