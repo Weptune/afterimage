@@ -1,0 +1,220 @@
+{
+  "wall_s": 37.6,
+  "training_performed": false,
+  "results": {
+    "L4_air_drag_stage_b": {
+      "learnFilm_fit_ok": "6/6",
+      "true_c_drag": 0.35,
+      "estimated_c_drag_median": 0.27,
+      "estimated_c_drag_values": [
+        0.3,
+        0.2,
+        0.26,
+        0.28,
+        0.0,
+        0.32
+      ],
+      "median_fit_ms": {
+        "contact_only": 892.0,
+        "with_drag": 1139.5
+      },
+      "standard_4q": {
+        "n_queries": 24,
+        "methods": {
+          "M0_learnFilm": {
+            "pass30": 0.125,
+            "n_pass": 3,
+            "median_peak_mm": 61.1
+          },
+          "M1_contact_only_stage_b": {
+            "pass30": 0.4583,
+            "n_pass": 11,
+            "median_peak_mm": 33.5
+          },
+          "M1_plus_drag_stage_b": {
+            "pass30": 0.5,
+            "n_pass": 12,
+            "median_peak_mm": 31.2
+          },
+          "Oracle_with_drag_stage_b": {
+            "pass30": 0.25,
+            "n_pass": 6,
+            "median_peak_mm": 75.2
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 4.17,
+        "ci95_pp": [
+          -16.67,
+          25.0
+        ]
+      },
+      "ood_long_flight_2q": {
+        "n_queries": 12,
+        "methods": {
+          "M0_learnFilm": {
+            "pass30": 0.0,
+            "n_pass": 0,
+            "median_peak_mm": 93.1
+          },
+          "M1_contact_only_stage_b": {
+            "pass30": 0.1667,
+            "n_pass": 2,
+            "median_peak_mm": 48.4
+          },
+          "M1_plus_drag_stage_b": {
+            "pass30": 0.5,
+            "n_pass": 6,
+            "median_peak_mm": 26.4
+          },
+          "Oracle_with_drag_stage_b": {
+            "pass30": 0.0833,
+            "n_pass": 1,
+            "median_peak_mm": 58.0
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 33.33,
+        "ci95_pp": [
+          -8.33,
+          75.0
+        ]
+      },
+      "all_6q": {
+        "n_queries": 36,
+        "methods": {
+          "M0_learnFilm": {
+            "pass30": 0.0833,
+            "n_pass": 3,
+            "median_peak_mm": 70.7
+          },
+          "M1_contact_only_stage_b": {
+            "pass30": 0.3611,
+            "n_pass": 13,
+            "median_peak_mm": 45.4
+          },
+          "M1_plus_drag_stage_b": {
+            "pass30": 0.5,
+            "n_pass": 18,
+            "median_peak_mm": 30.2
+          },
+          "Oracle_with_drag_stage_b": {
+            "pass30": 0.1944,
+            "n_pass": 7,
+            "median_peak_mm": 65.7
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 13.89,
+        "ci95_pp": [
+          -8.33,
+          38.89
+        ]
+      }
+    },
+    "L0_neg_control_stage_b": {
+      "learnFilm_fit_ok": "6/6",
+      "true_c_drag": 0.0,
+      "estimated_c_drag_median": 0.015,
+      "estimated_c_drag_values": [
+        0.0,
+        0.0,
+        0.02,
+        0.02,
+        0.01,
+        0.48
+      ],
+      "median_fit_ms": {
+        "contact_only": 950.2,
+        "with_drag": 1156.4
+      },
+      "standard_4q": {
+        "n_queries": 24,
+        "methods": {
+          "M0_learnFilm": {
+            "pass30": 0.6667,
+            "n_pass": 16,
+            "median_peak_mm": 11.6
+          },
+          "M1_contact_only_stage_b": {
+            "pass30": 0.5833,
+            "n_pass": 14,
+            "median_peak_mm": 12.3
+          },
+          "M1_plus_drag_stage_b": {
+            "pass30": 0.5833,
+            "n_pass": 14,
+            "median_peak_mm": 12.1
+          },
+          "Oracle_with_drag_stage_b": {
+            "pass30": 0.75,
+            "n_pass": 18,
+            "median_peak_mm": 22.0
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "ood_long_flight_2q": {
+        "n_queries": 12,
+        "methods": {
+          "M0_learnFilm": {
+            "pass30": 0.9167,
+            "n_pass": 11,
+            "median_peak_mm": 8.9
+          },
+          "M1_contact_only_stage_b": {
+            "pass30": 0.5833,
+            "n_pass": 7,
+            "median_peak_mm": 12.4
+          },
+          "M1_plus_drag_stage_b": {
+            "pass30": 0.5833,
+            "n_pass": 7,
+            "median_peak_mm": 12.8
+          },
+          "Oracle_with_drag_stage_b": {
+            "pass30": 0.9167,
+            "n_pass": 11,
+            "median_peak_mm": 19.6
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "all_6q": {
+        "n_queries": 36,
+        "methods": {
+          "M0_learnFilm": {
+            "pass30": 0.75,
+            "n_pass": 27,
+            "median_peak_mm": 10.2
+          },
+          "M1_contact_only_stage_b": {
+            "pass30": 0.5833,
+            "n_pass": 21,
+            "median_peak_mm": 12.3
+          },
+          "M1_plus_drag_stage_b": {
+            "pass30": 0.5833,
+            "n_pass": 21,
+            "median_peak_mm": 12.1
+          },
+          "Oracle_with_drag_stage_b": {
+            "pass30": 0.8056,
+            "n_pass": 29,
+            "median_peak_mm": 21.2
+          }
+        },
+        "gain_drag_vs_contact_only_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

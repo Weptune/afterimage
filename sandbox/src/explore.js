@@ -1,5 +1,5 @@
 import { automaticLimits } from './planner.js'
-import { notCovered } from './world-model.js'
+import { notCovered, standIn } from './world-model.js'
 import { Simulation } from './runtime.js'
 import { applyPose } from './world.js'
 import { $, icon, toast, dialog, escape } from './ui.js'
@@ -349,6 +349,7 @@ export class Explorer {
       $('batchProgress').value=0
       $('runStatus').textContent='Starting '+this.pool.count+' local worker'+(this.pool.count===1?'':'s')+'…'
       $('pathHint').textContent='Simulating '+params.count+' futures'
+      let stand=null
       if(['proposal','guidedFrozen'].includes(this.prompt.method)){
         this.runProposals({...params,...this.prompt.limits})
         return
@@ -357,8 +358,8 @@ export class Explorer {
         this.runPreview({...params,...this.prompt.limits})
         return
       }
-      if(this.adaptive&&this.prompt.method==='guided'&&!notCovered(this.world,this.prompt.goal)){
-        this.runOrdered({...params,...this.prompt.limits})
+      if(this.adaptive&&this.prompt.method==='guided'&&!notCovered((stand=standIn(this.world,this.app.assets,this.prompt.goal,val('actor')))?.world??this.world,this.prompt.goal)){
+        this.runOrdered({...params,...this.prompt.limits},stand)
         return
       }
       if(this.adaptive){
@@ -409,8 +410,8 @@ export class Explorer {
     return tested
   }
   // A fast forecast picks a few launches at a time. Rapier runs them and decides.
-  async runOrdered(params){
-    const pool=this.pool,setup={world:this.world,goal:this.prompt.goal,actor:val('actor'),params}
+  async runOrdered(params,stand=null){
+    const pool=this.pool,setup={world:this.world,goal:this.prompt.goal,actor:val('actor'),params,standIn:stand}
     $('pathHint').textContent='Searching for a solution'
     try{
       this.batch(await new Promise(resolve=>pool.probe([{id:0,vel:[...this.actor.vel]}],resolve)))
@@ -426,7 +427,7 @@ export class Explorer {
           this.threw=true
           $('pathHint').textContent='No level push works yet. Trying throws'
         }
-        const rows=this.rows.map(({id,vel,score,trials})=>({id,vel,score:{pass:score.pass&&trials===undefined,loss:score.loss}}))
+        const rows=this.rows.map(({id,vel,hits,score,trials})=>({id,vel,hits,score:{pass:score.pass&&trials===undefined,passed:score.passed,loss:score.loss}}))
         const next=(await pool.order(setup,rows)).slice(0,params.count-this.rows.length)
         if(this.pool!==pool||!next.length)break
         this.planned=next

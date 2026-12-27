@@ -1,0 +1,214 @@
+{
+  "dev_id": {
+    "split": "dev_id",
+    "n_courses": 80,
+    "flagged_courses": 26,
+    "adv_chose_non50_courses": 16,
+    "adv_med_ms": 0.84,
+    "tm_med_ms": 106.5,
+    "wall_s": 154.5,
+    "results": {
+      "f1": {
+        "correct": 335,
+        "all30": 0.6979,
+        "rescued": 0,
+        "broken": 0
+      },
+      "fixed50_leg": {
+        "correct": 376,
+        "all30": 0.7833,
+        "rescued": 43,
+        "broken": 2
+      },
+      "fixed50_str": {
+        "correct": 376,
+        "all30": 0.7833,
+        "rescued": 43,
+        "broken": 2
+      },
+      "adv_leg": {
+        "correct": 374,
+        "all30": 0.7792,
+        "rescued": 42,
+        "broken": 3
+      },
+      "adv_str": {
+        "correct": 374,
+        "all30": 0.7792,
+        "rescued": 42,
+        "broken": 3
+      },
+      "tm_leg": {
+        "correct": 367,
+        "all30": 0.7646,
+        "rescued": 35,
+        "broken": 3
+      },
+      "tm_str": {
+        "correct": 367,
+        "all30": 0.7646,
+        "rescued": 35,
+        "broken": 3
+      }
+    },
+    "adv_str_vs_fixed50_str": {
+      "diff_pp": -0.42,
+      "ci95_pp": [
+        -3.12,
+        1.46
+      ]
+    },
+    "adv_leg_vs_fixed50_leg": {
+      "diff_pp": -0.42,
+      "ci95_pp": [
+        -3.12,
+        1.46
+      ]
+    },
+    "tm_str_vs_fixed50_str": {
+      "diff_pp": -1.88,
+      "ci95_pp": [
+        -5.0,
+        0.83
+      ]
+    },
+    "sample_advices": [
+      {
+        "seed": 60002,
+        "advice": "Uncertain about the floor/table (not observed in Demo 1). Release the ball from 30% up the first ramp to test it.",
+        "adv_frac": 0.3,
+        "tm_frac": 0.2
+      },
+      {
+        "seed": 60005,
+        "advice": "Uncertain about plank 4 (not observed in Demo 1). Release the ball from 50% up the first ramp to test it.",
+        "adv_frac": 0.5,
+        "tm_frac": 0.3
+      },
+      {
+        "seed": 60009,
+        "advice": "Uncertain about plank 3 and the floor/table (not observed in Demo 1). Release the ball from 30% up the first ramp to test it.",
+        "adv_frac": 0.3,
+        "tm_frac": 0.2
+      },
+      {
+        "seed": 60010,
+        "advice": "Uncertain about plank 4 (not observed in Demo 1). Release the ball from 45% up the first ramp to test it.",
+        "adv_frac": 0.45,
+        "tm_frac": 0.2
+      },
+      {
+        "seed": 60012,
+        "advice": "Uncertain about plank 4 (not observed in Demo 1). Release the ball from 50% up the first ramp to test it.",
+        "adv_frac": 0.5,
+        "tm_frac": 0.3
+      }
+    ]
+  },
+  "dev_ood": {
+    "split": "dev_ood",
+    "n_courses": 80,
+    "flagged_courses": 44,
+    "adv_chose_non50_courses": 23,
+    "adv_med_ms": 0.53,
+    "tm_med_ms": 150.4,
+    "wall_s": 304.1,
+    "results": {
+      "f1": {
+        "correct": 280,
+        "all30": 0.5833,
+        "rescued": 0,
+        "broken": 0
+      },
+      "fixed50_leg": {
+        "correct": 317,
+        "all30": 0.6604,
+        "rescued": 41,
+        "broken": 4
+      },
+      "fixed50_str": {
+        "correct": 316,
+        "all30": 0.6583,
+        "rescued": 40,
+        "broken": 4
+      },
+      "adv_leg": {
+        "correct": 315,
+        "all30": 0.6562,
+        "rescued": 38,
+        "broken": 3
+      },
+      "adv_str": {
+        "correct": 314,
+        "all30": 0.6542,
+        "rescued": 37,
+        "broken": 3
+      },
+      "tm_leg": {
+        "correct": 333,
+        "all30": 0.6937,
+        "rescued": 56,
+        "broken": 3
+      },
+      "tm_str": {
+        "correct": 326,
+        "all30": 0.6792,
+        "rescued": 48,
+        "broken": 2
+      }
+    },
+    "adv_str_vs_fixed50_str": {
+      "diff_pp": -0.42,
+      "ci95_pp": [
+        -3.75,
+        1.88
+      ]
+    },
+    "adv_leg_vs_fixed50_leg": {
+      "diff_pp": -0.42,
+      "ci95_pp": [
+        -3.54,
+        1.88
+      ]
+    },
+    "tm_str_vs_fixed50_str": {
+      "diff_pp": 2.08,
+      "ci95_pp": [
+        -0.83,
+        4.79
+      ]
+    },
+    "sample_advices": [
+      {
+        "seed": 70000,
+        "advice": "Uncertain about plank 3 and plank 4 (not observed in Demo 1). Release the ball from 30% up the first ramp to test it.",
+        "adv_frac": 0.3,
+        "tm_frac": 0.3
+      },
+      {
+        "seed": 70001,
+        "advice": "Uncertain about plank 4 (not observed in Demo 1). Release the ball from 50% up the first ramp to test it.",
+        "adv_frac": 0.5,
+        "tm_frac": 0.45
+      },
+      {
+        "seed": 70002,
+        "advice": "Uncertain about plank 3 (not observed in Demo 1). Release the ball from 50% up the first ramp to test it.",
+        "adv_frac": 0.5,
+        "tm_frac": 0.2
+      },
+      {
+        "seed": 70003,
+        "advice": "Uncertain about plank 3 and plank 4 (not observed in Demo 1). Release the ball from 30% up the first ramp to test it.",
+        "adv_frac": 0.3,
+        "tm_frac": 0.2
+      },
+      {
+        "seed": 70004,
+        "advice": "Uncertain about plank 4 (not observed in Demo 1). Release the ball from 50% up the first ramp to test it.",
+        "adv_frac": 0.5,
+        "tm_frac": 0.2
+      }
+    ]
+  }
+}

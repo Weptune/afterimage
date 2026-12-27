@@ -1,0 +1,4969 @@
+{
+ "collection": "polygonal-mind-3",
+ "made": "2026-12-25T11:57:31.854Z",
+ "shape": [
+  {
+   "name": "Bench_01_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.913,
+   "hull": 0.8399,
+   "ms": 174
+  },
+  {
+   "name": "Brick_Step_01_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8948,
+   "hull": 0.9097,
+   "ms": 58
+  },
+  {
+   "name": "Bush_01_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.7934,
+   "hull": 0.7949,
+   "ms": 49
+  },
+  {
+   "name": "Bush_02_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.792,
+   "hull": 0.7934,
+   "ms": 14
+  },
+  {
+   "name": "Bush_03_art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.7849,
+   "hull": 0.7849,
+   "ms": 30
+  },
+  {
+   "name": "Butterfly",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.4435,
+   "hull": 0.2671,
+   "ms": 104
+  },
+  {
+   "name": "DeerArmature",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.03212,
+   "hull": 0.01896,
+   "ms": 309
+  },
+  {
+   "name": "Fence_01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9517,
+   "hull": 0.9517,
+   "ms": 14
+  },
+  {
+   "name": "Fence_01_Post_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9188,
+   "hull": 0.9195,
+   "ms": 16
+  },
+  {
+   "name": "Floating_Island_01_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9234,
+   "hull": 0.9283,
+   "ms": 15
+  },
+  {
+   "name": "Floating_Island_02_Art",
+   "closed": true,
+   "pieces": 11,
+   "iou": 0.8141,
+   "hull": 0.7537,
+   "ms": 281
+  },
+  {
+   "name": "Floating_Island_3_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9092,
+   "hull": 0.8982,
+   "ms": 17
+  },
+  {
+   "name": "Floating_Island_4_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Flower_01_a",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Flower_01_b",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Flower_02_a_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Flower_02_b_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Flower_03_a",
+   "closed": false,
+   "pieces": 14,
+   "iou": 0.9267,
+   "hull": 0.1795,
+   "ms": 162
+  },
+  {
+   "name": "Flower_03_b",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.6429,
+   "hull": 0.117,
+   "ms": 249
+  },
+  {
+   "name": "Grass_01_a",
+   "skipped": "flat"
+  },
+  {
+   "name": "Grass_01_b",
+   "skipped": "flat"
+  },
+  {
+   "name": "LAND_Floor",
+   "skipped": "flat"
+  },
+  {
+   "name": "Log_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "MOMUS_Logo_Top",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.9958,
+   "hull": 0.5818,
+   "ms": 150
+  },
+  {
+   "name": "Momus_collection_sign_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "MountainLion",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.09294,
+   "hull": 0.05029,
+   "ms": 214
+  },
+  {
+   "name": "Mushroom_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Mushroom_02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Owl",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.04355,
+   "hull": 0.05409,
+   "ms": 192
+  },
+  {
+   "name": "Path_01_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.956,
+   "hull": 0.8857,
+   "ms": 27
+  },
+  {
+   "name": "Path_02_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.6718,
+   "hull": 0.6718,
+   "ms": 3
+  },
+  {
+   "name": "Path_03_Art",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.124,
+   "hull": 0.07035,
+   "ms": 101
+  },
+  {
+   "name": "Path_04_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9543,
+   "hull": 0.8826,
+   "ms": 22
+  },
+  {
+   "name": "PigArmature",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.04019,
+   "hull": 0.06667,
+   "ms": 383
+  },
+  {
+   "name": "Rock_01_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.7251,
+   "hull": 0.5729,
+   "ms": 58
+  },
+  {
+   "name": "Rock_02_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.8516,
+   "hull": 0.8053,
+   "ms": 56
+  },
+  {
+   "name": "Rock_03_Art",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.7999,
+   "hull": 0.6878,
+   "ms": 157
+  },
+  {
+   "name": "Rock_04_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.7704,
+   "hull": 0.5738,
+   "ms": 94
+  },
+  {
+   "name": "Rock_05_Art",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.8145,
+   "hull": 0.5377,
+   "ms": 122
+  },
+  {
+   "name": "Root_01_Art",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.7376,
+   "hull": 0.4654,
+   "ms": 54
+  },
+  {
+   "name": "Root_02_Art",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.7463,
+   "hull": 0.4715,
+   "ms": 49
+  },
+  {
+   "name": "Shelter_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Signal_01_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.7828,
+   "hull": 0.7269,
+   "ms": 52
+  },
+  {
+   "name": "Signal_02_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.8534,
+   "hull": 0.5794,
+   "ms": 77
+  },
+  {
+   "name": "Skydoor_Art",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.7367,
+   "hull": 0.5694,
+   "ms": 100
+  },
+  {
+   "name": "Statue_greek_01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9844,
+   "hull": 0.9901,
+   "ms": 10
+  },
+  {
+   "name": "Statue_greek_02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9477,
+   "hull": 0.9561,
+   "ms": 12
+  },
+  {
+   "name": "Str_Amphitheater_01_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.7953,
+   "hull": 0.7045,
+   "ms": 57
+  },
+  {
+   "name": "Str_Column_04_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9337,
+   "hull": 0.9315,
+   "ms": 18
+  },
+  {
+   "name": "Str_Fountain_01_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.8305,
+   "hull": 0.7998,
+   "ms": 58
+  },
+  {
+   "name": "Str_Ruins_01_Art",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.897,
+   "hull": 0.8198,
+   "ms": 108
+  },
+  {
+   "name": "Str_Ruins_02_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.8938,
+   "hull": 0.7936,
+   "ms": 112
+  },
+  {
+   "name": "Str_Ruins_03_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9593,
+   "hull": 0.968,
+   "ms": 49
+  },
+  {
+   "name": "Str_Ruins_05_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8932,
+   "hull": 0.9036,
+   "ms": 9
+  },
+  {
+   "name": "Terrain_Amount_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Terrain_Amount_02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8429,
+   "hull": 0.8429,
+   "ms": 5
+  },
+  {
+   "name": "Tree_01_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.2482,
+   "hull": 0.1312,
+   "ms": 221
+  },
+  {
+   "name": "Tree_02_Art",
+   "closed": true,
+   "pieces": 13,
+   "iou": 0.1953,
+   "hull": 0.1062,
+   "ms": 447
+  },
+  {
+   "name": "Tree_03_Art",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.171,
+   "hull": 0.1351,
+   "ms": 122
+  },
+  {
+   "name": "Tree_04_Art",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.2401,
+   "hull": 0.1125,
+   "ms": 90
+  },
+  {
+   "name": "Tree_Trunk_01_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.7698,
+   "hull": 0.6219,
+   "ms": 194
+  },
+  {
+   "name": "Water_FX_2_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Water_Fall_01_Art.001",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Water_Fall_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Water_Fall_02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Water_Pond_01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Water_plane_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "eyes_haunted_01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "eyes_haunted_02_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "eyes_haunted_03_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "eyes_haunted_04_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "eyes_haunted_05_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Altar01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "BranchFlowers01_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0,
+   "hull": 0,
+   "ms": 248
+  },
+  {
+   "name": "CALogo01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Dome01_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.02713,
+   "hull": 0.01873,
+   "ms": 642
+  },
+  {
+   "name": "Dome02_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.07733,
+   "hull": 0.02835,
+   "ms": 594
+  },
+  {
+   "name": "Dome03_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.02123,
+   "hull": 0.01053,
+   "ms": 725
+  },
+  {
+   "name": "Dome04_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.05134,
+   "hull": 0.02262,
+   "ms": 581
+  },
+  {
+   "name": "DomeExtra01_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.02828,
+   "hull": 0.01313,
+   "ms": 578
+  },
+  {
+   "name": "ElevatorTeleport01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "EntranceDoor01_Art",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.5604,
+   "hull": 0.07558,
+   "ms": 254
+  },
+  {
+   "name": "EntranceDoor02_Art",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.5785,
+   "hull": 0.07766,
+   "ms": 120
+  },
+  {
+   "name": "FloorPanel01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9244,
+   "hull": 0.9244,
+   "ms": 10
+  },
+  {
+   "name": "FloorPanel02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9244,
+   "hull": 0.9244,
+   "ms": 10
+  },
+  {
+   "name": "FloorPanel03_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9244,
+   "hull": 0.9244,
+   "ms": 10
+  },
+  {
+   "name": "FloorPanel04_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9244,
+   "hull": 0.9244,
+   "ms": 11
+  },
+  {
+   "name": "FloorPanel05_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9244,
+   "hull": 0.9244,
+   "ms": 11
+  },
+  {
+   "name": "Gong01_Art",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.3929,
+   "hull": 0.4167,
+   "ms": 42
+  },
+  {
+   "name": "HexagonLargeVIP01_Art",
+   "closed": false,
+   "pieces": 10,
+   "iou": 0.8238,
+   "hull": 0.3615,
+   "ms": 89
+  },
+  {
+   "name": "HexagonLargeVIP02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.4825,
+   "hull": 0.4506,
+   "ms": 12
+  },
+  {
+   "name": "HexagonLargeVIP03_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.6526,
+   "hull": 0.6328,
+   "ms": 12
+  },
+  {
+   "name": "HexagonLargeVIP04_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.589,
+   "hull": 0.5849,
+   "ms": 23
+  },
+  {
+   "name": "HexagonPlatformLarge01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.6662,
+   "hull": 0.6609,
+   "ms": 10
+  },
+  {
+   "name": "HexagonPlatformMedium01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.7525,
+   "hull": 0.7058,
+   "ms": 9
+  },
+  {
+   "name": "HexagonPlatformRamp01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "HexagonPlatformSmall01_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8926,
+   "hull": 0.8788,
+   "ms": 6
+  },
+  {
+   "name": "HoloBush01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "HoloBush02_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "HoloBush03_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "HoloPot01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "HoloTree01",
+   "skipped": "flat"
+  },
+  {
+   "name": "HoloTree01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.02527,
+   "hull": 0.02527,
+   "ms": 29
+  },
+  {
+   "name": "InfoPanel01_Art",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.4249,
+   "hull": 0.1866,
+   "ms": 215
+  },
+  {
+   "name": "InfoPanel02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "MomusLogo01_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 1,
+   "hull": 0.5642,
+   "ms": 178
+  },
+  {
+   "name": "PMLogo01_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9785,
+   "hull": 1,
+   "ms": 15
+  },
+  {
+   "name": "Petals01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Petals02_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Platform01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8042,
+   "hull": 0.8147,
+   "ms": 10
+  },
+  {
+   "name": "PlatformBarrier01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "PlatformHolder01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9766,
+   "hull": 0.9766,
+   "ms": 7
+  },
+  {
+   "name": "Sakura01_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.01181,
+   "hull": 0.006129,
+   "ms": 574
+  },
+  {
+   "name": "SignbookBoard01_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.5886,
+   "hull": 0.5906,
+   "ms": 31
+  },
+  {
+   "name": "SignbookButton01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8882,
+   "hull": 0.8814,
+   "ms": 13
+  },
+  {
+   "name": "Teleporter01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Teleporter02_Art",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.4058,
+   "hull": 0.1947,
+   "ms": 99
+  },
+  {
+   "name": "TeleporterVIP01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Terrain01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "TerrainPath01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TerrainWalls01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Tree01_Art",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.4453,
+   "hull": 0.08533,
+   "ms": 861
+  },
+  {
+   "name": "VIPBridge01_Art",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.5166,
+   "hull": 0.0907,
+   "ms": 516
+  },
+  {
+   "name": "VIPWall01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "VIP_Domes_Outline",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.002066,
+   "hull": 0.0006131,
+   "ms": 653
+  },
+  {
+   "name": "VipBarrier01_Art",
+   "closed": true,
+   "pieces": 11,
+   "iou": 0.1547,
+   "hull": 0.01287,
+   "ms": 528
+  },
+  {
+   "name": "Aero_Airship_01",
+   "closed": false,
+   "pieces": 15,
+   "iou": 0.738,
+   "hull": 0.4759,
+   "ms": 422
+  },
+  {
+   "name": "Aero_Door_01",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.9055,
+   "hull": 0.3862,
+   "ms": 161
+  },
+  {
+   "name": "Aero_Ground_Hexagon_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 9
+  },
+  {
+   "name": "Aero_Ground_Hexagons_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Aero_Ground_Hexagons_02_Art",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.9964,
+   "hull": 0.5817,
+   "ms": 76
+  },
+  {
+   "name": "Aero_Lampost_01",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.7307,
+   "hull": 0.8171,
+   "ms": 585
+  },
+  {
+   "name": "Aero_Station_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Aero_Station_Mini_Platform_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 13
+  },
+  {
+   "name": "Aero_Station_PinkRing_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Aero_Station_Ring_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Aero_Station_YellowRing_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.5954,
+   "hull": 0.2097,
+   "ms": 372
+  },
+  {
+   "name": "Floating_Island_01_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8718,
+   "hull": 0.8696,
+   "ms": 47
+  },
+  {
+   "name": "Path_01_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9811,
+   "hull": 0.9213,
+   "ms": 28
+  },
+  {
+   "name": "Terrain_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Tree_01_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.135,
+   "hull": 0.07323,
+   "ms": 252
+  },
+  {
+   "name": "AvatarPedestal01",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9383,
+   "hull": 0.857,
+   "ms": 108
+  },
+  {
+   "name": "BasePalmTree01",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.6202,
+   "hull": 0.08142,
+   "ms": 280
+  },
+  {
+   "name": "BlackHole01",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.7847,
+   "hull": 0.7972,
+   "ms": 623
+  },
+  {
+   "name": "Bridge01",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.2912,
+   "hull": 0.06664,
+   "ms": 205
+  },
+  {
+   "name": "Brush01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.782,
+   "hull": 0.7804,
+   "ms": 10
+  },
+  {
+   "name": "Bush01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9162,
+   "hull": 0.9202,
+   "ms": 30
+  },
+  {
+   "name": "Bush02",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9269,
+   "hull": 0.9624,
+   "ms": 20
+  },
+  {
+   "name": "Bush03",
+   "closed": false,
+   "pieces": 10,
+   "iou": 0.1073,
+   "hull": 0.03043,
+   "ms": 143
+  },
+  {
+   "name": "Bush04",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Bush05",
+   "closed": false,
+   "pieces": 10,
+   "iou": 0.903,
+   "hull": 0.6332,
+   "ms": 146
+  },
+  {
+   "name": "Bush06",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.9025,
+   "hull": 0.648,
+   "ms": 160
+  },
+  {
+   "name": "Bush07",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9269,
+   "hull": 0.9624,
+   "ms": 15
+  },
+  {
+   "name": "Bush08",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9269,
+   "hull": 0.9624,
+   "ms": 12
+  },
+  {
+   "name": "Bush09",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9269,
+   "hull": 0.9624,
+   "ms": 12
+  },
+  {
+   "name": "Button01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9925,
+   "hull": 0.9925,
+   "ms": 24
+  },
+  {
+   "name": "Button02",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9115,
+   "hull": 0.8932,
+   "ms": 84
+  },
+  {
+   "name": "ButtonR01",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.814,
+   "hull": 0.6336,
+   "ms": 332
+  },
+  {
+   "name": "ButtonR02",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.8149,
+   "hull": 0.5639,
+   "ms": 372
+  },
+  {
+   "name": "ButtonR03",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.833,
+   "hull": 0.5926,
+   "ms": 534
+  },
+  {
+   "name": "Cloud01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Cloud02",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Cloud03",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Cloud04",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "DialogueBubble01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.898,
+   "hull": 0.9917,
+   "ms": 26
+  },
+  {
+   "name": "Dock01",
+   "closed": true,
+   "pieces": 12,
+   "iou": 0.9622,
+   "hull": 0.1142,
+   "ms": 349
+  },
+  {
+   "name": "Flower01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8059,
+   "hull": 0.8059,
+   "ms": 2
+  },
+  {
+   "name": "Flower02",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8142,
+   "hull": 0.815,
+   "ms": 4
+  },
+  {
+   "name": "Flower03",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8142,
+   "hull": 0.815,
+   "ms": 3
+  },
+  {
+   "name": "Flower04",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8059,
+   "hull": 0.8059,
+   "ms": 2
+  },
+  {
+   "name": "Flower05",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8142,
+   "hull": 0.815,
+   "ms": 2
+  },
+  {
+   "name": "Flower06",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8059,
+   "hull": 0.8059,
+   "ms": 3
+  },
+  {
+   "name": "Flower07",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8142,
+   "hull": 0.815,
+   "ms": 2
+  },
+  {
+   "name": "Flower08",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8059,
+   "hull": 0.8059,
+   "ms": 3
+  },
+  {
+   "name": "Grass01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Grass02",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Grass03",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Grass04",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "GroundPlatform01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9028,
+   "hull": 0.9286,
+   "ms": 7
+  },
+  {
+   "name": "InformationStand01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "InformativePanel01",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.4347,
+   "hull": 0.1657,
+   "ms": 406
+  },
+  {
+   "name": "LogoPolygonal01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 7
+  },
+  {
+   "name": "Mountain01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9066,
+   "hull": 0.9979,
+   "ms": 6
+  },
+  {
+   "name": "Mountain02",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9654,
+   "hull": 0.9832,
+   "ms": 11
+  },
+  {
+   "name": "Mountain03",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8906,
+   "hull": 0.9023,
+   "ms": 5
+  },
+  {
+   "name": "Mountain04",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9021,
+   "hull": 0.9046,
+   "ms": 4
+  },
+  {
+   "name": "Mountain05",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.901,
+   "hull": 0.9156,
+   "ms": 3
+  },
+  {
+   "name": "NewAvatarsPlatform01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8931,
+   "hull": 0.8989,
+   "ms": 6
+  },
+  {
+   "name": "PaintEasel01",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.8235,
+   "hull": 0.2021,
+   "ms": 286
+  },
+  {
+   "name": "PaintEasel02",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.8235,
+   "hull": 0.2021,
+   "ms": 279
+  },
+  {
+   "name": "PaintEasel03",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.8235,
+   "hull": 0.2021,
+   "ms": 286
+  },
+  {
+   "name": "Palette01",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9424,
+   "hull": 0.9415,
+   "ms": 31
+  },
+  {
+   "name": "PalmTree02",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.5136,
+   "hull": 0.1088,
+   "ms": 607
+  },
+  {
+   "name": "PalmTree03",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.3435,
+   "hull": 0.04637,
+   "ms": 403
+  },
+  {
+   "name": "PalmTree04",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.4397,
+   "hull": 0.08446,
+   "ms": 265
+  },
+  {
+   "name": "PlanetStardust01",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.3477,
+   "hull": 0.05776,
+   "ms": 174
+  },
+  {
+   "name": "Portal01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9267,
+   "hull": 0.6096,
+   "ms": 91
+  },
+  {
+   "name": "Portal02",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.8859,
+   "hull": 0.301,
+   "ms": 210
+  },
+  {
+   "name": "Portal03",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.7193,
+   "hull": 0.3514,
+   "ms": 330
+  },
+  {
+   "name": "PortalEffect01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "PortalEffect02",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "PortalStones01",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.9189,
+   "hull": 0.02669,
+   "ms": 172
+  },
+  {
+   "name": "PortalThumbnail01",
+   "skipped": "flat"
+  },
+  {
+   "name": "PortalThumbnail02",
+   "skipped": "flat"
+  },
+  {
+   "name": "PortalThumbnail03",
+   "skipped": "flat"
+  },
+  {
+   "name": "RiverFoam01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8701,
+   "hull": 0.9934,
+   "ms": 18
+  },
+  {
+   "name": "Round01",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.6695,
+   "hull": 0.5244,
+   "ms": 106
+  },
+  {
+   "name": "Round02",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.6293,
+   "hull": 0.5225,
+   "ms": 61
+  },
+  {
+   "name": "Shell01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9686,
+   "hull": 0.9736,
+   "ms": 4
+  },
+  {
+   "name": "SignArrow01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.855,
+   "hull": 0.855,
+   "ms": 20
+  },
+  {
+   "name": "SignArrow02",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9615,
+   "hull": 0.9615,
+   "ms": 27
+  },
+  {
+   "name": "SignArrow03",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9773,
+   "hull": 0.9993,
+   "ms": 28
+  },
+  {
+   "name": "SignBase01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.5725,
+   "hull": 0.3462,
+   "ms": 42
+  },
+  {
+   "name": "SmallGrass01",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0,
+   "hull": 0,
+   "ms": 299
+  },
+  {
+   "name": "StandAlone01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 1,
+   "hull": 0.8485,
+   "ms": 27
+  },
+  {
+   "name": "StandAlone02",
+   "closed": false,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 8
+  },
+  {
+   "name": "StandAlone03",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9993,
+   "hull": 1,
+   "ms": 7
+  },
+  {
+   "name": "StandAnimals01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9458,
+   "hull": 0.8206,
+   "ms": 91
+  },
+  {
+   "name": "StandArc01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9993,
+   "hull": 0.9993,
+   "ms": 14
+  },
+  {
+   "name": "StandArc02",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9775,
+   "hull": 0.9937,
+   "ms": 12
+  },
+  {
+   "name": "StandBrick01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9973,
+   "hull": 0.9987,
+   "ms": 8
+  },
+  {
+   "name": "StandChristmas01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9082,
+   "hull": 0.797,
+   "ms": 65
+  },
+  {
+   "name": "StandColumn01",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9787,
+   "hull": 0.8805,
+   "ms": 30
+  },
+  {
+   "name": "StandColumn02",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9978,
+   "hull": 0.848,
+   "ms": 74
+  },
+  {
+   "name": "StandColumn03",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8385,
+   "hull": 0.8385,
+   "ms": 7
+  },
+  {
+   "name": "StandColumn04",
+   "closed": false,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 7
+  },
+  {
+   "name": "StandColumn05",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8595,
+   "hull": 0.8595,
+   "ms": 6
+  },
+  {
+   "name": "StandColumn06",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8702,
+   "hull": 0.8702,
+   "ms": 5
+  },
+  {
+   "name": "StandCylinder01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9991,
+   "hull": 0.9991,
+   "ms": 6
+  },
+  {
+   "name": "StandFood01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9478,
+   "hull": 0.8144,
+   "ms": 75
+  },
+  {
+   "name": "StandFood02",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9242,
+   "hull": 0.8022,
+   "ms": 217
+  },
+  {
+   "name": "StandHumanoid01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9499,
+   "hull": 0.8248,
+   "ms": 134
+  },
+  {
+   "name": "StandOthers01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9233,
+   "hull": 0.8125,
+   "ms": 163
+  },
+  {
+   "name": "StandOthers02",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9722,
+   "hull": 0.8242,
+   "ms": 157
+  },
+  {
+   "name": "StandPedestal01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9952,
+   "hull": 0.9952,
+   "ms": 42
+  },
+  {
+   "name": "StandSpace01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9378,
+   "hull": 0.8239,
+   "ms": 128
+  },
+  {
+   "name": "StandSpace02",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9446,
+   "hull": 0.8324,
+   "ms": 185
+  },
+  {
+   "name": "StandSpooky01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9659,
+   "hull": 0.8392,
+   "ms": 102
+  },
+  {
+   "name": "StandTheEye01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9522,
+   "hull": 0.8502,
+   "ms": 168
+  },
+  {
+   "name": "StandThings01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Star01",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.8308,
+   "hull": 0.537,
+   "ms": 109
+  },
+  {
+   "name": "Stone01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.837,
+   "hull": 0.9936,
+   "ms": 31
+  },
+  {
+   "name": "Stone02",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9994,
+   "hull": 0.9994,
+   "ms": 18
+  },
+  {
+   "name": "Stone03",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9343,
+   "hull": 0.9919,
+   "ms": 6
+  },
+  {
+   "name": "Stone04",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9329,
+   "hull": 0.9482,
+   "ms": 8
+  },
+  {
+   "name": "Stone05",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8649,
+   "hull": 0.8739,
+   "ms": 8
+  },
+  {
+   "name": "Sunflare01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TerrainGrass01",
+   "skipped": "flat"
+  },
+  {
+   "name": "TerrainGround01",
+   "skipped": "flat"
+  },
+  {
+   "name": "TerrainGroundGrass01",
+   "skipped": "flat"
+  },
+  {
+   "name": "TerrainGroundRight01",
+   "skipped": "flat"
+  },
+  {
+   "name": "TerrainSand01",
+   "skipped": "flat"
+  },
+  {
+   "name": "TerrainWater01",
+   "skipped": "flat"
+  },
+  {
+   "name": "TransitionEfect_01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Tree01",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.7654,
+   "hull": 0.373,
+   "ms": 670
+  },
+  {
+   "name": "Tree02",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.8988,
+   "hull": 0.6184,
+   "ms": 593
+  },
+  {
+   "name": "Tree03",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.8988,
+   "hull": 0.6184,
+   "ms": 592
+  },
+  {
+   "name": "Tree04",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.8852,
+   "hull": 0.5964,
+   "ms": 172
+  },
+  {
+   "name": "Trunk01",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.8446,
+   "hull": 0.5851,
+   "ms": 92
+  },
+  {
+   "name": "WaterfallFoam01",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.9317,
+   "hull": 0.5127,
+   "ms": 172
+  },
+  {
+   "name": "WoodenPlank01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.987,
+   "hull": 0.987,
+   "ms": 16
+  },
+  {
+   "name": "WoodenPlank02",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9598,
+   "hull": 0.9552,
+   "ms": 14
+  },
+  {
+   "name": "WoodenPlank03",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9301,
+   "hull": 0.9301,
+   "ms": 10
+  },
+  {
+   "name": "WoodenPlank04",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.939,
+   "hull": 0.939,
+   "ms": 4
+  },
+  {
+   "name": "WoodenPlank05",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8678,
+   "hull": 0.8678,
+   "ms": 3
+  },
+  {
+   "name": "WoodenPlank06",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9832,
+   "hull": 0.9832,
+   "ms": 2
+  },
+  {
+   "name": "WorldGear01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Building_Corner_01",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.8172,
+   "hull": 0.6454,
+   "ms": 342
+  },
+  {
+   "name": "Building_Rect_01",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.7683,
+   "hull": 0.5625,
+   "ms": 338
+  },
+  {
+   "name": "Building_Vapor_Ramp_01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 5
+  },
+  {
+   "name": "Building_Vapor_Ramp_02",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.5902,
+   "hull": 0.4278,
+   "ms": 114
+  },
+  {
+   "name": "CellPhone_Retro",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.9043,
+   "hull": 0.6875,
+   "ms": 119
+  },
+  {
+   "name": "Column_Vapor_01",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9812,
+   "hull": 0.7377,
+   "ms": 50
+  },
+  {
+   "name": "Column_Vapor_02",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Column_Vapor_03",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "ComputerScreen_Open_Retro",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "ComputerScreen_Retro",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Computer_Retro",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "David_Retro",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.8389,
+   "hull": 0.5792,
+   "ms": 161
+  },
+  {
+   "name": "Floor_Vapor_01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9902,
+   "hull": 1,
+   "ms": 14
+  },
+  {
+   "name": "Floor_Vapor_02",
+   "closed": false,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 18
+  },
+  {
+   "name": "FloppyDisk_Retro",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8936,
+   "hull": 0.9044,
+   "ms": 9
+  },
+  {
+   "name": "Frame_Gameboy_Retro_01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8185,
+   "hull": 0.8081,
+   "ms": 10
+  },
+  {
+   "name": "Frame_Neon_Vapor_01",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.3958,
+   "hull": 0.038,
+   "ms": 588
+  },
+  {
+   "name": "Frame_Neon_Vapor_02",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.521,
+   "hull": 0.1055,
+   "ms": 203
+  },
+  {
+   "name": "Frame_Neon_Vapor_03",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.5165,
+   "hull": 0.1568,
+   "ms": 68
+  },
+  {
+   "name": "Frame_Old_Vapor",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.8348,
+   "hull": 0.369,
+   "ms": 83
+  },
+  {
+   "name": "Frame_Program_Retro_01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.4351,
+   "hull": 0.4148,
+   "ms": 4
+  },
+  {
+   "name": "Frame_Program_Retro_02",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Frame_Program_Retro_03",
+   "skipped": "flat"
+  },
+  {
+   "name": "Frame_Program_Retro_04",
+   "skipped": "flat"
+  },
+  {
+   "name": "Frame_Program_Retro_05",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Frame_Program_Retro_06",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Frame_Program_Retro_07",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Glass_Corner_Vapor",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.9674,
+   "hull": 0.4428,
+   "ms": 278
+  },
+  {
+   "name": "Icon_CMD_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Icon_Computer_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Icon_Folder_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Icon_Mouse_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Icon_Notebook_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Icon_Sound_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Icon_Tetris_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Icon_TrashBin_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Icon_USB_01",
+   "skipped": "flat"
+  },
+  {
+   "name": "Keyboard_Retro",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "MobilePhone_Retro",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9012,
+   "hull": 0.8852,
+   "ms": 18
+  },
+  {
+   "name": "Mouse_Retro",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9046,
+   "hull": 0.9777,
+   "ms": 7
+  },
+  {
+   "name": "Pot_01_Art.001_Vapor",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.9848,
+   "hull": 0.2492,
+   "ms": 196
+  },
+  {
+   "name": "Pot_Retro_02",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.9509,
+   "hull": 0.2448,
+   "ms": 202
+  },
+  {
+   "name": "Pot_Retro_03",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.493,
+   "hull": 0.1962,
+   "ms": 91
+  },
+  {
+   "name": "Pot_Retro_04",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.8279,
+   "hull": 0.05361,
+   "ms": 189
+  },
+  {
+   "name": "Pot_Retro_05",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.2984,
+   "hull": 0.1417,
+   "ms": 114
+  },
+  {
+   "name": "Pot_Vapor_01",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.9872,
+   "hull": 0.2525,
+   "ms": 249
+  },
+  {
+   "name": "Pot_Vapor_02",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.2202,
+   "hull": 0.07176,
+   "ms": 242
+  },
+  {
+   "name": "Pot_Vapor_03",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.465,
+   "hull": 0.2075,
+   "ms": 172
+  },
+  {
+   "name": "Pot_Vapor_04",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.3631,
+   "hull": 0.06257,
+   "ms": 222
+  },
+  {
+   "name": "Pot_Vapor_05",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.2484,
+   "hull": 0.07047,
+   "ms": 144
+  },
+  {
+   "name": "Screen_Retro_01",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9342,
+   "hull": 0.9452,
+   "ms": 22
+  },
+  {
+   "name": "Screen_Retro_02",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9412,
+   "hull": 0.9412,
+   "ms": 13
+  },
+  {
+   "name": "Screen_Retro_03",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9296,
+   "hull": 0.9443,
+   "ms": 14
+  },
+  {
+   "name": "Terrain",
+   "skipped": "flat"
+  },
+  {
+   "name": "Venus_01_Floating",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.8488,
+   "hull": 0.4584,
+   "ms": 456
+  },
+  {
+   "name": "Venus_Retro",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.8435,
+   "hull": 0.626,
+   "ms": 240
+  },
+  {
+   "name": "Ad01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Ad02_Art",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.8685,
+   "hull": 0.66,
+   "ms": 35
+  },
+  {
+   "name": "Ad03_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.3073,
+   "hull": 0.1825,
+   "ms": 532
+  },
+  {
+   "name": "Ad04_Art",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.9829,
+   "hull": 0.6301,
+   "ms": 66
+  },
+  {
+   "name": "Ad05_Art",
+   "closed": false,
+   "pieces": 10,
+   "iou": 0.7658,
+   "hull": 0.3323,
+   "ms": 392
+  },
+  {
+   "name": "Ad06_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.5956,
+   "hull": 0.5959,
+   "ms": 6
+  },
+  {
+   "name": "Column01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Column02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Cyber_Surroundings_01",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.7221,
+   "hull": 0.4704,
+   "ms": 1013
+  },
+  {
+   "name": "Decoration01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Decoration02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "ElectricBox01_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9501,
+   "hull": 0.8283,
+   "ms": 52
+  },
+  {
+   "name": "ElectricPost01_Art",
+   "closed": false,
+   "pieces": 7,
+   "iou": 1,
+   "hull": 0.2497,
+   "ms": 39
+  },
+  {
+   "name": "ElectricPost02_Art",
+   "closed": false,
+   "pieces": 11,
+   "iou": 1,
+   "hull": 0.2491,
+   "ms": 59
+  },
+  {
+   "name": "ElectricWire01_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.08898,
+   "hull": 0.04662,
+   "ms": 14
+  },
+  {
+   "name": "ElectricWire02_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.04494,
+   "hull": 0.02137,
+   "ms": 14
+  },
+  {
+   "name": "Exit_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Floor01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Floor02_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Frame_Art",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.6835,
+   "hull": 0.1075,
+   "ms": 48
+  },
+  {
+   "name": "GlitchFloor_Art",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.3092,
+   "hull": 0.2959,
+   "ms": 28
+  },
+  {
+   "name": "GlitchRoof_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Grass01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Grass02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9423,
+   "hull": 0.9423,
+   "ms": 2
+  },
+  {
+   "name": "Leaderboard_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.5631,
+   "hull": 0.5631,
+   "ms": 8
+  },
+  {
+   "name": "Mist01_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.6017,
+   "hull": 0.2762,
+   "ms": 71
+  },
+  {
+   "name": "Mist02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.6042,
+   "hull": 0.623,
+   "ms": 2
+  },
+  {
+   "name": "Reed_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.3083,
+   "hull": 0.1595,
+   "ms": 13
+  },
+  {
+   "name": "Rock01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9809,
+   "hull": 0.9809,
+   "ms": 4
+  },
+  {
+   "name": "Rock02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9825,
+   "hull": 0.9825,
+   "ms": 8
+  },
+  {
+   "name": "Shrine_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.6919,
+   "hull": 0.5014,
+   "ms": 42
+  },
+  {
+   "name": "Signbook_Art",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.925,
+   "hull": 0.2677,
+   "ms": 99
+  },
+  {
+   "name": "TempleBaseCorner_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleBaseDetail01_Art",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.1723,
+   "hull": 1,
+   "ms": 79
+  },
+  {
+   "name": "TempleBaseDetail02_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.3318,
+   "hull": 0.6544,
+   "ms": 638
+  },
+  {
+   "name": "TempleBaseStaircase_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleBase_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleBeam01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleBeam02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleColumn_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleRoof01Corner_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleRoof01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleRoof02Corner_Art",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.0986,
+   "hull": 0.4726,
+   "ms": 103
+  },
+  {
+   "name": "TempleRoof02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleWall01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "TempleWall02_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "TempleWallCorner_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TempleWindow_Art",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.4715,
+   "hull": 0.1466,
+   "ms": 212
+  },
+  {
+   "name": "WarningSign01_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "WarningSign02_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "BlockChain_Bridge_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "BlockChain_Bridge_Fragment_Art",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.217,
+   "hull": 0.1555,
+   "ms": 31
+  },
+  {
+   "name": "BlockChain_CodeBush_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9987,
+   "hull": 1,
+   "ms": 7
+  },
+  {
+   "name": "BlockChain_Eth_Art",
+   "closed": true,
+   "pieces": 3,
+   "iou": 1,
+   "hull": 0.7587,
+   "ms": 84
+  },
+  {
+   "name": "BlockChain_Floor_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.1477,
+   "hull": 0.06734,
+   "ms": 282
+  },
+  {
+   "name": "BlockChain_Light_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "BlockChain_Roots_Art",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.1415,
+   "hull": 0.02735,
+   "ms": 551
+  },
+  {
+   "name": "BlockChain_Step_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 3
+  },
+  {
+   "name": "BlockChain_Tower_02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "BlockChain_Tower_Art",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.03963,
+   "hull": 0.01542,
+   "ms": 436
+  },
+  {
+   "name": "Bridge_Nexus_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Colony_Alien_Sign_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 1,
+   "hull": 0.294,
+   "ms": 18
+  },
+  {
+   "name": "Colony_BridgeSection_Art",
+   "closed": true,
+   "pieces": 12,
+   "iou": 0.06213,
+   "hull": 0.01197,
+   "ms": 377
+  },
+  {
+   "name": "Colony_Bridge_Fragment_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9317,
+   "hull": 0.9317,
+   "ms": 6
+  },
+  {
+   "name": "Colony_Egg_Art",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.5086,
+   "hull": 0.9977,
+   "ms": 118
+  },
+  {
+   "name": "Colony_Flower_Art",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.2059,
+   "hull": 0.02781,
+   "ms": 193
+  },
+  {
+   "name": "Colony_MiniPC_Art",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.7321,
+   "hull": 0.1932,
+   "ms": 119
+  },
+  {
+   "name": "Colony_Monolith_02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 3
+  },
+  {
+   "name": "Colony_Monolith_Art",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.7355,
+   "hull": 0.3288,
+   "ms": 274
+  },
+  {
+   "name": "Colony_Mushroom_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.7993,
+   "hull": 0.2755,
+   "ms": 59
+  },
+  {
+   "name": "Colony_Planet_02_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9123,
+   "hull": 0.4711,
+   "ms": 109
+  },
+  {
+   "name": "Colony_Planet_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.927,
+   "hull": 0.3274,
+   "ms": 178
+  },
+  {
+   "name": "Colony_Ring_Art",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.2048,
+   "hull": 0.0579,
+   "ms": 321
+  },
+  {
+   "name": "Colony_Rocket_Art",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.6369,
+   "hull": 0.3956,
+   "ms": 153
+  },
+  {
+   "name": "Colony_Shell_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9541,
+   "hull": 0.9541,
+   "ms": 4
+  },
+  {
+   "name": "Colony_StairsPiece_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 5
+  },
+  {
+   "name": "Colony_Step_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 3
+  },
+  {
+   "name": "Colony_Tower_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.7149,
+   "hull": 0.6352,
+   "ms": 147
+  },
+  {
+   "name": "Colony_Tower_Bridge_Art",
+   "closed": false,
+   "pieces": 15,
+   "iou": 0.009003,
+   "hull": 0.008097,
+   "ms": 141
+  },
+  {
+   "name": "Colony_UFO_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "ControlPoint_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 4
+  },
+  {
+   "name": "Garden_01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.2135,
+   "hull": 0.2194,
+   "ms": 14
+  },
+  {
+   "name": "Garden_02_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.04705,
+   "hull": 0.05249,
+   "ms": 3
+  },
+  {
+   "name": "Garden_03_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.1878,
+   "hull": 0.1922,
+   "ms": 7
+  },
+  {
+   "name": "Garden_04_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.1515,
+   "hull": 0.1574,
+   "ms": 4
+  },
+  {
+   "name": "Garden_05_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.1487,
+   "hull": 0.1556,
+   "ms": 4
+  },
+  {
+   "name": "Garden_06_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.1676,
+   "hull": 0.1739,
+   "ms": 5
+  },
+  {
+   "name": "Garden_07_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.1335,
+   "hull": 0.1413,
+   "ms": 8
+  },
+  {
+   "name": "Garden_08_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.169,
+   "hull": 0.1705,
+   "ms": 4
+  },
+  {
+   "name": "Garden_09_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.1006,
+   "hull": 0.106,
+   "ms": 4
+  },
+  {
+   "name": "LoveDeath_BigPine_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "LoveDeath_Bird_Art",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.6133,
+   "hull": 0.2269,
+   "ms": 220
+  },
+  {
+   "name": "LoveDeath_Bridge_Fragment_Art",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.9114,
+   "hull": 0.088,
+   "ms": 260
+  },
+  {
+   "name": "LoveDeath_Cage_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "LoveDeath_Disc_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.5708,
+   "hull": 0.5463,
+   "ms": 8
+  },
+  {
+   "name": "LoveDeath_Fence_Art",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.8475,
+   "hull": 0.246,
+   "ms": 48
+  },
+  {
+   "name": "LoveDeath_Hand_Art",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.7464,
+   "hull": 0.4769,
+   "ms": 309
+  },
+  {
+   "name": "LoveDeath_Log_Art",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.2874,
+   "hull": 0.04252,
+   "ms": 101
+  },
+  {
+   "name": "LoveDeath_MineCart_Art",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.8844,
+   "hull": 0.7367,
+   "ms": 375
+  },
+  {
+   "name": "LoveDeath_MineWheel_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "LoveDeath_Pine_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "LoveDeath_Plant_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "LoveDeath_RailWay_Art",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.8841,
+   "hull": 0.1468,
+   "ms": 129
+  },
+  {
+   "name": "LoveDeath_Shovel_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.7024,
+   "hull": 0.3358,
+   "ms": 10
+  },
+  {
+   "name": "LoveDeath_Step_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9981,
+   "hull": 1,
+   "ms": 13
+  },
+  {
+   "name": "LoveDeath_Steps_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.9376,
+   "hull": 0.5028,
+   "ms": 36
+  },
+  {
+   "name": "LoveDeath_Structure_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "LoveDeath_Tower_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "LoveDeath_Tower_Bridge_Art",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.1263,
+   "hull": 0.01208,
+   "ms": 340
+  },
+  {
+   "name": "MemeFactory_BridgeCorner_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "MemeFactory_BridgeSection_Art",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.185,
+   "hull": 0.03864,
+   "ms": 236
+  },
+  {
+   "name": "MemeFactory_Bridge_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.03973,
+   "hull": 0.03944,
+   "ms": 4
+  },
+  {
+   "name": "MemeFactory_Bridge_Fragment_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "MemeFactory_ExitSign_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 1,
+   "hull": 0.6548,
+   "ms": 38
+  },
+  {
+   "name": "MemeFactory_Fragment_Art",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.5208,
+   "hull": 0.101,
+   "ms": 422
+  },
+  {
+   "name": "MemeFactory_GreenButton_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "MemeFactory_RedButton_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "MemeFactory_Terminal_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.843,
+   "hull": 0.7462,
+   "ms": 69
+  },
+  {
+   "name": "MemeFactory_Tower_02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "MemeFactory_Tower_Art",
+   "closed": false,
+   "pieces": 14,
+   "iou": 0.04762,
+   "hull": 0.00454,
+   "ms": 494
+  },
+  {
+   "name": "Spooky_Bridge_Fragment_01_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.7358,
+   "hull": 0.4195,
+   "ms": 508
+  },
+  {
+   "name": "Spooky_Bridge_Fragment_02_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.8384,
+   "hull": 0.5777,
+   "ms": 542
+  },
+  {
+   "name": "Spooky_Fence_Art",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.7077,
+   "hull": 0.2437,
+   "ms": 266
+  },
+  {
+   "name": "Spooky_Garden_Art",
+   "closed": true,
+   "pieces": 11,
+   "iou": 0.6732,
+   "hull": 0.5011,
+   "ms": 334
+  },
+  {
+   "name": "Spooky_Rock_BridgeSection_Art",
+   "closed": false,
+   "pieces": 15,
+   "iou": 0.7143,
+   "hull": 0.05199,
+   "ms": 247
+  },
+  {
+   "name": "Spooky_Tower_Floating_Cabin_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Spooky_Tower_Floating_Cabin_02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Spooky_Tower_Floating_Cabin_03_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Spooky_Tower_Floating_House_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Spooky_Tower_Lantern_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.8098,
+   "hull": 0.5383,
+   "ms": 69
+  },
+  {
+   "name": "Spooky_Tower_Rocks_Base_Art",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.6763,
+   "hull": 0.3102,
+   "ms": 336
+  },
+  {
+   "name": "Spooky_Tower_Stairs_01_Art",
+   "closed": false,
+   "pieces": 15,
+   "iou": 0.05,
+   "hull": 0.02096,
+   "ms": 337
+  },
+  {
+   "name": "Spooky_Tower_Stairs_02_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.1196,
+   "hull": 0.04298,
+   "ms": 478
+  },
+  {
+   "name": "Spooky_Tree_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.4944,
+   "hull": 0.2262,
+   "ms": 175
+  },
+  {
+   "name": "Tower_Base_01_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.3096,
+   "hull": 0.09113,
+   "ms": 1031
+  },
+  {
+   "name": "Tower_Base_02_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.334,
+   "hull": 0.08751,
+   "ms": 888
+  },
+  {
+   "name": "Tower_Base_Base_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8724,
+   "hull": 0.9668,
+   "ms": 6
+  },
+  {
+   "name": "Tower_Base_Column_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Tower_Pot_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Bench_01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Dirt_Path_Art",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.7754,
+   "hull": 0.6842,
+   "ms": 17
+  },
+  {
+   "name": "Iron_Structure_01_Art",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.02094,
+   "hull": 0.002974,
+   "ms": 490
+  },
+  {
+   "name": "Pipe_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Plant_01_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.2018,
+   "hull": 0.04,
+   "ms": 439
+  },
+  {
+   "name": "Plant_02_Art",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0,
+   "hull": 0,
+   "ms": 412
+  },
+  {
+   "name": "Platform_01_Art",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9619,
+   "hull": 1,
+   "ms": 6
+  },
+  {
+   "name": "Rock_01",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.7858,
+   "hull": 0.796,
+   "ms": 116
+  },
+  {
+   "name": "TowerStation_Dirt_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "TowerStation_Ground_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Tower_Ornamental_Fence_Art",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.5957,
+   "hull": 0.1315,
+   "ms": 312
+  },
+  {
+   "name": "Tower_Station_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Tower_Station_01_SponsorRings_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.07363,
+   "hull": 0.01647,
+   "ms": 1229
+  },
+  {
+   "name": "Tower_Station_CallerButton_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Tower_Station_Elevator_Art",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.1025,
+   "hull": 0.04764,
+   "ms": 525
+  },
+  {
+   "name": "Tower_Station_Fence_Art",
+   "closed": false,
+   "pieces": 9,
+   "iou": 1,
+   "hull": 0.103,
+   "ms": 60
+  },
+  {
+   "name": "Tower_Station_Light_Art",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9313,
+   "hull": 0.9313,
+   "ms": 5
+  },
+  {
+   "name": "Tower_Station_Sign_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Tower_Station_Telephone_Art",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.9023,
+   "hull": 0.6138,
+   "ms": 206
+  },
+  {
+   "name": "Track_01_Tap_Art",
+   "skipped": "flat"
+  },
+  {
+   "name": "Train_01_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Train_02_Art",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Train_Track_01",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Door",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.8019,
+   "hull": 0.3033,
+   "ms": 241
+  },
+  {
+   "name": "ExteriorDoor",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "InfoPanel",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "InteriorDoor",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.7974,
+   "hull": 0.5412,
+   "ms": 41
+  },
+  {
+   "name": "InteriorFloor",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 5
+  },
+  {
+   "name": "InteriorRoof",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 5
+  },
+  {
+   "name": "InteriorWall",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 5
+  },
+  {
+   "name": "InteriorWall02",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 3
+  },
+  {
+   "name": "Kiosco",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Lateral01",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.5445,
+   "hull": 0.4474,
+   "ms": 31
+  },
+  {
+   "name": "Lateral02",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 5
+  },
+  {
+   "name": "Light01",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8805,
+   "hull": 0.8805,
+   "ms": 10
+  },
+  {
+   "name": "Light02",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8675,
+   "hull": 0.8679,
+   "ms": 8
+  },
+  {
+   "name": "Light03",
+   "closed": true,
+   "pieces": 2,
+   "iou": 1,
+   "hull": 0.572,
+   "ms": 24
+  },
+  {
+   "name": "Light04",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9696,
+   "hull": 0.9696,
+   "ms": 9
+  },
+  {
+   "name": "Light05",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 3
+  },
+  {
+   "name": "Light06",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 3
+  },
+  {
+   "name": "Light07",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Light08",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9508,
+   "hull": 0.9508,
+   "ms": 13
+  },
+  {
+   "name": "LowerPipe",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "PoapMachine",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.7211,
+   "hull": 0.8072,
+   "ms": 415
+  },
+  {
+   "name": "Robot",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Rock",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.06144,
+   "hull": 0.06286,
+   "ms": 43
+  },
+  {
+   "name": "Screen",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.2321,
+   "hull": 0.2321,
+   "ms": 8
+  },
+  {
+   "name": "Structure01",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.4926,
+   "hull": 0.09332,
+   "ms": 70
+  },
+  {
+   "name": "Structure02",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 3
+  },
+  {
+   "name": "Structure03",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 3
+  },
+  {
+   "name": "Tank",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "Terrain",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 4
+  },
+  {
+   "name": "UpperPipe",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "001_Triangulon_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.6364,
+   "hull": 0.3552,
+   "ms": 197
+  },
+  {
+   "name": "002_Squaresquid_Art",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.6768,
+   "hull": 0.5188,
+   "ms": 282
+  },
+  {
+   "name": "003_Hexabear_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.8108,
+   "hull": 0.5608,
+   "ms": 247
+  },
+  {
+   "name": "004_Xenguin_Art",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.7396,
+   "hull": 0.4802,
+   "ms": 264
+  },
+  {
+   "name": "005_Pentachick_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.7018,
+   "hull": 0.4048,
+   "ms": 154
+  },
+  {
+   "name": "006_Whormbus_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.7636,
+   "hull": 0.583,
+   "ms": 152
+  },
+  {
+   "name": "007_Starplant_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.7466,
+   "hull": 0.4171,
+   "ms": 180
+  },
+  {
+   "name": "008_Vguy_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.607,
+   "hull": 0.333,
+   "ms": 184
+  },
+  {
+   "name": "009_Trirectankey_Art",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.6579,
+   "hull": 0.5595,
+   "ms": 504
+  },
+  {
+   "name": "010_Rhombolion_Art",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.7162,
+   "hull": 0.429,
+   "ms": 150
+  },
+  {
+   "name": "011_Rectashark_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.6947,
+   "hull": 0.3398,
+   "ms": 135
+  },
+  {
+   "name": "012_Heptangle_Art",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.7087,
+   "hull": 0.5783,
+   "ms": 320
+  },
+  {
+   "name": "013_Octogecko_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.5968,
+   "hull": 0.3246,
+   "ms": 162
+  },
+  {
+   "name": "014_Penturtlen_Art",
+   "closed": true,
+   "pieces": 12,
+   "iou": 0.7849,
+   "hull": 0.5314,
+   "ms": 332
+  },
+  {
+   "name": "015_Slothocto_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.624,
+   "hull": 0.3525,
+   "ms": 172
+  },
+  {
+   "name": "016_Raptorous_Art",
+   "closed": true,
+   "pieces": 11,
+   "iou": 0.7302,
+   "hull": 0.2897,
+   "ms": 330
+  },
+  {
+   "name": "017_Sauris_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.609,
+   "hull": 0.2331,
+   "ms": 230
+  },
+  {
+   "name": "018_Mewphinx_Art",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.6943,
+   "hull": 0.3217,
+   "ms": 301
+  },
+  {
+   "name": "019_Boargram_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.8393,
+   "hull": 0.6833,
+   "ms": 138
+  },
+  {
+   "name": "020_Octozilla_Art",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.8091,
+   "hull": 0.671,
+   "ms": 266
+  },
+  {
+   "name": "021_Rhomgon_Art",
+   "closed": false,
+   "pieces": 10,
+   "iou": 0.6025,
+   "hull": 0.212,
+   "ms": 242
+  },
+  {
+   "name": "022_Triplicoon_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.7692,
+   "hull": 0.4299,
+   "ms": 184
+  },
+  {
+   "name": "023_Titanoboo_Art",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.6401,
+   "hull": 0.4273,
+   "ms": 43
+  },
+  {
+   "name": "024_Circlox_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.7415,
+   "hull": 0.4067,
+   "ms": 155
+  },
+  {
+   "name": "025_Snakis_Art",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.73,
+   "hull": 0.4563,
+   "ms": 81
+  },
+  {
+   "name": "026_Tribird_Art",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.5617,
+   "hull": 0.2085,
+   "ms": 339
+  },
+  {
+   "name": "027_Rombophant_Art",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.8053,
+   "hull": 0.6034,
+   "ms": 261
+  },
+  {
+   "name": "028_Hexowl_Art",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.5496,
+   "hull": 0.2348,
+   "ms": 227
+  },
+  {
+   "name": "029_Monkeylon_Art",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.643,
+   "hull": 0.4278,
+   "ms": 209
+  },
+  {
+   "name": "030_Crabylon_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.533,
+   "hull": 0.2722,
+   "ms": 178
+  },
+  {
+   "name": "031_Snailus_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.8879,
+   "hull": 0.7193,
+   "ms": 187
+  },
+  {
+   "name": "032_Monkeylon_ The_Big_Fighter_Art",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.6468,
+   "hull": 0.4278,
+   "ms": 279
+  },
+  {
+   "name": "033_Monkeylon_ The_Middle_Fighter_Art",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.643,
+   "hull": 0.4278,
+   "ms": 258
+  },
+  {
+   "name": "034_Cobrangle_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.6734,
+   "hull": 0.3454,
+   "ms": 229
+  },
+  {
+   "name": "035_Trihound_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.7526,
+   "hull": 0.4031,
+   "ms": 462
+  },
+  {
+   "name": "036_Crabylon_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.533,
+   "hull": 0.2722,
+   "ms": 163
+  },
+  {
+   "name": "037_Octospider_Art",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.6697,
+   "hull": 0.4402,
+   "ms": 344
+  },
+  {
+   "name": "038_Giraffaxon_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.717,
+   "hull": 0.3553,
+   "ms": 288
+  },
+  {
+   "name": "039_Mousylon_Art",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.7335,
+   "hull": 0.371,
+   "ms": 343
+  },
+  {
+   "name": "040_Natiangle_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.7331,
+   "hull": 0.4436,
+   "ms": 162
+  },
+  {
+   "name": "041_Beaveriangle_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.7333,
+   "hull": 0.3942,
+   "ms": 184
+  },
+  {
+   "name": "042_Bigsastylon_Art",
+   "closed": true,
+   "pieces": 12,
+   "iou": 0.7395,
+   "hull": 0.404,
+   "ms": 296
+  },
+  {
+   "name": "043_Firellama_Art",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.8227,
+   "hull": 0.5933,
+   "ms": 107
+  },
+  {
+   "name": "044_Orclygon_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.8022,
+   "hull": 0.6415,
+   "ms": 286
+  },
+  {
+   "name": "045_Mermalygon_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.615,
+   "hull": 0.2806,
+   "ms": 158
+  },
+  {
+   "name": "046_Mushroomy_Art",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.8336,
+   "hull": 0.6767,
+   "ms": 177
+  },
+  {
+   "name": "047_Peacolion_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.725,
+   "hull": 0.2932,
+   "ms": 351
+  },
+  {
+   "name": "048_Frogaxon_Art",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.7609,
+   "hull": 0.3546,
+   "ms": 306
+  },
+  {
+   "name": "049_Turtlelion_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.7557,
+   "hull": 0.5023,
+   "ms": 179
+  },
+  {
+   "name": "050_Binguilon_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.6494,
+   "hull": 0.3791,
+   "ms": 166
+  },
+  {
+   "name": "051_Cacturnion_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.8061,
+   "hull": 0.4988,
+   "ms": 163
+  },
+  {
+   "name": "052_Owltron_Art",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.5839,
+   "hull": 0.4019,
+   "ms": 235
+  },
+  {
+   "name": "053_Penguiton_Art",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.785,
+   "hull": 0.4878,
+   "ms": 180
+  },
+  {
+   "name": "054_Scorpy_Art",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.5734,
+   "hull": 0.1984,
+   "ms": 311
+  },
+  {
+   "name": "055_Searlygon_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.6807,
+   "hull": 0.3347,
+   "ms": 120
+  },
+  {
+   "name": "056_Anteategon_Art",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.7088,
+   "hull": 0.4292,
+   "ms": 98
+  },
+  {
+   "name": "057_Horsely_Art",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.6496,
+   "hull": 0.2946,
+   "ms": 138
+  },
+  {
+   "name": "058_Symbbit_Art",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.5567,
+   "hull": 0.2187,
+   "ms": 151
+  },
+  {
+   "name": "059_Triangaroo_Art",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.6579,
+   "hull": 0.2018,
+   "ms": 160
+  },
+  {
+   "name": "060_Polypug_Art",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.7003,
+   "hull": 0.3534,
+   "ms": 216
+  }
+ ],
+ "size": [],
+ "split": [
+  {
+   "name": "table_0",
+   "things": 5,
+   "right": 5,
+   "found": 5,
+   "wrong": [],
+   "ms": 246
+  },
+  {
+   "name": "table_1",
+   "things": 5,
+   "right": 4,
+   "found": 6,
+   "wrong": [
+    "Tower_Pot_Art"
+   ],
+   "ms": 230
+  },
+  {
+   "name": "table_2",
+   "things": 3,
+   "right": 3,
+   "found": 4,
+   "wrong": [],
+   "ms": 230
+  },
+  {
+   "name": "table_3",
+   "things": 4,
+   "right": 3,
+   "found": 5,
+   "wrong": [
+    "Tower_Pot_Art"
+   ],
+   "ms": 193
+  },
+  {
+   "name": "table_4",
+   "things": 4,
+   "right": 4,
+   "found": 5,
+   "wrong": [],
+   "ms": 219
+  },
+  {
+   "name": "table_5",
+   "things": 5,
+   "right": 4,
+   "found": 6,
+   "wrong": [
+    "Tower_Pot_Art"
+   ],
+   "ms": 195
+  },
+  {
+   "name": "table_6",
+   "things": 5,
+   "right": 4,
+   "found": 6,
+   "wrong": [
+    "Signbook_Art"
+   ],
+   "ms": 102
+  },
+  {
+   "name": "table_7",
+   "things": 4,
+   "right": 4,
+   "found": 5,
+   "wrong": [],
+   "ms": 222
+  }
+ ],
+ "goals": [
+  {
+   "scene": "table_0",
+   "openMs": 483,
+   "moves": 3,
+   "goal": "Hit the pot art vapor 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.559,
+    7.421,
+    -0.99
+   ],
+   "ms": 535
+  },
+  {
+   "scene": "table_0",
+   "openMs": 483,
+   "moves": 3,
+   "goal": "Hit the signbook button art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.419,
+    6.436,
+    -0.973
+   ],
+   "ms": 328
+  },
+  {
+   "scene": "table_1",
+   "openMs": 432,
+   "moves": 4,
+   "goal": "Hit the bench art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -1.414,
+    0,
+    -1.414
+   ],
+   "ms": 193
+  },
+  {
+   "scene": "table_1",
+   "openMs": 432,
+   "moves": 4,
+   "goal": "Hit the pot retro 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.773,
+    5,
+    -0.866
+   ],
+   "ms": 181
+  },
+  {
+   "scene": "table_1",
+   "openMs": 432,
+   "moves": 4,
+   "goal": "Hit the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 76,
+   "passed": 2,
+   "vel": [
+    -2.284,
+    3.217,
+    -1.598
+   ],
+   "ms": 2175
+  },
+  {
+   "scene": "table_2",
+   "openMs": 213,
+   "moves": 2,
+   "goal": "Hit the bench 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.611,
+    5,
+    -1.222
+   ],
+   "ms": 140
+  },
+  {
+   "scene": "table_3",
+   "openMs": 367,
+   "moves": 4,
+   "goal": "Hit the bench art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -1.414,
+    0,
+    1.414
+   ],
+   "ms": 167
+  },
+  {
+   "scene": "table_3",
+   "openMs": 367,
+   "moves": 4,
+   "goal": "Hit the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 80,
+   "passed": 2,
+   "vel": [
+    -6.445,
+    2.983,
+    4.74
+   ],
+   "ms": 1728
+  },
+  {
+   "scene": "table_3",
+   "openMs": 367,
+   "moves": 4,
+   "goal": "Hit the pot retro 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.794,
+    5,
+    0.866
+   ],
+   "ms": 193
+  },
+  {
+   "scene": "table_4",
+   "openMs": 232,
+   "moves": 2,
+   "goal": "Hit the bench 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.611,
+    5,
+    -1.222
+   ],
+   "ms": 148
+  },
+  {
+   "scene": "table_5",
+   "openMs": 343,
+   "moves": 4,
+   "goal": "Hit the bench art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.889,
+    5,
+    -1.067
+   ],
+   "ms": 184
+  },
+  {
+   "scene": "table_5",
+   "openMs": 343,
+   "moves": 4,
+   "goal": "Hit the pot art vapor 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 6,
+   "passed": 1,
+   "vel": [
+    4.567,
+    2.744,
+    -4.366
+   ],
+   "ms": 387
+  },
+  {
+   "scene": "table_5",
+   "openMs": 343,
+   "moves": 4,
+   "goal": "Hit the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 6,
+   "passed": 1,
+   "vel": [
+    3.905,
+    2.351,
+    -4.687
+   ],
+   "ms": 451
+  },
+  {
+   "scene": "table_6",
+   "openMs": 268,
+   "moves": 3,
+   "goal": "Knock the signbook art off the bench art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 6,
+   "passed": 1,
+   "vel": [
+    5.62,
+    2.438,
+    -2.799
+   ],
+   "ms": 420
+  },
+  {
+   "scene": "table_6",
+   "openMs": 268,
+   "moves": 3,
+   "goal": "Hit the bench art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.078,
+    5,
+    -0.719
+   ],
+   "ms": 330
+  },
+  {
+   "scene": "table_6",
+   "openMs": 268,
+   "moves": 3,
+   "goal": "Hit the signbook art",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.329,
+    5,
+    -0.662
+   ],
+   "ms": 296
+  },
+  {
+   "scene": "table_7",
+   "openMs": 255,
+   "moves": 2,
+   "goal": "Hit the bench 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.611,
+    5,
+    -1.222
+   ],
+   "ms": 103
+  }
+ ],
+ "hard": [
+  {
+   "scene": "table_0",
+   "openMs": 310,
+   "moves": 3,
+   "goal": "Hit the signbook button art 1 without touching the signbook button art 1 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.419,
+    6.436,
+    -0.973
+   ],
+   "ms": 370
+  },
+  {
+   "scene": "table_0",
+   "openMs": 310,
+   "moves": 3,
+   "goal": "Hit the signbook button art 1 and the signbook button art 1 2",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 5045
+  },
+  {
+   "scene": "table_0",
+   "openMs": 310,
+   "moves": 3,
+   "goal": "Finish within 30 cm of the signbook button art 1 2 without touching the signbook button art 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 5576
+  },
+  {
+   "scene": "table_0",
+   "openMs": 310,
+   "moves": 3,
+   "goal": "Finish within 15 cm of the signbook button art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 34,
+   "passed": 1,
+   "vel": [
+    0.309,
+    7,
+    -0.717
+   ],
+   "ms": 1455
+  },
+  {
+   "scene": "table_0",
+   "openMs": 310,
+   "moves": 3,
+   "goal": "Hit the signbook button art 1 within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 10,
+   "passed": 1,
+   "vel": [
+    0.582,
+    5.298,
+    -1.35
+   ],
+   "ms": 583
+  },
+  {
+   "scene": "table_0",
+   "openMs": 310,
+   "moves": 3,
+   "goal": "Stop on the signbook button art 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4599
+  },
+  {
+   "scene": "table_1",
+   "openMs": 402,
+   "moves": 4,
+   "goal": "Hit the bench art 1 without touching the signbook button art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -1.414,
+    0,
+    -1.414
+   ],
+   "ms": 192
+  },
+  {
+   "scene": "table_1",
+   "openMs": 402,
+   "moves": 4,
+   "goal": "Hit the signbook button art 1 and the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 98,
+   "passed": 1,
+   "vel": [
+    -1.597,
+    4.285,
+    -1.042
+   ],
+   "ms": 2195
+  },
+  {
+   "scene": "table_1",
+   "openMs": 402,
+   "moves": 4,
+   "goal": "Finish within 30 cm of the bench art 1 without touching the pot retro 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -1.414,
+    0,
+    -1.414
+   ],
+   "ms": 161
+  },
+  {
+   "scene": "table_1",
+   "openMs": 402,
+   "moves": 4,
+   "goal": "Finish within 15 cm of the tower pot art",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2607
+  },
+  {
+   "scene": "table_1",
+   "openMs": 402,
+   "moves": 4,
+   "goal": "Hit the bench art 1 within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -2.565,
+    1.826,
+    -2.565
+   ],
+   "ms": 200
+  },
+  {
+   "scene": "table_1",
+   "openMs": 402,
+   "moves": 4,
+   "goal": "Stop on the signbook button art 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2365
+  },
+  {
+   "scene": "table_2",
+   "openMs": 243,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the tower pot art",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1525
+  },
+  {
+   "scene": "table_2",
+   "openMs": 243,
+   "moves": 2,
+   "goal": "Hit the tower pot art within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.281,
+    5.998,
+    -3.694
+   ],
+   "ms": 88
+  },
+  {
+   "scene": "table_2",
+   "openMs": 243,
+   "moves": 2,
+   "goal": "Stop on the tower pot art",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1523
+  },
+  {
+   "scene": "table_3",
+   "openMs": 356,
+   "moves": 4,
+   "goal": "Hit the bench art 1 without touching the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -1.414,
+    0,
+    1.414
+   ],
+   "ms": 166
+  },
+  {
+   "scene": "table_3",
+   "openMs": 356,
+   "moves": 4,
+   "goal": "Hit the bench art 1 and the pot retro 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -0.794,
+    5,
+    0.866
+   ],
+   "ms": 216
+  },
+  {
+   "scene": "table_3",
+   "openMs": 356,
+   "moves": 4,
+   "goal": "Finish within 30 cm of the bench art 1 without touching the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -1.414,
+    0,
+    1.414
+   ],
+   "ms": 163
+  },
+  {
+   "scene": "table_3",
+   "openMs": 356,
+   "moves": 4,
+   "goal": "Finish within 15 cm of the pot retro 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 18,
+   "passed": 1,
+   "vel": [
+    -0.451,
+    5,
+    0.492
+   ],
+   "ms": 454
+  },
+  {
+   "scene": "table_3",
+   "openMs": 356,
+   "moves": 4,
+   "goal": "Hit the pot retro 2 within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -2.388,
+    2.752,
+    2.603
+   ],
+   "ms": 197
+  },
+  {
+   "scene": "table_3",
+   "openMs": 356,
+   "moves": 4,
+   "goal": "Stop on the bench art 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2759
+  },
+  {
+   "scene": "table_4",
+   "openMs": 227,
+   "moves": 2,
+   "goal": "Hit the signbook button art 1 without touching the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.063,
+    6.501,
+    -1.03
+   ],
+   "ms": 96
+  },
+  {
+   "scene": "table_4",
+   "openMs": 227,
+   "moves": 2,
+   "goal": "Hit the signbook button art 1 and the tower pot art",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1734
+  },
+  {
+   "scene": "table_4",
+   "openMs": 227,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the tower pot art without touching the signbook button art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 18,
+   "passed": 1,
+   "vel": [
+    0.525,
+    8,
+    -0.744
+   ],
+   "ms": 342
+  },
+  {
+   "scene": "table_4",
+   "openMs": 227,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the tower pot art",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1844
+  },
+  {
+   "scene": "table_4",
+   "openMs": 227,
+   "moves": 2,
+   "goal": "Hit the tower pot art within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    2.504,
+    5.811,
+    -3.547
+   ],
+   "ms": 90
+  },
+  {
+   "scene": "table_4",
+   "openMs": 227,
+   "moves": 2,
+   "goal": "Stop on the signbook button art 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1579
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 4,
+   "goal": "Hit the tower pot art without touching the bench art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 6,
+   "passed": 1,
+   "vel": [
+    3.905,
+    2.351,
+    -4.687
+   ],
+   "ms": 310
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 4,
+   "goal": "Hit the tower pot art and the icon notebook 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 90,
+   "passed": 2,
+   "vel": [
+    0.942,
+    5,
+    -1.201
+   ],
+   "ms": 2791
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 4,
+   "goal": "Finish within 30 cm of the pot art vapor 1 without touching the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    1.446,
+    0,
+    -1.382
+   ],
+   "ms": 218
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 4,
+   "goal": "Finish within 15 cm of the pot art vapor 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 18,
+   "passed": 1,
+   "vel": [
+    0.639,
+    5,
+    -0.611
+   ],
+   "ms": 574
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 4,
+   "goal": "Hit the tower pot art within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    2.488,
+    2.644,
+    -2.986
+   ],
+   "ms": 199
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 4,
+   "goal": "Stop on the pot art vapor 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3283
+  },
+  {
+   "scene": "table_6",
+   "openMs": 158,
+   "moves": 3,
+   "goal": "Hit the signbook art without touching the bench art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 15,
+   "passed": 1,
+   "vel": [
+    5.818,
+    3.519,
+    -2.898
+   ],
+   "ms": 520
+  },
+  {
+   "scene": "table_6",
+   "openMs": 158,
+   "moves": 3,
+   "goal": "Hit the signbook art and the bench art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 2,
+   "vel": [
+    1.078,
+    5,
+    -0.719
+   ],
+   "ms": 320
+  },
+  {
+   "scene": "table_6",
+   "openMs": 158,
+   "moves": 3,
+   "goal": "Finish within 30 cm of the icon notebook 1 2 without touching the icon notebook 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 10,
+   "passed": 1,
+   "vel": [
+    0.411,
+    5,
+    -0.252
+   ],
+   "ms": 362
+  },
+  {
+   "scene": "table_6",
+   "openMs": 158,
+   "moves": 3,
+   "goal": "Finish within 15 cm of the icon notebook 1 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 18,
+   "passed": 1,
+   "vel": [
+    0.642,
+    5,
+    -0.393
+   ],
+   "ms": 540
+  },
+  {
+   "scene": "table_6",
+   "openMs": 158,
+   "moves": 3,
+   "goal": "Hit the bench art 1 within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    3.16,
+    1.893,
+    -2.107
+   ],
+   "ms": 165
+  },
+  {
+   "scene": "table_6",
+   "openMs": 158,
+   "moves": 3,
+   "goal": "Stop on the icon notebook 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2828
+  },
+  {
+   "scene": "table_7",
+   "openMs": 219,
+   "moves": 2,
+   "goal": "Hit the signbook button art 1 without touching the tower pot art",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.606,
+    6.554,
+    -0.973
+   ],
+   "ms": 127
+  },
+  {
+   "scene": "table_7",
+   "openMs": 219,
+   "moves": 2,
+   "goal": "Hit the tower pot art and the signbook button art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 28,
+   "passed": 1,
+   "vel": [
+    1.841,
+    5.63,
+    -6.234
+   ],
+   "ms": 428
+  },
+  {
+   "scene": "table_7",
+   "openMs": 219,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the tower pot art without touching the signbook button art 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 93,
+   "passed": 1,
+   "vel": [
+    0.319,
+    6.592,
+    -0.814
+   ],
+   "ms": 1278
+  },
+  {
+   "scene": "table_7",
+   "openMs": 219,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the tower pot art",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1671
+  },
+  {
+   "scene": "table_7",
+   "openMs": 219,
+   "moves": 2,
+   "goal": "Hit the signbook button art 1 within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.834,
+    5.018,
+    -2.942
+   ],
+   "ms": 91
+  },
+  {
+   "scene": "table_7",
+   "openMs": 219,
+   "moves": 2,
+   "goal": "Stop on the signbook button art 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1794
+  }
+ ]
+}

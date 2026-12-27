@@ -1,18 +1,30 @@
 // Runs the engine in a process of its own. The server can stop this process at any time
 // (time limit, cancelled call, physics crash) and start another, so nothing here is the only copy.
-import { ready, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
+import { ready, takeWorld, openWorld, forgetWorld, meshes, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
 import { designChange } from '../src/design-search.js'
+import { describe, explain, readRecording, withCause } from '../src/learn.js'
+import { alternatives, tellingPush, clearPush } from '../src/learn-plan.js'
+import { drawEffects } from '../src/effects.js'
+import { asScene, change as changeFilm, halves, freePart, fromPicture, kindOf, learnFilm, predictAll } from '../src/video-world.js'
+import { reach as reachIt, sayReach } from '../src/film-aim.js'
+import { placeOn } from '../src/film-track.js'
+import { changeCourse, nameOf, orderOf, sayStory, sureFor, topOf } from '../src/film-course.js'
+import { readFilm } from './film.mjs'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
 const n = (x, d = 2) => Number(Number(x).toFixed(d))
 const drop = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && !(Array.isArray(v) && !v.length)))
 
-async function handleOf({ id, scene, sentence }) {
+const store = (id, h) => {
+  if (handles.size >= 20) { const [old, x] = handles.entries().next().value; handles.delete(old); forgetWorld(x) }
+  handles.set(id, h)
+}
+async function handleOf({ id, scene, sentence, model, raw }) {
   if (!handles.has(id)) {
-    const { handle } = await build(scene, sentence)
+    if (raw && !model && !scene) { store(id, await takeWorld(raw.world, raw)); return handles.get(id) }
+    const { handle } = model ? await openWorld(model) : await build(scene, sentence)
     if (!handle) throw Error('This world no longer builds. Call build_world again.')
-    if (handles.size >= 20) handles.delete(handles.keys().next().value)
-    handles.set(id, handle)
+    store(id, raw ? await takeWorld(raw.world, { like: handle }) : handle)
   }
   return handles.get(id)
 }
@@ -42,6 +54,19 @@ const ops = {
       }
     }
     return { result: out, scene: h?.scene, built: Boolean(h) }
+  },
+
+  async open({ id, model, limit = 60 }, progress) {
+    const m = await openWorld(model, progress), h = m.handle, o = h.world.items
+    if (id && !m.goalError) store(id, h)
+    const shown = [...o].map((x, i) => ({ x, i })).sort((a, b) => b.x.dynamic - a.x.dynamic || Math.max(...b.x.size) - Math.max(...a.x.size)).slice(0, limit)
+    return { result: drop({
+      ready: Boolean(h.compiledGoal), name: h.world.name, read: m.said,
+      parts: shown.map(({ x }) => `${x.id} | ${x.name} | centre [${x.pos.map(v => n(v))}] | size [${x.size.map(v => n(v, 3))}]${x.dynamic ? ` | moves, about ${n(x.mass, 3)} kg` : ' | held still'}${x.cavity ? ' | hollow, open at the top' : ''}`),
+      more_parts: o.length > limit ? o.length - limit : undefined,
+      launched: o[h.actor].id, added: m.added ? 'The scene had nothing easy to throw, so a ball was added.' : undefined,
+      goal: h.goal || undefined, checked_as: h.lines, goal_problem: m.goalError ?? undefined, goals_that_fit: m.ideas,
+    }), kept: !m.goalError }
   },
 
   async search({ world, launches, seconds, limit }, progress) {
@@ -124,7 +149,7 @@ const ops = {
   async design({ world, launch, aim, allow, lock, limit }, progress) {
     const h = await handleOf(world), seconds = Math.max(1, Math.min(10, Math.round(launch.seconds ?? h.seconds)))
     const mode = { make_it_work: 'fix', make_it_reliable: 'robust', stop_it: 'prevent' }[aim]
-    const d = await designChange(h.world, h.actor, { text: h.goal, checks: h.goalChecks }, launch.exact ?? launch.velocity, { mode, allow, lock, seconds, budgetMs: 1000 * (limit ?? 30), yieldMs: 250, onProgress: p => progress(Math.round(100 * p.done), 100) })
+    const d = await designChange(h.world, h.actor, { text: h.goal, checks: h.goalChecks }, launch.exact ?? launch.velocity, { assets: meshes, mode, allow, lock, seconds, budgetMs: 1000 * (limit ?? 30), yieldMs: 250, onProgress: p => progress(Math.round(100 * p.done), 100) })
     const near = r => r && `${r.passed} of ${r.of}`, still = mode === 'prevent' ? 'near_copies_it_also_stops' : 'near_copies_that_also_work'
     const every = { fix: 'works', robust: 'works', prevent: 'no longer happens' }[mode] + ' at 120, 240 and 480 Hz'
     return { result: drop({
@@ -134,6 +159,44 @@ const ops = {
         edits: o.changes.map(c => drop({ part: c.part, property: c.property, from: c.from, to: c.to, unit: c.unit })) })),
       depends_on_timestep: d.sensitive.map(o => o.sentence),
       tried: d.searched.ranges.slice(0, 40), not_reached: d.searched.notReached.slice(0, 20), kept_as_is: d.searched.held, search_note: d.searched.note, simulations: d.searched.sims,
+    }) }
+  },
+
+  // What really happened after a launch, and what about this world explains it.
+  async learn({ world, recordings }, progress) {
+    const h = await handleOf(world), clips = recordings.map(r => readRecording({ format: 'afterimage-recording', version: 1, launch: { body: r.launched ?? h.world.items[h.actor].id, vel: r.velocity }, times: r.times, tracks: r.tracks, noise: r.noise }, h.world))
+    const got = await explain(h.world, clips, meshes, { patience: 30000, tell: p => progress(Math.round(100 * (p.part ?? 0)), 100) }), thrown = clips[0].launch.body
+    const push = got.unclear ? clearPush(h.world, clips.at(-1), meshes, { where: got.where }) : tellingPush(h.world, got.usual ? got.found.map(f => ({ ...f, main: true })) : alternatives(h.world, clips, got.found, meshes), clips[0], meshes)
+    const first = got.found[0], learned = first.cause.length && !got.unclear ? withCause(h.world, first.cause, thrown) : null
+    if (learned) { for (const k of ['fields', 'magnets', 'water', 'links', 'pushes']) (learned.systems?.[k] ?? []).forEach((r, i) => { if (/^found-/.test(r.id)) r.id = `found-${k}-${i}-${learned.systems[k].length}` }); if (learned.systems && Object.values(learned.systems).every(a => !a.length)) delete learned.systems; else if (learned.systems) drawEffects(learned) }
+    return { learned, result: drop({
+      as_expected: got.usual || undefined, explained: got.usual ? undefined : got.explained, unclear: got.unclear ? 'Something is different, but it only shows after things knock into each other. A launch that stays clear of them would show what it is.' : undefined,
+      explanations: got.usual || got.unclear ? undefined : got.found.map(f => ({ what: describe(h.world, f.cause, thrown), chance: n(f.chance), fits_to_times_the_noise: n(f.off, 1) })),
+      only_up_to_the_first_knock: got.messy || undefined, off_before_learning_times_the_noise: n(got.before, 1),
+      to_settle_it: push && push.tells >= .05 ? { velocity: push.vel.map(v => n(v)), why: 'The explanations still open differ most after this launch. Record it and call again with both recordings.' } : undefined,
+    }) }
+  },
+
+  async film({ file, points, others = [], fps, start, end, click, second, options, test, ask, reach }, progress) {
+    if (options.on === 'arms' && !file) throw Error('For the last of two arms I need the video file itself, because it also matters which way the arm lies.')
+    const rangeOf = (one, others) => { const all = [one, ...others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))]; return ['swing', 'spring', 'meet', 'arms', 'track', 'course'].includes(options.on) || others.length || !options.on && kindOf(all, seen) ? seen : freePart(one) }
+    const half = (one, others) => { const range = rangeOf(one, others); return halves([one, ...others], range, options.on) }
+    const f = file ? await readFilm(file, { start, end, click, second, bar: options.on === 'arms', half: test === false ? null : half }, progress) : { points, others, fps, H: undefined, start: 0 }
+    const { range, cut } = f.range ? f : half(f.points, f.others), got = learnFilm(f.points, f.fps, range, { ...options, auto: !options.on, prefix: f.prefix ?? null, cut, others: f.others, test, bottom: f.H, scene: f.empty && { empty: f.empty, W: f.W, H: f.H } }), { v, test: c } = got
+    // Planks go by the order in which the ball gets to them. Moved ones are given by where the two ends of their top are then.
+    const planks = v.kind === 'course' ? orderOf(got.course).map(k => ({ k, name: nameOf(got.course, k), top: topOf(got.course, changeCourse(got).course.world.surfaces[k]) })) : null, asked = ask
+    if (ask?.planks) { if (!planks) throw Error('"move_planks" is for a ball that goes over planks.'); const moved = {}; for (const m of ask.planks) { const q = planks[m.plank - 1]; if (!q) throw Error(`There are only ${planks.length} of them.`); const [a, b] = q.top, o = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w = (m.steeper_deg ?? 0) * Math.PI / 180 * Math.sign((b[1] - a[1]) * (b[0] - a[0]) || 1), go = p => [o[0] + (p[0] - o[0]) * Math.cos(w) - (p[1] - o[1]) * Math.sin(w) + (m.right_cm ?? 0) / 100 * v.px, o[1] + (p[0] - o[0]) * Math.sin(w) + (p[1] - o[1]) * Math.cos(w) - (m.up_cm ?? 0) / 100 * v.px]; moved[q.k] = { a: go(a), b: go(b) } } const { planks: _, ...rest } = ask; ask = { ...rest, moved } }
+    if (planks && ask?.bounce !== undefined) { const e = changeCourse(got).course.world.surfaces.map(s => s.e); ask = { ...ask, bounce: ask.bounce / (e.reduce((a, b) => a + b, 0) / e.length) } }
+    const sure = c => { const t = sureFor(got, c); return t === Infinity ? 'to the end' : n(t, 2) + ' s' }
+    const world = asScene(v, got), cm = x => n(100 * x, 1), T = v.times.at(-1), end3 = c => { const t = [T / 2, T], w = c ? changeFilm(v, got, c) : got; const each = predictAll(v, w, t).map((track, k) => { const from = (v.paths?.[k] ?? v.path)[0]; return track.map((q, i) => ({ after_seconds: n(t[i], 2), moved_cm: [cm(q[0] - from[0]), cm(q[1] - from[1])] })) }); return each.length > 1 ? { first: each[0], second: each[1] } : each[0] }
+    return { world, result: drop({
+      followed: `${range[1] - range[0] + 1} pictures, ${n(f.start + range[0] / f.fps, 2)} to ${n(f.start + range[1] / f.fps, 2)} s of the video, ${n(T, 2)} s in reality`, learned: [...v.notes, ...got.says].length ? [...v.notes, ...got.says] : ['Gravity and how it left explain all of it.'],
+      width_cm: cm(v.size), slowed_down: n(v.slow, 1), left_at_m_per_s: v.kind ? undefined : got.vel.slice(0, 2).map(x => n(x)),
+      kind: { swing: 'on a string', spring: 'on a spring', meet: 'two things on a table', arms: 'the last of two arms joined end to end', track: 'down a ramp and out over a table', course: 'over planks, a table or a floor' }[v.kind],
+      test: c?.failed ? { what: 'From the first half alone it could not have told.', why: c.failed } : c && v.kind === 'arms' ? { what: 'Learned from the first half only, then predicted the second half without seeing it. Arms like these soon depend on the smallest differences.', seconds_still_to_come: n(c.left, 2), stayed_within_a_tenth_of_their_reach_for_s: n(c.kept[10].until, 2), within_a_quarter_for_s: n(c.kept[25].until, 2), expected_that_for_s: c.expected === null ? undefined : n(c.expected, 2), off_by_cm_on_average: cm(c.mean), pictures_not_compared: c.unseen || undefined } : c ? { what: 'Learned from the first half only, then predicted the second half without seeing it', path_still_to_come_cm: cm(c.ahead), off_by_cm_on_average: cm(c.mean), at_most_cm: cm(c.most) } : undefined,
+      make_it_reach: reach ? (() => { const r = reachIt(v, got, fromPicture(v, [reach[0] * f.W - .5, reach[1] * f.H - .5])); return r ? v.kind === 'course' ? { answer: sayReach(v, r), possible: r.works, works_out_of_ten: r.answer.sure === null ? undefined : Math.round(10 * r.answer.sure), let_go_at_in_the_picture: r.works ? r.answer.place.map((q, k) => n((q + .5) / [f.W, f.H][k], 4)) : undefined } : r.answer ? { answer: sayReach(v, r), possible: r.works, let_go_at_in_the_picture: r.works ? placeOn(got.track.rail, r.answer.s).map((q, k) => n((q + .5) / [f.W, f.H][k], 4)) : undefined, should_stop_within_cm: r.spread === null ? undefined : cm(r.spread) } : { answer: sayReach(v, r), changes: r.changes, possible: r.works, misses_by_cm: cm(r.off) } : { answer: 'On a slope or a spring this question has no use: what if has the slope, the weight and the speed.' } })() : undefined,
+      planks: planks?.map((q, i) => ({ number: i + 1, name: q.name, ends_in_the_picture: f.W ? q.top.map(p => [n((p[0] + .5) / f.W, 3), n((p[1] + .5) / f.H, 3)]) : q.top.map(p => p.map(x => n(x, 1))) })),
+      what_if: ask && planks ? { changed: asked, what_happens: sayStory(got, changeFilm(v, got, ask), [f.W ?? 640, f.H ?? 400]), fairly_sure_for: sure(ask), as_filmed: end3(), changed_instead: end3(ask), note: 'moved_cm is [to the right, up] from where it started. Tell the user for how long this is fairly sure: after that small differences decide.' } : ask ? { changed: ask, as_filmed: end3(), changed_instead: end3(ask), note: 'moved_cm is [to the right, up] from where it started.' } : undefined,
     }) }
   },
 

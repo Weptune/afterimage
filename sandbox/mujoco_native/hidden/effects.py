@@ -122,7 +122,7 @@ class RandomSmoothField:
     def sample(m: mj.MjModel, rng: np.random.Generator, strength: float = 1.5, n_features: int = 6) -> "RandomSmoothField":
         dofs, qaddrs = [], []
         for j in range(m.njnt):
-            if m.jnt_type[j] in (mj.mjtJoint.mjJNT_HINGE, mj.mjtJoint.mjJNT_SLIDE):
+            if int(m.jnt_type[j]) in (int(mj.mjtJoint.mjJNT_HINGE), int(mj.mjtJoint.mjJNT_SLIDE)):
                 dofs.append(int(m.jnt_dofadr[j]))
                 qaddrs.append(int(m.jnt_qposadr[j]))
                 if len(dofs) >= MAX_RFF_DOFS:
@@ -404,7 +404,7 @@ def sample_effect_set(
 
     hinge_slide = [
         j for j in range(m.njnt)
-        if m.jnt_type[j] in (mj.mjtJoint.mjJNT_HINGE, mj.mjtJoint.mjJNT_SLIDE)
+        if int(m.jnt_type[j]) in (int(mj.mjtJoint.mjJNT_HINGE), int(mj.mjtJoint.mjJNT_SLIDE))
     ]
     moving_b = [b for b in range(1, m.nbody) if m.body_mass[b] > 1e-6]
     total_mass = float(sum(m.body_mass[b] for b in moving_b)) if moving_b else 1.0
@@ -448,7 +448,7 @@ def sample_effect_set(
             jb = int(m.jnt_bodyid[j])
             eff_m = (
                 float(m.body_mass[jb])
-                if m.jnt_type[j] == mj.mjtJoint.mjJNT_SLIDE
+                if int(m.jnt_type[j]) == int(mj.mjtJoint.mjJNT_SLIDE)
                 else max(float(np.mean(m.body_inertia[jb])), 0.04 * float(m.body_mass[jb]))
             )
             if q_ref is not None:

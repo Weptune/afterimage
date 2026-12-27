@@ -74,6 +74,7 @@ try{
   await page.screenshot({path:out('v2/editor.png')})
   const deck='v -6 0 -6\nv -6 0 6\nv 6 0 6\nv 6 0 -6\nf 1 2 3\nf 1 3 4\n'
   await el('picker').setInputFiles({name:'Practice deck.obj',mimeType:'text/plain',buffer:Buffer.from(deck)})
+  await el('things').uncheck()
   await click('confirmImport')
   await page.waitForFunction(()=>document.getElementById('count').textContent==='1')
   await page.locator('#shapes button').nth(1).click()

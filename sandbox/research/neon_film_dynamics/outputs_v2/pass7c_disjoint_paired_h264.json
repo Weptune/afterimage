@@ -1,0 +1,347 @@
+{
+  "seeds": [
+    85000,
+    85002,
+    85003,
+    85004,
+    85006,
+    85009,
+    85010,
+    85011,
+    85013,
+    85015,
+    85017,
+    85018
+  ],
+  "n_courses": 12,
+  "total_q_per_cond": 72,
+  "layout_collisions_with_dev_id": 0,
+  "perturbation_spec": {
+    "shake_px": 1.6,
+    "blur_sigma": 0.8,
+    "drop_rate": 0.06,
+    "crf": 30,
+    "extra_noise": 2.5
+  },
+  "perturbation_audit_summary": {
+    "mean_d1_shake_rms_px": 2.194,
+    "mean_d1_dropped_frames": 15.67
+  },
+  "wall_s": 1215.6,
+  "conditions": {
+    "clean": {
+      "fit_ok_courses": 12,
+      "legacy_2clip_ok": 11,
+      "repaired_gate_ok": 9,
+      "methods": {
+        "always_one": {
+          "correct": 43,
+          "all30": 0.5972,
+          "asked_q": 0,
+          "saved_second_q_pct": 100.0,
+          "asked_courses": 0,
+          "rescued": 0,
+          "broken": 0,
+          "vs_f1": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "lower95_1sided": 0.0
+          },
+          "vs_a2_rep": {
+            "diff": 0.027777777777777776,
+            "ci95": [
+              -0.027777777777777776,
+              0.09722222222222221
+            ],
+            "lower95_1sided": -0.027777777777777776
+          }
+        },
+        "always_two_legacy": {
+          "correct": 45,
+          "all30": 0.625,
+          "asked_q": 72,
+          "saved_second_q_pct": 0.0,
+          "asked_courses": 12,
+          "rescued": 7,
+          "broken": 5,
+          "vs_f1": {
+            "diff": 0.027777777777777776,
+            "ci95": [
+              -0.08333333333333333,
+              0.16666666666666666
+            ],
+            "lower95_1sided": -0.06944444444444443
+          },
+          "vs_a2_rep": {
+            "diff": 0.05555555555555555,
+            "ci95": [
+              0.0,
+              0.16666666666666666
+            ],
+            "lower95_1sided": 0.0
+          }
+        },
+        "always_two_repaired": {
+          "correct": 41,
+          "all30": 0.5694,
+          "asked_q": 72,
+          "saved_second_q_pct": 0.0,
+          "asked_courses": 12,
+          "rescued": 3,
+          "broken": 5,
+          "vs_f1": {
+            "diff": -0.027777777777777776,
+            "ci95": [
+              -0.09722222222222221,
+              0.027777777777777776
+            ],
+            "lower95_1sided": -0.08333333333333333
+          },
+          "vs_a2_rep": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "lower95_1sided": 0.0
+          }
+        },
+        "binary_50_repaired": {
+          "correct": 44,
+          "all30": 0.6111,
+          "asked_q": 21,
+          "saved_second_q_pct": 70.83,
+          "asked_courses": 6,
+          "rescued": 3,
+          "broken": 2,
+          "vs_f1": {
+            "diff": 0.013888888888888888,
+            "ci95": [
+              0.0,
+              0.041666666666666664
+            ],
+            "lower95_1sided": 0.0
+          },
+          "vs_a2_rep": {
+            "diff": 0.041666666666666664,
+            "ci95": [
+              0.0,
+              0.0975694444444394
+            ],
+            "lower95_1sided": 0.0
+          }
+        },
+        "two_part_50_repaired": {
+          "correct": 41,
+          "all30": 0.5694,
+          "asked_q": 40,
+          "saved_second_q_pct": 44.44,
+          "asked_courses": 10,
+          "rescued": 3,
+          "broken": 5,
+          "vs_f1": {
+            "diff": -0.027777777777777776,
+            "ci95": [
+              -0.09722222222222221,
+              0.027777777777777776
+            ],
+            "lower95_1sided": -0.08333333333333333
+          },
+          "vs_a2_rep": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "lower95_1sided": 0.0
+          }
+        },
+        "two_part_50_legacy": {
+          "correct": 45,
+          "all30": 0.625,
+          "asked_q": 40,
+          "saved_second_q_pct": 44.44,
+          "asked_courses": 10,
+          "rescued": 7,
+          "broken": 5,
+          "vs_f1": {
+            "diff": 0.027777777777777776,
+            "ci95": [
+              -0.08333333333333333,
+              0.16666666666666666
+            ],
+            "lower95_1sided": -0.06944444444444443
+          },
+          "vs_a2_rep": {
+            "diff": 0.05555555555555555,
+            "ci95": [
+              0.0,
+              0.16666666666666666
+            ],
+            "lower95_1sided": 0.0
+          }
+        }
+      }
+    },
+    "perturbed": {
+      "fit_ok_courses": 6,
+      "legacy_2clip_ok": 4,
+      "repaired_gate_ok": 4,
+      "methods": {
+        "always_one": {
+          "correct": 14,
+          "all30": 0.1944,
+          "asked_q": 0,
+          "saved_second_q_pct": 100.0,
+          "asked_courses": 0,
+          "rescued": 0,
+          "broken": 0,
+          "vs_f1": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "lower95_1sided": 0.0
+          },
+          "vs_a2_rep": {
+            "diff": -0.05555555555555555,
+            "ci95": [
+              -0.12499999999999999,
+              0.0
+            ],
+            "lower95_1sided": -0.1111111111111111
+          }
+        },
+        "always_two_legacy": {
+          "correct": 18,
+          "all30": 0.25,
+          "asked_q": 36,
+          "saved_second_q_pct": 50.0,
+          "asked_courses": 6,
+          "rescued": 4,
+          "broken": 0,
+          "vs_f1": {
+            "diff": 0.05555555555555555,
+            "ci95": [
+              0.0,
+              0.12499999999999999
+            ],
+            "lower95_1sided": 0.013888888888888888
+          },
+          "vs_a2_rep": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "lower95_1sided": 0.0
+          }
+        },
+        "always_two_repaired": {
+          "correct": 18,
+          "all30": 0.25,
+          "asked_q": 36,
+          "saved_second_q_pct": 50.0,
+          "asked_courses": 6,
+          "rescued": 4,
+          "broken": 0,
+          "vs_f1": {
+            "diff": 0.05555555555555555,
+            "ci95": [
+              0.0,
+              0.12499999999999999
+            ],
+            "lower95_1sided": 0.013888888888888888
+          },
+          "vs_a2_rep": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "lower95_1sided": 0.0
+          }
+        },
+        "binary_50_repaired": {
+          "correct": 17,
+          "all30": 0.2361,
+          "asked_q": 19,
+          "saved_second_q_pct": 73.61,
+          "asked_courses": 4,
+          "rescued": 3,
+          "broken": 0,
+          "vs_f1": {
+            "diff": 0.041666666666666664,
+            "ci95": [
+              0.0,
+              0.1111111111111111
+            ],
+            "lower95_1sided": 0.0
+          },
+          "vs_a2_rep": {
+            "diff": -0.013888888888888888,
+            "ci95": [
+              -0.041666666666666664,
+              0.0
+            ],
+            "lower95_1sided": -0.041666666666666664
+          }
+        },
+        "two_part_50_repaired": {
+          "correct": 17,
+          "all30": 0.2361,
+          "asked_q": 23,
+          "saved_second_q_pct": 68.06,
+          "asked_courses": 5,
+          "rescued": 3,
+          "broken": 0,
+          "vs_f1": {
+            "diff": 0.041666666666666664,
+            "ci95": [
+              0.0,
+              0.1111111111111111
+            ],
+            "lower95_1sided": 0.0
+          },
+          "vs_a2_rep": {
+            "diff": -0.013888888888888888,
+            "ci95": [
+              -0.041666666666666664,
+              0.0
+            ],
+            "lower95_1sided": -0.041666666666666664
+          }
+        },
+        "two_part_50_legacy": {
+          "correct": 17,
+          "all30": 0.2361,
+          "asked_q": 23,
+          "saved_second_q_pct": 68.06,
+          "asked_courses": 5,
+          "rescued": 3,
+          "broken": 0,
+          "vs_f1": {
+            "diff": 0.041666666666666664,
+            "ci95": [
+              0.0,
+              0.1111111111111111
+            ],
+            "lower95_1sided": 0.0
+          },
+          "vs_a2_rep": {
+            "diff": -0.013888888888888888,
+            "ci95": [
+              -0.041666666666666664,
+              0.0
+            ],
+            "lower95_1sided": -0.041666666666666664
+          }
+        }
+      }
+    }
+  }
+}

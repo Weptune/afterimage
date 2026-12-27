@@ -1,0 +1,344 @@
+[
+ {
+  "from": "collision_big_hits_small-0",
+  "to": "collision_big_hits_small-1",
+  "measured": 515.6109627689353,
+  "pictures": 70,
+  "scatter": 0.5702040575092808,
+  "found": 526.980415068192,
+  "plain": 384.4087825616518
+ },
+ {
+  "from": "collision_big_hits_small-0",
+  "to": "collision_big_hits_small-2",
+  "measured": 299.9042405670218,
+  "pictures": 80,
+  "scatter": 0.3876465107551668,
+  "found": 349.40461585842905,
+  "plain": 153.79411242787202
+ },
+ {
+  "from": "collision_big_hits_small-0",
+  "to": "collision_big_hits_small-3",
+  "measured": 306.14134649622184,
+  "pictures": 51,
+  "scatter": 0.3435529362348728,
+  "found": 342.7418467901491,
+  "plain": 156.25011105903548
+ },
+ {
+  "from": "collision_big_hits_small-0",
+  "to": "collision_big_hits_small-4",
+  "measured": 368.7491587270917,
+  "pictures": 117,
+  "scatter": 0.47245168826415396,
+  "found": 385.6181462675473,
+  "plain": 262.4837562043083
+ },
+ {
+  "from": "collision_big_hits_small-1",
+  "to": "collision_big_hits_small-0",
+  "measured": 360.2211692554341,
+  "pictures": 135,
+  "scatter": 0.5482188143992941,
+  "found": 404.9539489105175,
+  "plain": 184.65681787540728
+ },
+ {
+  "from": "collision_big_hits_small-1",
+  "to": "collision_big_hits_small-2",
+  "measured": 299.9042405670218,
+  "pictures": 80,
+  "scatter": 0.3876465107551668,
+  "found": 396.18971582852475,
+  "plain": 173.1233088368705
+ },
+ {
+  "from": "collision_big_hits_small-1",
+  "to": "collision_big_hits_small-3",
+  "measured": 306.14134649622184,
+  "pictures": 51,
+  "scatter": 0.3435529362348728,
+  "found": 406.6566926718322,
+  "plain": 154.1306024362348
+ },
+ {
+  "from": "collision_big_hits_small-1",
+  "to": "collision_big_hits_small-4",
+  "measured": 368.7491587270917,
+  "pictures": 117,
+  "scatter": 0.47245168826415396,
+  "found": 443.25694202735747,
+  "plain": 263.00414879396726
+ },
+ {
+  "from": "collision_big_hits_small-2",
+  "to": "collision_big_hits_small-0",
+  "measured": 360.2211692554341,
+  "pictures": 135,
+  "scatter": 0.5482188143992941,
+  "found": 304.9240349672012,
+  "plain": 184.64675747860977
+ },
+ {
+  "from": "collision_big_hits_small-2",
+  "to": "collision_big_hits_small-1",
+  "measured": 515.6109627689353,
+  "pictures": 70,
+  "scatter": 0.5702040575092808,
+  "found": 481.11661051147354,
+  "plain": 434.78812472141504
+ },
+ {
+  "from": "collision_big_hits_small-2",
+  "to": "collision_big_hits_small-3",
+  "measured": 306.14134649622184,
+  "pictures": 51,
+  "scatter": 0.3435529362348728,
+  "found": 307.2107898443006,
+  "plain": 179.20226357105705
+ },
+ {
+  "from": "collision_big_hits_small-2",
+  "to": "collision_big_hits_small-4",
+  "measured": 368.7491587270917,
+  "pictures": 117,
+  "scatter": 0.47245168826415396,
+  "found": 329.40344567456975,
+  "plain": 275.8062831192201
+ },
+ {
+  "from": "collision_big_hits_small-3",
+  "to": "collision_big_hits_small-0",
+  "measured": 360.2211692554341,
+  "pictures": 135,
+  "scatter": 0.5482188143992941,
+  "found": 319.5486272775144,
+  "plain": 193.2032317430859
+ },
+ {
+  "from": "collision_big_hits_small-3",
+  "to": "collision_big_hits_small-1",
+  "measured": 515.6109627689353,
+  "pictures": 70,
+  "scatter": 0.5702040575092808,
+  "found": 510.146416151876,
+  "plain": 400.2452221221676
+ },
+ {
+  "from": "collision_big_hits_small-3",
+  "to": "collision_big_hits_small-2",
+  "measured": 299.9042405670218,
+  "pictures": 80,
+  "scatter": 0.3876465107551668,
+  "found": 313.2130738573252,
+  "plain": 168.22107801032837
+ },
+ {
+  "from": "collision_big_hits_small-3",
+  "to": "collision_big_hits_small-4",
+  "measured": 368.7491587270917,
+  "pictures": 117,
+  "scatter": 0.47245168826415396,
+  "found": 355.4546567396372,
+  "plain": 275.2728468734162
+ },
+ {
+  "from": "collision_big_hits_small-4",
+  "to": "collision_big_hits_small-0",
+  "measured": 360.2211692554341,
+  "pictures": 135,
+  "scatter": 0.5482188143992941,
+  "found": 309.7745008108744,
+  "plain": 175.28544726582206
+ },
+ {
+  "from": "collision_big_hits_small-4",
+  "to": "collision_big_hits_small-1",
+  "measured": 515.6109627689353,
+  "pictures": 70,
+  "scatter": 0.5702040575092808,
+  "found": 498.0353229285856,
+  "plain": 393.6801922512545
+ },
+ {
+  "from": "collision_big_hits_small-4",
+  "to": "collision_big_hits_small-2",
+  "measured": 299.9042405670218,
+  "pictures": 80,
+  "scatter": 0.3876465107551668,
+  "found": 317.98303404886116,
+  "plain": 166.7049372629562
+ },
+ {
+  "from": "collision_big_hits_small-4",
+  "to": "collision_big_hits_small-3",
+  "measured": 306.14134649622184,
+  "pictures": 51,
+  "scatter": 0.3435529362348728,
+  "found": 333.1838880586466,
+  "plain": 166.2228820182967
+ },
+ {
+  "from": "collision_equal-0",
+  "to": "collision_equal-1",
+  "measured": 169.74589526830766,
+  "pictures": 301,
+  "scatter": 0.1999026535987162,
+  "found": 231.74292596359595,
+  "plain": 107.40940852048848
+ },
+ {
+  "from": "collision_equal-0",
+  "to": "collision_equal-2",
+  "measured": 236.84705733048833,
+  "pictures": 214,
+  "scatter": 0.35242606641759827,
+  "found": 283.9482934852359,
+  "plain": 123.11586857985866
+ },
+ {
+  "from": "collision_equal-1",
+  "to": "collision_equal-0",
+  "measured": 335.62484807898664,
+  "pictures": 162,
+  "scatter": 0.3944122166442462,
+  "found": 148.07124727670595,
+  "plain": 104.59966992555293
+ },
+ {
+  "from": "collision_equal-1",
+  "to": "collision_equal-2",
+  "measured": 236.84705733048833,
+  "pictures": 214,
+  "scatter": 0.35242606641759827,
+  "found": 220.4169704553144,
+  "plain": 122.33648491980658
+ },
+ {
+  "from": "collision_equal-2",
+  "to": "collision_equal-0",
+  "measured": 335.62484807898664,
+  "pictures": 162,
+  "scatter": 0.3944122166442462,
+  "found": 165.50895712140402,
+  "plain": 105.07857920559374
+ },
+ {
+  "from": "collision_equal-2",
+  "to": "collision_equal-1",
+  "measured": 169.74589526830766,
+  "pictures": 301,
+  "scatter": 0.1999026535987162,
+  "found": 193.1777922625987,
+  "plain": 107.30820155248081
+ },
+ {
+  "from": "collision_small_hits_big-0",
+  "to": "collision_small_hits_big-1",
+  "measured": 427.66645421901524,
+  "pictures": 99,
+  "scatter": 0.4363861863303865,
+  "found": 411.6776445189011,
+  "plain": 247.7726683782964
+ },
+ {
+  "from": "collision_small_hits_big-0",
+  "to": "collision_small_hits_big-2",
+  "measured": 817.6722051282053,
+  "pictures": 26,
+  "scatter": 2.7533356157848337,
+  "found": 699.6137356074612,
+  "plain": 346.24304730565007
+ },
+ {
+  "from": "collision_small_hits_big-0",
+  "to": "collision_small_hits_big-3",
+  "measured": 567.9217651821868,
+  "pictures": 39,
+  "scatter": 0.5621488499938996,
+  "found": 538.2314955566579,
+  "plain": 217.91087411128538
+ },
+ {
+  "from": "collision_small_hits_big-1",
+  "to": "collision_small_hits_big-0",
+  "measured": 230.42051293100636,
+  "pictures": 199,
+  "scatter": 0.40952843900329366,
+  "found": 294.887143856117,
+  "plain": 194.33810934330089
+ },
+ {
+  "from": "collision_small_hits_big-1",
+  "to": "collision_small_hits_big-2",
+  "measured": 817.6722051282053,
+  "pictures": 26,
+  "scatter": 2.7533356157848337,
+  "found": 633.170255828612,
+  "plain": 365.9900472477005
+ },
+ {
+  "from": "collision_small_hits_big-1",
+  "to": "collision_small_hits_big-3",
+  "measured": 567.9217651821868,
+  "pictures": 39,
+  "scatter": 0.5621488499938996,
+  "found": 456.93398700759474,
+  "plain": 227.35665533234834
+ },
+ {
+  "from": "collision_small_hits_big-2",
+  "to": "collision_small_hits_big-0",
+  "measured": 230.42051293100636,
+  "pictures": 199,
+  "scatter": 0.40952843900329366,
+  "found": 235.34265073905593,
+  "plain": 192.21246484584978
+ },
+ {
+  "from": "collision_small_hits_big-2",
+  "to": "collision_small_hits_big-1",
+  "measured": 427.66645421901524,
+  "pictures": 99,
+  "scatter": 0.4363861863303865,
+  "found": 475.03500985878367,
+  "plain": 265.90939543774215
+ },
+ {
+  "from": "collision_small_hits_big-2",
+  "to": "collision_small_hits_big-3",
+  "measured": 567.9217651821868,
+  "pictures": 39,
+  "scatter": 0.5621488499938996,
+  "found": 603.5430534694956,
+  "plain": 232.6424644611596
+ },
+ {
+  "from": "collision_small_hits_big-3",
+  "to": "collision_small_hits_big-0",
+  "measured": 230.42051293100636,
+  "pictures": 199,
+  "scatter": 0.40952843900329366,
+  "found": 243.73026291425808,
+  "plain": 196.32930855183804
+ },
+ {
+  "from": "collision_small_hits_big-3",
+  "to": "collision_small_hits_big-1",
+  "measured": 427.66645421901524,
+  "pictures": 99,
+  "scatter": 0.4363861863303865,
+  "found": 480.7328917002921,
+  "plain": 285.0582940220363
+ },
+ {
+  "from": "collision_small_hits_big-3",
+  "to": "collision_small_hits_big-2",
+  "measured": 817.6722051282053,
+  "pictures": 26,
+  "scatter": 2.7533356157848337,
+  "found": 748.8276487275608,
+  "plain": 421.7773387855253
+ }
+]

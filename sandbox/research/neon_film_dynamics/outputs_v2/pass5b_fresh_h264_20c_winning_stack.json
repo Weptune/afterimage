@@ -1,0 +1,146 @@
+{
+  "seeds": [
+    60028,
+    60029,
+    60030,
+    60031,
+    60032,
+    60033,
+    60034,
+    60035,
+    60036,
+    60037,
+    60038,
+    60039,
+    60040,
+    60041,
+    60042,
+    60043,
+    60044,
+    60045,
+    60046,
+    60047
+  ],
+  "n_courses": 20,
+  "total_q": 120,
+  "fit_ok_courses": 20,
+  "ref2_accepted_courses": 0,
+  "asked_q": 20,
+  "saved_second_q_pct": 83.33,
+  "online_courses_bought": 6,
+  "wall_s": 1322.3,
+  "results": {
+    "always_one": {
+      "correct": 85,
+      "all30": 0.7083,
+      "rescued": 0,
+      "broken": 0,
+      "vs_f1": {
+        "diff_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ],
+        "lower95_1sided_pp": 0.0
+      }
+    },
+    "demo1_refit_v2": {
+      "correct": 85,
+      "all30": 0.7083,
+      "rescued": 0,
+      "broken": 0,
+      "vs_f1": {
+        "diff_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ],
+        "lower95_1sided_pp": 0.0
+      }
+    },
+    "always_two_leg": {
+      "correct": 87,
+      "all30": 0.725,
+      "rescued": 4,
+      "broken": 2,
+      "vs_f1": {
+        "diff_pp": 1.67,
+        "ci95_pp": [
+          0.0,
+          4.17
+        ],
+        "lower95_1sided_pp": 0.0
+      }
+    },
+    "always_two_str": {
+      "correct": 87,
+      "all30": 0.725,
+      "rescued": 4,
+      "broken": 2,
+      "vs_f1": {
+        "diff_pp": 1.67,
+        "ci95_pp": [
+          0.0,
+          4.17
+        ],
+        "lower95_1sided_pp": 0.0
+      }
+    },
+    "bin_50_str": {
+      "correct": 87,
+      "all30": 0.725,
+      "rescued": 2,
+      "broken": 0,
+      "vs_f1": {
+        "diff_pp": 1.67,
+        "ci95_pp": [
+          0.0,
+          4.17
+        ],
+        "lower95_1sided_pp": 0.0
+      }
+    },
+    "bin_qa_tm_str": {
+      "correct": 86,
+      "all30": 0.7167,
+      "rescued": 1,
+      "broken": 0,
+      "vs_f1": {
+        "diff_pp": 0.83,
+        "ci95_pp": [
+          0.0,
+          2.5
+        ],
+        "lower95_1sided_pp": 0.0
+      }
+    },
+    "bin_qa_tm_leg": {
+      "correct": 86,
+      "all30": 0.7167,
+      "rescued": 1,
+      "broken": 0,
+      "vs_f1": {
+        "diff_pp": 0.83,
+        "ci95_pp": [
+          0.0,
+          2.5
+        ],
+        "lower95_1sided_pp": 0.0
+      }
+    },
+    "full_stack_str": {
+      "correct": 86,
+      "all30": 0.7167,
+      "rescued": 1,
+      "broken": 0,
+      "vs_f1": {
+        "diff_pp": 0.83,
+        "ci95_pp": [
+          0.0,
+          2.5
+        ],
+        "lower95_1sided_pp": 0.0
+      }
+    }
+  }
+}

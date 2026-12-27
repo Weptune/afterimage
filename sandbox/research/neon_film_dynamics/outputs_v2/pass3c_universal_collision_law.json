@@ -1,0 +1,115 @@
+{
+  "params": 3219,
+  "seeds": [
+    {
+      "seed": 11,
+      "best_ep": 6,
+      "splits": {
+        "dev_id": {
+          "correct": 337,
+          "all30": 0.7021,
+          "rescued": 3,
+          "broken": 1,
+          "peak_med_mm": 12.35
+        },
+        "dev_ood": {
+          "correct": 279,
+          "all30": 0.5813,
+          "rescued": 2,
+          "broken": 3,
+          "peak_med_mm": 16.83
+        },
+        "dev_unfamiliar": {
+          "correct": 82,
+          "all30": 0.3417,
+          "rescued": 5,
+          "broken": 6,
+          "peak_med_mm": 59.98
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "best_ep": 4,
+      "splits": {
+        "dev_id": {
+          "correct": 333,
+          "all30": 0.6937,
+          "rescued": 2,
+          "broken": 4,
+          "peak_med_mm": 12.54
+        },
+        "dev_ood": {
+          "correct": 287,
+          "all30": 0.5979,
+          "rescued": 8,
+          "broken": 1,
+          "peak_med_mm": 16.17
+        },
+        "dev_unfamiliar": {
+          "correct": 84,
+          "all30": 0.35,
+          "rescued": 6,
+          "broken": 5,
+          "peak_med_mm": 51.48
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "best_ep": 5,
+      "splits": {
+        "dev_id": {
+          "correct": 334,
+          "all30": 0.6958,
+          "rescued": 0,
+          "broken": 1,
+          "peak_med_mm": 12.25
+        },
+        "dev_ood": {
+          "correct": 282,
+          "all30": 0.5875,
+          "rescued": 2,
+          "broken": 0,
+          "peak_med_mm": 17.86
+        },
+        "dev_unfamiliar": {
+          "correct": 82,
+          "all30": 0.3417,
+          "rescued": 2,
+          "broken": 3,
+          "peak_med_mm": 62.46
+        }
+      }
+    }
+  ],
+  "ensemble": {
+    "dev_id": {
+      "f1_correct": 335,
+      "f1_all30": 0.6979,
+      "ens_correct": 337,
+      "ens_all30": 0.7021,
+      "rescued": 3,
+      "broken": 1,
+      "peak_med_mm": 12.4
+    },
+    "dev_ood": {
+      "f1_correct": 280,
+      "f1_all30": 0.5833,
+      "ens_correct": 282,
+      "ens_all30": 0.5875,
+      "rescued": 3,
+      "broken": 1,
+      "peak_med_mm": 17.07
+    },
+    "dev_unfamiliar": {
+      "f1_correct": 83,
+      "f1_all30": 0.3458,
+      "ens_correct": 83,
+      "ens_all30": 0.3458,
+      "rescued": 4,
+      "broken": 4,
+      "peak_med_mm": 62.75
+    }
+  }
+}

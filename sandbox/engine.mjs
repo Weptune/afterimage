@@ -6,7 +6,7 @@
 //   const {works} = await search(handle, {launches: 256})
 //   await whatIf(handle, works[0], {kind: 'gravity', value: 1.62})
 //   await flip(handle, works[0], 'gravity')
-import { LaunchSearch, notCovered } from './src/world-model.js'
+import { LaunchSearch, notCovered, standIn } from './src/world-model.js'
 import { existsSync } from 'node:fs'
 import { initPhysics } from './src/physics.js'
 import { Simulation } from './src/runtime.js'
@@ -27,6 +27,7 @@ import { isRestingOn } from './src/placements.js'
 import { BUILTIN_GROUPS } from './src/scene-groups.js'
 import { removeBody } from './src/systems.js'
 import { serialize } from './src/document.js'
+import { openModel } from './open-model.mjs'
 
 export const RATES = [120, 240, 480]
 export const LIMITS = {
@@ -39,7 +40,7 @@ export const LIMITS = {
   seconds: 10,         // simulated time of one launch
 }
 
-const assets = new Map() // imported meshes are never accepted here
+const assets = new Map() // filled only by openWorld, from a model file on this computer
 const now = () => performance.now()
 const round = (x, n = 3) => Number(Number(x).toFixed(n))
 const cm = m => (m * 100).toFixed(1) + ' cm'
@@ -341,7 +342,7 @@ function checked(h, frozen, row, seconds) {
 // Stops early at the time limit, or after the round in which `enough` launches are confirmed.
 export async function search(h, { launches = 256, seconds = h.seconds, limit = 600, keep = 3, enough = Infinity, onProgress = null } = {}) {
   await ready()
-  if (!h.compiledGoal) throw Error('This world has no goal that can be checked. Add goal_checks and build it again.')
+  if (!h.compiledGoal) throw Error(h.scene ? 'This world has no goal that can be checked. Add goal_checks and build it again.' : 'This world has no goal yet. Call open_model again with the same file and a goal.')
   if (!Number.isInteger(launches) || launches < 2 || launches > LIMITS.launches) throw Error(`launches is ${launches}. Use 2 to ${LIMITS.launches}.`)
   if (!Number.isInteger(seconds) || seconds < 1 || seconds > LIMITS.seconds) throw Error(`seconds is ${seconds}. Use a whole number from 1 to ${LIMITS.seconds}.`)
   const goal = h.compiledGoal, late = goal.rules.find(r => r.deadline > seconds)
@@ -352,7 +353,7 @@ export async function search(h, { launches = 256, seconds = h.seconds, limit = 6
   // A sentence that says roll, push or slide gets level pushes first, and throws only when none works.
   const level = levelPush(h.goal)
   if (level) range.down = range.up = 0
-  const params = { count: launches, seconds, ...range }, ordered = !notCovered(h.world, goal)
+  const params = { count: launches, seconds, ...range }, stand = standIn(h.world, assets, goal, h.actor), ordered = !notCovered(stand?.world ?? h.world, goal)
   const next = ordered ? null : planner(h.world, goal, params)
   const rows = [], seen = new Map()
   const good = () => rows.filter(r => r.id && r.score.pass).sort(bestFirst)
@@ -370,7 +371,7 @@ export async function search(h, { launches = 256, seconds = h.seconds, limit = 6
   const steady = r => seen.has(r.id) && !seen.get(r.id)?.confirmed ? { ...r, score: { ...r.score, pass: false } } : r
   if (ordered) {
     let half = level ? Math.ceil(launches / 2) : Infinity
-    let order = new LaunchSearch(h.world, h.actor, goal, params, { net: null, trust: null })
+    let order = new LaunchSearch(h.world, h.actor, goal, params, { net: null, trust: null, standIn: stand })
     rows.push(simulate(frozen, { id: 0, vel: [...h.world.items[h.actor].vel] }, seconds))
     while (rows.length < launches && !stopped) {
       if (rows.length >= half) {
@@ -378,7 +379,7 @@ export async function search(h, { launches = 256, seconds = h.seconds, limit = 6
         if (!confirm().length) {
           Object.assign(params, automaticLimits(h.world, goal, seconds)); Object.assign(range, params)
           const id = order.id
-          order = new LaunchSearch(h.world, h.actor, goal, params, { net: null, trust: null })
+          order = new LaunchSearch(h.world, h.actor, goal, params, { net: null, trust: null, standIn: stand })
           order.id = id
         }
       }
@@ -422,6 +423,19 @@ function action(launch) {
   if (!Array.isArray(vel) || vel.length !== 3 || !vel.every(v => Number.isFinite(v) && Math.abs(v) <= 1000)) throw Error('A launch is a velocity [x, y, z] in m/s, at most 1000 each way.')
   return { id: launch?.id ?? 1, vel: [...vel] }
 }
+
+// A world from a 3D model file, with what was guessed about it. The goal is optional: without one the answer
+// lists what is in the scene and goals that fit it.
+export async function openWorld({ file, goal, seconds = 4, ...options }, onProgress = null) {
+  await ready()
+  const m = await openModel(file, options, onProgress && ((n, of) => { if (of) onProgress(n, of) }))
+  let compiled = null, goalError = null
+  if (goal !== undefined) try { compiled = compileScenario(goal, { engine: 'rapier', world: m.scene, actor: m.actor }) } catch (e) { goalError = e.message }
+  for (const [id, a] of m.assets) assets.set(id, a)
+  return { handle: { scene: null, sentence: goal ?? '', world: m.scene, actor: m.actor, goal: goal ?? '', seconds: Math.max(seconds, ...(compiled?.goal.rules ?? []).map(r => Math.min(LIMITS.seconds, Math.ceil(r.deadline ?? 0)))), goalChecks: null, compiledGoal: compiled?.goal ?? null, lines: compiled?.lines ?? [] }, goalError, said: m.said, ideas: m.ideas, added: m.added }
+}
+export function forgetWorld(h) { for (const o of h.world.items) if (o.asset) assets.delete(o.asset) }
+export const meshes = assets
 
 // Play one launch at the three rates.
 export async function replay(h, launch, { seconds = launch?.seconds ?? h.seconds } = {}) {
@@ -490,7 +504,7 @@ export async function whatIf(h, launch, change) {
   const a = action(launch), seconds = launch?.seconds ?? h.seconds, iv = intervention(h, change)
   const base = frozenWorld(h.world, h.actor, h.compiledGoal)
   const before = [1, 2, 4].map(s => simulate(base, a, seconds, false, s)), was = passes(before)
-  const prep = prepareSingleIntervention(h.world, h.actor, h.goal, { goal: h.compiledGoal }, iv, [], assets, preflightRapier(h.world, { tol: .005 }))
+  const prep = prepareSingleIntervention(h.world, h.actor, h.goal, { goal: h.compiledGoal }, iv, [], assets, preflightRapier(h.world, { tol: .005, assets }))
   const out = { change: iv.label + ': ' + (prep.done ? prep.result.summary : prep.summary), before: { rates: was, agrees: agree(was), tests: tests(before[0]), contacts: contacts(h, before[0]) } }
   if (prep.done) return { ...out, status: prep.result.status, possible: false, reason: prep.result.reason }
   const actor = prep.modWorld.items.findIndex(o => o.id === h.world.items[h.actor].id)
@@ -505,7 +519,7 @@ export async function whatIf(h, launch, change) {
     origTouchedMovable: before[0].hits.some(([i]) => i !== h.actor && h.world.items[i].dynamic),
   })
   const same = change.kind === 'move' && h.world.items[partIndex(h, change.part)].name // already apart at the start
-  const cmp = computeParallelReplay(h.world, prep.modWorld, h.actor, h.goal, a, seconds)
+  const cmp = computeParallelReplay(h.world, prep.modWorld, h.actor, h.goal, a, seconds, assets)
   return {
     ...out, possible: true, status: done.status, noOp: done.noOp, noEffect: done.noEffectReason,
     after: { rates: is, agrees: agree(is), tests: tests(after[0]), contacts: contacts({ world: prep.modWorld }, after[0]) },
@@ -529,7 +543,7 @@ export async function flip(h, launch, property, { limit = 600, onProgress = null
   const a = action(launch), seconds = launch?.seconds ?? h.seconds
   const params = defaultFlipParams(h.world, h.actor).filter(p => !property || p.id === property)
   if (!params.length) return { found: false, results: [], untested: [property], reason: 'This world has no obstacle to move.' }
-  const begin = now(), issues = preflightRapier(h.world, { tol: .006 })
+  const begin = now(), issues = preflightRapier(h.world, { tol: .006, assets })
   const base = passes([1, 2, 4].map(s => simulate(frozenWorld(h.world, h.actor, h.compiledGoal), a, seconds, false, s)))
   const results = [], untested = []
   let slowest = 0
@@ -564,6 +578,14 @@ export async function plan(h, options = {}) {
 // ---------- hand over to the app ----------
 
 // The app's own .afterimage format. The launch, if any, becomes the start velocity.
+// A world as it is, such as one that was learned from a recording. `like` keeps the goal and the thing to launch.
+export async function takeWorld(world, { actor = 0, goal = '', seconds = 4, like = null } = {}) {
+  await ready()
+  if (like) return { ...like, world, scene: null }
+  const compiled = goal ? compileScenario(goal, { engine: 'rapier', world, actor }) : null
+  return { scene: null, sentence: goal, world, actor, goal, seconds: Math.max(seconds, ...(compiled?.goal.rules ?? []).map(r => Math.min(LIMITS.seconds, Math.ceil(r.deadline ?? 0)))), goalChecks: null, compiledGoal: compiled?.goal ?? null, lines: compiled?.lines ?? [] }
+}
+
 export async function worldFile(h, launch) {
   const scene = structuredClone(h.world)
   if (launch) scene.items[h.actor].vel = action(launch).vel

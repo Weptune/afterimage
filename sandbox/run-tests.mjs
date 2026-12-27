@@ -15,7 +15,7 @@ import {python} from './test-env.mjs'
 const here=fileURLToPath(new URL('.',import.meta.url))
 const fast=['release','interchange','interchange.browser','physics','ramp-preflight','scene','systems','effects','scene-writers','claims',
   'claims-honesty','claims-calibration','claims-requirements','structured-goals','scene-input','unfamiliar','benchmark-faithfulness','flip-search','mechanisms']
-const full=['test','explore','goal','builder','procedural-verify','scene-ir','goal-checks','ai-flow','showcase','find-one','plan-search','plan-view','plan-action','design-search','design-panel','first-visit','engine','mcp']
+const full=['test','explore','goal','builder','procedural-verify','scene-ir','goal-checks','ai-flow','showcase','find-one','plan-search','plan-view','plan-action','design-search','design-panel','first-visit','engine','mcp','solids','understand','opened','opened-tools','learn','film']
 const native={mujoco:['mujoco','gymnasium'],hidden:['mujoco','gymnasium','torch']}
 // Outside the folders that the README tells people to download.
 const outside={test:'docs/evidence/afterimage-world-search'}
@@ -112,17 +112,26 @@ function run(name){
   })
 }
 
-const results=[],queue=[...chosen]
+const results=[]
 const line=r=>(r.ok?'pass ':'FAIL ')+r.name.padEnd(24)+r.seconds.toFixed(1).padStart(7)+' s'+(r.ok?'':'  '+r.why)
 console.log('Running '+chosen.length+' suites, '+jobs+' at a time. Output: '+folder)
 const began=performance.now()
-await Promise.all(Array.from({length:Math.min(jobs,queue.length)},async()=>{
-  while(queue.length){
-    const result=await run(queue.shift())
-    results.push(result)
-    console.log(line(result))
-  }
-}))
+async function runQueue(queue,limit){
+  await Promise.all(Array.from({length:Math.min(limit,queue.length)},async()=>{
+    while(queue.length){
+      const result=await run(queue.shift())
+      results.push(result)
+      console.log(line(result))
+    }
+  }))
+}
+// Builder measures browser main-thread stalls against a fixed wall-clock limit.
+// Keep other simulations off the same runner while it takes those measurements.
+if(jobs>1 && chosen.includes('builder')){
+  console.log('Running builder alone before the parallel suites.')
+  await runQueue(chosen.filter(name=>name==='builder'),1)
+  await runQueue(chosen.filter(name=>name!=='builder'),jobs)
+}else await runQueue([...chosen],jobs)
 
 const failed=results.filter(r=>!r.ok),blocked=skipped.filter(s=>s[2])
 for(const r of failed){

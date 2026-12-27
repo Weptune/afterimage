@@ -224,7 +224,9 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
 
   let actor=selected
   const setActor=s=>{
-    actor=resolve(s)
+    // "The ball" can be the chosen football.
+    const word=bare(s),own=selected!=null&&items[selected]?.pieces&&!items.some(o=>bare(o.name).split(' ').includes(word))&&bare(items[selected].name).split(' ').some(w=>w.endsWith(word))
+    actor=own?selected:resolve(s)
     if(!items[actor].dynamic)fail('Choose a movable launch object. '+items[actor].name+' is fixed.')
   }
   // Resolve a container cavity for "Finish inside <bucket/bin/container>" goals
@@ -237,6 +239,13 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
         yMin=Math.max(0,Math.min(yMin,0.02))
       }
       return {name:apMatch.name,bounds:{xMin:apMatch.xMin,xMax:apMatch.xMax,yMin,yMax,zMin:apMatch.zMin,zMax:apMatch.zMax}}
+    }
+    // Something hollow that was read from a model, such as a mug. The space inside moves with it.
+    const hollow=items.flatMap((o,i)=>o.cavity&&i!==actor&&(bare(o.name)===q||bare(o.name).split(' ').includes(q))?[i]:[])
+    const exact=hollow.filter(i=>bare(items[i].name)===q)
+    if(hollow.length===1||exact.length===1){
+      const target=exact.length===1?exact[0]:hollow[0],o=items[target],[x,y,z]=o.cavity.map((v,k)=>v*o.size[k]),[px,py,pz]=o.pos
+      return {name:o.name,target,cavity:[x,y,z],bounds:{xMin:px-x,xMax:px+x,yMin:py+y,yMax:py+o.size[1]/2,zMin:pz-z,zMax:pz+z}}
     }
     const members=items.filter(o=>!o.dynamic&&bare(o.name).split(' ').includes(q))
     if(members.length>=2){
@@ -306,15 +315,17 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     setActor(withActor[1])
     text=text.slice(0,withActor.index)
   }
-  const intoContainer=text.match(/^(?:get|put|drop|lob|throw|send|roll|putt) (.+?) into (?:the )?(.+)$/)
+  const intoContainer=text.match(/^(?:get|put|drop|lob|throw|send|roll|putt|land) (.+?) (?:into|inside|in) (?:the )?(.+?)((?: (?:without|while|and|then|within|in under)\b|,).*)?$/)
   if(intoContainer){
     const cont=resolveContainer(intoContainer[2])
     if(cont){
       if(withActor)fail('Use a single launch object.')
       setActor(intoContainer[1])
-      text='finish inside '+intoContainer[2]
+      text='finish inside '+intoContainer[2]+(intoContainer[3]??'')
     }
   }
+  const endIn=text.match(/^(finish|end up|end|land|stop|come to rest|stay|go|fall|drop) (?:in|into) (?:the )?(.+?)((?: (?:without|while|and|then)\b|,).*)?$/)
+  if(endIn&&resolveContainer(endIn[2])?.cavity)text=(/^(?:stop|come)/.test(endIn[1])?'stop':'finish')+' inside '+endIn[2]+(endIn[3]??'')
   const swingOrPushInto=text.match(/^(?:swing|push|ram|slam) (.+?) into (?:the )?(.+)$/)
   if(swingOrPushInto&&!resolveContainer(swingOrPushInto[2])){
     if(withActor)fail('Use a single launch object.')
@@ -420,7 +431,7 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
       const cont=resolveContainer(match[1])
       if(!cont)fail('No container or opening matching “'+match[1]+'” found for “inside”.')
-      rule={kind:'inside',name:cont.name,bounds:cont.bounds,stop:/^(?:stop|come to rest)/.test(part)}
+      rule={kind:'inside',name:cont.name,bounds:cont.bounds,...(cont.cavity?{target:cont.target,cavity:cont.cavity}:{}),stop:/^(?:stop|come to rest)/.test(part)}
     }else if((match=/^(?:jump|cross|leap|clear)(?: over| across)? (?:the )?gap$/.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
@@ -515,7 +526,8 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     }else if((match=nearPattern.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
-      rule={kind:'near',target:resolve(match[3]),value:match[1]?meters(match[1],match[2]):1}
+      const target=resolve(match[3])
+      rule={kind:'near',target,value:match[1]?meters(match[1],match[2]):1,...(items[target].kind==='Mesh'?{edge:true}:{})}
     }else if((match=distancePattern.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
@@ -836,7 +848,7 @@ export function compileStructuredChecks(checks,world,actorIndex){
     if(k==='near'||k==='on'){
       const target=resolveRef(c.target)
       if(k==='near'&&!(Number.isFinite(Number(c.value??1))&&Number(c.value??1)>0))fail(`goal_checks[${ci}].value must be a positive distance in metres.`)
-      return k==='near'?{kind:'near',target,value:Number(c.value??1)}:{kind:'on',target,stop:Boolean(c.stop)}
+      return k==='near'?{kind:'near',target,value:Number(c.value??1),...(items[target]?.kind==='Mesh'?{edge:true}:{})}:{kind:'on',target,stop:Boolean(c.stop)}
     }
     if(k==='travel'||k==='rise'){
       const value=Number(c.value)
@@ -917,7 +929,7 @@ export function describe(rule,items){
       :'Observed contact order via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
     case 'inside':return 'Finish inside '+rule.name+(rule.stop?' at ≤ 0.25 m/s':'')
     case 'on':return 'Finish supported by '+name(rule.target)+(rule.stop?' at ≤ 0.1 m/s':'')
-    case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+' (centers)'
+    case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+(rule.edge?' (surface to surface)':' (centers)')
     case 'travel':return 'Finish ≥ '+rule.value+' m away horizontally'
     case 'rise':return 'Rise ≥ '+rule.value+' m above start'
     default:{

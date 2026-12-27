@@ -1,0 +1,1526 @@
+{
+  "wall_s": 457.8,
+  "training_performed": false,
+  "video_source_disclosure": "Rendered synthetic 1280x800 60fps H.264 MP4s decoded via FFmpeg + shipping watch()",
+  "partA_original_6_pass17_diagnostics": [
+    {
+      "seed": 87000,
+      "repaired_cand_surfs": [
+        2
+      ],
+      "control_status": "valid_neg_0mm",
+      "d1": {
+        "status": "demo1_prior_only",
+        "normEntropy": 1,
+        "minRmsMm": null
+      },
+      "neg": {
+        "status": "uninformative_clip2_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 41.18
+      },
+      "distA": {
+        "status": "updated_confident",
+        "normEntropy": 0.7681,
+        "minRmsMm": 19.11
+      },
+      "distB": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 128.55
+      }
+    },
+    {
+      "seed": 87002,
+      "repaired_cand_surfs": [
+        1
+      ],
+      "control_status": "valid_neg_0mm",
+      "d1": {
+        "status": "demo1_prior_only",
+        "normEntropy": 1,
+        "minRmsMm": null
+      },
+      "neg": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 59.87
+      },
+      "distA": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 32.78
+      },
+      "distB": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 161.6
+      }
+    },
+    {
+      "seed": 87009,
+      "repaired_cand_surfs": [
+        2
+      ],
+      "control_status": "valid_neg_0mm",
+      "d1": {
+        "status": "demo1_prior_only",
+        "normEntropy": 1,
+        "minRmsMm": null
+      },
+      "neg": {
+        "status": "uninformative_clip2_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 6.79
+      },
+      "distA": {
+        "status": "updated_confident",
+        "normEntropy": 0.5447,
+        "minRmsMm": 6.92
+      },
+      "distB": {
+        "status": "updated_confident",
+        "normEntropy": 0.6345,
+        "minRmsMm": 21.42
+      }
+    },
+    {
+      "seed": 87019,
+      "repaired_cand_surfs": [
+        2
+      ],
+      "control_status": "FAILED_CONTROL_neg_diff_107.99mm_preserved",
+      "d1": {
+        "status": "demo1_prior_only",
+        "normEntropy": 1,
+        "minRmsMm": null
+      },
+      "neg": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 46.82
+      },
+      "distA": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 56.99
+      },
+      "distB": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 76.47
+      }
+    },
+    {
+      "seed": 87204,
+      "repaired_cand_surfs": [
+        2
+      ],
+      "control_status": "valid_neg_0mm",
+      "d1": {
+        "status": "demo1_prior_only",
+        "normEntropy": 1,
+        "minRmsMm": null
+      },
+      "neg": {
+        "status": "uninformative_clip2_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 3.63
+      },
+      "distA": {
+        "status": "updated_confident",
+        "normEntropy": 0.5673,
+        "minRmsMm": 5.29
+      },
+      "distB": {
+        "status": "updated_confident",
+        "normEntropy": 0.7218,
+        "minRmsMm": 27.33
+      }
+    },
+    {
+      "seed": 87205,
+      "repaired_cand_surfs": [
+        2
+      ],
+      "control_status": "valid_neg_0mm",
+      "d1": {
+        "status": "demo1_prior_only",
+        "normEntropy": 1,
+        "minRmsMm": null
+      },
+      "neg": {
+        "status": "uninformative_clip2_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 140.96
+      },
+      "distA": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 39.23
+      },
+      "distB": {
+        "status": "model_mismatch_abstain_preserve_prior",
+        "normEntropy": 1,
+        "minRmsMm": 55.68
+      }
+    }
+  ],
+  "partB_strict_construction_funnel": {
+    "attempted": 51,
+    "rejected_lt_3_planks": 0,
+    "rejected_no_strict_hidden_surface_missed_by_d1_and_neg": 43,
+    "rejected_d1_diff_gt_1mm": 0,
+    "rejected_neg_diff_gt_1mm": 0,
+    "rejected_dist_diff_lt_40mm": 0,
+    "rejected_q_sep_lt_40mm": 0,
+    "rejected_timestep_convergence_gt_1mm": 0,
+    "accepted_strict_pairs": 8,
+    "excluded_examples": []
+  },
+  "partB_summary": {
+    "n_strict_pairs": 8,
+    "n_rendered_mp4s_decoded": 48,
+    "horizon_support_counts": {
+      "0.5s": 8,
+      "1.0s": 8,
+      "1.5s": 7,
+      "2.0s": 5
+    },
+    "neg_false_certainty_count": "0/16",
+    "dist_abstention_count": "10/16",
+    "dist_active_coverage": 0.375,
+    "entropy_mean": {
+      "d1": 1.0,
+      "neg": 1.0,
+      "dist": 0.864
+    },
+    "full_trajectory_energy_score_mm": {
+      "unchanged_d1": {
+        "mean": 133.79,
+        "median": 39.51,
+        "worst": 681.46
+      },
+      "neg_clip2": {
+        "mean": 133.79,
+        "median": 39.51,
+        "worst": 681.46
+      },
+      "dist_clip2": {
+        "mean": 129.16,
+        "median": 34.07,
+        "worst": 681.46
+      },
+      "const_per_surface_det": {
+        "mean": 120.47,
+        "median": 21.46,
+        "worst": 678.48
+      },
+      "layouts_improved_dist_vs_d1": 4,
+      "layouts_worsened_dist_vs_d1": 0
+    },
+    "positional_energy_score_mm": {
+      "unchanged_d1": {
+        "mean": 95.66,
+        "median": 33.24,
+        "worst": 490.89
+      },
+      "neg_clip2": {
+        "mean": 95.66,
+        "median": 33.24,
+        "worst": 490.89
+      },
+      "dist_clip2": {
+        "mean": 92.5,
+        "median": 29.43,
+        "worst": 490.89
+      },
+      "const_per_surface_det": {
+        "mean": 88.34,
+        "median": 14.99,
+        "worst": 487.94
+      }
+    },
+    "point_forecasts": {
+      "m0_1demo": {
+        "pass30": 0.0,
+        "n_pass": 0,
+        "swapped_pass30": 0.0,
+        "median_signed_cos": 0.0,
+        "peak_mm": {
+          "mean": 311.86,
+          "median": 96.65,
+          "worst": 1537.5
+        }
+      },
+      "const_per_surface": {
+        "pass30": 0.0625,
+        "n_pass": 1,
+        "swapped_pass30": 0.0,
+        "median_signed_cos": 0.6921,
+        "peak_mm": {
+          "mean": 266.03,
+          "median": 71.65,
+          "worst": 1527.8
+        }
+      },
+      "continuous_per_surface": {
+        "pass30": 0.3125,
+        "n_pass": 5,
+        "swapped_pass30": 0.0,
+        "median_signed_cos": 0.7283,
+        "peak_mm": {
+          "mean": 179.87,
+          "median": 59.25,
+          "worst": 920.3
+        }
+      }
+    }
+  },
+  "partB_rows": [
+    {
+      "seed": 87305,
+      "true_h_idx": 1,
+      "discovered_cands": [
+        1
+      ],
+      "controls": {
+        "sim_d1_diff_mm": 0.0,
+        "sim_neg_diff_mm": 0.0,
+        "sim_dist_diff_mm": 144.7,
+        "sim_q_sep_mm": 228.9,
+        "max_dt_conv_mm": 0.0,
+        "decoded_d1_diff_mm": 0,
+        "decoded_neg_diff_mm": 0,
+        "decoded_dist_diff_mm": 140.24
+      },
+      "visibility": {
+        "common_dur_s": 1.733,
+        "targetA_dur_s": 1.817,
+        "targetB_dur_s": 1.733,
+        "horizon_support": {
+          "0.5s": true,
+          "1.0s": true,
+          "1.5s": true,
+          "2.0s": false
+        }
+      },
+      "m0_1demo": {
+        "cos": 0.0,
+        "matched_pk": [
+          179.6,
+          94.4
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          94.4,
+          179.6
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 0.2,
+          "1.0s": 52.7,
+          "1.5s": 41.6,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 0.2,
+          "1.0s": 47.8,
+          "1.5s": 74.2,
+          "2.0s": null
+        }
+      },
+      "const_per_surface": {
+        "cos": 0.042,
+        "matched_pk": [
+          108.3,
+          347.2
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          139.1,
+          222.6
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 5.5,
+          "1.0s": 25.7,
+          "1.5s": 49.5,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 6.0,
+          "1.0s": 119.2,
+          "1.5s": 154.6,
+          "2.0s": null
+        }
+      },
+      "continuous_per_surface": {
+        "cos": 0.0384,
+        "matched_pk": [
+          107.3,
+          355.8
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          141.1,
+          224.4
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 4.2,
+          "1.0s": 27.8,
+          "1.5s": 56.2,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 5.0,
+          "1.0s": 111.7,
+          "1.5s": 141.2,
+          "2.0s": null
+        }
+      },
+      "posterior": {
+        "status_neg": [
+          "uninformative_clip2_preserve_prior",
+          "uninformative_clip2_preserve_prior"
+        ],
+        "status_dist": [
+          "updated_confident",
+          "model_mismatch_abstain_preserve_prior"
+        ],
+        "abstained_neg": [
+          true,
+          true
+        ],
+        "abstained_dist": [
+          false,
+          true
+        ],
+        "entropy_d1": 1.0,
+        "entropy_neg": 1.0,
+        "entropy_dist": 0.7994,
+        "traj_es_mm": {
+          "d1": 43.52,
+          "neg": 43.52,
+          "dist": 32.64,
+          "const_det": 86.7,
+          "delta_dist_vs_d1": -10.88
+        },
+        "pos_es_mm": {
+          "d1": 32.95,
+          "neg": 32.95,
+          "dist": 25.32,
+          "const_det": 65.37,
+          "delta_dist_vs_d1": -7.62
+        }
+      }
+    },
+    {
+      "seed": 87367,
+      "true_h_idx": 2,
+      "discovered_cands": [
+        2
+      ],
+      "controls": {
+        "sim_d1_diff_mm": 0.0,
+        "sim_neg_diff_mm": 0.0,
+        "sim_dist_diff_mm": 169.8,
+        "sim_q_sep_mm": 172.4,
+        "max_dt_conv_mm": 0.0,
+        "decoded_d1_diff_mm": 0,
+        "decoded_neg_diff_mm": 0,
+        "decoded_dist_diff_mm": 169.37
+      },
+      "visibility": {
+        "common_dur_s": 1.95,
+        "targetA_dur_s": 2.15,
+        "targetB_dur_s": 1.95,
+        "horizon_support": {
+          "0.5s": true,
+          "1.0s": true,
+          "1.5s": true,
+          "2.0s": false
+        }
+      },
+      "m0_1demo": {
+        "cos": 0.0,
+        "matched_pk": [
+          83.5,
+          88.9
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          88.9,
+          83.5
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 4.7,
+          "1.0s": 17.4,
+          "1.5s": 15.1,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 4.7,
+          "1.0s": 17.4,
+          "1.5s": 1.7,
+          "2.0s": null
+        }
+      },
+      "const_per_surface": {
+        "cos": 0.7728,
+        "matched_pk": [
+          46.9,
+          65.6
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          141.7,
+          109.2
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 2.4,
+          "1.0s": 7.4,
+          "1.5s": 33.3,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 4.9,
+          "1.0s": 17.7,
+          "1.5s": 10.3,
+          "2.0s": null
+        }
+      },
+      "continuous_per_surface": {
+        "cos": 0.9983,
+        "matched_pk": [
+          12.0,
+          14.9
+        ],
+        "matched_pass": [
+          true,
+          true
+        ],
+        "swapped_pk": [
+          173.7,
+          157.7
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 2.1,
+          "1.0s": 8.7,
+          "1.5s": 6.3,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 1.6,
+          "1.0s": 7.3,
+          "1.5s": 7.9,
+          "2.0s": null
+        }
+      },
+      "posterior": {
+        "status_neg": [
+          "uninformative_clip2_preserve_prior",
+          "uninformative_clip2_preserve_prior"
+        ],
+        "status_dist": [
+          "updated_confident",
+          "model_mismatch_abstain_preserve_prior"
+        ],
+        "abstained_neg": [
+          true,
+          true
+        ],
+        "abstained_dist": [
+          false,
+          true
+        ],
+        "entropy_d1": 1.0,
+        "entropy_neg": 1.0,
+        "entropy_dist": 0.7549,
+        "traj_es_mm": {
+          "d1": 23.64,
+          "neg": 23.64,
+          "dist": 17.23,
+          "const_det": 20.3,
+          "delta_dist_vs_d1": -6.41
+        },
+        "pos_es_mm": {
+          "d1": 16.87,
+          "neg": 16.87,
+          "dist": 13.1,
+          "const_det": 14.45,
+          "delta_dist_vs_d1": -3.77
+        }
+      }
+    },
+    {
+      "seed": 87308,
+      "true_h_idx": 2,
+      "discovered_cands": [
+        2
+      ],
+      "controls": {
+        "sim_d1_diff_mm": 0.0,
+        "sim_neg_diff_mm": 0.0,
+        "sim_dist_diff_mm": 141.4,
+        "sim_q_sep_mm": 144.2,
+        "max_dt_conv_mm": 0.0,
+        "decoded_d1_diff_mm": 0,
+        "decoded_neg_diff_mm": 0,
+        "decoded_dist_diff_mm": 142.37
+      },
+      "visibility": {
+        "common_dur_s": 2.267,
+        "targetA_dur_s": 2.433,
+        "targetB_dur_s": 2.267,
+        "horizon_support": {
+          "0.5s": true,
+          "1.0s": true,
+          "1.5s": true,
+          "2.0s": true
+        }
+      },
+      "m0_1demo": {
+        "cos": 0.0,
+        "matched_pk": [
+          98.9,
+          84.2
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          84.2,
+          98.9
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 25.3,
+          "1.0s": 45.7,
+          "1.5s": 50.8,
+          "2.0s": 62.4
+        },
+        "horizons_B": {
+          "0.5s": 25.3,
+          "1.0s": 45.7,
+          "1.5s": 50.8,
+          "2.0s": 13.3
+        }
+      },
+      "const_per_surface": {
+        "cos": 0.6649,
+        "matched_pk": [
+          38.1,
+          100.1
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          146.8,
+          47.2
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 4.9,
+          "1.0s": 9.9,
+          "1.5s": 2.8,
+          "2.0s": 18.7
+        },
+        "horizons_B": {
+          "0.5s": 15.4,
+          "1.0s": 22.8,
+          "1.5s": 19.0,
+          "2.0s": 42.7
+        }
+      },
+      "continuous_per_surface": {
+        "cos": 0.9341,
+        "matched_pk": [
+          41.9,
+          79.7
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          159.4,
+          115.2
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 12.5,
+          "1.0s": 12.9,
+          "1.5s": 4.3,
+          "2.0s": 27.1
+        },
+        "horizons_B": {
+          "0.5s": 20.0,
+          "1.0s": 10.3,
+          "1.5s": 11.5,
+          "2.0s": 65.1
+        }
+      },
+      "posterior": {
+        "status_neg": [
+          "uninformative_clip2_preserve_prior",
+          "uninformative_clip2_preserve_prior"
+        ],
+        "status_dist": [
+          "model_mismatch_abstain_preserve_prior",
+          "model_mismatch_abstain_preserve_prior"
+        ],
+        "abstained_neg": [
+          true,
+          true
+        ],
+        "abstained_dist": [
+          true,
+          true
+        ],
+        "entropy_d1": 1.0,
+        "entropy_neg": 1.0,
+        "entropy_dist": 1.0,
+        "traj_es_mm": {
+          "d1": 35.5,
+          "neg": 35.5,
+          "dist": 35.5,
+          "const_det": 22.6,
+          "delta_dist_vs_d1": 0.0
+        },
+        "pos_es_mm": {
+          "d1": 33.53,
+          "neg": 33.53,
+          "dist": 33.53,
+          "const_det": 15.54,
+          "delta_dist_vs_d1": 0.0
+        }
+      }
+    },
+    {
+      "seed": 87368,
+      "true_h_idx": 1,
+      "discovered_cands": [
+        1
+      ],
+      "controls": {
+        "sim_d1_diff_mm": 0.0,
+        "sim_neg_diff_mm": 0.0,
+        "sim_dist_diff_mm": 49.7,
+        "sim_q_sep_mm": 175.5,
+        "max_dt_conv_mm": 0.0,
+        "decoded_d1_diff_mm": 0,
+        "decoded_neg_diff_mm": 0,
+        "decoded_dist_diff_mm": 49.93
+      },
+      "visibility": {
+        "common_dur_s": 4.0,
+        "targetA_dur_s": 4.0,
+        "targetB_dur_s": 4.0,
+        "horizon_support": {
+          "0.5s": true,
+          "1.0s": true,
+          "1.5s": true,
+          "2.0s": true
+        }
+      },
+      "m0_1demo": {
+        "cos": 0.0,
+        "matched_pk": [
+          195.3,
+          175.8
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          175.8,
+          195.3
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 7.5,
+          "1.0s": 83.0,
+          "1.5s": 57.9,
+          "2.0s": 132.6
+        },
+        "horizons_B": {
+          "0.5s": 7.5,
+          "1.0s": 26.8,
+          "1.5s": 39.1,
+          "2.0s": 113.1
+        }
+      },
+      "const_per_surface": {
+        "cos": 0.0915,
+        "matched_pk": [
+          144.6,
+          159.0
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          125.1,
+          178.6
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 7.5,
+          "1.0s": 56.4,
+          "1.5s": 36.2,
+          "2.0s": 100.3
+        },
+        "horizons_B": {
+          "0.5s": 7.5,
+          "1.0s": 88.5,
+          "1.5s": 37.4,
+          "2.0s": 106.0
+        }
+      },
+      "continuous_per_surface": {
+        "cos": 0.3744,
+        "matched_pk": [
+          61.4,
+          180.6
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          122.3,
+          180.6
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 7.5,
+          "1.0s": 39.2,
+          "1.5s": 12.0,
+          "2.0s": 20.3
+        },
+        "horizons_B": {
+          "0.5s": 7.5,
+          "1.0s": 113.4,
+          "1.5s": 41.2,
+          "2.0s": 109.2
+        }
+      },
+      "posterior": {
+        "status_neg": [
+          "uninformative_clip2_preserve_prior",
+          "uninformative_clip2_preserve_prior"
+        ],
+        "status_dist": [
+          "model_mismatch_abstain_preserve_prior",
+          "model_mismatch_abstain_preserve_prior"
+        ],
+        "abstained_neg": [
+          true,
+          true
+        ],
+        "abstained_dist": [
+          true,
+          true
+        ],
+        "entropy_d1": 1.0,
+        "entropy_neg": 1.0,
+        "entropy_dist": 1.0,
+        "traj_es_mm": {
+          "d1": 91.37,
+          "neg": 91.37,
+          "dist": 91.37,
+          "const_det": 108.52,
+          "delta_dist_vs_d1": 0.0
+        },
+        "pos_es_mm": {
+          "d1": 68.75,
+          "neg": 68.75,
+          "dist": 68.75,
+          "const_det": 90.28,
+          "delta_dist_vs_d1": 0.0
+        }
+      }
+    },
+    {
+      "seed": 87340,
+      "true_h_idx": 2,
+      "discovered_cands": [
+        2
+      ],
+      "controls": {
+        "sim_d1_diff_mm": 0.0,
+        "sim_neg_diff_mm": 0.0,
+        "sim_dist_diff_mm": 130.3,
+        "sim_q_sep_mm": 137.2,
+        "max_dt_conv_mm": 0.0,
+        "decoded_d1_diff_mm": 0,
+        "decoded_neg_diff_mm": 0,
+        "decoded_dist_diff_mm": 127.78
+      },
+      "visibility": {
+        "common_dur_s": 2.267,
+        "targetA_dur_s": 2.4,
+        "targetB_dur_s": 2.267,
+        "horizon_support": {
+          "0.5s": true,
+          "1.0s": true,
+          "1.5s": true,
+          "2.0s": true
+        }
+      },
+      "m0_1demo": {
+        "cos": 0.0,
+        "matched_pk": [
+          77.1,
+          90.6
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          90.6,
+          77.1
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 3.7,
+          "1.0s": 3.2,
+          "1.5s": 21.5,
+          "2.0s": 53.1
+        },
+        "horizons_B": {
+          "0.5s": 3.7,
+          "1.0s": 3.2,
+          "1.5s": 21.5,
+          "2.0s": 43.9
+        }
+      },
+      "const_per_surface": {
+        "cos": 0.7193,
+        "matched_pk": [
+          39.6,
+          77.7
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          111.6,
+          122.1
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 6.5,
+          "1.0s": 7.1,
+          "1.5s": 3.6,
+          "2.0s": 24.9
+        },
+        "horizons_B": {
+          "0.5s": 2.2,
+          "1.0s": 5.1,
+          "1.5s": 33.5,
+          "2.0s": 21.7
+        }
+      },
+      "continuous_per_surface": {
+        "cos": 0.9079,
+        "matched_pk": [
+          29.0,
+          60.5
+        ],
+        "matched_pass": [
+          true,
+          false
+        ],
+        "swapped_pk": [
+          126.9,
+          174.2
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 6.0,
+          "1.0s": 6.2,
+          "1.5s": 6.3,
+          "2.0s": 15.9
+        },
+        "horizons_B": {
+          "0.5s": 1.6,
+          "1.0s": 5.1,
+          "1.5s": 30.6,
+          "2.0s": 18.0
+        }
+      },
+      "posterior": {
+        "status_neg": [
+          "uninformative_clip2_preserve_prior",
+          "uninformative_clip2_preserve_prior"
+        ],
+        "status_dist": [
+          "updated_confident",
+          "updated_confident"
+        ],
+        "abstained_neg": [
+          true,
+          true
+        ],
+        "abstained_dist": [
+          false,
+          false
+        ],
+        "entropy_d1": 1.0,
+        "entropy_neg": 1.0,
+        "entropy_dist": 0.67,
+        "traj_es_mm": {
+          "d1": 21.23,
+          "neg": 21.23,
+          "dist": 15.02,
+          "const_det": 20.32,
+          "delta_dist_vs_d1": -6.21
+        },
+        "pos_es_mm": {
+          "d1": 14.2,
+          "neg": 14.2,
+          "dist": 10.57,
+          "const_det": 14.25,
+          "delta_dist_vs_d1": -3.62
+        }
+      }
+    },
+    {
+      "seed": 87370,
+      "true_h_idx": 2,
+      "discovered_cands": [],
+      "controls": {
+        "sim_d1_diff_mm": 0.0,
+        "sim_neg_diff_mm": 0.0,
+        "sim_dist_diff_mm": 249.1,
+        "sim_q_sep_mm": 286.3,
+        "max_dt_conv_mm": 0.0,
+        "decoded_d1_diff_mm": 0,
+        "decoded_neg_diff_mm": 0,
+        "decoded_dist_diff_mm": 247.09
+      },
+      "visibility": {
+        "common_dur_s": 1.45,
+        "targetA_dur_s": 1.783,
+        "targetB_dur_s": 1.45,
+        "horizon_support": {
+          "0.5s": true,
+          "1.0s": true,
+          "1.5s": false,
+          "2.0s": false
+        }
+      },
+      "m0_1demo": {
+        "cos": 0.0,
+        "matched_pk": [
+          235.0,
+          424.6
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          424.6,
+          235.0
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 4.6,
+          "1.0s": 162.7,
+          "1.5s": null,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 4.6,
+          "1.0s": 251.9,
+          "1.5s": null,
+          "2.0s": null
+        }
+      },
+      "const_per_surface": {
+        "cos": 0.9891,
+        "matched_pk": [
+          14.2,
+          45.3
+        ],
+        "matched_pass": [
+          true,
+          false
+        ],
+        "swapped_pk": [
+          272.2,
+          292.1
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 1.5,
+          "1.0s": 5.4,
+          "1.5s": null,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 1.4,
+          "1.0s": 6.4,
+          "1.5s": null,
+          "2.0s": null
+        }
+      },
+      "continuous_per_surface": {
+        "cos": 0.9914,
+        "matched_pk": [
+          16.9,
+          35.1
+        ],
+        "matched_pass": [
+          true,
+          false
+        ],
+        "swapped_pk": [
+          281.6,
+          286.9
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 5.6,
+          "1.0s": 3.9,
+          "1.5s": null,
+          "2.0s": null
+        },
+        "horizons_B": {
+          "0.5s": 1.4,
+          "1.0s": 4.2,
+          "1.5s": null,
+          "2.0s": null
+        }
+      },
+      "posterior": {
+        "status_neg": [
+          "unsupported_no_candidate_surface",
+          "unsupported_no_candidate_surface"
+        ],
+        "status_dist": [
+          "unsupported_no_candidate_surface",
+          "unsupported_no_candidate_surface"
+        ],
+        "abstained_neg": [
+          true,
+          true
+        ],
+        "abstained_dist": [
+          true,
+          true
+        ],
+        "entropy_d1": 1.0,
+        "entropy_neg": 1.0,
+        "entropy_dist": 1.0,
+        "traj_es_mm": {
+          "d1": 139.41,
+          "neg": 139.41,
+          "dist": 139.41,
+          "const_det": 10.6,
+          "delta_dist_vs_d1": 0.0
+        },
+        "pos_es_mm": {
+          "d1": 83.39,
+          "neg": 83.39,
+          "dist": 83.39,
+          "const_det": 6.76,
+          "delta_dist_vs_d1": 0.0
+        }
+      }
+    },
+    {
+      "seed": 87344,
+      "true_h_idx": 1,
+      "discovered_cands": [
+        1
+      ],
+      "controls": {
+        "sim_d1_diff_mm": 0.0,
+        "sim_neg_diff_mm": 0.0,
+        "sim_dist_diff_mm": 54.4,
+        "sim_q_sep_mm": 69.6,
+        "max_dt_conv_mm": 0.0135,
+        "decoded_d1_diff_mm": 0,
+        "decoded_neg_diff_mm": 0,
+        "decoded_dist_diff_mm": 54.07
+      },
+      "visibility": {
+        "common_dur_s": 2.067,
+        "targetA_dur_s": 2.067,
+        "targetB_dur_s": 2.1,
+        "horizon_support": {
+          "0.5s": true,
+          "1.0s": true,
+          "1.5s": true,
+          "2.0s": true
+        }
+      },
+      "m0_1demo": {
+        "cos": 0.0,
+        "matched_pk": [
+          86.8,
+          34.0
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          34.0,
+          86.8
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 0.3,
+          "1.0s": 2.2,
+          "1.5s": 74.1,
+          "2.0s": 26.3
+        },
+        "horizons_B": {
+          "0.5s": 0.3,
+          "1.0s": 21.1,
+          "1.5s": 20.1,
+          "2.0s": 10.3
+        }
+      },
+      "const_per_surface": {
+        "cos": 0.8487,
+        "matched_pk": [
+          50.6,
+          32.1
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          54.6,
+          69.2
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 0.1,
+          "1.0s": 7.2,
+          "1.5s": 36.4,
+          "2.0s": 10.6
+        },
+        "horizons_B": {
+          "0.5s": 0.2,
+          "1.0s": 28.0,
+          "1.5s": 7.1,
+          "2.0s": 7.9
+        }
+      },
+      "continuous_per_surface": {
+        "cos": 0.5487,
+        "matched_pk": [
+          58.0,
+          19.3
+        ],
+        "matched_pass": [
+          false,
+          true
+        ],
+        "swapped_pk": [
+          48.6,
+          61.5
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 0.1,
+          "1.0s": 3.2,
+          "1.5s": 43.1,
+          "2.0s": 16.5
+        },
+        "horizons_B": {
+          "0.5s": 0.2,
+          "1.0s": 17.7,
+          "1.5s": 9.8,
+          "2.0s": 3.0
+        }
+      },
+      "posterior": {
+        "status_neg": [
+          "uninformative_clip2_preserve_prior",
+          "uninformative_clip2_preserve_prior"
+        ],
+        "status_dist": [
+          "updated_confident",
+          "updated_confident"
+        ],
+        "abstained_neg": [
+          true,
+          true
+        ],
+        "abstained_dist": [
+          false,
+          false
+        ],
+        "entropy_d1": 1.0,
+        "entropy_neg": 1.0,
+        "entropy_dist": 0.6878,
+        "traj_es_mm": {
+          "d1": 34.16,
+          "neg": 34.16,
+          "dist": 20.68,
+          "const_det": 16.28,
+          "delta_dist_vs_d1": -13.48
+        },
+        "pos_es_mm": {
+          "d1": 24.67,
+          "neg": 24.67,
+          "dist": 14.47,
+          "const_det": 12.12,
+          "delta_dist_vs_d1": -10.2
+        }
+      }
+    },
+    {
+      "seed": 87374,
+      "true_h_idx": 1,
+      "discovered_cands": [],
+      "controls": {
+        "sim_d1_diff_mm": 0.0,
+        "sim_neg_diff_mm": 0.0,
+        "sim_dist_diff_mm": 79.1,
+        "sim_q_sep_mm": 79.6,
+        "max_dt_conv_mm": 0.0337,
+        "decoded_d1_diff_mm": 0,
+        "decoded_neg_diff_mm": 0,
+        "decoded_dist_diff_mm": 78.93
+      },
+      "visibility": {
+        "common_dur_s": 2.067,
+        "targetA_dur_s": 2.15,
+        "targetB_dur_s": 2.067,
+        "horizon_support": {
+          "0.5s": true,
+          "1.0s": true,
+          "1.5s": true,
+          "2.0s": true
+        }
+      },
+      "m0_1demo": {
+        "cos": 0.0,
+        "matched_pk": [
+          1503.6,
+          1537.5
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          1537.5,
+          1503.6
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 36.1,
+          "1.0s": 309.4,
+          "1.5s": 826.8,
+          "2.0s": 1382.4
+        },
+        "horizons_B": {
+          "0.5s": 36.1,
+          "1.0s": 301.5,
+          "1.5s": 840.3,
+          "2.0s": 1415.0
+        }
+      },
+      "const_per_surface": {
+        "cos": -0.0112,
+        "matched_pk": [
+          1459.4,
+          1527.8
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          1494.4,
+          1493.6
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 36.3,
+          "1.0s": 297.3,
+          "1.5s": 828.0,
+          "2.0s": 1359.5
+        },
+        "horizons_B": {
+          "0.5s": 36.3,
+          "1.0s": 287.6,
+          "1.5s": 841.3,
+          "2.0s": 1410.4
+        }
+      },
+      "continuous_per_surface": {
+        "cos": 0.0223,
+        "matched_pk": [
+          885.2,
+          920.3
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          921.5,
+          883.9
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ],
+        "horizons_A": {
+          "0.5s": 36.3,
+          "1.0s": 267.7,
+          "1.5s": 563.2,
+          "2.0s": 851.1
+        },
+        "horizons_B": {
+          "0.5s": 36.3,
+          "1.0s": 262.0,
+          "1.5s": 572.8,
+          "2.0s": 883.4
+        }
+      },
+      "posterior": {
+        "status_neg": [
+          "unsupported_no_candidate_surface",
+          "unsupported_no_candidate_surface"
+        ],
+        "status_dist": [
+          "unsupported_no_candidate_surface",
+          "unsupported_no_candidate_surface"
+        ],
+        "abstained_neg": [
+          true,
+          true
+        ],
+        "abstained_dist": [
+          true,
+          true
+        ],
+        "entropy_d1": 1.0,
+        "entropy_neg": 1.0,
+        "entropy_dist": 1.0,
+        "traj_es_mm": {
+          "d1": 681.46,
+          "neg": 681.46,
+          "dist": 681.46,
+          "const_det": 678.48,
+          "delta_dist_vs_d1": 0.0
+        },
+        "pos_es_mm": {
+          "d1": 490.89,
+          "neg": 490.89,
+          "dist": 490.89,
+          "const_det": 487.94,
+          "delta_dist_vs_d1": 0.0
+        }
+      }
+    }
+  ]
+}

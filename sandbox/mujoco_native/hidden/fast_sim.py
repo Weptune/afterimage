@@ -134,8 +134,19 @@ def load_passive_dll(force_rebuild: bool = False) -> ct.CDLL:
 
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     src_hash = hashlib.sha256(C_SRC.read_bytes()).hexdigest()[:12]
-    dll_path = BUILD_DIR / f"passive_cb_{src_hash}.dll"
-    if not dll_path.exists() or force_rebuild:
+    dll_path = BUILD_DIR / f"passive_cb_{src_hash}{'.dll' if os.name == 'nt' else '.so'}"
+    if os.name != "nt" and (not dll_path.exists() or force_rebuild):
+        # Linux: gcc, linked to the libmujoco inside the Python package.
+        here = Path(mj.__file__).resolve().parent
+        found = sorted(here.glob("libmujoco.so*"))
+        if not found:
+            raise FileNotFoundError("libmujoco.so not found beside the mujoco package")
+        proc = subprocess.run(
+            ["gcc", "-O2", "-shared", "-fPIC", "-ffp-contract=off", f"-I{here / 'include'}", str(C_SRC), "-o", str(dll_path),
+             f"-L{here}", f"-l:{found[0].name}", f"-Wl,-rpath,{here}", "-lm"], capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError(f"Failed to compile passive_cb.c:\n{proc.stderr}")
+    elif not dll_path.exists() or force_rebuild:
         mj_inc = Path(mj.__file__).resolve().parent / "include"
         vcvars = _find_vcvars64()
         bat_path = BUILD_DIR / "build_passive_cb.bat"

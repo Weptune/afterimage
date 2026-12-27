@@ -1,0 +1,59 @@
+{
+  "model": "DirectFourierGRU",
+  "params": 1494004,
+  "overfit_8_check": {
+    "passed": 8,
+    "total": 8,
+    "peak_med_mm": 15.08,
+    "peak_max_mm": 25.8
+  },
+  "seeds": [
+    {
+      "seed": 11,
+      "best_ep": 86,
+      "wall_s": 374.1,
+      "train_all_all30": 0.1889,
+      "train_peak_med_mm": 50.46,
+      "dev_id_all30": 0.0667,
+      "dev_id_peak_med_mm": 121.94,
+      "dev_id_t0_max_mm": 30.694,
+      "dev_ood_all30": 0.0,
+      "dev_ood_peak_med_mm": 253.23,
+      "dev_ood_t0_max_mm": 44.905
+    },
+    {
+      "seed": 22,
+      "best_ep": 76,
+      "wall_s": 411.9,
+      "train_all_all30": 0.1333,
+      "train_peak_med_mm": 59.99,
+      "dev_id_all30": 0.0396,
+      "dev_id_peak_med_mm": 104.26,
+      "dev_id_t0_max_mm": 30.694,
+      "dev_ood_all30": 0.0,
+      "dev_ood_peak_med_mm": 274.47,
+      "dev_ood_t0_max_mm": 44.905
+    },
+    {
+      "seed": 33,
+      "best_ep": 80,
+      "wall_s": 432.2,
+      "train_all_all30": 0.1347,
+      "train_peak_med_mm": 54.83,
+      "dev_id_all30": 0.0458,
+      "dev_id_peak_med_mm": 104.7,
+      "dev_id_t0_max_mm": 30.694,
+      "dev_ood_all30": 0.0,
+      "dev_ood_peak_med_mm": 247.43,
+      "dev_ood_t0_max_mm": 44.905
+    }
+  ],
+  "ensemble_dev_id": {
+    "all30": 0.0833,
+    "peak_med_mm": 103.1
+  },
+  "ensemble_dev_ood": {
+    "all30": 0.0,
+    "peak_med_mm": 244.55
+  }
+}

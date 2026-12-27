@@ -263,7 +263,7 @@ def build_belief_after_clips(
     # 1. Primary joints: + / - position pull just outside Clip 1, plus high-speed resistance
     for li, j in enumerate(joints[:4]):
         jb = int(m_fit.jnt_bodyid[j])
-        eff_m = float(m_fit.body_mass[jb]) if m_fit.jnt_type[j] == mj.mjtJoint.mjJNT_SLIDE else max(float(np.mean(m_fit.body_inertia[jb])), 0.05)
+        eff_m = float(m_fit.body_mass[jb]) if int(m_fit.jnt_type[j]) == int(mj.mjtJoint.mjJNT_SLIDE) else max(float(np.mean(m_fit.body_inertia[jb])), 0.05)
         f_cand = min(ref.base_F * 0.9, max(2.5, 22.0 * eff_m))
         w_cand = max(0.05, 0.35 * float(ref.q_span[li]))
         th_hi = float(ref.q_lo[li] + ref.q_span[li] * 1.15)

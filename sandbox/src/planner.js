@@ -14,7 +14,7 @@ function aimPoints(world,goal){
     if(r.kind==='avoid'||r.kind==='avoidAll'||r.kind==='avoidAperture')continue
     if(r.kind==='inside'&&r.bounds){
       const b=r.bounds
-      const cx=(b.xMin+b.xMax)*.5, cy=b.yMax+.45, cz=(b.zMin+b.zMax)*.5
+      const cx=(b.xMin+b.xMax)*.5, cy=r.cavity?(b.yMin+b.yMax)*.5:b.yMax+.45, cz=(b.zMin+b.zMax)*.5
       const x=cx-origin[0], y=cy-origin[1], z=cz-origin[2]
       result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
       continue
@@ -101,7 +101,8 @@ export function automaticLimits(world,goal,seconds){
 
 // "Roll the ball" and "push the box" ask for a level push. Throwing it over everything is a different answer.
 export function levelPush(text){
-  const s=String(text??'')
+  // "The bowl" and "a slide" are things here, not ways to move.
+  const s=String(text??'').replace(/\b(?:the|a|an|this|that|each|every|one|my|your|its)\s+(?:(?:[\w-]+\s+){0,2}?bowls?|slide|roll)\b/gi,'it')
   return /\b(?:roll|push|slide|shove|putt|nudge|bowl|sweep|flick)(?:s|es|ed|ing)?\b/i.test(s)&&!/\b(?:throw|toss|kick|lob|launch|jump|chip|fling|hop)(?:e|s|es|ped|ed|ping|ing)?\b/i.test(s)
 }
 

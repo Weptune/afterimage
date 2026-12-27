@@ -113,7 +113,7 @@ def _pick_public_goal(base_m: mj.MjModel, seed: int, goal_steps: int) -> dict:
 
     hinge_slide = [
         j for j in range(base_m.njnt)
-        if base_m.jnt_type[j] in (mj.mjtJoint.mjJNT_HINGE, mj.mjtJoint.mjJNT_SLIDE)
+        if int(base_m.jnt_type[j]) in (int(mj.mjtJoint.mjJNT_HINGE), int(mj.mjtJoint.mjJNT_SLIDE))
     ]
     d0 = mj.MjData(base_m)
     mj.mj_resetData(base_m, d0)
@@ -152,7 +152,7 @@ def _pick_public_goal(base_m: mj.MjModel, seed: int, goal_steps: int) -> dict:
         qa = int(base_m.jnt_qposadr[j])
         span = float(np.percentile(q_arr[:, qa], 92) - np.percentile(q_arr[:, qa], 8))
         # Normalize angular vs linear excursion slightly so both can be picked
-        norm_span = span if base_m.jnt_type[j] == mj.mjtJoint.mjJNT_SLIDE else 0.5 * span
+        norm_span = span if int(base_m.jnt_type[j]) == int(mj.mjtJoint.mjJNT_SLIDE) else 0.5 * span
         if norm_span > best_span:
             best_span = norm_span
             best_j = j
@@ -183,7 +183,7 @@ def _pick_public_goal(base_m: mj.MjModel, seed: int, goal_steps: int) -> dict:
         else:
             target = float(np.percentile(vals, 100.0 - pct))
         span = max(0.08, float(np.percentile(vals, 92) - np.percentile(vals, 8)))
-        is_slide = base_m.jnt_type[j] == mj.mjtJoint.mjJNT_SLIDE
+        is_slide = int(base_m.jnt_type[j]) == int(mj.mjtJoint.mjJNT_SLIDE)
         tol = 0.01 if is_slide else (math.pi / 36.0)
         jname = mj.mj_id2name(base_m, mj.mjtObj.mjOBJ_JOINT, j) or f"joint_{j}"
         return {

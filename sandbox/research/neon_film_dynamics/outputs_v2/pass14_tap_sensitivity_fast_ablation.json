@@ -1,0 +1,31 @@
+{
+  "wall_s": 956.9,
+  "n_requests": 96,
+  "single_tap_baseline_pass30": 0.6458,
+  "by_nDraws": {
+    "nDraws_2": {
+      "median_latency_ms": 2039.3,
+      "mean_latency_ms": 3631.4,
+      "retap_prompt_rate": 0.5,
+      "selective_2x_retap_avg_pass30": 0.6667,
+      "abstain_accepted_acc": 0.875,
+      "abstain_coverage": 0.5
+    },
+    "nDraws_4": {
+      "median_latency_ms": 3367.9,
+      "mean_latency_ms": 5632.5,
+      "retap_prompt_rate": 0.5,
+      "selective_2x_retap_avg_pass30": 0.6667,
+      "abstain_accepted_acc": 0.875,
+      "abstain_coverage": 0.5
+    },
+    "nDraws_6": {
+      "median_latency_ms": 5409.9,
+      "mean_latency_ms": 7253.2,
+      "retap_prompt_rate": 0.5625,
+      "selective_2x_retap_avg_pass30": 0.6667,
+      "abstain_accepted_acc": 0.881,
+      "abstain_coverage": 0.4375
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "wall_s": 74.2,
+  "learnfilm_distortion_by_law": {
+    "L0_constant": {
+      "mean_g_tilt_deg": 0.09,
+      "mean_drag_ratio_vs_true": 1.04,
+      "mean_bite_dev_from_1": 0.007
+    },
+    "L1_softening": {
+      "mean_g_tilt_deg": 0.4,
+      "mean_drag_ratio_vs_true": 2.92,
+      "mean_bite_dev_from_1": 0.053
+    },
+    "L5_hardening": {
+      "mean_g_tilt_deg": 1.67,
+      "mean_drag_ratio_vs_true": 1.12,
+      "mean_bite_dev_from_1": 0.184
+    },
+    "L2_threshold_spin": {
+      "mean_g_tilt_deg": 1.54,
+      "mean_drag_ratio_vs_true": 0.92,
+      "mean_bite_dev_from_1": 0.176
+    }
+  },
+  "groups": {
+    "core_matched": {
+      "n_queries": 72,
+      "M0": 0.3889,
+      "M1Joint": 0.2361,
+      "OrFrozen": 0.2778,
+      "OrCleanNuisance": 0.3611,
+      "headroom_clean_nuisance_vs_M1Joint_pp": 12.5,
+      "ci95_pp": [
+        -5.56,
+        30.56
+      ],
+      "by_law": {
+        "L0_constant": {
+          "M0": 0.5,
+          "M1Joint": 0.5,
+          "OrFrozen": 0.7083,
+          "OrCleanNuisance": 0.625
+        },
+        "L1_softening": {
+          "M0": 0.3333,
+          "M1Joint": 0.2083,
+          "OrFrozen": 0.0417,
+          "OrCleanNuisance": 0.375
+        },
+        "L5_hardening": {
+          "M0": 0.3333,
+          "M1Joint": 0.0,
+          "OrFrozen": 0.0833,
+          "OrCleanNuisance": 0.0833
+        }
+      }
+    },
+    "unseen_nonlinear_law": {
+      "n_queries": 16,
+      "M0": 0.3125,
+      "M1Joint": 0.125,
+      "OrFrozen": 0.0,
+      "OrCleanNuisance": 0.0625,
+      "headroom_clean_nuisance_vs_M1Joint_pp": -6.25,
+      "ci95_pp": [
+        -37.5,
+        18.75
+      ],
+      "by_law": {
+        "L2_threshold_spin": {
+          "M0": 0.3125,
+          "M1Joint": 0.125,
+          "OrFrozen": 0.0,
+          "OrCleanNuisance": 0.0625
+        }
+      }
+    }
+  }
+}

@@ -1,9 +1,10 @@
-import {keepEffects} from './effects.js'
+import {drawEffects,keepEffects} from './effects.js'
 import * as T from 'three'
 import { initPhysics, rad } from './physics.js'
+import { FilmPanel } from './film-panel.js'
 import { Simulation } from './runtime.js'
 import { pendulum, pin } from './mechanism.js'
-import { emptySystems, removeBody } from './systems.js'
+import { dropSystem, emptySystems, removeBody } from './systems.js'
 import { shapes, make, sample, thumbnail } from './world.js'
 import { Viewport } from './viewport.js'
 import { keepPlan } from './plan-view.js'
@@ -13,6 +14,7 @@ import { showcase } from './showcase.js'
 import { studies } from './vault.js'
 import { Comparison } from './compare.js'
 import { HiddenPanel } from './hidden-panel.js'
+import { LearnPanel } from './learn-panel.js'
 import slide from '../examples/Slide.afterimage'
 import bank from '../examples/bank.afterimage'
 import windowShot from '../examples/window.afterimage'
@@ -24,6 +26,9 @@ import {openNative} from './mujoco.js'
 import {runtime as nativeRuntime} from './mujoco-package.js'
 import {project} from './interchange.js'
 import { importers } from './importers.js'
+import { ROLL } from './solids.js'
+import { compileScenario } from './scenario.js'
+import { ballFor, correct, foundIn, ideas, report, thrower } from './opened.js'
 import { serializeWorld } from './interchange.js'
 import { $, icon, toast, dialog, escape, num, inspector, clamp, normalize } from './ui.js'
 import { validate, serialize } from './document.js'
@@ -141,7 +146,7 @@ function commit(before,goal=$('editorGoal').value){
   prune()
 }
 function editable(){
-  if(explorer||comparison||nativePanel||hiddenPanel)return false
+  if(explorer||comparison||nativePanel||hiddenPanel||learnPanel)return false
   if(sim)toast('Reset or keep the paused pose to edit the world.')
   return !sim&&!busy
 }
@@ -183,6 +188,7 @@ function replace(next){
 function add(kind,point){
   const pos=point?point.toArray():[app.controls.target.x,0,app.controls.target.z]
   const i=make(kind,pos)
+  if(kind==='Ball'&&foundIn(world))i.drag=ROLL
   // A click stacks above the current layout. A drop uses the surface under the pointer.
   if(!point){
     for(const node of app.group.children){
@@ -432,10 +438,12 @@ function inspectorEvents(){
           ag[n.dataset.prop]=clamp(n.valueAsNumber,Number(n.min),Number(n.max))
         }
       }
+      if(n.dataset.effect)world.systems[n.dataset.effect][n.dataset.index][n.dataset.prop]=clamp(n.valueAsNumber,Number(n.min),Number(n.max)),drawEffects(world)
       if(n.id==='sceneName')world.name=n.value.trim()||'Untitled world'
       if(n.id==='ground')world.floor=n.checked
       if(n.id==='name')i.name=n.value.trim()||i.kind
       if(n.id==='box')i.box=n.value==='box'
+      if(n.id==='inside'){if(n.value==='1')delete i.spread;else i.spread=+n.value}
       if(n.type==='color')i.color=n.value
       if(n.dataset.key){
         const obj=n.dataset.key==='gravity'?world:i
@@ -457,8 +465,9 @@ function inspectorEvents(){
     if(b.id==='delete')remove()
     if(b.id==='exportWorld')save(world,true)
     if(b.id==='connectBodies')connectionDialog()
+    if(b.id==='reviewGuesses'&&!sim){showFound(world,foundIn(world));$('guesses').open=true}
     if(b.dataset.drop)change(()=>{
-      world.systems[b.dataset.drop].splice(Number(b.dataset.index),1)
+      dropSystem(world,b.dataset.drop,Number(b.dataset.index))
       if(Object.values(world.systems).every(rows=>!rows.length))delete world.systems
     })
     if(b.id==='addZone')change(()=>{
@@ -536,6 +545,7 @@ function chooseModel(files,models){
 }
 function openFiles(files,point){
   if(!files.length||busy)return
+  if(isFilm(files[0]))return openFilm(files[0])
   const roots=importers.roots(files)
   const models=roots.filter(f=>importers.adapter(f).id==='mjcf')
   if(models.length&&location.protocol==='http:'){
@@ -551,9 +561,10 @@ function openFiles(files,point){
     '<label>Model<select id="fileRoot">'+roots.map((f,i)=>'<option value="'+i+'">'+escape(f.name)+'</option>').join('')+'</select></label>'+
     '<div class="switch"><button id="asWorld">Open world</button><button id="asObject">Add object</button></div>'+
     '<p class="note" id="importDescription"></p>'+
-    '<label class="line">Units<select id="units"><option value="1">Meters</option><option value="fit">Fit to scene</option><option value=".01">Centimeters</option><option value=".001">Millimeters</option></select></label>'+
-    '<label class="line">Separate mesh parts<input type="checkbox" id="split"></label>'+
-    '<p class="note">Geometry is centered and grounded. Review scale and colliders before playing. Scripts, animation, joints and original physics are skipped.</p>'+
+    '<label class="line" id="thingsLine">Work out what can move<input type="checkbox" id="things"></label>'+
+    '<label class="line">Units<select id="units"><option value="auto">Work out from the model</option><option value="1">Meters</option><option value="fit">Fit to scene</option><option value=".01">Centimeters</option><option value=".001">Millimeters</option><option value=".0254">Inches</option></select></label>'+
+    '<label class="line" id="splitLine">Separate mesh parts<input type="checkbox" id="split"></label>'+
+    '<p class="note">Scripts, animation, joints and original physics are skipped.</p>'+
     '<p id="error" class="error" hidden></p><button class="primary" id="confirmImport">Import</button>')
   let choice
   function choose(m){
@@ -562,24 +573,44 @@ function openFiles(files,point){
     $('asWorld').classList.toggle('active',scenery)
     $('asObject').classList.toggle('active',!scenery)
     $('split').checked=scenery
-    $('units').value=scenery?'1':'fit'
-    $('importDescription').textContent=scenery?'Replace this layout with fixed scenery. Each mesh uses triangle collisions. Undo restores the current layout.':'Place a movable model in this scene with a convex collider. Very thin parts start fixed.'
+    $('thingsLine').hidden=!scenery
+    $('things').checked=scenery
+    kind()
   }
+  function kind(){
+    const scenery=choice==='world',things=scenery&&$('things').checked
+    $('splitLine').hidden=things
+    $('units').querySelector('[value=auto]').hidden=!things
+    $('units').value=things?'auto':scenery?'1':'fit'
+    $('importDescription').textContent=things?'Finds the separate things in the model, decides which can move and holds the rest still. Undo restores the current layout.':
+      scenery?'Replace this layout with fixed scenery. Each mesh uses triangle collisions. Undo restores the current layout.':'Place a movable model in this scene. It keeps its real shape, so a cup stays open. Very thin parts start fixed.'
+  }
+  $('things').onchange=kind
   choose(point?'object':'world')
   $('asWorld').onclick=()=>choose('world')
   $('asObject').onclick=()=>choose('object')
   $('confirmImport').onclick=async()=>{
     const file=roots[+$('fileRoot').value]
-    const mode=choice,unit=$('units').value,split=$('split').checked
+    const mode=choice,unit=$('units').value,split=mode==='world'&&$('things').checked?'things':$('split').checked
+    let shown=0
     busy=true
     $('error').hidden=true
     for(const b of $('dialogContent').querySelectorAll('button,select,input'))b.disabled=true
-    $('confirmImport').textContent='Reading model…'
+    $('confirmImport').textContent=split==='things'?'Finding what can move…':'Reading model…'
+    await new Promise(r=>setTimeout(r,30))
     try{
       const origin=mode==='world'?new T.Vector3():point||new T.Vector3(app.controls.target.x,
         Math.max(0,new T.Box3().setFromObject(app.group).max.y)+.15,app.controls.target.z)
       const {scene:next,assets}=await importers.open(files,{root:file,mode,unit,split,origin,
-        base:{scene:world,assets:app.assets}})
+        base:{scene:world,assets:app.assets},
+        // Give the page a moment to draw, but not after every small step.
+        onProgress:text=>{
+          const now=performance.now()
+          if(now-shown<120)return
+          shown=now
+          $('confirmImport').textContent=text
+          return new Promise(r=>setTimeout(r,0))
+        }})
       if(!$('modal').open)return
       const first=mode==='world'?0:world.items.length
       const count=next.items.length-first
@@ -594,6 +625,8 @@ function openFiles(files,point){
         commit(before)
         app.fit()
       }
+      const found=foundIn(next)
+      if(mode==='world'&&found)return requestAnimationFrame(()=>showFound(next,found))
       toast('Imported '+count+' '+(count===1?'body':'bodies')+' · Check scale and collision settings')
     }catch(e){
       $('error').textContent=e.message||'Cannot read this model.'
@@ -604,6 +637,67 @@ function openFiles(files,point){
       $('confirmImport').textContent='Import'
       $('play').disabled=false
     }
+  }
+}
+// Say what was found in a model and offer goals that fit it.
+const longest=o=>Number(Math.max(...o.size).toPrecision(3))
+// The guesses behind a scene read from a model, ready to be corrected.
+function guesses(scene){
+  const known=thrower(scene,app.assets)??scene.items.find(o=>o.dynamic)??scene.items[0]
+  return '<details id="guesses"><summary>Correct my guesses</summary><form id="guessForm">'+
+    '<label class="line">Longest side of<select id="guessThing">'+scene.items.slice(0,300).map(o=>'<option value="'+o.id+'"'+(o===known?' selected':'')+'>'+escape(o.name)+'</option>').join('')+'</select></label>'+
+    '<label class="line">in metres<input id="guessLong" type="number" min="0.001" step="any" required value="'+longest(known)+'"></label>'+
+    '<p class="note">Everything else keeps its proportion to it. Weights change with size.</p>'+
+    '<div class="guessList"><table><thead><tr><th>Thing</th><th>Can move</th><th>Weight, kg</th></tr></thead><tbody>'+
+    scene.items.slice(0,300).map(o=>{const kg=Number(o.mass.toPrecision(3));return '<tr data-thing="'+o.id+'"><td>'+escape(o.name)+'</td><td><input type="checkbox" aria-label="'+escape(o.name)+' can move" data-was="'+(o.dynamic?1:0)+'"'+(o.dynamic?' checked':'')+'></td><td><input type="number" aria-label="Weight of '+escape(o.name)+' in kilograms" min="0.001" max="10000" step="any" required data-was="'+kg+'" value="'+kg+'"></td></tr>'}).join('')+
+    '</tbody></table></div><p class="error" id="guessError" hidden></p><button class="outline" type="submit">Apply</button></form></details>'
+}
+// The selection we made in a scene with nothing to throw. Launching that very thing is rarely what someone wants:
+// "knock the king off the board" is not about throwing the king.
+let unasked=null
+function addBall(ball){
+  const before=world
+  world=clone(world);world.items.push(ball)
+  selected=ball.id;unasked=null;commit(before)
+}
+function showFound(scene,found){
+  let actor=thrower(scene,app.assets)
+  const spare=actor?null:ballFor(scene,app.assets)
+  const goals=ideas(spare?{...scene,items:[...scene.items,spare]}:scene,actor??spare)
+  dialog(scene.name,report(scene,found).map(t=>'<p>'+escape(t)+'</p>').join('')+
+    (goals.length?'<h3>Try one</h3>'+goals.map((g,i)=>'<button class="outline" data-idea="'+i+'">'+escape(g)+'</button>').join('')+
+      (spare?'<p class="note">Nothing here is easy to throw, so this adds a ball.</p>':''):'')+
+    guesses(scene)+
+    '<button class="primary" id="foundClose">Look around</button>')
+  $('guessForm').onsubmit=e=>{
+    e.preventDefault()
+    const things={},long=Number($('guessLong').value),id=$('guessThing').value
+    for(const row of $('guessForm').querySelectorAll('[data-thing]')){
+      const [move,mass]=row.querySelectorAll('input')
+      if(move.checked!==(move.dataset.was==='1'))(things[row.dataset.thing]??={}).dynamic=move.checked
+      if(mass.value!==mass.dataset.was)(things[row.dataset.thing]??={}).mass=Number(mass.value)
+    }
+    try{
+      const was=Math.max(...world.items.find(o=>o.id===id).size),next=correct(world,{things,size:Math.abs(long-Number(was.toPrecision(3)))>1e-9?{id,long}:undefined}),before=world
+      world=next;commit(before);app.fit()
+      showFound(world,foundIn(world))
+    }catch(error){$('guessError').textContent=error.message;$('guessError').hidden=false}
+  }
+  $('guessThing').onchange=()=>{$('guessLong').value=longest(world.items.find(o=>o.id===$('guessThing').value))}
+  $('foundClose').onclick=()=>$('modal').close()
+  const pick=actor??scene.items.find(o=>o.dynamic)
+  if(pick){selected=pick.id;tab='object';refresh()}
+  unasked=actor?null:selected
+  for(const b of $('dialogContent').querySelectorAll('[data-idea]'))b.onclick=()=>{
+    $('modal').close()
+    if(spare){addBall(spare);actor=spare}
+    selected=actor.id;tab='object';refresh()
+    $('editorGoal').value=goals[+b.dataset.idea]
+    explore()
+    if(!explorer)return
+    $('goalText').value=goals[+b.dataset.idea]
+    $('goalText').dispatchEvent(new Event('input'))
+    if(!$('runBatch').disabled)$('experiment').requestSubmit()
   }
 }
 async function save(scene=world,portable=false){
@@ -684,8 +778,26 @@ function exampleGoal(){
   }
   return others.length?'Hit #'+(world.items.indexOf(others[0])+1):'Travel 5 m and rise 1 m'
 }
+// In an opened scene a ball is thrown unless someone clearly chose something else. With nothing selected, or with
+// the king selected to change its weight, "knock the king off the board" must not end in throwing the king.
+function aimWithBall(){
+  const text=$('editorGoal').value.trim(),at=world.items.findIndex(i=>i.id===selected),one=world.items[at]
+  let ball=thrower(world,app.assets)
+  const about=actor=>{try{return compileScenario(text,{engine:'rapier',world,actor}).goal.rules.some(r=>[r.target,r.subject,...(r.targets??[]),...(r.subjects??[])].includes(at))}catch{return null}}
+  if(one?.dynamic&&selected!==unasked){
+    const told=text.toLowerCase().match(/^(?:throw|toss|launch|fling|flick|roll|slide|drop) (?:the )?(.*)/)?.[1]?.startsWith(one.name.toLowerCase())
+    if(told||!text||about(at)===false||ball&&!about(world.items.indexOf(ball)))return
+  }
+  if(!ball){
+    ball=ballFor(world,app.assets)
+    if(!ball)return
+    addBall(ball);toast('Added a ball to throw. Select another object first to launch that instead.')
+  }
+  selected=ball.id
+}
 function explore(){
   if(!editable()||drag||app.gizmo.dragging)return
+  if(foundIn(world))aimWithBall()
   if(!world.items.some(i=>i.dynamic))return toast('Add a ball or make an object dynamic before exploring.')
   const id=selected
   explorer=new Explorer(app,world,id,launch=>{
@@ -730,6 +842,32 @@ function openPendulum(){
   $('inspector').scrollTop=0
   toast('Press Space to play. Reset and switch off the zone to compare.')
 }
+let learnPanel=null,learnWorkerUrl
+function openLearn(){
+  if(!editable()||drag||app.gizmo.dragging)return
+  if(foundIn(world))aimWithBall()
+  if(!world.items.some(o=>o.dynamic))return toast('Add a ball or make an object dynamic first.')
+  learnPanel=new LearnPanel(app,world,selected,{
+    close(){learnPanel.free();learnPanel=null;refresh();app.fit()},
+    replace(next,id){replace(next);if(world.items.some(i=>i.id===id))selected=id;tab='world';refresh();toast('Added to this world. It is an ordinary part of the scene now: edit it, switch it off, or undo.')},
+    worker:()=>new Worker(learnWorkerUrl??=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))),
+    film:()=>openFilm(),
+  })
+}
+let filmPanel=null
+function openFilm(file){
+  filmPanel?.free()
+  filmPanel=new FilmPanel({
+    worker:()=>new Worker(learnWorkerUrl??=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))),
+    close(){filmPanel=null},
+    async open(next){
+      if(learnPanel){learnPanel.close()}
+      replace(next);selected=next.items[0].id;tab='world';refresh();app.fit()
+      toast('This world was learned from your video. Press Space to play it, or change anything in it.')
+    },
+  },file)
+}
+const isFilm=f=>/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name)
 function openHidden(){
   if(!editable()||drag||app.gizmo.dragging)return
   hiddenPanel=new HiddenPanel(app,()=>{
@@ -741,6 +879,7 @@ function openHidden(){
 }
 function actions(){
   $('hiddenBtn').onclick=()=>openHidden()
+  $('learnBtn').onclick=()=>openLearn()
   $('compare').onclick=()=>{
     if(!editable()||drag||app.gizmo.dragging)return
     if(!world.items.some(o=>o.dynamic))return toast('Add a ball or make an imported object dynamic to record a demonstration.')
@@ -809,7 +948,7 @@ function actions(){
   $('filter').oninput=list
   $('undo').onclick=()=>travel(past,future)
   $('redo').onclick=()=>travel(future,past)
-  $('home').onclick=()=>nativePanel?nativePanel.fit():hiddenPanel?hiddenPanel.fit():app.fit()
+  $('home').onclick=()=>nativePanel?nativePanel.fit():hiddenPanel?hiddenPanel.fit():learnPanel?learnPanel.frame():app.fit()
   let axis=0
   $('axis').onclick=()=>{
     const angles=[new T.Vector3(0,1,.0001).normalize(),new T.Vector3(0,0,1),new T.Vector3(1,0,0),undefined]
@@ -873,6 +1012,12 @@ function actions(){
     if(hiddenPanel){
       if(k==='escape')$('hidExit').click()
       if(k==='h')hiddenPanel.fit()
+      return
+    }
+    if(learnPanel){
+      if(k==='escape')$('learnExit').click()
+      if(k===' '){e.preventDefault();if(!e.repeat)$('learnPlay').click()}
+      if(k==='h')learnPanel.frame()
       return
     }
     if(nativePanel){
@@ -939,6 +1084,8 @@ async function boot(){
   }
   if(location.hash==='#compare')$('compare').click()
   if(location.hash==='#hidden')openHidden()
+  if(location.hash==='#learn')openLearn()
+  if(location.hash==='#film')openFilm()
   if(location.hash==='#pendulum')openPendulum()
   if(location.hash==='#slide')await slideChallenge()
   if(location.hash==='#goal')await slideChallenge(true)

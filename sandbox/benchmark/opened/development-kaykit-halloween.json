@@ -1,0 +1,1656 @@
+{
+ "collection": "kaykit-halloween",
+ "made": "2026-12-25T12:47:25.407Z",
+ "shape": [
+  {
+   "name": "arch",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.5727,
+   "hull": 0.2312,
+   "ms": 239
+  },
+  {
+   "name": "arch_gate",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.4441,
+   "hull": 0.2501,
+   "ms": 273
+  },
+  {
+   "name": "bench",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.994,
+   "hull": 0.4539,
+   "ms": 147
+  },
+  {
+   "name": "bench_decorated",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.8035,
+   "hull": 0.4228,
+   "ms": 459
+  },
+  {
+   "name": "bone_A",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.7871,
+   "hull": 0.5449,
+   "ms": 57
+  },
+  {
+   "name": "bone_B",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.7483,
+   "hull": 0.4879,
+   "ms": 90
+  },
+  {
+   "name": "bone_C",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.6715,
+   "hull": 0.4492,
+   "ms": 38
+  },
+  {
+   "name": "candle",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9815,
+   "hull": 0.9815,
+   "ms": 6
+  },
+  {
+   "name": "candle_melted",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9724,
+   "hull": 0.9724,
+   "ms": 7
+  },
+  {
+   "name": "candle_thin",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9772,
+   "hull": 0.9772,
+   "ms": 6
+  },
+  {
+   "name": "candle_triple",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.9943,
+   "hull": 0.8311,
+   "ms": 73
+  },
+  {
+   "name": "coffin",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.6122,
+   "hull": 0.5526,
+   "ms": 70
+  },
+  {
+   "name": "coffin_decorated",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.6212,
+   "hull": 0.5782,
+   "ms": 554
+  },
+  {
+   "name": "crypt",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "fence",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.7316,
+   "hull": 0.3987,
+   "ms": 116
+  },
+  {
+   "name": "fence_broken",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.6653,
+   "hull": 0.2914,
+   "ms": 128
+  },
+  {
+   "name": "fence_gate",
+   "closed": false,
+   "pieces": 13,
+   "iou": 0.7099,
+   "hull": 0.2019,
+   "ms": 145
+  },
+  {
+   "name": "fence_pillar",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.7692,
+   "hull": 0.7692,
+   "ms": 4
+  },
+  {
+   "name": "fence_pillar_broken",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.856,
+   "hull": 0.856,
+   "ms": 5
+  },
+  {
+   "name": "fence_seperate",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.6861,
+   "hull": 0.1631,
+   "ms": 57
+  },
+  {
+   "name": "fence_seperate_broken",
+   "closed": true,
+   "pieces": 11,
+   "iou": 0.6466,
+   "hull": 0.1513,
+   "ms": 62
+  },
+  {
+   "name": "floor_dirt",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9614,
+   "hull": 0.9614,
+   "ms": 12
+  },
+  {
+   "name": "floor_dirt_grave",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "floor_dirt_small",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9672,
+   "hull": 0.9672,
+   "ms": 10
+  },
+  {
+   "name": "grave_A",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.8758,
+   "hull": 0.5121,
+   "ms": 208
+  },
+  {
+   "name": "grave_A_destroyed",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.7959,
+   "hull": 0.4947,
+   "ms": 128
+  },
+  {
+   "name": "grave_B",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.8731,
+   "hull": 0.4508,
+   "ms": 183
+  },
+  {
+   "name": "gravemarker_A",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9789,
+   "hull": 0.4617,
+   "ms": 68
+  },
+  {
+   "name": "gravemarker_B",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.9345,
+   "hull": 0.3615,
+   "ms": 179
+  },
+  {
+   "name": "gravestone",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.8767,
+   "hull": 0.8364,
+   "ms": 120
+  },
+  {
+   "name": "lantern_hanging",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.7201,
+   "hull": 0.4457,
+   "ms": 89
+  },
+  {
+   "name": "lantern_standing",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.8224,
+   "hull": 0.6253,
+   "ms": 129
+  },
+  {
+   "name": "path_A",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.8444,
+   "hull": 0.8383,
+   "ms": 7
+  },
+  {
+   "name": "path_B",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.875,
+   "hull": 0.8862,
+   "ms": 7
+  },
+  {
+   "name": "path_C",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.986,
+   "hull": 0.7118,
+   "ms": 93
+  },
+  {
+   "name": "path_D",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.9946,
+   "hull": 0.3367,
+   "ms": 116
+  },
+  {
+   "name": "pillar",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.7692,
+   "hull": 0.7692,
+   "ms": 3
+  },
+  {
+   "name": "plaque",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9819,
+   "hull": 0.8689,
+   "ms": 64
+  },
+  {
+   "name": "plaque_candles",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.9962,
+   "hull": 0.4975,
+   "ms": 171
+  },
+  {
+   "name": "post",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.8511,
+   "hull": 0.3704,
+   "ms": 33
+  },
+  {
+   "name": "post_lantern",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.7666,
+   "hull": 0.2931,
+   "ms": 82
+  },
+  {
+   "name": "post_skull",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.8625,
+   "hull": 0.3331,
+   "ms": 128
+  },
+  {
+   "name": "pumpkin_orange",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.9083,
+   "hull": 0.9009,
+   "ms": 154
+  },
+  {
+   "name": "pumpkin_orange_jackolantern",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8974,
+   "hull": 0.8991,
+   "ms": 10
+  },
+  {
+   "name": "pumpkin_orange_small",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9378,
+   "hull": 0.8862,
+   "ms": 68
+  },
+  {
+   "name": "pumpkin_yellow",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.9083,
+   "hull": 0.9009,
+   "ms": 152
+  },
+  {
+   "name": "pumpkin_yellow_jackolantern",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8974,
+   "hull": 0.8991,
+   "ms": 10
+  },
+  {
+   "name": "pumpkin_yellow_small",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9378,
+   "hull": 0.8862,
+   "ms": 70
+  },
+  {
+   "name": "ribcage",
+   "closed": true,
+   "pieces": 16,
+   "iou": 0.6357,
+   "hull": 0.2642,
+   "ms": 908
+  },
+  {
+   "name": "shrine",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.8173,
+   "hull": 0.687,
+   "ms": 41
+  },
+  {
+   "name": "shrine_candles",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.9209,
+   "hull": 0.7539,
+   "ms": 177
+  },
+  {
+   "name": "skull",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9037,
+   "hull": 0.9226,
+   "ms": 83
+  },
+  {
+   "name": "skull_candle",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.814,
+   "hull": 0.7475,
+   "ms": 438
+  },
+  {
+   "name": "tree_dead_large",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.7222,
+   "hull": 0.2308,
+   "ms": 82
+  },
+  {
+   "name": "tree_dead_large_decorated",
+   "closed": false,
+   "pieces": 10,
+   "iou": 0.7216,
+   "hull": 0.2025,
+   "ms": 197
+  },
+  {
+   "name": "tree_dead_medium",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.6914,
+   "hull": 0.2839,
+   "ms": 91
+  },
+  {
+   "name": "tree_dead_small",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.8113,
+   "hull": 0.2549,
+   "ms": 74
+  },
+  {
+   "name": "tree_pine_orange_large",
+   "closed": true,
+   "pieces": 13,
+   "iou": 0.4405,
+   "hull": 0.2907,
+   "ms": 303
+  },
+  {
+   "name": "tree_pine_orange_medium",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.5176,
+   "hull": 0.274,
+   "ms": 167
+  },
+  {
+   "name": "tree_pine_orange_small",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.5874,
+   "hull": 0.3029,
+   "ms": 297
+  },
+  {
+   "name": "tree_pine_yellow_large",
+   "closed": true,
+   "pieces": 13,
+   "iou": 0.4405,
+   "hull": 0.2907,
+   "ms": 436
+  },
+  {
+   "name": "tree_pine_yellow_medium",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.5176,
+   "hull": 0.274,
+   "ms": 199
+  },
+  {
+   "name": "tree_pine_yellow_small",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.5874,
+   "hull": 0.3029,
+   "ms": 151
+  }
+ ],
+ "size": [],
+ "split": [
+  {
+   "name": "table_0",
+   "things": 6,
+   "right": 6,
+   "found": 7,
+   "wrong": [],
+   "ms": 119
+  },
+  {
+   "name": "table_1",
+   "things": 7,
+   "right": 7,
+   "found": 7,
+   "wrong": [],
+   "ms": 99
+  },
+  {
+   "name": "table_2",
+   "things": 6,
+   "right": 5,
+   "found": 9,
+   "wrong": [
+    "bench_decorated"
+   ],
+   "ms": 104
+  },
+  {
+   "name": "table_3",
+   "things": 7,
+   "right": 7,
+   "found": 7,
+   "wrong": [],
+   "ms": 56
+  },
+  {
+   "name": "table_4",
+   "things": 5,
+   "right": 4,
+   "found": 7,
+   "wrong": [
+    "bench_decorated"
+   ],
+   "ms": 131
+  },
+  {
+   "name": "table_5",
+   "things": 6,
+   "right": 6,
+   "found": 7,
+   "wrong": [],
+   "ms": 59
+  },
+  {
+   "name": "table_6",
+   "things": 5,
+   "right": 5,
+   "found": 6,
+   "wrong": [],
+   "ms": 81
+  },
+  {
+   "name": "table_7",
+   "things": 5,
+   "right": 4,
+   "found": 8,
+   "wrong": [
+    "bench_decorated"
+   ],
+   "ms": 134
+  }
+ ],
+ "stand": [
+  {
+   "scene": "table_0",
+   "name": "pumpkin_orange_small",
+   "free": true
+  },
+  {
+   "scene": "table_0",
+   "name": "candle_melted",
+   "free": true
+  },
+  {
+   "scene": "table_0",
+   "name": "candle_thin",
+   "free": true
+  },
+  {
+   "scene": "table_0",
+   "name": "candle_thin",
+   "free": true
+  },
+  {
+   "scene": "table_1",
+   "name": "candle",
+   "free": true
+  },
+  {
+   "scene": "table_1",
+   "name": "candle_thin",
+   "free": true
+  },
+  {
+   "scene": "table_1",
+   "name": "candle_thin",
+   "free": true
+  },
+  {
+   "scene": "table_1",
+   "name": "candle_triple",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "candle",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "candle",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "candle_thin",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "candle_thin",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "candle_thin",
+   "free": true
+  },
+  {
+   "scene": "table_5",
+   "name": "pumpkin_orange_small",
+   "free": true
+  },
+  {
+   "scene": "table_5",
+   "name": "candle_melted",
+   "free": true
+  },
+  {
+   "scene": "table_5",
+   "name": "candle",
+   "free": true
+  },
+  {
+   "scene": "table_5",
+   "name": "candle_thin",
+   "free": true
+  },
+  {
+   "scene": "table_6",
+   "name": "pumpkin_yellow_small",
+   "free": true
+  },
+  {
+   "scene": "table_6",
+   "name": "candle_melted",
+   "free": true
+  }
+ ],
+ "goals": [
+  {
+   "scene": "table_0",
+   "openMs": 235,
+   "moves": 6,
+   "goal": "Hit the bench",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.865,
+    5,
+    1.153
+   ],
+   "ms": 373
+  },
+  {
+   "scene": "table_0",
+   "openMs": 235,
+   "moves": 6,
+   "goal": "Hit the pumpkin orange small",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.081,
+    5,
+    1.08
+   ],
+   "ms": 312
+  },
+  {
+   "scene": "table_0",
+   "openMs": 235,
+   "moves": 6,
+   "goal": "Hit the candle melted",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.424,
+    6,
+    1.039
+   ],
+   "ms": 311
+  },
+  {
+   "scene": "table_1",
+   "openMs": 251,
+   "moves": 7,
+   "goal": "Hit the bench",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.865,
+    5,
+    1.153
+   ],
+   "ms": 381
+  },
+  {
+   "scene": "table_1",
+   "openMs": 251,
+   "moves": 7,
+   "goal": "Hit the candle",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.76,
+    6,
+    0.989
+   ],
+   "ms": 411
+  },
+  {
+   "scene": "table_1",
+   "openMs": 251,
+   "moves": 7,
+   "goal": "Hit the candle thin",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.252,
+    6,
+    1.019
+   ],
+   "ms": 345
+  },
+  {
+   "scene": "table_2",
+   "openMs": 530,
+   "moves": 2,
+   "goal": "Hit the bench decorated",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0,
+    6,
+    1.441
+   ],
+   "ms": 163
+  },
+  {
+   "scene": "table_3",
+   "openMs": 195,
+   "moves": 7,
+   "goal": "Hit the bench",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.585,
+    5,
+    1.17
+   ],
+   "ms": 346
+  },
+  {
+   "scene": "table_3",
+   "openMs": 195,
+   "moves": 7,
+   "goal": "Hit the candle",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.23,
+    6,
+    1.055
+   ],
+   "ms": 318
+  },
+  {
+   "scene": "table_3",
+   "openMs": 195,
+   "moves": 7,
+   "goal": "Hit the candle 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.171,
+    6,
+    1.031
+   ],
+   "ms": 306
+  },
+  {
+   "scene": "table_4",
+   "openMs": 700,
+   "moves": 2,
+   "goal": "Hit the bench decorated",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0,
+    6,
+    1.441
+   ],
+   "ms": 131
+  },
+  {
+   "scene": "table_5",
+   "openMs": 196,
+   "moves": 6,
+   "goal": "Hit the bench",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.181,
+    5,
+    -0.295
+   ],
+   "ms": 272
+  },
+  {
+   "scene": "table_5",
+   "openMs": 196,
+   "moves": 6,
+   "goal": "Hit the pumpkin orange small",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.386,
+    5,
+    -0.244
+   ],
+   "ms": 260
+  },
+  {
+   "scene": "table_5",
+   "openMs": 196,
+   "moves": 6,
+   "goal": "Hit the candle melted",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.59,
+    5.88,
+    -0.189
+   ],
+   "ms": 217
+  },
+  {
+   "scene": "table_6",
+   "openMs": 233,
+   "moves": 5,
+   "goal": "Hit the bench",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.153,
+    5,
+    -0.865
+   ],
+   "ms": 285
+  },
+  {
+   "scene": "table_6",
+   "openMs": 233,
+   "moves": 5,
+   "goal": "Hit the candle triple",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.073,
+    6,
+    -0.772
+   ],
+   "ms": 283
+  },
+  {
+   "scene": "table_6",
+   "openMs": 233,
+   "moves": 5,
+   "goal": "Hit the pumpkin yellow small",
+   "solved": true,
+   "by": "planner",
+   "tries": 6,
+   "passed": 1,
+   "vel": [
+    -6.448,
+    3.696,
+    -3.417
+   ],
+   "ms": 368
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1118,
+   "moves": 2,
+   "goal": "Hit the bench decorated",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0,
+    6,
+    1.441
+   ],
+   "ms": 134
+  }
+ ],
+ "hard": [
+  {
+   "scene": "table_0",
+   "openMs": 240,
+   "moves": 6,
+   "goal": "Hit the candle melted without touching the candle thin 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.424,
+    6,
+    1.039
+   ],
+   "ms": 247
+  },
+  {
+   "scene": "table_0",
+   "openMs": 240,
+   "moves": 6,
+   "goal": "Hit the candle melted and the candle thin 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    0.355,
+    6,
+    1.382
+   ],
+   "ms": 276
+  },
+  {
+   "scene": "table_0",
+   "openMs": 240,
+   "moves": 6,
+   "goal": "Finish within 30 cm of the candle thin 1 without touching the pumpkin orange small",
+   "solved": true,
+   "by": "planner",
+   "tries": 50,
+   "passed": 1,
+   "vel": [
+    0.232,
+    6,
+    0.905
+   ],
+   "ms": 1379
+  },
+  {
+   "scene": "table_0",
+   "openMs": 240,
+   "moves": 6,
+   "goal": "Finish within 15 cm of the pumpkin orange small",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4069
+  },
+  {
+   "scene": "table_0",
+   "openMs": 240,
+   "moves": 6,
+   "goal": "Hit the candle melted within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.291,
+    3.747,
+    3.158
+   ],
+   "ms": 394
+  },
+  {
+   "scene": "table_0",
+   "openMs": 240,
+   "moves": 6,
+   "goal": "Stop on the candle melted",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4462
+  },
+  {
+   "scene": "table_1",
+   "openMs": 238,
+   "moves": 7,
+   "goal": "Hit the candle without touching the candle triple",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.76,
+    6,
+    0.989
+   ],
+   "ms": 407
+  },
+  {
+   "scene": "table_1",
+   "openMs": 238,
+   "moves": 7,
+   "goal": "Hit the candle triple and the candle thin 2",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 5635
+  },
+  {
+   "scene": "table_1",
+   "openMs": 238,
+   "moves": 7,
+   "goal": "Finish within 30 cm of the candle thin without touching the candle thin 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 68,
+   "passed": 2,
+   "vel": [
+    1.124,
+    6,
+    0.919
+   ],
+   "ms": 3494
+  },
+  {
+   "scene": "table_1",
+   "openMs": 238,
+   "moves": 7,
+   "goal": "Finish within 15 cm of the candle thin 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 50,
+   "passed": 1,
+   "vel": [
+    0.092,
+    6,
+    0.908
+   ],
+   "ms": 2351
+  },
+  {
+   "scene": "table_1",
+   "openMs": 238,
+   "moves": 7,
+   "goal": "Hit the candle thin within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    3.445,
+    3.95,
+    2.803
+   ],
+   "ms": 416
+  },
+  {
+   "scene": "table_1",
+   "openMs": 238,
+   "moves": 7,
+   "goal": "Stop on the candle thin 2",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 5555
+  },
+  {
+   "scene": "table_2",
+   "openMs": 504,
+   "moves": 2,
+   "goal": "Hit the candle 1 without touching the candle thin",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.688,
+    7.407,
+    1.351
+   ],
+   "ms": 149
+  },
+  {
+   "scene": "table_2",
+   "openMs": 504,
+   "moves": 2,
+   "goal": "Hit the candle thin and the candle 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 75,
+   "passed": 1,
+   "vel": [
+    -0.406,
+    9,
+    1.107
+   ],
+   "ms": 1591
+  },
+  {
+   "scene": "table_2",
+   "openMs": 504,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the pumpkin orange small without touching the candle",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3195
+  },
+  {
+   "scene": "table_2",
+   "openMs": 504,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the candle 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2832
+  },
+  {
+   "scene": "table_2",
+   "openMs": 504,
+   "moves": 2,
+   "goal": "Hit the candle thin within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 92,
+   "passed": 2,
+   "vel": [
+    -1.565,
+    7.732,
+    8.164
+   ],
+   "ms": 2496
+  },
+  {
+   "scene": "table_2",
+   "openMs": 504,
+   "moves": 2,
+   "goal": "Stop on the candle thin",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3060
+  },
+  {
+   "scene": "table_3",
+   "openMs": 164,
+   "moves": 7,
+   "goal": "Hit the candle without touching the candle thin",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.23,
+    6,
+    1.055
+   ],
+   "ms": 266
+  },
+  {
+   "scene": "table_3",
+   "openMs": 164,
+   "moves": 7,
+   "goal": "Hit the candle and the candle 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 110,
+   "passed": 1,
+   "vel": [
+    -5.397,
+    6,
+    4.972
+   ],
+   "ms": 3898
+  },
+  {
+   "scene": "table_3",
+   "openMs": 164,
+   "moves": 7,
+   "goal": "Finish within 30 cm of the candle thin 2 without touching the candle thin",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.462,
+    6,
+    1.383
+   ],
+   "ms": 375
+  },
+  {
+   "scene": "table_3",
+   "openMs": 164,
+   "moves": 7,
+   "goal": "Finish within 15 cm of the candle thin 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4475
+  },
+  {
+   "scene": "table_3",
+   "openMs": 164,
+   "moves": 7,
+   "goal": "Hit the candle within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.707,
+    3.962,
+    3.237
+   ],
+   "ms": 290
+  },
+  {
+   "scene": "table_3",
+   "openMs": 164,
+   "moves": 7,
+   "goal": "Stop on the candle 1",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4592
+  },
+  {
+   "scene": "table_4",
+   "openMs": 1039,
+   "moves": 2,
+   "goal": "Hit the candle thin without touching the candle melted",
+   "solved": true,
+   "by": "planner",
+   "tries": 100,
+   "passed": 1,
+   "vel": [
+    -0.469,
+    9,
+    1.32
+   ],
+   "ms": 3028
+  },
+  {
+   "scene": "table_4",
+   "openMs": 1039,
+   "moves": 2,
+   "goal": "Hit the candle melted and the skull candle",
+   "solved": true,
+   "by": "planner",
+   "tries": 70,
+   "passed": 1,
+   "vel": [
+    -2.03,
+    9,
+    6.345
+   ],
+   "ms": 1488
+  },
+  {
+   "scene": "table_4",
+   "openMs": 1039,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the skull candle without touching the candle melted",
+   "solved": true,
+   "by": "planner",
+   "tries": 62,
+   "passed": 1,
+   "vel": [
+    0.254,
+    7.039,
+    1.667
+   ],
+   "ms": 1190
+  },
+  {
+   "scene": "table_4",
+   "openMs": 1039,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the candle thin",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2314
+  },
+  {
+   "scene": "table_4",
+   "openMs": 1039,
+   "moves": 2,
+   "goal": "Hit the candle melted within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.645,
+    6.599,
+    3.897
+   ],
+   "ms": 122
+  },
+  {
+   "scene": "table_4",
+   "openMs": 1039,
+   "moves": 2,
+   "goal": "Stop on the skull candle",
+   "solved": true,
+   "by": "planner",
+   "tries": 62,
+   "passed": 1,
+   "vel": [
+    0.254,
+    7.039,
+    1.667
+   ],
+   "ms": 1189
+  },
+  {
+   "scene": "table_5",
+   "openMs": 192,
+   "moves": 6,
+   "goal": "Hit the pumpkin orange small without touching the candle",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.386,
+    5,
+    -0.244
+   ],
+   "ms": 267
+  },
+  {
+   "scene": "table_5",
+   "openMs": 192,
+   "moves": 6,
+   "goal": "Hit the candle thin and the candle melted",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3634
+  },
+  {
+   "scene": "table_5",
+   "openMs": 192,
+   "moves": 6,
+   "goal": "Finish within 30 cm of the candle thin without touching the pumpkin orange small",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3177
+  },
+  {
+   "scene": "table_5",
+   "openMs": 192,
+   "moves": 6,
+   "goal": "Finish within 15 cm of the candle",
+   "solved": true,
+   "by": "planner",
+   "tries": 127,
+   "passed": 4,
+   "vel": [
+    -1.848,
+    5.758,
+    -0.364
+   ],
+   "ms": 4001
+  },
+  {
+   "scene": "table_5",
+   "openMs": 192,
+   "moves": 6,
+   "goal": "Hit the pumpkin orange small within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 42,
+   "passed": 1,
+   "vel": [
+    -1.68,
+    5,
+    -0.296
+   ],
+   "ms": 1205
+  },
+  {
+   "scene": "table_5",
+   "openMs": 192,
+   "moves": 6,
+   "goal": "Stop on the candle",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4307
+  },
+  {
+   "scene": "table_6",
+   "openMs": 290,
+   "moves": 5,
+   "goal": "Hit the candle triple without touching the candle melted",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.073,
+    6,
+    -0.772
+   ],
+   "ms": 362
+  },
+  {
+   "scene": "table_6",
+   "openMs": 290,
+   "moves": 5,
+   "goal": "Hit the candle melted and the pumpkin yellow small",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4367
+  },
+  {
+   "scene": "table_6",
+   "openMs": 290,
+   "moves": 5,
+   "goal": "Finish within 30 cm of the pumpkin yellow small without touching the candle melted",
+   "solved": true,
+   "by": "planner",
+   "tries": 124,
+   "passed": 1,
+   "vel": [
+    -2.247,
+    5,
+    -1.12
+   ],
+   "ms": 4886
+  },
+  {
+   "scene": "table_6",
+   "openMs": 290,
+   "moves": 5,
+   "goal": "Finish within 15 cm of the pumpkin yellow small",
+   "solved": true,
+   "by": "planner",
+   "tries": 124,
+   "passed": 1,
+   "vel": [
+    -2.247,
+    5,
+    -1.12
+   ],
+   "ms": 4850
+  },
+  {
+   "scene": "table_6",
+   "openMs": 290,
+   "moves": 5,
+   "goal": "Hit the candle melted within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -2.046,
+    3.746,
+    -2.807
+   ],
+   "ms": 362
+  },
+  {
+   "scene": "table_6",
+   "openMs": 290,
+   "moves": 5,
+   "goal": "Stop on the pumpkin yellow small",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4350
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1009,
+   "moves": 2,
+   "goal": "Hit the skull candle without touching the pumpkin orange small",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.154,
+    7.543,
+    1.42
+   ],
+   "ms": 206
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1009,
+   "moves": 2,
+   "goal": "Hit the pumpkin orange small and the candle thin",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3023
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1009,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the candle thin without touching the skull candle",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2920
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1009,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the skull candle",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2939
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1009,
+   "moves": 2,
+   "goal": "Hit the skull candle within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.44,
+    7.348,
+    4.052
+   ],
+   "ms": 166
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1009,
+   "moves": 2,
+   "goal": "Stop on the pumpkin orange small",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2889
+  }
+ ]
+}

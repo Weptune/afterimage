@@ -1,0 +1,119 @@
+{
+  "wall_s": 441.9,
+  "training_performed": false,
+  "design": "Phase-0 law-invariant contact-line/bounce-cusp/drag0 snap + Phase-1A causal 1D grid basin init + Phase-1B locked-geom materials + Phase-2 joint visual polish + observable moved-Plank-0 start transform",
+  "phase0_dn_px": {
+    "raw_median": 0.713,
+    "snapped_median": 0.054,
+    "raw_mean": 0.798,
+    "snapped_mean": 0.167
+  },
+  "median_fit_time_ms": {
+    "m0": 4697.7,
+    "m1_global": 5028.3,
+    "m1_per_surf": 5189.8,
+    "oracle": 4824.7
+  },
+  "groups": {
+    "core_matched": {
+      "n_queries": 72,
+      "methods": {
+        "P13_M0": {
+          "pass30": 0.4028,
+          "n_pass": 29,
+          "median_peak_mm": 45.0,
+          "mean_traj_err_mm": 36.5
+        },
+        "P13_M1_global": {
+          "pass30": 0.4861,
+          "n_pass": 35,
+          "median_peak_mm": 30.4,
+          "mean_traj_err_mm": 27.5
+        },
+        "P13_M1_per_surf": {
+          "pass30": 0.4306,
+          "n_pass": 31,
+          "median_peak_mm": 45.7,
+          "mean_traj_err_mm": 35.6
+        },
+        "P13_Oracle": {
+          "pass30": 0.625,
+          "n_pass": 45,
+          "median_peak_mm": 19.5,
+          "mean_traj_err_mm": 27.1
+        }
+      },
+      "best_conventional_m1": "P13_M1_global",
+      "headroom_oracle_vs_best_m1_pp": 13.89,
+      "ci95_pp": [
+        0.0,
+        30.56
+      ],
+      "clears_10pp_rule": false,
+      "by_law": {
+        "L0_constant": {
+          "P13_M0": 0.625,
+          "P13_M1_global": 0.5,
+          "P13_M1_per_surf": 0.5,
+          "P13_Oracle": 0.625
+        },
+        "L1_softening": {
+          "P13_M0": 0.5417,
+          "P13_M1_global": 0.5833,
+          "P13_M1_per_surf": 0.4167,
+          "P13_Oracle": 0.6667
+        },
+        "L5_hardening": {
+          "P13_M0": 0.0417,
+          "P13_M1_global": 0.375,
+          "P13_M1_per_surf": 0.375,
+          "P13_Oracle": 0.5833
+        }
+      }
+    },
+    "unseen_nonlinear_law": {
+      "n_queries": 16,
+      "methods": {
+        "P13_M0": {
+          "pass30": 0.25,
+          "n_pass": 4,
+          "median_peak_mm": 80.6,
+          "mean_traj_err_mm": 17.0
+        },
+        "P13_M1_global": {
+          "pass30": 0.25,
+          "n_pass": 4,
+          "median_peak_mm": 48.0,
+          "mean_traj_err_mm": 11.4
+        },
+        "P13_M1_per_surf": {
+          "pass30": 0.1875,
+          "n_pass": 3,
+          "median_peak_mm": 49.2,
+          "mean_traj_err_mm": 14.4
+        },
+        "P13_Oracle": {
+          "pass30": 0.6875,
+          "n_pass": 11,
+          "median_peak_mm": 11.3,
+          "mean_traj_err_mm": 5.7
+        }
+      },
+      "best_conventional_m1": "P13_M1_global",
+      "headroom_oracle_vs_best_m1_pp": 43.75,
+      "ci95_pp": [
+        -37.5,
+        93.75
+      ],
+      "clears_10pp_rule": false,
+      "by_law": {
+        "L2_threshold_spin": {
+          "P13_M0": 0.25,
+          "P13_M1_global": 0.25,
+          "P13_M1_per_surf": 0.1875,
+          "P13_Oracle": 0.6875
+        }
+      }
+    }
+  }
+}

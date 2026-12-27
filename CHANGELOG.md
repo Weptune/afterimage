@@ -2,6 +2,54 @@
 
 What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/README.md).
 
+## 0.3.0 (not released yet)
+
+### Learn from an ordinary video
+
+- **Learn → Use a video.** Choose a film of one thing moving, taken from the side with the camera in one place. Afterimage follows it, works out how it falls, bounces, rolls or grips, and builds that world. Everything stays on your computer, and no trained model is involved.
+- It tests itself first: it learns from the first half, predicts the second half and says how far off it was.
+- It also reads things that swing on a string, weights that bob on a spring, and two things that run into each other. From a swing alone it tells how long the string is. From a knock it tells how the two weights compare and how well they bounce.
+- Then ask what if. What if the slope were steeper, the can were empty, the throw were harder, this were the Moon? What if the string were longer, or broke, or one ball were heavier? The answer is drawn over the film. **Make it get somewhere** asks the other way round: click a place, and it works out what gets it there. **Open it as a world** puts everything into the editor.
+- **From a ramp to a spot you choose.** Film a ball that is let go on a ramp and rolls out over a table. Click a place on the table, and Afterimage says how far up the ramp to let it go and how sure it is. Keep the prediction, do it for real, open the film of the try, and it says who was right. On 50 made-up desks it typically missed a cup by 0.3 cm (a tape measure: 0.9 cm) and a spot on the table by 1.0 cm. On the table the rule "twice as high, twice as far" is just as good. See the [test](sandbox/benchmark/loop/README.md).
+- **Move a plank.** Film a ball that falls from plank to plank. Afterimage works out where the planks lie and how the ball bounces off each. Drag one of them in the picture, or add one, and it shows where the ball would go then, and for how long it is sure. On 60 made-up courses that it had never seen, filmed and played out by another physics engine, it was off by 0.4 cm (median) after a plank had been moved, where taking no notice of the move is off by 4.7 cm. In 57% it stayed within 3 cm all the way. What it said it was sure of held nine times out of ten. Nobody has tried it with real planks yet. See the [test](sandbox/benchmark/course/README.md).
+- Asked what a full can would do if it were empty (and the reverse), it was off by 3.3 cm (median) at the end of a 48 cm path, compared with real films of the other can. Without that change it is off by 13.8 cm. An earlier version of this page said 2.0 cm. That number came from a comparison that did not use the same number of pictures for every film.
+- **The strict test.** Each of 180 real films was cut off in the middle before anything looked at it. On the 109 that were not used to build it, it made a prediction for 91. In 65 it was off by less than a tenth of the way that was still to come. Rolling cans were off by 0.7 cm over 37, one thing on a string by 1.2 cm over 86, balls that fall and bounce by 4.4 cm over 45 (medians). Thrown balls are its weak side: half a throw is only a few pictures, and none of 18 was that close. The numbers that stood here before were too good, because the program that follows the ball had seen the whole film. See the [results](sandbox/benchmark/film/README.md).
+- **Two arms joined end to end.** Click the last arm of a double pendulum. From that arm alone it works out where the hidden joints are, how long both arms are and what rubs, and predicts where they go. It also says for how long that can be right. On a film kept back it was right for 1.5 of the 2.1 unseen seconds. It had expected 1.9. Two even bars of the same size, without learning, went wrong at once.
+- Five short films are built in to try it with: two rolling cans, two steel balls, a ball on a rod and a double pendulum. Two more, a ball on a ramp and a ball on planks, were drawn by a computer.
+
+### Learn what is different about a world
+
+- **Learn** compares what really happened after a throw with what the scene says should happen, and finds the reason: a wrong weight, grip or bounce, wind, other gravity, thick air, a push in one place, a magnet, a spring, spin, or two of them. If nothing with a name fits, it learns the push itself and says so.
+- When several reasons fit, it says which throw would settle it, and plans throws that work under all of them.
+- In 60 made-up rooms kept back for the test, one launch reached 90 of 153 goals after learning from one recording, 56 without, and 109 when told the truth. See the [results](sandbox/benchmark/learn/README.md).
+- What it finds becomes an ordinary part of the world. **Hide something** makes a mystery to try it on.
+- Balls and cylinders can be solid, hollow or loose inside, like a full can. That changes how they roll.
+
+### For AI assistants
+
+- `learn_from_video` follows two things when it is given a second click.
+- `learn_from_recording` and `learn_from_video` do the same over MCP. Reading a video file needs ffmpeg on the computer.
+
+### Open your own 3D scene
+
+- Open a model of a room, a table or a whole street, and Afterimage finds the separate things in it, decides which can move and holds the rest still. It works from names where there are any, and from shape where a scene arrives as one mesh or as one mesh per material. Hilly ground works too.
+- Things that move keep their real shape. A cup can be filled, a ball can roll under a table, and a ball is round. Before, every moving model was a solid lump.
+- Small detailed things stand still. A real chess set opens with all 32 pieces standing and movable, named White king, Black pawn 3 and so on.
+- After opening, it says what it found, suggests goals that fit the scene and runs one with a click. If nothing is easy to throw, it adds a ball.
+- Sizes, weights and what can move are guesses. **Correct my guesses** sets one real size (the rest keeps its proportion), any weight, and what can move. It stays available under World.
+- Magnets, water, springs, ropes and learned pushes can be changed and removed under **World**, including the ones that were found from a recording.
+- Weights, grip and bounce in an opened scene are guesses, so after finding a throw it tries it with twelve other sets of them, says in how many it still works, and offers a throw that works in more.
+- "Get the ball into the bowl" works for hollow things in opened scenes, and still counts if the bowl was pushed along.
+- "Within 15 cm of the bench" measures from surface to surface in opened scenes. Between centers, a long bench was out of reach. Balls there slow down as they roll, so "stop on the table" can have an answer.
+- **Find one** uses the fast forecast in opened scenes too. For goals about knocking things over, it takes turns with the ordinary search.
+- Draco and Meshopt files open. Both decoders are built in, so nothing is downloaded.
+- Assistants connected over MCP can open a model with `open_model`.
+- `benchmark/opened` measures all of this on models and whole scenes made by other people, including what does not work yet. See its [results](sandbox/benchmark/opened/RESULT.md).
+
+### Fixed
+
+- "Get the ball into the bowl" was read as a request to bowl, so half of the search tried only level pushes.
+
 ## 0.2.0 (25 December 2026)
 
 0.1 found a launch that met a goal in a world you built by hand. 0.2 can also build the world from your description, check it against what you asked for, and show what changes the result.

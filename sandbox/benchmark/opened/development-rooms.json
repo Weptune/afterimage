@@ -1,0 +1,1095 @@
+[
+ {
+  "scene": "both_houses_scene",
+  "openMs": 16,
+  "triangles": 50,
+  "things": 3,
+  "move": 0,
+  "metres": [
+   10,
+   1.71,
+   10
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 3
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the semi house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.435,
+     6,
+     1.306
+    ],
+    "ms": 426
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the detached house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.275,
+     6,
+     1.275
+    ],
+    "ms": 140
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the semi house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.632,
+     0,
+     1.897
+    ],
+    "ms": 55
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the detached house without touching the semi house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.275,
+     6,
+     1.275
+    ],
+    "ms": 49
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "graveyardScene",
+  "openMs": 4279,
+  "triangles": 21888,
+  "things": 37,
+  "move": 15,
+  "metres": [
+   35.86,
+   11.76,
+   35.87
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 1,
+   "too large to move": 9,
+   "sunk into something": 5,
+   "it would slide or jump": 3,
+   "it would tip over": 4
+  },
+  "names": [
+   "Object 8 0.92 m",
+   "Object 9 0.92 m",
+   "Object 11 1.03 m",
+   "Object 19 1.20 m",
+   "Object 16 1.07 m",
+   "Object 7 0.89 m",
+   "Object 3 0.84 m",
+   "Object 4 0.84 m",
+   "Object 15 1.07 m",
+   "Object 17 1.07 m",
+   "Object 20 1.23 m",
+   "Object 14 1.07 m"
+  ],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "suggested",
+    "goal": "Hit the object 21",
+    "solved": true,
+    "by": "forecast",
+    "tries": 8,
+    "passed": 1,
+    "vel": [
+     2.756,
+     13,
+     -4.248
+    ],
+    "ms": 4355
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 17",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     3.726,
+     4.205,
+     3.992
+    ],
+    "ms": 1051
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 16",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -3.22,
+     6.521,
+     1.651
+    ],
+    "ms": 956
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 19",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     6.813,
+     3.093,
+     3.337
+    ],
+    "ms": 928
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the object 17",
+    "solved": false,
+    "by": "forecast",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 18121
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 16 without touching the object 17",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -3.22,
+     6.521,
+     1.651
+    ],
+    "ms": 928
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "haunted_house",
+  "openMs": 1024,
+  "triangles": 9997,
+  "things": 1,
+  "move": 1,
+  "metres": [
+   0.21,
+   0.34,
+   0.21
+  ],
+  "unit": "metres",
+  "why": {},
+  "names": [
+   "Haunted house 1 0.34 m"
+  ],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "suggested",
+    "goal": "Hit the haunted house 1",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.964,
+     5,
+     0.965
+    ],
+    "ms": 300
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the haunted house 1",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.964,
+     5,
+     0.965
+    ],
+    "ms": 197
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the haunted house 1",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.414,
+     0,
+     1.415
+    ],
+    "ms": 134
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "house_scene",
+  "openMs": 19,
+  "triangles": 26,
+  "things": 2,
+  "move": 0,
+  "metres": [
+   10,
+   1.71,
+   10
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 2
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.306,
+     6,
+     0.435
+    ],
+    "ms": 235
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.711,
+     -1,
+     0.872
+    ],
+    "ms": 160
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "kitchen",
+  "openMs": 43693,
+  "triangles": 536949,
+  "things": 160,
+  "move": 16,
+  "metres": [
+   5.85,
+   3.2,
+   4.49
+  ],
+  "unit": "metres",
+  "why": {
+   "spans the scene": 1,
+   "too large to move": 2,
+   "kept still so the scene stays fast": 113,
+   "too thin to simulate": 4,
+   "sunk into something": 1,
+   "nothing under it": 7,
+   "it would tip over": 9,
+   "it would slide or jump": 7
+  },
+  "names": [
+   "Object 24 0.02 m",
+   "Ball 0.02 m",
+   "Object 11 0.01 m",
+   "Object 12 0.01 m",
+   "Object 9 0.01 m",
+   "Object 19 0.01 m",
+   "Object 13 0.01 m",
+   "Object 10 0.01 m",
+   "Object 15 0.01 m",
+   "Object 16 0.01 m",
+   "Object 17 0.01 m",
+   "Object 31 0.02 m"
+  ],
+  "throws": "Ball",
+  "goals": [],
+  "failed": "too slow"
+ },
+ {
+  "scene": "miniBar2",
+  "openMs": 70,
+  "triangles": 320,
+  "things": 4,
+  "move": 0,
+  "metres": [
+   2.33,
+   0.66,
+   4.7
+  ],
+  "unit": "metres",
+  "why": {
+   "spans the scene": 1,
+   "part of the building": 1,
+   "sunk into something": 2
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the slab",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.884,
+     3.898,
+     0.771
+    ],
+    "ms": 322
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the slab 2",
+    "solved": true,
+    "by": "forecast",
+    "tries": 8,
+    "passed": 1,
+    "vel": [
+     0.841,
+     3.574,
+     -4.658
+    ],
+    "ms": 473
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the slab",
+    "solved": true,
+    "by": "forecast",
+    "tries": 24,
+    "passed": 1,
+    "vel": [
+     0.734,
+     -0.56,
+     0.418
+    ],
+    "ms": 410
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the slab 2 without touching the slab",
+    "solved": true,
+    "by": "forecast",
+    "tries": 8,
+    "passed": 1,
+    "vel": [
+     0.841,
+     3.574,
+     -4.658
+    ],
+    "ms": 269
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "pirateFort",
+  "openMs": 1412,
+  "triangles": 45880,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   0.32,
+   0.39,
+   0.3
+  ],
+  "unit": "centimetres",
+  "why": {
+   "it would tip over": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the rocks",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.012,
+     5,
+     -0.918
+    ],
+    "ms": 149
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the rocks",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.481,
+     0,
+     -1.344
+    ],
+    "ms": 152
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "valleyvillage",
+  "openMs": 127,
+  "triangles": 1258,
+  "things": 21,
+  "move": 0,
+  "metres": [
+   45.72,
+   1.22,
+   45.72
+  ],
+  "unit": "feet",
+  "why": {
+   "part of the building": 19,
+   "sunk into something": 2
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the house 3",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -1.51,
+     2.004,
+     -7.096
+    ],
+    "ms": 612
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 2",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.27,
+     -0.081,
+     -9.996
+    ],
+    "ms": 156
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 16",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -5.437,
+     2.218,
+     -8.274
+    ],
+    "ms": 102
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the house 3",
+    "solved": true,
+    "by": "forecast",
+    "tries": 48,
+    "passed": 1,
+    "vel": [
+     -0.371,
+     -1.297,
+     -1.755
+    ],
+    "ms": 937
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 2 without touching the house 3",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.27,
+     -0.081,
+     -9.996
+    ],
+    "ms": 87
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "village",
+  "openMs": 89,
+  "triangles": 458,
+  "things": 20,
+  "move": 0,
+  "metres": [
+   15.19,
+   1.71,
+   16
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 18,
+   "sunk into something": 2
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the house 6",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.509,
+     6,
+     -1.107
+    ],
+    "ms": 644
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 7",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.753,
+     6,
+     -0.863
+    ],
+    "ms": 123
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 5",
+    "solved": true,
+    "by": "forecast",
+    "tries": 7,
+    "passed": 1,
+    "vel": [
+     1.459,
+     5.851,
+     -0.718
+    ],
+    "ms": 341
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the house 6",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.209,
+     0,
+     -0.454
+    ],
+    "ms": 73
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 7 without touching the house 6",
+    "solved": true,
+    "by": "forecast",
+    "tries": 16,
+    "passed": 1,
+    "vel": [
+     -0.753,
+     6,
+     -0.863
+    ],
+    "ms": 430
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "camp",
+  "openMs": 3698,
+  "triangles": 6285,
+  "things": 33,
+  "move": 2,
+  "metres": [
+   21.62,
+   11.09,
+   22.61
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 1,
+   "too large to move": 8,
+   "sunk into something": 9,
+   "nothing under it": 1,
+   "it would tip over": 7,
+   "it would slide or jump": 5
+  },
+  "names": [
+   "Chair 3 1.72 m",
+   "Object 15 1.13 m"
+  ],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "suggested",
+    "goal": "Hit the chair 3",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -7.133,
+     -1.493,
+     -6.937
+    ],
+    "ms": 1668
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 18",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -1.914,
+     -1.222,
+     -5.049
+    ],
+    "ms": 570
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 9",
+    "solved": true,
+    "by": "forecast",
+    "tries": 11,
+    "passed": 1,
+    "vel": [
+     -2.148,
+     1.372,
+     -8.409
+    ],
+    "ms": 1683
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 12",
+    "solved": true,
+    "by": "forecast",
+    "tries": 3,
+    "passed": 1,
+    "vel": [
+     -2.892,
+     -1.251,
+     -7.311
+    ],
+    "ms": 896
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the object 18",
+    "solved": true,
+    "by": "forecast",
+    "tries": 9,
+    "passed": 1,
+    "vel": [
+     -0.424,
+     3.909,
+     -1.562
+    ],
+    "ms": 1255
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 9 without touching the object 18",
+    "solved": true,
+    "by": "forecast",
+    "tries": 25,
+    "passed": 1,
+    "vel": [
+     -1.408,
+     0.246,
+     -6.426
+    ],
+    "ms": 2933
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "cave",
+  "openMs": 2380,
+  "triangles": 5894,
+  "things": 8,
+  "move": 0,
+  "metres": [
+   12.26,
+   6.67,
+   21.78
+  ],
+  "unit": "metres",
+  "why": {
+   "spans the scene": 1,
+   "nothing under it": 2,
+   "it would tip over": 5
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the bat",
+    "solved": false,
+    "by": "forecast",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 5940
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the bat 34",
+    "solved": true,
+    "by": "forecast",
+    "tries": 7,
+    "passed": 1,
+    "vel": [
+     -2.06,
+     8.882,
+     9.629
+    ],
+    "ms": 728
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the bat",
+    "solved": false,
+    "by": "forecast",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 3512
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the bat 34 without touching the bat",
+    "solved": true,
+    "by": "forecast",
+    "tries": 7,
+    "passed": 1,
+    "vel": [
+     -2.06,
+     8.882,
+     9.629
+    ],
+    "ms": 570
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "garage",
+  "openMs": 6823,
+  "triangles": 11358,
+  "things": 19,
+  "move": 4,
+  "metres": [
+   6.78,
+   2.98,
+   7.55
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 1,
+   "spans the scene": 2,
+   "too large to move": 2,
+   "sunk into something": 4,
+   "nothing under it": 3,
+   "it would tip over": 2,
+   "it would slide or jump": 1
+  },
+  "names": [
+   "Object 9 1.30 m",
+   "Object 10 2.19 m",
+   "Chair 1.10 m",
+   "Object 5 0.37 m"
+  ],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "suggested",
+    "goal": "Hit the object 10",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -6.339,
+     -1.889,
+     -3.415
+    ],
+    "ms": 9118
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 4",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.803,
+     5,
+     -0.122
+    ],
+    "ms": 10089
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 2",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.851,
+     5,
+     0.097
+    ],
+    "ms": 10478
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the table",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.995,
+     5,
+     0.338
+    ],
+    "ms": 10516
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the object 4",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.281,
+     5,
+     -0.043
+    ],
+    "ms": 10845
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the object 2 without touching the object 4",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.851,
+     5,
+     0.097
+    ],
+    "ms": 11814
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "home-theater",
+  "openMs": 22157,
+  "triangles": 7915,
+  "things": 58,
+  "move": 11,
+  "metres": [
+   6.07,
+   3.32,
+   7.11
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 4,
+   "spans the scene": 3,
+   "kept still so the scene stays fast": 2,
+   "too large to move": 2,
+   "sunk into something": 12,
+   "nothing under it": 11,
+   "it would tip over": 10,
+   "it would slide or jump": 3
+  },
+  "names": [
+   "Object 15 0.17 m",
+   "Object 11 0.17 m",
+   "Object 16 0.17 m",
+   "Object 12 0.17 m",
+   "Object 34 1.51 m",
+   "Object 29 1.00 m",
+   "Object 31 1.06 m",
+   "Object 33 1.11 m",
+   "Object 30 1.02 m",
+   "Object 32 1.08 m",
+   "Object 5 0.07 m"
+  ],
+  "throws": "Ball",
+  "goals": [],
+  "failed": "too slow"
+ },
+ {
+  "scene": "space",
+  "openMs": 566,
+  "triangles": 15861,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   51.86,
+   20.96,
+   87.52
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [],
+  "done": true
+ },
+ {
+  "scene": "Sponza",
+  "openMs": 9456,
+  "triangles": 262267,
+  "things": 89,
+  "move": 0,
+  "metres": [
+   29.77,
+   12.45,
+   18.31
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 3,
+   "too large to move": 2,
+   "kept still so the scene stays fast": 52,
+   "spans the scene": 1,
+   "sunk into something": 31
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the chair 17",
+    "solved": false,
+    "by": "planner",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 39473
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the chair 11",
+    "solved": false,
+    "by": "planner",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 27234
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the chair 25",
+    "solved": false,
+    "by": "planner",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 27459
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the chair 17",
+    "solved": false,
+    "by": "planner",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 30845
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the chair 11 without touching the chair 17",
+    "solved": false,
+    "by": "planner",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 32255
+   }
+  ],
+  "done": true
+ }
+]

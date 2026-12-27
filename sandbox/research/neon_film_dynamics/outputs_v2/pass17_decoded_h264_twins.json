@@ -1,0 +1,465 @@
+{
+  "wall_s": 270.8,
+  "n_twin_pairs": 6,
+  "n_mp4s_decoded": 24,
+  "training_performed": false,
+  "summary": {
+    "median_fit_ms_per_surface_js": 18.4,
+    "M0_1demo_pass30": 0.0,
+    "BrowserJS_v12_global": {
+      "median_signed_cos": 0.9502,
+      "n_pairs_cos_gt_05": 5,
+      "matched_median_peak_mm": 42.4,
+      "swapped_median_peak_mm": 139.2,
+      "matched_pass30": 0.3333,
+      "swapped_pass30": 0.0
+    },
+    "BrowserJS_v12_per_surface": {
+      "median_signed_cos": 0.9389,
+      "n_pairs_cos_gt_05": 6,
+      "matched_median_peak_mm": 37.0,
+      "swapped_median_peak_mm": 155.4,
+      "matched_pass30": 0.3333,
+      "swapped_pass30": 0.0
+    },
+    "posterior_mean_entropy": {
+      "d1_only": 0.939,
+      "neg_c2": 0.7719,
+      "dist_c2": 0.1694
+    },
+    "posterior_median_energy_score_mm": {
+      "d1_only": 14.0,
+      "neg_c2": 14.0,
+      "dist_c2": 10.61
+    },
+    "posterior_map_dist_pass30": 0.0833
+  },
+  "rows": [
+    {
+      "seed": 87000,
+      "true_h_idx": 2,
+      "discovered_cands": [
+        2
+      ],
+      "fit_ms_ps": 31.9,
+      "fit_ms_global": 15.4,
+      "d1_diff_mm": 0.0,
+      "neg_diff_mm": 0.0,
+      "dist_diff_mm": 652.8,
+      "q_sep_mm": 729.0,
+      "m0_pass": [
+        false,
+        false
+      ],
+      "global": {
+        "cos": 0.9427,
+        "matched_pk": [
+          621.5,
+          80.7
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          107.7,
+          809.6
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "per_surface": {
+        "cos": 0.9198,
+        "matched_pk": [
+          614.2,
+          47.8
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          114.9,
+          744.0
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "posterior": {
+        "entropy": {
+          "d1": 1,
+          "neg_c2": 1,
+          "dist_c2": 0.0001
+        },
+        "energy_score_mm": {
+          "d1": 93.47,
+          "neg_c2": 93.47,
+          "dist_c2": 99.08
+        },
+        "map_dist_pass": [
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "seed": 87002,
+      "true_h_idx": 1,
+      "discovered_cands": [
+        1
+      ],
+      "fit_ms_ps": 16.5,
+      "fit_ms_global": 15.7,
+      "d1_diff_mm": 0.0,
+      "neg_diff_mm": 0.0,
+      "dist_diff_mm": 1015.2,
+      "q_sep_mm": 136.6,
+      "m0_pass": [
+        false,
+        false
+      ],
+      "global": {
+        "cos": 0.3942,
+        "matched_pk": [
+          143.4,
+          34.6
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          49.7,
+          104.1
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "per_surface": {
+        "cos": 0.6133,
+        "matched_pk": [
+          131.4,
+          32.3
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          77.6,
+          107.9
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "posterior": {
+        "entropy": {
+          "d1": 1,
+          "neg_c2": 0.0045,
+          "dist_c2": 0.0325
+        },
+        "energy_score_mm": {
+          "d1": 60.34,
+          "neg_c2": 39.9,
+          "dist_c2": 172.26
+        },
+        "map_dist_pass": [
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "seed": 87009,
+      "true_h_idx": 2,
+      "discovered_cands": [
+        2
+      ],
+      "fit_ms_ps": 19.5,
+      "fit_ms_global": 18.2,
+      "d1_diff_mm": 0.0,
+      "neg_diff_mm": 0.0,
+      "dist_diff_mm": 183.1,
+      "q_sep_mm": 180.1,
+      "m0_pass": [
+        false,
+        false
+      ],
+      "global": {
+        "cos": 0.9577,
+        "matched_pk": [
+          24.4,
+          39.7
+        ],
+        "matched_pass": [
+          true,
+          false
+        ],
+        "swapped_pk": [
+          151.6,
+          141.9
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "per_surface": {
+        "cos": 0.9995,
+        "matched_pk": [
+          10.0,
+          6.2
+        ],
+        "matched_pass": [
+          true,
+          true
+        ],
+        "swapped_pk": [
+          146.3,
+          164.4
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "posterior": {
+        "entropy": {
+          "d1": 1,
+          "neg_c2": 1,
+          "dist_c2": 0.0198
+        },
+        "energy_score_mm": {
+          "d1": 14.24,
+          "neg_c2": 14.24,
+          "dist_c2": 10.96
+        },
+        "map_dist_pass": [
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "seed": 87019,
+      "true_h_idx": 2,
+      "discovered_cands": [
+        1
+      ],
+      "fit_ms_ps": 17.9,
+      "fit_ms_global": 17.2,
+      "d1_diff_mm": 0.0,
+      "neg_diff_mm": 107.99,
+      "dist_diff_mm": 125.6,
+      "q_sep_mm": 128.7,
+      "m0_pass": [
+        false,
+        false
+      ],
+      "global": {
+        "cos": 0.7789,
+        "matched_pk": [
+          91.7,
+          81.0
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          136.6,
+          115.3
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "per_surface": {
+        "cos": 0.7035,
+        "matched_pk": [
+          57.1,
+          54.4
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          95.4,
+          88.6
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "posterior": {
+        "entropy": {
+          "d1": 0.6341,
+          "neg_c2": 0.6267,
+          "dist_c2": 0.619
+        },
+        "energy_score_mm": {
+          "d1": 7.18,
+          "neg_c2": 7.12,
+          "dist_c2": 7.36
+        },
+        "map_dist_pass": [
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "seed": 87204,
+      "true_h_idx": 2,
+      "discovered_cands": [
+        2
+      ],
+      "fit_ms_ps": 17.3,
+      "fit_ms_global": 16.9,
+      "d1_diff_mm": 0.0,
+      "neg_diff_mm": 0.0,
+      "dist_diff_mm": 236.2,
+      "q_sep_mm": 247.2,
+      "m0_pass": [
+        false,
+        false
+      ],
+      "global": {
+        "cos": 0.965,
+        "matched_pk": [
+          14.8,
+          28.7
+        ],
+        "matched_pass": [
+          true,
+          true
+        ],
+        "swapped_pk": [
+          170.0,
+          234.8
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "per_surface": {
+        "cos": 0.9732,
+        "matched_pk": [
+          22.7,
+          23.1
+        ],
+        "matched_pass": [
+          true,
+          true
+        ],
+        "swapped_pk": [
+          165.0,
+          308.3
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "posterior": {
+        "entropy": {
+          "d1": 1,
+          "neg_c2": 1,
+          "dist_c2": 0.019
+        },
+        "energy_score_mm": {
+          "d1": 13.77,
+          "neg_c2": 13.77,
+          "dist_c2": 9.11
+        },
+        "map_dist_pass": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "seed": 87205,
+      "true_h_idx": 2,
+      "discovered_cands": [
+        2
+      ],
+      "fit_ms_ps": 19,
+      "fit_ms_global": 16.3,
+      "d1_diff_mm": 0.0,
+      "neg_diff_mm": 0.0,
+      "dist_diff_mm": 203.8,
+      "q_sep_mm": 208.4,
+      "m0_pass": [
+        false,
+        false
+      ],
+      "global": {
+        "cos": 0.986,
+        "matched_pk": [
+          45.0,
+          28.2
+        ],
+        "matched_pass": [
+          false,
+          true
+        ],
+        "swapped_pk": [
+          132.2,
+          261.3
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "per_surface": {
+        "cos": 0.958,
+        "matched_pk": [
+          41.8,
+          30.2
+        ],
+        "matched_pass": [
+          false,
+          false
+        ],
+        "swapped_pk": [
+          165.7,
+          191.1
+        ],
+        "swapped_pass": [
+          false,
+          false
+        ]
+      },
+      "posterior": {
+        "entropy": {
+          "d1": 1,
+          "neg_c2": 1,
+          "dist_c2": 0.3257
+        },
+        "energy_score_mm": {
+          "d1": 12.41,
+          "neg_c2": 12.41,
+          "dist_c2": 10.25
+        },
+        "map_dist_pass": [
+          false,
+          false
+        ]
+      }
+    }
+  ]
+}

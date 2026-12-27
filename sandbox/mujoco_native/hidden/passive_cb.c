@@ -8,8 +8,12 @@
  * Thread safety: the hash table is populated BEFORE `rollout()` and strictly read-only DURING
  * `rollout()`. No locks or heap allocations occur inside `afterimage_passive_cb`.
  */
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#define __declspec(x) __attribute__((visibility("default")))
+#endif
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -86,11 +90,18 @@ static applyft_fn g_applyFT = NULL;
 
 static int resolve_mujoco_symbols(void) {
     if (g_p_mjcb_passive && g_applyFT) return 1;
+#ifndef _WIN32
+    /* Linked against the libmujoco that Python already loaded. */
+    g_p_mjcb_passive = &mjcb_passive;
+    g_applyFT = mj_applyFT;
+    return 1;
+#else
     HMODULE h = GetModuleHandleA("mujoco.dll");
     if (!h) return 0;
     g_p_mjcb_passive = (mjfGeneric*)GetProcAddress(h, "mjcb_passive");
     g_applyFT = (applyft_fn)GetProcAddress(h, "mj_applyFT");
     return (g_p_mjcb_passive != NULL && g_applyFT != NULL) ? 1 : 0;
+#endif
 }
 
 static inline uint32_t hash_ptr(uintptr_t p) {

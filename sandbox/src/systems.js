@@ -72,6 +72,7 @@ export function removeBody(scene,id){
   s.agents=s.agents.filter(c=>c.body!==id&&c.target!==id)
   if(s.links)s.links=s.links.filter(l=>l.a!==id&&l.b!==id)
   if(s.surfaces)s.surfaces=s.surfaces.filter(f=>f.part!==id)
+  if(s.pushes)s.pushes=s.pushes.map(p=>p.only?{...p,only:p.only.filter(k=>k!==id)}:p)
   if(s.magnets)s.magnets=s.magnets.filter(g=>g.part!==id).map(g=>g.only?{...g,only:g.only.filter(k=>k!==id)}:g)
   if(s.triggers){
     const known=new Set([...present(s),...scene.items].map(o=>o.id))
@@ -155,4 +156,11 @@ export function bindMotion(rules,bodies){
   }
   motion.effects=effects
   return motion
+}
+
+// Takes one part out, and what only pointed at it.
+export function dropSystem(world,list,index){
+  const s=world.systems,[gone]=s[list].splice(index,1)
+  if(s.triggers)s.triggers=s.triggers.map(t=>({...t,do:t.do.filter(d=>d.target!==gone.id)})).filter(t=>t.do.length&&!(t.when.type==='broken'&&t.when.target===gone.id))
+  if(effectLists.includes(list))drawEffects(world)
 }

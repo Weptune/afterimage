@@ -1,5 +1,5 @@
 import {effectLists} from './effects.js'
-import { createElement, Waypoints, ArrowLeft, Expand, Star, GitCompareArrows, ChevronDown, RotateCcw, StepForward, Import, Download, CircleHelp,
+import { createElement, Lightbulb, Waypoints, ArrowLeft, Expand, Star, GitCompareArrows, ChevronDown, RotateCcw, StepForward, Import, Download, CircleHelp,
   Search,FolderOpen,Undo2,Redo2,MousePointer2,Move,Rotate3d,Scaling,Scan,Grid2x2,Mouse,Timer,
   X,Play,Pause,Copy,Trash2,Box,Layers,Focus,Globe,Lock,Plus,MoveDown,ArrowDownToLine,
   ArrowUpRight,ChevronRight,Shapes,Settings2 } from 'lucide'
@@ -7,7 +7,7 @@ import { palette,thumbnail } from './world.js'
 import { report } from './interchange.js'
 
 export const $=id=>document.getElementById(id)
-const icons={Waypoints,ArrowLeft,Expand,Star,GitCompareArrows,ChevronDown,RotateCcw,StepForward,Import,Download,CircleHelp,Search,FolderOpen,Undo2,
+const icons={Lightbulb,Waypoints,ArrowLeft,Expand,Star,GitCompareArrows,ChevronDown,RotateCcw,StepForward,Import,Download,CircleHelp,Search,FolderOpen,Undo2,
   Redo2,MousePointer2,Move,Rotate3d,Scaling,Scan,Grid2x2,Mouse,Timer,X,Play,Pause,Copy,Trash2,Box,
   Layers,Focus,Globe,Lock,Plus,MoveDown,ArrowDownToLine,ArrowUpRight,ChevronRight,Shapes,Settings2}
 export const icon=(name,size=16)=>createElement(icons[name],{width:size,height:size,'stroke-width':1.8,'aria-hidden':'true'}).outerHTML
@@ -42,8 +42,18 @@ function vector(item,key,label,index){
   }).join('')+'</div></div>'
 }
 const jointNames={hinge:'Hinge',ball:'Pivot',spherical:'Pivot',slider:'Slider',prismatic:'Slider',fixed:'Fixed joint'}
+const near=(a,b)=>Math.abs(a-b)<.03*b
 const capital=t=>String(t).charAt(0).toUpperCase()+String(t).slice(1)
-const effectNames={links:o=>capital(o.type),water:()=>'Water',surfaces:o=>({conveyor:'Conveyor belt',pad:'Launch pad'})[o.type]??capital(o.type)+' surface',magnets:o=>o.strength<0||o.force<0?'Repeller':'Magnet',triggers:()=>'Trigger'}
+const effectNames={links:o=>capital(o.type),water:()=>'Water',pushes:()=>'Learned push',surfaces:o=>({conveyor:'Conveyor belt',pad:'Launch pad'})[o.type]??capital(o.type)+' surface',magnets:o=>o.strength<0||o.force<0?'Repeller':'Magnet',triggers:()=>'Trigger'}
+// What can be set on each, as [key, label, unit, lowest, highest, step].
+const effectFields={
+  links:o=>o.type==='rope'?[['length','Length','m',.01,1000,.1]]:[['stiffness','Stiffness','N/m',.000001,1000000,1],['restLength','Rest length','m',0,1000,.1]],
+  water:()=>[['density','Density','kg/m³',1,25000,10],['drag','Drag','/s',0,20,.1]],
+  magnets:()=>[['strength','Pull','N',-1000000,1000000,.1],['range','Reach','m',.01,1000,.1]],
+  pushes:()=>[['slow','Slowing','/s',-20,100,.1],['turn','Swerve','/s',-100,100,.1],['rub','Rubbing','m/s²',0,100,.1],['air','Against the air','/m',0,100,.01]],
+}
+// Rounded for reading; small values keep their digits.
+const brief=v=>String(Number(Number(v).toPrecision(4)))
 function systemsPanel(world,sim){
   const s=world.systems
   const names=new Map(world.items.map((o,i)=>[o.id,'#'+(i+1)+' '+escape(o.name)]))
@@ -52,7 +62,9 @@ function systemsPanel(world,sim){
   const patrolField=(idx,prop,label,val,unit,lo,hi,step)=>
     '<label class="line">'+label+'<span class="value"><input aria-label="'+label+'" type="number" data-patrol="'+idx+'" data-prop="'+prop+'" value="'+num(val)+'" step="'+step+'" min="'+lo+'" max="'+hi+'">'+unit+'</span></label>'
   const links=s?s.joints.map((j,i)=>row('<b>'+(jointNames[j.type]??'Joint')+'</b> · '+names.get(j.a)+' / '+names.get(j.b),'joints',i)).join('')+
-    effectLists.flatMap(list=>(s[list]??[]).map(o=>'<div class="line"><span style="overflow-wrap:anywhere"><b>'+effectNames[list](o)+'</b>'+(o.name?' · '+escape(o.name):o.a&&names.get(o.a)?' · '+names.get(o.a)+' / '+names.get(o.b):'')+'</span></div>')).join('')+
+    effectLists.flatMap(list=>(s[list]??[]).map((o,i)=>'<div class="line"><span style="overflow-wrap:anywhere"><b>'+effectNames[list](o)+'</b>'+(o.name?' · '+escape(o.name):o.a&&names.get(o.a)?' · '+names.get(o.a)+' / '+names.get(o.b):'')+'</span>'+drop(list,i)+'</div>'+
+      (sim?'':(effectFields[list]?.(o)??[]).filter(([k])=>o[k]!==undefined).map(([k,label,unit,lo,hi,step])=>
+        '<label class="line">'+label+'<span class="value"><input aria-label="'+effectNames[list](o)+' '+(i+1)+' '+label.toLowerCase()+'" type="number" data-effect="'+list+'" data-index="'+i+'" data-prop="'+k+'" value="'+brief(o[k])+'" step="'+step+'" min="'+lo+'" max="'+hi+'">'+unit+'</span></label>').join('')))).join('')+
     s.agents.map((c,i)=>c.type==='patrol'
       ?row('<b>Patrol '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' · ±'+num(c.amplitude)+' m @ '+num(c.frequency)+' Hz · φ='+num(c.phase)+' rad · '+num(c.limit)+' m/s²','agents',i)
       :row('<b>Follow '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' → '+names.get(c.target)+' · '+c.limit+' m/s²','agents',i)).join(''):''
@@ -94,7 +106,7 @@ function exchangePanel(world){
 export function inspector(world,item,tab,sim){
   $('worldTab').classList.toggle('active',tab==='world')
   $('objectTab').classList.toggle('active',tab==='object')
-  if(tab==='world')return '<section><h3>World settings</h3><label>Scene name<input id="sceneName" maxlength="80" value="'+escape(world.name)+'"></label>'+
+  if(tab==='world')return (world.context?.sources?.some(s=>s.extensions?.placement?.found)?'<section><h3>Opened from a model</h3><p class="note">Sizes, weights and what can move were guessed.</p><button class="outline" id="reviewGuesses">Review the guesses</button></section>':'')+'<section><h3>World settings</h3><label>Scene name<input id="sceneName" maxlength="80" value="'+escape(world.name)+'"></label>'+
     field('Gravity','gravity',world.gravity,'m/s²',-100,100,.01)+
     '<label class="line">Ground plane<input type="checkbox" id="ground" '+(world.floor?'checked':'')+'></label>'+
     '<p class="note">Positive gravity pulls down along Y. Set it to zero for weightless motion.</p></section>'+
@@ -113,8 +125,8 @@ export function inspector(world,item,tab,sim){
     palette.map(c=>'<button title="'+c+'" data-color="'+c+'" style="background:'+c+'" class="'+(item.color===c?'chosen':'')+'"></button>').join('')+
     '<input aria-label="Custom color" type="color" value="'+(item.color||'#8a93a3')+'"></div></section>'+
     '<section><h3>Physics</h3><div class="switch"><button id="dynamic" class="'+(item.dynamic?'active':'')+'">'+icon('Box')+'Dynamic</button><button id="fixed" class="'+(!item.dynamic?'active':'')+'">'+icon('Lock')+'Fixed</button></div>'+
-    (item.dynamic?field('Mass','mass',item.mass,'kg',.001,10000):'')+slider('Friction','friction',item.friction)+slider('Bounce','bounce',item.bounce)+
-    (item.asset?'<label class="line">Collider<select id="box"><option value="mesh">'+(item.dynamic?'Convex hull':'Triangles')+'</option><option value="box" '+(item.box?'selected':'')+'>Box</option></select></label>':'<div class="line">Collider <span>'+collision+'</span></div>')+
+    (item.dynamic?field('Mass','mass',item.mass,'kg',.001,10000):'')+slider('Friction','friction',item.friction)+slider('Bounce','bounce',item.bounce)+(item.dynamic&&(item.drag!==undefined||item.kind==='Ball')?field('Rolling drag','drag',item.drag??.08,'/s',0,20,.1):'')+(item.dynamic&&!item.asset&&['Ball','Cylinder'].includes(item.kind)?'<label class="line">Inside<select id="inside">'+[['1','Solid'],[item.kind==='Ball'?'1.67':'2','Hollow'],['.05','Loose, like a drink']].map(([v,t])=>'<option value="'+v+'"'+(near(item.spread??1,+v)?' selected':'')+'>'+t+'</option>').join('')+([1,item.kind==='Ball'?1.67:2,.05].some(v=>near(item.spread??1,v))?'':'<option selected value="'+item.spread+'">Learned: '+Number(item.spread.toFixed(2))+' × solid</option>')+'</select></label>':'')+
+    (item.asset?'<label class="line">Collider<select id="box"><option value="mesh">'+(item.pieces?'Real shape':item.dynamic?'Convex hull':'Triangles')+'</option><option value="box" '+(item.box?'selected':'')+'>Box</option></select></label>':'<div class="line">Collider <span>'+collision+'</span></div>')+
     '<label class="line">Show collider<input type="checkbox" id="inspectCollider"></label></section>'+
     (item.dynamic?'<section><h3>Launch</h3>'+vector(item,'vel','Start velocity (m/s)')+vector({spin:item.spin??[0,0,0]},'spin','Angular velocity (rad/s)')+'</section>':'')
 }

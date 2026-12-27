@@ -1,0 +1,433 @@
+{
+  "wall_s": 1280.2,
+  "training_performed": false,
+  "latency_ms": {
+    "BrowserJS_v11_median_ms": 54.7,
+    "BrowserJS_v12_clean_median_ms": 67.4,
+    "BrowserJS_v12_shaky_median_ms": 52.2
+  },
+  "pass17A_clean_frontal": {
+    "all_5_laws": {
+      "n_queries": 80,
+      "n_courses": 20,
+      "methods": {
+        "Shipping_learnFilm": {
+          "pass30": 0.4,
+          "n_pass": 32,
+          "median_peak_mm": 49.0
+        },
+        "BrowserJS_v11": {
+          "pass30": 0.4,
+          "n_pass": 32,
+          "median_peak_mm": 43.4
+        },
+        "BrowserJS_v12": {
+          "pass30": 0.3625,
+          "n_pass": 29,
+          "median_peak_mm": 44.5
+        }
+      },
+      "gain_BrowserJS_v12_vs_Shipping_learnFilm_pp": -3.75,
+      "ci95_pp": [
+        -16.25,
+        7.5
+      ]
+    },
+    "non_newtonian_4": {
+      "n_queries": 64,
+      "n_courses": 16,
+      "methods": {
+        "Shipping_learnFilm": {
+          "pass30": 0.3438,
+          "n_pass": 22,
+          "median_peak_mm": 54.8
+        },
+        "BrowserJS_v11": {
+          "pass30": 0.375,
+          "n_pass": 24,
+          "median_peak_mm": 44.3
+        },
+        "BrowserJS_v12": {
+          "pass30": 0.3125,
+          "n_pass": 20,
+          "median_peak_mm": 48.8
+        }
+      },
+      "gain_BrowserJS_v12_vs_Shipping_learnFilm_pp": -3.12,
+      "ci95_pp": [
+        -18.75,
+        10.94
+      ]
+    },
+    "v12_vs_v11_all_5": {
+      "n_queries": 80,
+      "n_courses": 20,
+      "methods": {
+        "Shipping_learnFilm": {
+          "pass30": 0.4,
+          "n_pass": 32,
+          "median_peak_mm": 49.0
+        },
+        "BrowserJS_v11": {
+          "pass30": 0.4,
+          "n_pass": 32,
+          "median_peak_mm": 43.4
+        },
+        "BrowserJS_v12": {
+          "pass30": 0.3625,
+          "n_pass": 29,
+          "median_peak_mm": 44.5
+        }
+      },
+      "gain_BrowserJS_v12_vs_BrowserJS_v11_pp": -3.75,
+      "ci95_pp": [
+        -11.25,
+        2.5
+      ]
+    },
+    "by_law": {
+      "L0_constant": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Shipping_learnFilm": {
+            "pass30": 0.625,
+            "n_pass": 10,
+            "median_peak_mm": 7.8
+          },
+          "BrowserJS_v11": {
+            "pass30": 0.5,
+            "n_pass": 8,
+            "median_peak_mm": 30.6
+          },
+          "BrowserJS_v12": {
+            "pass30": 0.5625,
+            "n_pass": 9,
+            "median_peak_mm": 24.3
+          }
+        },
+        "gain_BrowserJS_v12_vs_Shipping_learnFilm_pp": -6.25,
+        "ci95_pp": [
+          -25.0,
+          12.5
+        ]
+      },
+      "L1_softening": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Shipping_learnFilm": {
+            "pass30": 0.3125,
+            "n_pass": 5,
+            "median_peak_mm": 104.7
+          },
+          "BrowserJS_v11": {
+            "pass30": 0.4375,
+            "n_pass": 7,
+            "median_peak_mm": 46.1
+          },
+          "BrowserJS_v12": {
+            "pass30": 0.3125,
+            "n_pass": 5,
+            "median_peak_mm": 56.3
+          }
+        },
+        "gain_BrowserJS_v12_vs_Shipping_learnFilm_pp": 0.0,
+        "ci95_pp": [
+          -18.75,
+          18.75
+        ]
+      },
+      "L5_hardening": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Shipping_learnFilm": {
+            "pass30": 0.25,
+            "n_pass": 4,
+            "median_peak_mm": 159.0
+          },
+          "BrowserJS_v11": {
+            "pass30": 0.0625,
+            "n_pass": 1,
+            "median_peak_mm": 64.5
+          },
+          "BrowserJS_v12": {
+            "pass30": 0.125,
+            "n_pass": 2,
+            "median_peak_mm": 90.0
+          }
+        },
+        "gain_BrowserJS_v12_vs_Shipping_learnFilm_pp": -12.5,
+        "ci95_pp": [
+          -56.25,
+          31.25
+        ]
+      },
+      "L2_threshold_spin": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Shipping_learnFilm": {
+            "pass30": 0.3125,
+            "n_pass": 5,
+            "median_peak_mm": 43.9
+          },
+          "BrowserJS_v11": {
+            "pass30": 0.375,
+            "n_pass": 6,
+            "median_peak_mm": 44.7
+          },
+          "BrowserJS_v12": {
+            "pass30": 0.1875,
+            "n_pass": 3,
+            "median_peak_mm": 53.5
+          }
+        },
+        "gain_BrowserJS_v12_vs_Shipping_learnFilm_pp": -12.5,
+        "ci95_pp": [
+          -37.5,
+          0.0
+        ]
+      },
+      "L4_air_drag": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Shipping_learnFilm": {
+            "pass30": 0.5,
+            "n_pass": 8,
+            "median_peak_mm": 31.6
+          },
+          "BrowserJS_v11": {
+            "pass30": 0.625,
+            "n_pass": 10,
+            "median_peak_mm": 22.4
+          },
+          "BrowserJS_v12": {
+            "pass30": 0.625,
+            "n_pass": 10,
+            "median_peak_mm": 17.7
+          }
+        },
+        "gain_BrowserJS_v12_vs_Shipping_learnFilm_pp": 12.5,
+        "ci95_pp": [
+          0.0,
+          25.0
+        ]
+      }
+    }
+  },
+  "pass17C_shaky_compressed_frontal": {
+    "all_5_laws_vs_raw": {
+      "n_queries": 80,
+      "n_courses": 20,
+      "methods": {
+        "Raw_Shipping": {
+          "pass30": 0.1,
+          "n_pass": 8,
+          "median_peak_mm": 94.3
+        },
+        "FFT_v11_Shipping": {
+          "pass30": 0.3125,
+          "n_pass": 25,
+          "median_peak_mm": 45.2
+        },
+        "FFT_v11_BrowserJS_v12": {
+          "pass30": 0.35,
+          "n_pass": 28,
+          "median_peak_mm": 52.8
+        }
+      },
+      "gain_FFT_v11_BrowserJS_v12_vs_Raw_Shipping_pp": 25.0,
+      "ci95_pp": [
+        11.25,
+        38.75
+      ]
+    },
+    "all_5_laws_vs_fft_ship": {
+      "n_queries": 80,
+      "n_courses": 20,
+      "methods": {
+        "Raw_Shipping": {
+          "pass30": 0.1,
+          "n_pass": 8,
+          "median_peak_mm": 94.3
+        },
+        "FFT_v11_Shipping": {
+          "pass30": 0.3125,
+          "n_pass": 25,
+          "median_peak_mm": 45.2
+        },
+        "FFT_v11_BrowserJS_v12": {
+          "pass30": 0.35,
+          "n_pass": 28,
+          "median_peak_mm": 52.8
+        }
+      },
+      "gain_FFT_v11_BrowserJS_v12_vs_FFT_v11_Shipping_pp": 3.75,
+      "ci95_pp": [
+        -7.5,
+        15.0
+      ]
+    },
+    "non_newtonian_4_vs_fft_ship": {
+      "n_queries": 64,
+      "n_courses": 16,
+      "methods": {
+        "Raw_Shipping": {
+          "pass30": 0.1094,
+          "n_pass": 7,
+          "median_peak_mm": 81.8
+        },
+        "FFT_v11_Shipping": {
+          "pass30": 0.2969,
+          "n_pass": 19,
+          "median_peak_mm": 57.5
+        },
+        "FFT_v11_BrowserJS_v12": {
+          "pass30": 0.3125,
+          "n_pass": 20,
+          "median_peak_mm": 53.0
+        }
+      },
+      "gain_FFT_v11_BrowserJS_v12_vs_FFT_v11_Shipping_pp": 1.56,
+      "ci95_pp": [
+        -10.94,
+        14.06
+      ]
+    },
+    "by_law": {
+      "L0_constant": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Raw_Shipping": {
+            "pass30": 0.0625,
+            "n_pass": 1,
+            "median_peak_mm": 148.5
+          },
+          "FFT_v11_Shipping": {
+            "pass30": 0.375,
+            "n_pass": 6,
+            "median_peak_mm": 23.4
+          },
+          "FFT_v11_BrowserJS_v12": {
+            "pass30": 0.5,
+            "n_pass": 8,
+            "median_peak_mm": 26.0
+          }
+        },
+        "gain_FFT_v11_BrowserJS_v12_vs_FFT_v11_Shipping_pp": 12.5,
+        "ci95_pp": [
+          0.0,
+          37.5
+        ]
+      },
+      "L1_softening": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Raw_Shipping": {
+            "pass30": 0.125,
+            "n_pass": 2,
+            "median_peak_mm": 89.7
+          },
+          "FFT_v11_Shipping": {
+            "pass30": 0.3125,
+            "n_pass": 5,
+            "median_peak_mm": 98.9
+          },
+          "FFT_v11_BrowserJS_v12": {
+            "pass30": 0.25,
+            "n_pass": 4,
+            "median_peak_mm": 84.5
+          }
+        },
+        "gain_FFT_v11_BrowserJS_v12_vs_FFT_v11_Shipping_pp": -6.25,
+        "ci95_pp": [
+          -37.5,
+          31.25
+        ]
+      },
+      "L5_hardening": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Raw_Shipping": {
+            "pass30": 0.0,
+            "n_pass": 0,
+            "median_peak_mm": 45.4
+          },
+          "FFT_v11_Shipping": {
+            "pass30": 0.0625,
+            "n_pass": 1,
+            "median_peak_mm": 327.5
+          },
+          "FFT_v11_BrowserJS_v12": {
+            "pass30": 0.125,
+            "n_pass": 2,
+            "median_peak_mm": 167.1
+          }
+        },
+        "gain_FFT_v11_BrowserJS_v12_vs_FFT_v11_Shipping_pp": 6.25,
+        "ci95_pp": [
+          -18.75,
+          37.5
+        ]
+      },
+      "L2_threshold_spin": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Raw_Shipping": {
+            "pass30": 0.0,
+            "n_pass": 0,
+            "median_peak_mm": 252.7
+          },
+          "FFT_v11_Shipping": {
+            "pass30": 0.3125,
+            "n_pass": 5,
+            "median_peak_mm": 48.1
+          },
+          "FFT_v11_BrowserJS_v12": {
+            "pass30": 0.3125,
+            "n_pass": 5,
+            "median_peak_mm": 45.1
+          }
+        },
+        "gain_FFT_v11_BrowserJS_v12_vs_FFT_v11_Shipping_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "L4_air_drag": {
+        "n_queries": 16,
+        "n_courses": 4,
+        "methods": {
+          "Raw_Shipping": {
+            "pass30": 0.3125,
+            "n_pass": 5,
+            "median_peak_mm": 23.3
+          },
+          "FFT_v11_Shipping": {
+            "pass30": 0.5,
+            "n_pass": 8,
+            "median_peak_mm": 33.7
+          },
+          "FFT_v11_BrowserJS_v12": {
+            "pass30": 0.5625,
+            "n_pass": 9,
+            "median_peak_mm": 23.4
+          }
+        },
+        "gain_FFT_v11_BrowserJS_v12_vs_FFT_v11_Shipping_pp": 6.25,
+        "ci95_pp": [
+          -12.5,
+          25.0
+        ]
+      }
+    }
+  }
+}

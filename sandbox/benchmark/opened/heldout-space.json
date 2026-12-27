@@ -1,0 +1,399 @@
+{
+ "collection": "kaykit-space",
+ "made": "2026-12-25T11:02:14.019Z",
+ "shape": [
+  {
+   "name": "basemodule_A",
+   "pieces": 2,
+   "iou": 0.9343,
+   "hull": 0.9122,
+   "ms": 452
+  },
+  {
+   "name": "basemodule_B",
+   "pieces": 1,
+   "iou": 0.9267,
+   "hull": 0.9283,
+   "ms": 72
+  },
+  {
+   "name": "basemodule_C",
+   "pieces": 1,
+   "iou": 0.9378,
+   "hull": 0.9327,
+   "ms": 68
+  },
+  {
+   "name": "basemodule_D",
+   "pieces": 1,
+   "iou": 0.8843,
+   "hull": 0.8802,
+   "ms": 59
+  },
+  {
+   "name": "basemodule_E",
+   "pieces": 1,
+   "iou": 0.9109,
+   "hull": 0.9267,
+   "ms": 131
+  },
+  {
+   "name": "basemodule_garage",
+   "pieces": 1,
+   "iou": 0.6834,
+   "hull": 0.6811,
+   "ms": 78
+  },
+  {
+   "name": "cargo_A",
+   "pieces": 1,
+   "iou": 0.9864,
+   "hull": 0.9838,
+   "ms": 17
+  },
+  {
+   "name": "cargo_A_packed",
+   "pieces": 1,
+   "iou": 0.9618,
+   "hull": 0.9678,
+   "ms": 33
+  },
+  {
+   "name": "cargo_A_stacked",
+   "pieces": 1,
+   "iou": 0.9371,
+   "hull": 0.9363,
+   "ms": 53
+  },
+  {
+   "name": "cargo_B",
+   "pieces": 1,
+   "iou": 0.9864,
+   "hull": 0.9838,
+   "ms": 38
+  },
+  {
+   "name": "cargo_B_packed",
+   "pieces": 1,
+   "iou": 0.9618,
+   "hull": 0.9678,
+   "ms": 81
+  },
+  {
+   "name": "cargo_B_stacked",
+   "pieces": 1,
+   "iou": 0.9371,
+   "hull": 0.9363,
+   "ms": 118
+  },
+  {
+   "name": "cargodepot_A",
+   "pieces": 4,
+   "iou": 0.8515,
+   "hull": 0.582,
+   "ms": 299
+  },
+  {
+   "name": "cargodepot_B",
+   "pieces": 1,
+   "iou": 0.9038,
+   "hull": 0.8952,
+   "ms": 23
+  },
+  {
+   "name": "cargodepot_C",
+   "pieces": 6,
+   "iou": 0.8953,
+   "hull": 0.7709,
+   "ms": 423
+  },
+  {
+   "name": "containers_A",
+   "pieces": 4,
+   "iou": 0.9983,
+   "hull": 0.8287,
+   "ms": 142
+  },
+  {
+   "name": "containers_B",
+   "pieces": 4,
+   "iou": 0.9983,
+   "hull": 0.8287,
+   "ms": 195
+  },
+  {
+   "name": "containers_C",
+   "pieces": 4,
+   "iou": 0.9983,
+   "hull": 0.8287,
+   "ms": 136
+  },
+  {
+   "name": "containers_D",
+   "pieces": 4,
+   "iou": 0.9983,
+   "hull": 0.8287,
+   "ms": 147
+  },
+  {
+   "name": "drill_structure",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "lander_A",
+   "pieces": 11,
+   "iou": 0.7821,
+   "hull": 0.5734,
+   "ms": 577
+  },
+  {
+   "name": "lander_B",
+   "pieces": 7,
+   "iou": 0.8313,
+   "hull": 0.6465,
+   "ms": 317
+  },
+  {
+   "name": "lander_base",
+   "pieces": 10,
+   "iou": 0.8348,
+   "hull": 0.5938,
+   "ms": 391
+  },
+  {
+   "name": "landingpad_large",
+   "pieces": 1,
+   "iou": 0.5487,
+   "hull": 0.6039,
+   "ms": 19
+  },
+  {
+   "name": "landingpad_small",
+   "pieces": 1,
+   "iou": 0.6213,
+   "hull": 0.6568,
+   "ms": 18
+  },
+  {
+   "name": "lights",
+   "pieces": 6,
+   "iou": 0.5678,
+   "hull": 0.1024,
+   "ms": 293
+  },
+  {
+   "name": "rock_A",
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 9
+  },
+  {
+   "name": "rock_B",
+   "pieces": 1,
+   "iou": 0.9988,
+   "hull": 0.9988,
+   "ms": 11
+  },
+  {
+   "name": "rocks_A",
+   "pieces": 4,
+   "iou": 0.8315,
+   "hull": 0.7023,
+   "ms": 70
+  },
+  {
+   "name": "rocks_B",
+   "pieces": 7,
+   "iou": 0.8689,
+   "hull": 0.7183,
+   "ms": 271
+  },
+  {
+   "name": "roofmodule_base",
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 9
+  },
+  {
+   "name": "roofmodule_cargo_A",
+   "pieces": 3,
+   "iou": 0.8745,
+   "hull": 0.6637,
+   "ms": 173
+  },
+  {
+   "name": "roofmodule_cargo_B",
+   "pieces": 5,
+   "iou": 0.9002,
+   "hull": 0.6159,
+   "ms": 318
+  },
+  {
+   "name": "roofmodule_cargo_C",
+   "pieces": 4,
+   "iou": 0.8149,
+   "hull": 0.5813,
+   "ms": 338
+  },
+  {
+   "name": "roofmodule_solarpanels",
+   "pieces": 6,
+   "iou": 0.7602,
+   "hull": 0.5548,
+   "ms": 230
+  },
+  {
+   "name": "solarpanel",
+   "pieces": 8,
+   "iou": 0.7085,
+   "hull": 0.3426,
+   "ms": 148
+  },
+  {
+   "name": "spacetruck",
+   "pieces": 4,
+   "iou": 0.8022,
+   "hull": 0.6492,
+   "ms": 205
+  },
+  {
+   "name": "spacetruck_large",
+   "pieces": 4,
+   "iou": 0.8329,
+   "hull": 0.7734,
+   "ms": 365
+  },
+  {
+   "name": "spacetruck_trailer",
+   "pieces": 7,
+   "iou": 0.7377,
+   "hull": 0.6376,
+   "ms": 224
+  },
+  {
+   "name": "structure_low",
+   "pieces": 12,
+   "iou": 0.7628,
+   "hull": 0.3298,
+   "ms": 533
+  },
+  {
+   "name": "structure_tall",
+   "pieces": 16,
+   "iou": 0.653,
+   "hull": 0.1832,
+   "ms": 696
+  },
+  {
+   "name": "terrain_low",
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 7
+  },
+  {
+   "name": "terrain_low_curved",
+   "pieces": 1,
+   "iou": 0.9926,
+   "hull": 1,
+   "ms": 15
+  },
+  {
+   "name": "terrain_mining",
+   "pieces": 5,
+   "iou": 0.948,
+   "hull": 0.8934,
+   "ms": 269
+  },
+  {
+   "name": "terrain_slope",
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 19
+  },
+  {
+   "name": "terrain_slope_inner_corner",
+   "pieces": 1,
+   "iou": 0.9765,
+   "hull": 0.9765,
+   "ms": 15
+  },
+  {
+   "name": "terrain_slope_outer_corner",
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 12
+  },
+  {
+   "name": "terrain_tall",
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 12
+  },
+  {
+   "name": "terrain_tall_curved",
+   "pieces": 1,
+   "iou": 0.9926,
+   "hull": 1,
+   "ms": 26
+  },
+  {
+   "name": "tunnel_diagonal_long_A",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "tunnel_diagonal_long_B",
+   "pieces": 1,
+   "iou": 0.9795,
+   "hull": 0.9818,
+   "ms": 9
+  },
+  {
+   "name": "tunnel_diagonal_short_A",
+   "pieces": 1,
+   "iou": 0.9379,
+   "hull": 0.9372,
+   "ms": 13
+  },
+  {
+   "name": "tunnel_diagonal_short_B",
+   "pieces": 1,
+   "iou": 0.9379,
+   "hull": 0.9372,
+   "ms": 13
+  },
+  {
+   "name": "tunnel_straight_A",
+   "pieces": 1,
+   "iou": 0.9265,
+   "hull": 0.9224,
+   "ms": 12
+  },
+  {
+   "name": "tunnel_straight_B",
+   "pieces": 1,
+   "iou": 0.9695,
+   "hull": 0.9699,
+   "ms": 8
+  },
+  {
+   "name": "windturbine_low",
+   "pieces": 16,
+   "iou": 0.746,
+   "hull": 0.4425,
+   "ms": 754
+  },
+  {
+   "name": "windturbine_tall",
+   "pieces": 5,
+   "iou": 0.378,
+   "hull": 0.1003,
+   "ms": 163
+  }
+ ]
+}

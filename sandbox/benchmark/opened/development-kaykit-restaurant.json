@@ -1,0 +1,3690 @@
+{
+ "collection": "kaykit-restaurant",
+ "made": "2026-12-25T12:42:11.588Z",
+ "shape": [
+  {
+   "name": "Banana",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.773,
+   "hull": 0.6253,
+   "ms": 404
+  },
+  {
+   "name": "ChipsCan",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9209,
+   "hull": 0.9013,
+   "ms": 236
+  },
+  {
+   "name": "CrackerBox",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9458,
+   "hull": 0.9428,
+   "ms": 232
+  },
+  {
+   "name": "FoamBrick",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9492,
+   "hull": 0.9405,
+   "ms": 140
+  },
+  {
+   "name": "GelatinBox",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9644,
+   "hull": 0.9745,
+   "ms": 455
+  },
+  {
+   "name": "Hammer",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.7586,
+   "hull": 0.3082,
+   "ms": 436
+  },
+  {
+   "name": "MasterChefCan",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9378,
+   "hull": 0.9215,
+   "ms": 120
+  },
+  {
+   "name": "MediumClamp",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.6237,
+   "hull": 0.3097,
+   "ms": 680
+  },
+  {
+   "name": "MustardBottle",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8847,
+   "hull": 0.8822,
+   "ms": 250
+  },
+  {
+   "name": "Pear",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9053,
+   "hull": 0.9533,
+   "ms": 272
+  },
+  {
+   "name": "PottedMeatCan",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.846,
+   "hull": 0.8392,
+   "ms": 180
+  },
+  {
+   "name": "PowerDrill",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.7819,
+   "hull": 0.4551,
+   "ms": 426
+  },
+  {
+   "name": "Scissors",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.4601,
+   "hull": 0.3652,
+   "ms": 144
+  },
+  {
+   "name": "Strawberry",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9314,
+   "hull": 0.9738,
+   "ms": 348
+  },
+  {
+   "name": "TennisBall",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9045,
+   "hull": 0.9981,
+   "ms": 357
+  },
+  {
+   "name": "TomatoSoupCan",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8943,
+   "hull": 0.896,
+   "ms": 93
+  },
+  {
+   "name": "bowl",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.7464,
+   "hull": 0.5117,
+   "ms": 293
+  },
+  {
+   "name": "bowl_dirty",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.7494,
+   "hull": 0.5277,
+   "ms": 290
+  },
+  {
+   "name": "bowl_small",
+   "closed": true,
+   "pieces": 14,
+   "iou": 0.8019,
+   "hull": 0.5117,
+   "ms": 374
+  },
+  {
+   "name": "chair_A",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.9584,
+   "hull": 0.4288,
+   "ms": 211
+  },
+  {
+   "name": "chair_B",
+   "closed": false,
+   "pieces": 8,
+   "iou": 0.9584,
+   "hull": 0.4288,
+   "ms": 213
+  },
+  {
+   "name": "chair_stool",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9013,
+   "hull": 0.7029,
+   "ms": 107
+  },
+  {
+   "name": "crate",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.7159,
+   "hull": 0.4213,
+   "ms": 302
+  },
+  {
+   "name": "crate_buns",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.6949,
+   "hull": 0.7053,
+   "ms": 672
+  },
+  {
+   "name": "crate_carrots",
+   "closed": false,
+   "pieces": 15,
+   "iou": 0.7167,
+   "hull": 0.572,
+   "ms": 795
+  },
+  {
+   "name": "crate_cheese",
+   "closed": true,
+   "pieces": 11,
+   "iou": 0.7691,
+   "hull": 0.5889,
+   "ms": 601
+  },
+  {
+   "name": "crate_ham",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.7691,
+   "hull": 0.6311,
+   "ms": 595
+  },
+  {
+   "name": "crate_lettuce",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.6432,
+   "hull": 0.6161,
+   "ms": 784
+  },
+  {
+   "name": "crate_lid",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9879,
+   "hull": 0.9879,
+   "ms": 31
+  },
+  {
+   "name": "crate_onions",
+   "closed": true,
+   "pieces": 9,
+   "iou": 0.6413,
+   "hull": 0.6223,
+   "ms": 542
+  },
+  {
+   "name": "crate_potatoes",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.7904,
+   "hull": 0.6897,
+   "ms": 835
+  },
+  {
+   "name": "crate_steak",
+   "closed": true,
+   "pieces": 13,
+   "iou": 0.6992,
+   "hull": 0.638,
+   "ms": 1053
+  },
+  {
+   "name": "crate_tomatoes",
+   "closed": true,
+   "pieces": 12,
+   "iou": 0.6564,
+   "hull": 0.6215,
+   "ms": 699
+  },
+  {
+   "name": "cuttingboard",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9949,
+   "hull": 0.9949,
+   "ms": 8
+  },
+  {
+   "name": "dishrack",
+   "closed": false,
+   "pieces": 15,
+   "iou": 0.8657,
+   "hull": 0.22,
+   "ms": 867
+  },
+  {
+   "name": "dishrack_plates",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.6627,
+   "hull": 0.2948,
+   "ms": 1191
+  },
+  {
+   "name": "door_A",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.8444,
+   "hull": 0.5255,
+   "ms": 55
+  },
+  {
+   "name": "door_B",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.8444,
+   "hull": 0.5255,
+   "ms": 51
+  },
+  {
+   "name": "extractorhood",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9344,
+   "hull": 0.7416,
+   "ms": 122
+  },
+  {
+   "name": "floor_kitchen",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 5
+  },
+  {
+   "name": "floor_kitchen_small",
+   "closed": true,
+   "pieces": 1,
+   "iou": 1,
+   "hull": 1,
+   "ms": 6
+  },
+  {
+   "name": "food_burger",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.8627,
+   "hull": 0.741,
+   "ms": 100
+  },
+  {
+   "name": "food_dinner",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.8121,
+   "hull": 0.6477,
+   "ms": 259
+  },
+  {
+   "name": "food_ingredient_bun",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9254,
+   "hull": 0.9748,
+   "ms": 10
+  },
+  {
+   "name": "food_ingredient_bun_bottom",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9447,
+   "hull": 1,
+   "ms": 6
+  },
+  {
+   "name": "food_ingredient_bun_top",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8936,
+   "hull": 0.9591,
+   "ms": 17
+  },
+  {
+   "name": "food_ingredient_burger_cooked",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9402,
+   "hull": 1,
+   "ms": 7
+  },
+  {
+   "name": "food_ingredient_burger_trash",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9402,
+   "hull": 1,
+   "ms": 7
+  },
+  {
+   "name": "food_ingredient_burger_uncooked",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9402,
+   "hull": 1,
+   "ms": 40
+  },
+  {
+   "name": "food_ingredient_carrot",
+   "closed": false,
+   "pieces": 4,
+   "iou": 0.9508,
+   "hull": 0.8165,
+   "ms": 97
+  },
+  {
+   "name": "food_ingredient_carrot_chopped",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.9602,
+   "hull": 0.6031,
+   "ms": 177
+  },
+  {
+   "name": "food_ingredient_carrot_pieces",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.9633,
+   "hull": 0.6473,
+   "ms": 113
+  },
+  {
+   "name": "food_ingredient_cheese",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9088,
+   "hull": 0.9161,
+   "ms": 21
+  },
+  {
+   "name": "food_ingredient_cheese_chopped",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.934,
+   "hull": 0.6565,
+   "ms": 168
+  },
+  {
+   "name": "food_ingredient_cheese_slice",
+   "closed": true,
+   "pieces": 7,
+   "iou": 0.7315,
+   "hull": 0.5145,
+   "ms": 203
+  },
+  {
+   "name": "food_ingredient_ham",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9517,
+   "hull": 0.8802,
+   "ms": 75
+  },
+  {
+   "name": "food_ingredient_ham_cooked",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9517,
+   "hull": 0.8802,
+   "ms": 78
+  },
+  {
+   "name": "food_ingredient_ham_trash",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9517,
+   "hull": 0.8802,
+   "ms": 77
+  },
+  {
+   "name": "food_ingredient_lettuce",
+   "closed": true,
+   "pieces": 4,
+   "iou": 0.8626,
+   "hull": 0.8146,
+   "ms": 246
+  },
+  {
+   "name": "food_ingredient_lettuce_chopped",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.7907,
+   "hull": 0.5144,
+   "ms": 191
+  },
+  {
+   "name": "food_ingredient_lettuce_slice",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.7899,
+   "hull": 0.794,
+   "ms": 5
+  },
+  {
+   "name": "food_ingredient_onion",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9319,
+   "hull": 0.9635,
+   "ms": 8
+  },
+  {
+   "name": "food_ingredient_onion_chopped",
+   "closed": true,
+   "pieces": 8,
+   "iou": 0.8493,
+   "hull": 0.568,
+   "ms": 370
+  },
+  {
+   "name": "food_ingredient_onion_rings",
+   "closed": true,
+   "pieces": 10,
+   "iou": 0.5878,
+   "hull": 0.2802,
+   "ms": 532
+  },
+  {
+   "name": "food_ingredient_potato",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9632,
+   "hull": 0.9994,
+   "ms": 11
+  },
+  {
+   "name": "food_ingredient_potato_chopped",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.9424,
+   "hull": 0.8154,
+   "ms": 219
+  },
+  {
+   "name": "food_ingredient_potato_mashed",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.977,
+   "hull": 0.977,
+   "ms": 6
+  },
+  {
+   "name": "food_ingredient_steak",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.865,
+   "hull": 0.8739,
+   "ms": 11
+  },
+  {
+   "name": "food_ingredient_steak_pieces",
+   "closed": true,
+   "pieces": 6,
+   "iou": 1,
+   "hull": 0.4281,
+   "ms": 247
+  },
+  {
+   "name": "food_ingredient_tomato",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.8924,
+   "hull": 0.9231,
+   "ms": 50
+  },
+  {
+   "name": "food_ingredient_tomato_slice",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9412,
+   "hull": 1,
+   "ms": 10
+  },
+  {
+   "name": "food_ingredient_tomato_slices",
+   "closed": true,
+   "pieces": 3,
+   "iou": 0.9458,
+   "hull": 0.8873,
+   "ms": 73
+  },
+  {
+   "name": "food_ingredient_vegetableburger_cooked",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9284,
+   "hull": 0.9529,
+   "ms": 8
+  },
+  {
+   "name": "food_ingredient_vegetableburger_uncooked",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9284,
+   "hull": 0.9529,
+   "ms": 9
+  },
+  {
+   "name": "food_stew",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "food_vegetableburger",
+   "closed": false,
+   "pieces": 6,
+   "iou": 0.9085,
+   "hull": 0.7396,
+   "ms": 160
+  },
+  {
+   "name": "fridge_A",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.6163,
+   "hull": 0.6279,
+   "ms": 41
+  },
+  {
+   "name": "fridge_A_decorated",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.6946,
+   "hull": 0.708,
+   "ms": 98
+  },
+  {
+   "name": "fridge_B",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.615,
+   "hull": 0.6219,
+   "ms": 52
+  },
+  {
+   "name": "jar_A_large",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9625,
+   "hull": 0.9754,
+   "ms": 8
+  },
+  {
+   "name": "jar_A_medium",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.965,
+   "hull": 0.9743,
+   "ms": 16
+  },
+  {
+   "name": "jar_A_small",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9273,
+   "hull": 0.9449,
+   "ms": 14
+  },
+  {
+   "name": "jar_B_large",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9625,
+   "hull": 0.9754,
+   "ms": 11
+  },
+  {
+   "name": "jar_B_medium",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.965,
+   "hull": 0.9743,
+   "ms": 7
+  },
+  {
+   "name": "jar_B_small",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9273,
+   "hull": 0.9449,
+   "ms": 8
+  },
+  {
+   "name": "jar_C_large",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9625,
+   "hull": 0.9754,
+   "ms": 6
+  },
+  {
+   "name": "jar_C_medium",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.965,
+   "hull": 0.9743,
+   "ms": 7
+  },
+  {
+   "name": "jar_C_small",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9273,
+   "hull": 0.9449,
+   "ms": 12
+  },
+  {
+   "name": "jar_D_large",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9625,
+   "hull": 0.9754,
+   "ms": 6
+  },
+  {
+   "name": "jar_D_medium",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.965,
+   "hull": 0.9743,
+   "ms": 10
+  },
+  {
+   "name": "jar_D_small",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9273,
+   "hull": 0.9449,
+   "ms": 8
+  },
+  {
+   "name": "ketchup",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.954,
+   "hull": 0.9535,
+   "ms": 5
+  },
+  {
+   "name": "kitchencabinet",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9646,
+   "hull": 0.9646,
+   "ms": 12
+  },
+  {
+   "name": "kitchencabinet_corner",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "kitchencabinet_corner_half",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "kitchencabinet_half",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9677,
+   "hull": 0.9677,
+   "ms": 9
+  },
+  {
+   "name": "kitchencounter_innercorner",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9923,
+   "hull": 0.9923,
+   "ms": 10
+  },
+  {
+   "name": "kitchencounter_innercorner_backsplash",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9251,
+   "hull": 0.887,
+   "ms": 68
+  },
+  {
+   "name": "kitchencounter_outercorner",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9973,
+   "hull": 0.9328,
+   "ms": 48
+  },
+  {
+   "name": "kitchencounter_outercorner_backsplash",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9168,
+   "hull": 0.8647,
+   "ms": 57
+  },
+  {
+   "name": "kitchencounter_sink",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.8847,
+   "hull": 0.7148,
+   "ms": 982
+  },
+  {
+   "name": "kitchencounter_sink_backsplash",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.8281,
+   "hull": 0.6983,
+   "ms": 841
+  },
+  {
+   "name": "kitchencounter_straight_A",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9659,
+   "hull": 0.9659,
+   "ms": 14
+  },
+  {
+   "name": "kitchencounter_straight_A_backsplash",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9642,
+   "hull": 0.89,
+   "ms": 120
+  },
+  {
+   "name": "kitchencounter_straight_A_decorated",
+   "closed": false,
+   "pieces": 15,
+   "iou": 0.9137,
+   "hull": 0.6554,
+   "ms": 374
+  },
+  {
+   "name": "kitchencounter_straight_B",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9719,
+   "hull": 0.9719,
+   "ms": 12
+  },
+  {
+   "name": "kitchencounter_straight_B_backsplash",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.9681,
+   "hull": 0.8934,
+   "ms": 211
+  },
+  {
+   "name": "kitchencounter_straight_decorated",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.9761,
+   "hull": 0.761,
+   "ms": 451
+  },
+  {
+   "name": "kitchentable_A",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.9152,
+   "hull": 0.352,
+   "ms": 840
+  },
+  {
+   "name": "kitchentable_A_large",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.9396,
+   "hull": 0.358,
+   "ms": 303
+  },
+  {
+   "name": "kitchentable_A_large_decorated",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.8893,
+   "hull": 0.3275,
+   "ms": 535
+  },
+  {
+   "name": "kitchentable_B",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.9152,
+   "hull": 0.352,
+   "ms": 600
+  },
+  {
+   "name": "kitchentable_B_large",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.9396,
+   "hull": 0.358,
+   "ms": 493
+  },
+  {
+   "name": "kitchentable_sink",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.6746,
+   "hull": 0.2512,
+   "ms": 1482
+  },
+  {
+   "name": "kitchentable_sink_large",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "kitchentable_sink_large_decorated",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "knife",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.7514,
+   "hull": 0.666,
+   "ms": 42
+  },
+  {
+   "name": "lid_A",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.7961,
+   "hull": 0.8094,
+   "ms": 11
+  },
+  {
+   "name": "lid_B",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.7961,
+   "hull": 0.8094,
+   "ms": 13
+  },
+  {
+   "name": "lid_large",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.799,
+   "hull": 0.8151,
+   "ms": 9
+  },
+  {
+   "name": "menu",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.8356,
+   "hull": 0.5569,
+   "ms": 65
+  },
+  {
+   "name": "mustard",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.954,
+   "hull": 0.9535,
+   "ms": 6
+  },
+  {
+   "name": "oven",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.6814,
+   "hull": 0.6796,
+   "ms": 42
+  },
+  {
+   "name": "pan_006",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.7691,
+   "hull": 0.4416,
+   "ms": 295
+  },
+  {
+   "name": "pan_A",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.7519,
+   "hull": 0.469,
+   "ms": 297
+  },
+  {
+   "name": "pan_B",
+   "closed": false,
+   "pieces": 9,
+   "iou": 0.7519,
+   "hull": 0.469,
+   "ms": 302
+  },
+  {
+   "name": "papertowel",
+   "closed": true,
+   "pieces": 2,
+   "iou": 0.9273,
+   "hull": 0.7439,
+   "ms": 42
+  },
+  {
+   "name": "pillar_A",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9862,
+   "hull": 0.9862,
+   "ms": 2
+  },
+  {
+   "name": "pillar_B",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9913,
+   "hull": 0.9913,
+   "ms": 3
+  },
+  {
+   "name": "plate",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.7077,
+   "hull": 0.6264,
+   "ms": 253
+  },
+  {
+   "name": "plate_dirty",
+   "closed": false,
+   "pieces": 2,
+   "iou": 0.6259,
+   "hull": 0.6526,
+   "ms": 73
+  },
+  {
+   "name": "plate_small",
+   "closed": true,
+   "pieces": 5,
+   "iou": 0.7543,
+   "hull": 0.6983,
+   "ms": 126
+  },
+  {
+   "name": "pot_A",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.6483,
+   "hull": 0.4373,
+   "ms": 394
+  },
+  {
+   "name": "pot_A_stew",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.8984,
+   "hull": 0.7946,
+   "ms": 263
+  },
+  {
+   "name": "pot_B",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.6483,
+   "hull": 0.4373,
+   "ms": 441
+  },
+  {
+   "name": "pot_B_stew",
+   "closed": false,
+   "pieces": 7,
+   "iou": 0.8984,
+   "hull": 0.7946,
+   "ms": 312
+  },
+  {
+   "name": "pot_large",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.6386,
+   "hull": 0.4288,
+   "ms": 541
+  },
+  {
+   "name": "shelf_papertowel",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.7903,
+   "hull": 0.7542,
+   "ms": 117
+  },
+  {
+   "name": "shelf_papertowel_decorated",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.8167,
+   "hull": 0.6516,
+   "ms": 310
+  },
+  {
+   "name": "stew_bowl",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "stew_pot",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "stove_multi",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9213,
+   "hull": 0.9195,
+   "ms": 38
+  },
+  {
+   "name": "stove_multi_countertop",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.9791,
+   "hull": 0.7483,
+   "ms": 148
+  },
+  {
+   "name": "stove_multi_decorated",
+   "closed": false,
+   "pieces": 11,
+   "iou": 0.9183,
+   "hull": 0.7438,
+   "ms": 582
+  },
+  {
+   "name": "stove_single",
+   "closed": false,
+   "pieces": 1,
+   "iou": 0.9396,
+   "hull": 0.9334,
+   "ms": 83
+  },
+  {
+   "name": "stove_single_countertop",
+   "closed": false,
+   "pieces": 12,
+   "iou": 0.9801,
+   "hull": 0.8123,
+   "ms": 127
+  },
+  {
+   "name": "table_round_A",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.9186,
+   "hull": 0.3213,
+   "ms": 184
+  },
+  {
+   "name": "table_round_A_decorated",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.6712,
+   "hull": 0.3054,
+   "ms": 923
+  },
+  {
+   "name": "table_round_A_small",
+   "closed": false,
+   "pieces": 3,
+   "iou": 0.9202,
+   "hull": 0.3238,
+   "ms": 255
+  },
+  {
+   "name": "table_round_A_small_decorated",
+   "closed": true,
+   "pieces": 6,
+   "iou": 0.8946,
+   "hull": 0.2899,
+   "ms": 330
+  },
+  {
+   "name": "table_round_B",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.978,
+   "hull": 0.2542,
+   "ms": 296
+  },
+  {
+   "name": "towelrail",
+   "closed": false,
+   "pieces": 5,
+   "iou": 0.9231,
+   "hull": 0.2476,
+   "ms": 131
+  },
+  {
+   "name": "wall",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9916,
+   "hull": 0.9916,
+   "ms": 23
+  },
+  {
+   "name": "wall_decorated",
+   "closed": false,
+   "pieces": 16,
+   "iou": 0.8119,
+   "hull": 0.6362,
+   "ms": 1880
+  },
+  {
+   "name": "wall_doorway",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "wall_half",
+   "closed": true,
+   "pieces": 1,
+   "iou": 0.9925,
+   "hull": 0.9925,
+   "ms": 9
+  },
+  {
+   "name": "wall_orderwindow",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "wall_orderwindow_decorated",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "wall_window_closed",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "wall_window_open",
+   "skipped": "no clear inside"
+  }
+ ],
+ "size": [
+  {
+   "name": "Banana",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.146,
+   "real": 0.066,
+   "weight": 2.212
+  },
+  {
+   "name": "Banana",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "Banana",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "Banana",
+   "named": true,
+   "unit": "inches",
+   "size": 0.3937
+  },
+  {
+   "name": "Banana",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0857,
+   "real": 0.066,
+   "weight": 1.298
+  },
+  {
+   "name": "Banana",
+   "named": false,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "Banana",
+   "named": false,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "Banana",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "ChipsCan",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 1.31,
+   "real": 0.205,
+   "weight": 6.39
+  },
+  {
+   "name": "ChipsCan",
+   "named": true,
+   "unit": "centimetres",
+   "size": 100
+  },
+  {
+   "name": "ChipsCan",
+   "named": true,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "ChipsCan",
+   "named": true,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "ChipsCan",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 1,
+   "real": 0.205,
+   "weight": 4.878
+  },
+  {
+   "name": "ChipsCan",
+   "named": false,
+   "unit": "centimetres",
+   "size": 100
+  },
+  {
+   "name": "ChipsCan",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "ChipsCan",
+   "named": false,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "CrackerBox",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.652,
+   "real": 0.411,
+   "weight": 1.586
+  },
+  {
+   "name": "CrackerBox",
+   "named": true,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "CrackerBox",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "CrackerBox",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "CrackerBox",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 1.09,
+   "real": 0.411,
+   "weight": 2.652
+  },
+  {
+   "name": "CrackerBox",
+   "named": false,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "CrackerBox",
+   "named": false,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "CrackerBox",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "FoamBrick",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.185,
+   "real": 0.028,
+   "weight": 6.607
+  },
+  {
+   "name": "FoamBrick",
+   "named": true,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "FoamBrick",
+   "named": true,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "FoamBrick",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "FoamBrick",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0924,
+   "real": 0.028,
+   "weight": 3.3
+  },
+  {
+   "name": "FoamBrick",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "FoamBrick",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "FoamBrick",
+   "named": false,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "GelatinBox",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0519,
+   "real": 0.097,
+   "weight": 0.5351
+  },
+  {
+   "name": "GelatinBox",
+   "named": true,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "GelatinBox",
+   "named": true,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "GelatinBox",
+   "named": true,
+   "unit": "inches",
+   "size": 12
+  },
+  {
+   "name": "GelatinBox",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0865,
+   "real": 0.097,
+   "weight": 0.8918
+  },
+  {
+   "name": "GelatinBox",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "GelatinBox",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "GelatinBox",
+   "named": false,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "Hammer",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.647,
+   "real": 0.665,
+   "weight": 0.9729
+  },
+  {
+   "name": "Hammer",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "Hammer",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "Hammer",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "Hammer",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.129,
+   "real": 0.665,
+   "weight": 0.194
+  },
+  {
+   "name": "Hammer",
+   "named": false,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "Hammer",
+   "named": false,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "Hammer",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "MasterChefCan",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 1.26,
+   "real": 0.404,
+   "weight": 3.119
+  },
+  {
+   "name": "MasterChefCan",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "MasterChefCan",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "MasterChefCan",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "MasterChefCan",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.527,
+   "real": 0.404,
+   "weight": 1.304
+  },
+  {
+   "name": "MasterChefCan",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "MasterChefCan",
+   "named": false,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "MasterChefCan",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "MediumClamp",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.056,
+   "real": 0.059,
+   "weight": 0.9492
+  },
+  {
+   "name": "MediumClamp",
+   "named": true,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "MediumClamp",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "MediumClamp",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "MediumClamp",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0112,
+   "real": 0.059,
+   "weight": 0.1898
+  },
+  {
+   "name": "MediumClamp",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "MediumClamp",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "MediumClamp",
+   "named": false,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "MustardBottle",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.551,
+   "real": 0.603,
+   "weight": 0.9138
+  },
+  {
+   "name": "MustardBottle",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "MustardBottle",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "MustardBottle",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "MustardBottle",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.306,
+   "real": 0.603,
+   "weight": 0.5075
+  },
+  {
+   "name": "MustardBottle",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "MustardBottle",
+   "named": false,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "MustardBottle",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "Pear",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.163,
+   "real": 0.049,
+   "weight": 3.327
+  },
+  {
+   "name": "Pear",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "Pear",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "Pear",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "Pear",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0961,
+   "real": 0.049,
+   "weight": 1.961
+  },
+  {
+   "name": "Pear",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "Pear",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "Pear",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "PottedMeatCan",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.425,
+   "real": 0.37,
+   "weight": 1.149
+  },
+  {
+   "name": "PottedMeatCan",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "PottedMeatCan",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "PottedMeatCan",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "PottedMeatCan",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.177,
+   "real": 0.37,
+   "weight": 0.4784
+  },
+  {
+   "name": "PottedMeatCan",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "PottedMeatCan",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "PottedMeatCan",
+   "named": false,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "PowerDrill",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.87,
+   "real": 0.895,
+   "weight": 0.9721
+  },
+  {
+   "name": "PowerDrill",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "PowerDrill",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "PowerDrill",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "PowerDrill",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.29,
+   "real": 0.895,
+   "weight": 0.324
+  },
+  {
+   "name": "PowerDrill",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "PowerDrill",
+   "named": false,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "PowerDrill",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "Scissors",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.117,
+   "real": 0.082,
+   "weight": 1.427
+  },
+  {
+   "name": "Scissors",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "Scissors",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "Scissors",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "Scissors",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0233,
+   "real": 0.082,
+   "weight": 0.2841
+  },
+  {
+   "name": "Scissors",
+   "named": false,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "Scissors",
+   "named": false,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "Scissors",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "Strawberry",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0242,
+   "real": 0.018,
+   "weight": 1.344
+  },
+  {
+   "name": "Strawberry",
+   "named": true,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "Strawberry",
+   "named": true,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "Strawberry",
+   "named": true,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "Strawberry",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0242,
+   "real": 0.018,
+   "weight": 1.344
+  },
+  {
+   "name": "Strawberry",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "Strawberry",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "Strawberry",
+   "named": false,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "TennisBall",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.0187,
+   "real": 0.058,
+   "weight": 0.3224
+  },
+  {
+   "name": "TennisBall",
+   "named": true,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "TennisBall",
+   "named": true,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "TennisBall",
+   "named": true,
+   "unit": "inches",
+   "size": 3.276
+  },
+  {
+   "name": "TennisBall",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.078,
+   "real": 0.058,
+   "weight": 1.345
+  },
+  {
+   "name": "TennisBall",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "TennisBall",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "TennisBall",
+   "named": false,
+   "unit": "inches",
+   "size": 39.37
+  },
+  {
+   "name": "TomatoSoupCan",
+   "named": true,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.383,
+   "real": 0.349,
+   "weight": 1.097
+  },
+  {
+   "name": "TomatoSoupCan",
+   "named": true,
+   "unit": "centimetres",
+   "size": 1
+  },
+  {
+   "name": "TomatoSoupCan",
+   "named": true,
+   "unit": "millimetres",
+   "size": 1
+  },
+  {
+   "name": "TomatoSoupCan",
+   "named": true,
+   "unit": "inches",
+   "size": 1
+  },
+  {
+   "name": "TomatoSoupCan",
+   "named": false,
+   "unit": "metres",
+   "size": 1,
+   "kg": 0.16,
+   "real": 0.349,
+   "weight": 0.4585
+  },
+  {
+   "name": "TomatoSoupCan",
+   "named": false,
+   "unit": "centimetres",
+   "size": 2.54
+  },
+  {
+   "name": "TomatoSoupCan",
+   "named": false,
+   "unit": "millimetres",
+   "size": 10
+  },
+  {
+   "name": "TomatoSoupCan",
+   "named": false,
+   "unit": "inches",
+   "size": 1
+  }
+ ],
+ "split": [
+  {
+   "name": "graspa_0",
+   "things": 6,
+   "right": 6,
+   "found": 6,
+   "wrong": [],
+   "ms": 825
+  },
+  {
+   "name": "graspa_1",
+   "things": 8,
+   "right": 8,
+   "found": 9,
+   "wrong": [],
+   "ms": 2225
+  },
+  {
+   "name": "graspa_2",
+   "things": 12,
+   "right": 12,
+   "found": 13,
+   "wrong": [],
+   "ms": 3115
+  },
+  {
+   "name": "table_0",
+   "things": 3,
+   "right": 2,
+   "found": 6,
+   "wrong": [
+    "food_vegetableburger"
+   ],
+   "ms": 241
+  },
+  {
+   "name": "table_1",
+   "things": 3,
+   "right": 3,
+   "found": 3,
+   "wrong": [],
+   "ms": 69
+  },
+  {
+   "name": "table_2",
+   "things": 7,
+   "right": 6,
+   "found": 18,
+   "wrong": [
+    "kitchentable_sink_large_decorated"
+   ],
+   "ms": 207
+  },
+  {
+   "name": "table_3",
+   "things": 7,
+   "right": 7,
+   "found": 7,
+   "wrong": [],
+   "ms": 41
+  },
+  {
+   "name": "table_4",
+   "things": 7,
+   "right": 6,
+   "found": 8,
+   "wrong": [
+    "food_ingredient_tomato"
+   ],
+   "ms": 77
+  },
+  {
+   "name": "table_5",
+   "things": 3,
+   "right": 3,
+   "found": 3,
+   "wrong": [],
+   "ms": 85
+  },
+  {
+   "name": "table_6",
+   "things": 3,
+   "right": 2,
+   "found": 6,
+   "wrong": [
+    "food_vegetableburger"
+   ],
+   "ms": 117
+  },
+  {
+   "name": "table_7",
+   "things": 7,
+   "right": 7,
+   "found": 7,
+   "wrong": [],
+   "ms": 54
+  }
+ ],
+ "stand": [
+  {
+   "scene": "table_3",
+   "name": "food_ingredient_carrot",
+   "free": false,
+   "why": "it would tip over"
+  },
+  {
+   "scene": "table_3",
+   "name": "jar_B_medium",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "jar_C_medium",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "mustard",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "jar_D_medium",
+   "free": true
+  },
+  {
+   "scene": "table_4",
+   "name": "stew_bowl",
+   "free": true
+  },
+  {
+   "scene": "table_4",
+   "name": "jar_B_large",
+   "free": true
+  },
+  {
+   "scene": "table_4",
+   "name": "stew_bowl",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "food_ingredient_potato",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "stew_bowl",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "bowl_small",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "jar_B_large",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "jar_C_large",
+   "free": true
+  }
+ ],
+ "goals": [
+  {
+   "scene": "graspa_0",
+   "openMs": 1080,
+   "moves": 6,
+   "goal": "Hit the mustard bottle",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.221,
+    5,
+    0.406
+   ],
+   "ms": 314
+  },
+  {
+   "scene": "graspa_0",
+   "openMs": 1080,
+   "moves": 6,
+   "goal": "Hit the banana",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 2,
+   "vel": [
+    -1.285,
+    0,
+    1.532
+   ],
+   "ms": 504
+  },
+  {
+   "scene": "graspa_0",
+   "openMs": 1080,
+   "moves": 6,
+   "goal": "Hit the potted meat can",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.361,
+    5,
+    0.354
+   ],
+   "ms": 252
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 2114,
+   "moves": 6,
+   "goal": "Hit the chips can",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.378,
+    5,
+    -0.559
+   ],
+   "ms": 265
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 2114,
+   "moves": 6,
+   "goal": "Hit the hammer",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.462,
+    5,
+    -0.291
+   ],
+   "ms": 218
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 2114,
+   "moves": 6,
+   "goal": "Hit the banana",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.62,
+    5,
+    -0.512
+   ],
+   "ms": 300
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 4259,
+   "moves": 8,
+   "goal": "Hit the chips can",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.63,
+    5,
+    -0.683
+   ],
+   "ms": 398
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 4259,
+   "moves": 8,
+   "goal": "Hit the strawberry",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.659,
+    5,
+    -0.6
+   ],
+   "ms": 324
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 4259,
+   "moves": 8,
+   "goal": "Hit the master chef can",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.76,
+    5,
+    -0.565
+   ],
+   "ms": 281
+  },
+  {
+   "scene": "table_0",
+   "openMs": 370,
+   "moves": 2,
+   "goal": "Hit the food vegetableburger",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.056,
+    5,
+    0.88
+   ],
+   "ms": 88
+  },
+  {
+   "scene": "table_1",
+   "openMs": 28,
+   "moves": 3,
+   "goal": "Hit the jar medium",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.867,
+    5,
+    -0.788
+   ],
+   "ms": 107
+  },
+  {
+   "scene": "table_1",
+   "openMs": 28,
+   "moves": 3,
+   "goal": "Hit the food ingredient vegetableburger uncooked",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.781,
+    5,
+    -0.781
+   ],
+   "ms": 99
+  },
+  {
+   "scene": "table_2",
+   "openMs": 827,
+   "moves": 1,
+   "goal": "Get the ball into the plate",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.796,
+    7.272,
+    0.902
+   ],
+   "ms": 1309
+  },
+  {
+   "scene": "table_3",
+   "openMs": 183,
+   "moves": 5,
+   "goal": "Knock the mustard off the kitchencounter straight",
+   "solved": true,
+   "by": "planner",
+   "tries": 103,
+   "passed": 5,
+   "vel": [
+    3.944,
+    3.846,
+    -2.953
+   ],
+   "ms": 2480
+  },
+  {
+   "scene": "table_3",
+   "openMs": 183,
+   "moves": 5,
+   "goal": "Hit the jar medium without touching the kitchencounter straight",
+   "solved": true,
+   "by": "planner",
+   "tries": 76,
+   "passed": 1,
+   "vel": [
+    2.412,
+    3.497,
+    -4.518
+   ],
+   "ms": 2091
+  },
+  {
+   "scene": "table_3",
+   "openMs": 183,
+   "moves": 5,
+   "goal": "Hit the jar medium",
+   "solved": true,
+   "by": "planner",
+   "tries": 76,
+   "passed": 2,
+   "vel": [
+    1.292,
+    3.463,
+    -2.42
+   ],
+   "ms": 1857
+  },
+  {
+   "scene": "table_3",
+   "openMs": 183,
+   "moves": 5,
+   "goal": "Hit the jar medium 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 7,
+   "passed": 1,
+   "vel": [
+    4.022,
+    3.889,
+    -2.971
+   ],
+   "ms": 283
+  },
+  {
+   "scene": "table_3",
+   "openMs": 183,
+   "moves": 5,
+   "goal": "Hit the mustard",
+   "solved": true,
+   "by": "planner",
+   "tries": 6,
+   "passed": 1,
+   "vel": [
+    4.628,
+    3.432,
+    -3.224
+   ],
+   "ms": 243
+  },
+  {
+   "scene": "table_4",
+   "openMs": 477,
+   "moves": 6,
+   "goal": "Hit the table round",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.968,
+    5,
+    0.968
+   ],
+   "ms": 416
+  },
+  {
+   "scene": "table_4",
+   "openMs": 477,
+   "moves": 6,
+   "goal": "Hit the stew bowl",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.822,
+    5,
+    0.794
+   ],
+   "ms": 545
+  },
+  {
+   "scene": "table_4",
+   "openMs": 477,
+   "moves": 6,
+   "goal": "Hit the food ingredient tomato",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -1.275,
+    5,
+    1.204
+   ],
+   "ms": 556
+  },
+  {
+   "scene": "table_5",
+   "openMs": 33,
+   "moves": 3,
+   "goal": "Hit the food ingredient bun",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.792,
+    5,
+    0.785
+   ],
+   "ms": 96
+  },
+  {
+   "scene": "table_5",
+   "openMs": 33,
+   "moves": 3,
+   "goal": "Hit the food ingredient vegetableburger uncooked",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    1.414,
+    0,
+    1.414
+   ],
+   "ms": 102
+  },
+  {
+   "scene": "table_6",
+   "openMs": 219,
+   "moves": 2,
+   "goal": "Hit the food vegetableburger",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.056,
+    5,
+    0.88
+   ],
+   "ms": 78
+  },
+  {
+   "scene": "table_7",
+   "openMs": 763,
+   "moves": 7,
+   "goal": "Get the ball into the bowl small",
+   "solved": true,
+   "by": "planner",
+   "tries": 70,
+   "passed": 2,
+   "vel": [
+    1.13,
+    5,
+    1.621
+   ],
+   "ms": 5305
+  },
+  {
+   "scene": "table_7",
+   "openMs": 763,
+   "moves": 7,
+   "goal": "Hit the table round",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.772,
+    5,
+    1.159
+   ],
+   "ms": 609
+  },
+  {
+   "scene": "table_7",
+   "openMs": 763,
+   "moves": 7,
+   "goal": "Hit the food ingredient potato",
+   "solved": true,
+   "by": "planner",
+   "tries": 14,
+   "passed": 1,
+   "vel": [
+    1.823,
+    3.658,
+    2.292
+   ],
+   "ms": 1634
+  },
+  {
+   "scene": "table_7",
+   "openMs": 763,
+   "moves": 7,
+   "goal": "Hit the stew bowl",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.672,
+    5,
+    0.941
+   ],
+   "ms": 593
+  }
+ ],
+ "hard": [
+  {
+   "scene": "graspa_0",
+   "openMs": 762,
+   "moves": 6,
+   "goal": "Hit the mustard bottle without touching the gelatin box",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.221,
+    5,
+    0.406
+   ],
+   "ms": 247
+  },
+  {
+   "scene": "graspa_0",
+   "openMs": 762,
+   "moves": 6,
+   "goal": "Hit the mustard bottle and the foam brick",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3186
+  },
+  {
+   "scene": "graspa_0",
+   "openMs": 762,
+   "moves": 6,
+   "goal": "Finish within 30 cm of the foam brick without touching the banana",
+   "solved": true,
+   "by": "planner",
+   "tries": 8,
+   "passed": 1,
+   "vel": [
+    -1.639,
+    -0.444,
+    0.999
+   ],
+   "ms": 361
+  },
+  {
+   "scene": "graspa_0",
+   "openMs": 762,
+   "moves": 6,
+   "goal": "Finish within 15 cm of the banana",
+   "solved": true,
+   "by": "planner",
+   "tries": 6,
+   "passed": 1,
+   "vel": [
+    -2.826,
+    0.552,
+    3.369
+   ],
+   "ms": 274
+  },
+  {
+   "scene": "graspa_0",
+   "openMs": 762,
+   "moves": 6,
+   "goal": "Hit the mustard bottle within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.781,
+    1.671,
+    1.436
+   ],
+   "ms": 184
+  },
+  {
+   "scene": "graspa_0",
+   "openMs": 762,
+   "moves": 6,
+   "goal": "Stop on the potted meat can",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3080
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 1878,
+   "moves": 6,
+   "goal": "Hit the hammer without touching the cracker box",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.462,
+    5,
+    -0.291
+   ],
+   "ms": 255
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 1878,
+   "moves": 6,
+   "goal": "Hit the cracker box and the potted meat can",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -0.246,
+    5,
+    -0.319
+   ],
+   "ms": 304
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 1878,
+   "moves": 6,
+   "goal": "Finish within 30 cm of the tennis ball without touching the chips can",
+   "solved": true,
+   "by": "planner",
+   "tries": 10,
+   "passed": 1,
+   "vel": [
+    -0.071,
+    5,
+    -0.145
+   ],
+   "ms": 588
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 1878,
+   "moves": 6,
+   "goal": "Finish within 15 cm of the mustard bottle",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 1,
+   "why": "none held at all rates",
+   "ms": 4854
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 1878,
+   "moves": 6,
+   "goal": "Hit the tennis ball within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.734,
+    1.353,
+    -1.505
+   ],
+   "ms": 234
+  },
+  {
+   "scene": "graspa_1",
+   "openMs": 1878,
+   "moves": 6,
+   "goal": "Stop on the potted meat can",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 1,
+   "why": "none held at all rates",
+   "ms": 5599
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 3764,
+   "moves": 8,
+   "goal": "Hit the tomato soup can without touching the strawberry",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 2,
+   "vel": [
+    1.282,
+    0,
+    -1.535
+   ],
+   "ms": 540
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 3764,
+   "moves": 8,
+   "goal": "Hit the master chef can and the mustard bottle",
+   "solved": true,
+   "by": "planner",
+   "tries": 27,
+   "passed": 1,
+   "vel": [
+    1.612,
+    2.607,
+    -1.426
+   ],
+   "ms": 1474
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 3764,
+   "moves": 8,
+   "goal": "Finish within 30 cm of the pear without touching the strawberry",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    1.521,
+    0,
+    -1.299
+   ],
+   "ms": 381
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 3764,
+   "moves": 8,
+   "goal": "Finish within 15 cm of the tomato soup can",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 2,
+   "vel": [
+    1.282,
+    0,
+    -1.535
+   ],
+   "ms": 416
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 3764,
+   "moves": 8,
+   "goal": "Hit the strawberry within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 10,
+   "passed": 2,
+   "vel": [
+    0.905,
+    3.868,
+    -0.825
+   ],
+   "ms": 648
+  },
+  {
+   "scene": "graspa_2",
+   "openMs": 3764,
+   "moves": 8,
+   "goal": "Stop on the medium clamp",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 5562
+  },
+  {
+   "scene": "table_0",
+   "openMs": 260,
+   "moves": 2,
+   "goal": "Hit the food vegetableburger without touching the food ingredient carrot",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.056,
+    5,
+    0.88
+   ],
+   "ms": 87
+  },
+  {
+   "scene": "table_0",
+   "openMs": 260,
+   "moves": 2,
+   "goal": "Hit the food vegetableburger and the food ingredient carrot",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    1.057,
+    6.883,
+    1.005
+   ],
+   "ms": 94
+  },
+  {
+   "scene": "table_0",
+   "openMs": 260,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the food ingredient carrot without touching the food vegetableburger",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1423
+  },
+  {
+   "scene": "table_0",
+   "openMs": 260,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the food ingredient carrot",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1875
+  },
+  {
+   "scene": "table_0",
+   "openMs": 260,
+   "moves": 2,
+   "goal": "Hit the food vegetableburger within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    3.047,
+    2.775,
+    2.539
+   ],
+   "ms": 84
+  },
+  {
+   "scene": "table_0",
+   "openMs": 260,
+   "moves": 2,
+   "goal": "Stop on the food vegetableburger",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1702
+  },
+  {
+   "scene": "table_1",
+   "openMs": 31,
+   "moves": 3,
+   "goal": "Hit the jar medium without touching the food ingredient vegetableburger uncooked",
+   "solved": true,
+   "by": "planner",
+   "tries": 6,
+   "passed": 1,
+   "vel": [
+    -4.338,
+    3.061,
+    -3.946
+   ],
+   "ms": 141
+  },
+  {
+   "scene": "table_1",
+   "openMs": 31,
+   "moves": 3,
+   "goal": "Hit the jar medium and the food ingredient vegetableburger uncooked",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 2,
+   "vel": [
+    -0.781,
+    5,
+    -0.781
+   ],
+   "ms": 138
+  },
+  {
+   "scene": "table_1",
+   "openMs": 31,
+   "moves": 3,
+   "goal": "Finish within 30 cm of the food ingredient vegetableburger uncooked without touching the jar medium",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -1.414,
+    0,
+    -1.414
+   ],
+   "ms": 121
+  },
+  {
+   "scene": "table_1",
+   "openMs": 31,
+   "moves": 3,
+   "goal": "Finish within 15 cm of the jar medium",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1834
+  },
+  {
+   "scene": "table_1",
+   "openMs": 31,
+   "moves": 3,
+   "goal": "Hit the food ingredient vegetableburger uncooked within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -2.384,
+    1.812,
+    -2.384
+   ],
+   "ms": 116
+  },
+  {
+   "scene": "table_1",
+   "openMs": 31,
+   "moves": 3,
+   "goal": "Stop on the food ingredient vegetableburger uncooked",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1863
+  },
+  {
+   "scene": "table_2",
+   "openMs": 1058,
+   "moves": 1,
+   "goal": "Hit the jar small 2 without touching the jar small",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.29,
+    7.677,
+    1.736
+   ],
+   "ms": 1173
+  },
+  {
+   "scene": "table_2",
+   "openMs": 1058,
+   "moves": 1,
+   "goal": "Hit the jar large and the plate",
+   "solved": true,
+   "by": "planner",
+   "tries": 12,
+   "passed": 1,
+   "vel": [
+    5.274,
+    7.778,
+    1.957
+   ],
+   "ms": 280
+  },
+  {
+   "scene": "table_2",
+   "openMs": 1058,
+   "moves": 1,
+   "goal": "Finish within 30 cm of the jar large without touching the jar small 2",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1761
+  },
+  {
+   "scene": "table_2",
+   "openMs": 1058,
+   "moves": 1,
+   "goal": "Finish within 15 cm of the food ingredient potato mashed",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1885
+  },
+  {
+   "scene": "table_2",
+   "openMs": 1058,
+   "moves": 1,
+   "goal": "Hit the jar small 2 within 1 second",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2442
+  },
+  {
+   "scene": "table_2",
+   "openMs": 1058,
+   "moves": 1,
+   "goal": "Stop on the jar small",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2447
+  },
+  {
+   "scene": "table_3",
+   "openMs": 121,
+   "moves": 5,
+   "goal": "Hit the kitchencounter straight without touching the jar medium 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.856,
+    5,
+    -0.856
+   ],
+   "ms": 259
+  },
+  {
+   "scene": "table_3",
+   "openMs": 121,
+   "moves": 5,
+   "goal": "Hit the mustard and the jar medium 3",
+   "solved": true,
+   "by": "planner",
+   "tries": 59,
+   "passed": 1,
+   "vel": [
+    1.447,
+    4.673,
+    -1.437
+   ],
+   "ms": 1743
+  },
+  {
+   "scene": "table_3",
+   "openMs": 121,
+   "moves": 5,
+   "goal": "Finish within 30 cm of the jar medium without touching the jar medium 3",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2888
+  },
+  {
+   "scene": "table_3",
+   "openMs": 121,
+   "moves": 5,
+   "goal": "Finish within 15 cm of the jar medium 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 7,
+   "passed": 1,
+   "vel": [
+    4.022,
+    3.889,
+    -2.971
+   ],
+   "ms": 420
+  },
+  {
+   "scene": "table_3",
+   "openMs": 121,
+   "moves": 5,
+   "goal": "Hit the jar medium 3 within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 10,
+   "passed": 1,
+   "vel": [
+    1.488,
+    4.576,
+    -1.477
+   ],
+   "ms": 350
+  },
+  {
+   "scene": "table_3",
+   "openMs": 121,
+   "moves": 5,
+   "goal": "Stop on the jar medium 2",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3241
+  },
+  {
+   "scene": "table_4",
+   "openMs": 493,
+   "moves": 6,
+   "goal": "Hit the table round without touching the jar large",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -0.968,
+    5,
+    0.968
+   ],
+   "ms": 463
+  },
+  {
+   "scene": "table_4",
+   "openMs": 493,
+   "moves": 6,
+   "goal": "Hit the food ingredient tomato and the stew bowl 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 59,
+   "passed": 3,
+   "vel": [
+    -1.23,
+    4.385,
+    1.639
+   ],
+   "ms": 4426
+  },
+  {
+   "scene": "table_4",
+   "openMs": 493,
+   "moves": 6,
+   "goal": "Finish within 30 cm of the mustard without touching the stew bowl",
+   "solved": true,
+   "by": "planner",
+   "tries": 18,
+   "passed": 2,
+   "vel": [
+    -0.313,
+    5,
+    0.406
+   ],
+   "ms": 1412
+  },
+  {
+   "scene": "table_4",
+   "openMs": 493,
+   "moves": 6,
+   "goal": "Finish within 15 cm of the table round",
+   "solved": true,
+   "by": "planner",
+   "tries": 5,
+   "passed": 1,
+   "vel": [
+    -0.423,
+    3.6,
+    0.906
+   ],
+   "ms": 564
+  },
+  {
+   "scene": "table_4",
+   "openMs": 493,
+   "moves": 6,
+   "goal": "Hit the stew bowl within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    -2.488,
+    2.667,
+    2.402
+   ],
+   "ms": 400
+  },
+  {
+   "scene": "table_4",
+   "openMs": 493,
+   "moves": 6,
+   "goal": "Stop on the food ingredient tomato",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 7412
+  },
+  {
+   "scene": "table_5",
+   "openMs": 35,
+   "moves": 3,
+   "goal": "Hit the food ingredient vegetableburger uncooked without touching the food ingredient bun",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    1.414,
+    0,
+    1.414
+   ],
+   "ms": 105
+  },
+  {
+   "scene": "table_5",
+   "openMs": 35,
+   "moves": 3,
+   "goal": "Hit the food ingredient bun and the food ingredient vegetableburger uncooked",
+   "solved": true,
+   "by": "planner",
+   "tries": 76,
+   "passed": 1,
+   "vel": [
+    6.318,
+    1.962,
+    4.907
+   ],
+   "ms": 1098
+  },
+  {
+   "scene": "table_5",
+   "openMs": 35,
+   "moves": 3,
+   "goal": "Finish within 30 cm of the food ingredient bun without touching the food ingredient vegetableburger uncooked",
+   "solved": true,
+   "by": "planner",
+   "tries": 41,
+   "passed": 4,
+   "vel": [
+    0.459,
+    -1.104,
+    0.424
+   ],
+   "ms": 663
+  },
+  {
+   "scene": "table_5",
+   "openMs": 35,
+   "moves": 3,
+   "goal": "Finish within 15 cm of the food ingredient bun",
+   "solved": true,
+   "by": "planner",
+   "tries": 20,
+   "passed": 3,
+   "vel": [
+    0.765,
+    -0.185,
+    0.58
+   ],
+   "ms": 530
+  },
+  {
+   "scene": "table_5",
+   "openMs": 35,
+   "moves": 3,
+   "goal": "Hit the food ingredient bun within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    2.411,
+    2.804,
+    2.389
+   ],
+   "ms": 113
+  },
+  {
+   "scene": "table_5",
+   "openMs": 35,
+   "moves": 3,
+   "goal": "Stop on the food ingredient bun",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1770
+  },
+  {
+   "scene": "table_6",
+   "openMs": 292,
+   "moves": 2,
+   "goal": "Hit the jar medium without touching the food vegetableburger",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    0.909,
+    6.56,
+    0.999
+   ],
+   "ms": 111
+  },
+  {
+   "scene": "table_6",
+   "openMs": 292,
+   "moves": 2,
+   "goal": "Hit the food vegetableburger and the jar medium",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    1.056,
+    5.916,
+    0.88
+   ],
+   "ms": 105
+  },
+  {
+   "scene": "table_6",
+   "openMs": 292,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the jar medium without touching the food vegetableburger",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 1,
+   "why": "none held at all rates",
+   "ms": 1387
+  },
+  {
+   "scene": "table_6",
+   "openMs": 292,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the jar medium",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 1,
+   "why": "none held at all rates",
+   "ms": 1271
+  },
+  {
+   "scene": "table_6",
+   "openMs": 292,
+   "moves": 2,
+   "goal": "Hit the food vegetableburger within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    3.047,
+    2.775,
+    2.539
+   ],
+   "ms": 71
+  },
+  {
+   "scene": "table_6",
+   "openMs": 292,
+   "moves": 2,
+   "goal": "Stop on the jar medium",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 1370
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1275,
+   "moves": 7,
+   "goal": "Hit the food ingredient potato without touching the jar large",
+   "solved": true,
+   "by": "planner",
+   "tries": 14,
+   "passed": 1,
+   "vel": [
+    1.823,
+    3.658,
+    2.292
+   ],
+   "ms": 1581
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1275,
+   "moves": 7,
+   "goal": "Hit the food ingredient potato and the jar large 2",
+   "solved": true,
+   "by": "planner",
+   "tries": 27,
+   "passed": 1,
+   "vel": [
+    2.176,
+    3.732,
+    2.286
+   ],
+   "ms": 2055
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1275,
+   "moves": 7,
+   "goal": "Finish within 30 cm of the table round without touching the food ingredient potato",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    1.109,
+    0,
+    1.664
+   ],
+   "ms": 630
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1275,
+   "moves": 7,
+   "goal": "Finish within 15 cm of the table round",
+   "solved": true,
+   "by": "planner",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    1.109,
+    0,
+    1.664
+   ],
+   "ms": 411
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1275,
+   "moves": 7,
+   "goal": "Hit the jar large 2 within 1 second",
+   "solved": true,
+   "by": "planner",
+   "tries": 2,
+   "passed": 1,
+   "vel": [
+    3.073,
+    3.176,
+    3.228
+   ],
+   "ms": 352
+  },
+  {
+   "scene": "table_7",
+   "openMs": 1275,
+   "moves": 7,
+   "goal": "Stop on the stew bowl",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 8029
+  }
+ ]
+}

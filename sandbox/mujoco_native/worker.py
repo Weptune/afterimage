@@ -431,7 +431,7 @@ class Session:
             q_lo, q_hi = float(min(qs)), float(max(qs))
             q_span = max(0.08, q_hi - q_lo)
             jb = int(m_truth.jnt_bodyid[j0])
-            eff_m = float(m_truth.body_mass[jb]) if m_truth.jnt_type[j0] == mj.mjtJoint.mjJNT_SLIDE else max(float(np.mean(m_truth.body_inertia[jb])), 0.08)
+            eff_m = float(m_truth.body_mass[jb]) if int(m_truth.jnt_type[j0]) == int(mj.mjtJoint.mjJNT_SLIDE) else max(float(np.mean(m_truth.body_inertia[jb])), 0.08)
             th = q_hi + 0.15 * q_span
             fx_truth = EffectSet(terms=(
                 EffectTerm('joint', 'pos', 'pull', idx=j0, side=1.0, threshold=th,

@@ -1,5 +1,7 @@
 // Build per-launch measurements from the real physics world. Direct hits come
 // from collision events. Proximity helps steer misses but can never prove a hit.
+import { Quaternion, Vector3 } from 'three'
+import { gap, touching } from './physics.js'
 import { effectsOf } from './effects.js'
 const xyz=p=>[p.x,p.y,p.z]
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
@@ -72,7 +74,7 @@ export function measurements(frozen,world){
           if(bottomY<st.minBottomInGap)st.minBottomInGap=bottomY
           let hitGround=bottomY<=groundY+.045
           if(!hitGround&&frozen.floorCollider!=null&&Math.abs(groundY)<=.05){
-            world.contactPair(frozen.floorCollider,subjBody.collider(0),m=>{
+            touching(world,frozen.floorCollider,subjBody,m=>{
               if(m.numSolverContacts())hitGround=true
             })
           }
@@ -340,7 +342,7 @@ export function measurements(frozen,world){
             const subjHy=orientedHalfY(frozen.kinds?.[sIdx],frozen.sizes?.[sIdx],subjQ)
             const subjBottomY=subjP.y-subjHy
             let onSupport=false
-            world.contactPair(supp.body.collider(0),subj.body.collider(0),(m,flipped)=>{
+            touching(world,supp.body,subj.body,(m,flipped)=>{
               if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)onSupport=true
             })
             const dropBelowTop=suppTopY-subjBottomY
@@ -386,7 +388,7 @@ export function measurements(frozen,world){
             if(r.surface==='floor'){
               let floorTouch=false
               if(frozen.floorCollider!=null){
-                world.contactPair(frozen.floorCollider,subj.body.collider(0),(m,flipped)=>{
+                touching(world,frozen.floorCollider,subj.body,(m,flipped)=>{
                   if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)floorTouch=true
                 })
               }
@@ -397,7 +399,7 @@ export function measurements(frozen,world){
               return {ok,supported,speed,subjBottomY,loss:ok?0:supported?1-.25/Math.max(.25,speed):1+yLoss+approachLoss}
             }
             let supported=false
-            world.contactPair(surf.body.collider(0),subj.body.collider(0),(m,flipped)=>{
+            touching(world,surf.body,subj.body,(m,flipped)=>{
               if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.45)supported=true
             })
             const ok=supported&&(!r.stop||speed<=.25)
@@ -523,14 +525,21 @@ export function measurements(frozen,world){
           return {pass,loss,detail:tick?(order?'':'Wrong order · ')+short(tick/120)+' s':'Missed'}
         }
         if(r.kind==='near'){
-          const d=distance(last,x.body.translation())
+          // Beside an opened model its surface counts. The middle of a long bench is out of reach.
+          const d=r.edge?world.gap?world.gap(frozen.handle,r.target):gap(world.getRigidBody(frozen.handle),x.body):distance(last,x.body.translation())
           return {pass:d<=r.value,loss:Math.max(0,1-r.value/d),detail:short(d)+' m apart'}
         }
         if(r.kind==='inside'){
-          const {xMin,xMax,yMin,yMax,zMin,zMax}=r.bounds
-          const dx=last.x<xMin?xMin-last.x:last.x>xMax?last.x-xMax:0
-          const dy=last.y<yMin?yMin-last.y:last.y>yMax?last.y-yMax:0
-          const dz=last.z<zMin?zMin-last.z:last.z>zMax?last.z-zMax:0
+          let {xMin,xMax,yMin,yMax,zMin,zMax}=r.bounds,at=last
+          if(r.cavity){
+            // The hollow of an object that can move is measured in that object's own frame.
+            const p=x.body.translation(),q=x.body.rotation(),h=(frozen.sizes?.[r.target]?.[1]??1)/2
+            const v=new Vector3(last.x-p.x,last.y-p.y,last.z-p.z).applyQuaternion(new Quaternion(-q.x,-q.y,-q.z,q.w))
+            at=v;[xMin,xMax,yMin,yMax,zMin,zMax]=[-r.cavity[0],r.cavity[0],r.cavity[1],h,-r.cavity[2],r.cavity[2]]
+          }
+          const dx=at.x<xMin?xMin-at.x:at.x>xMax?at.x-xMax:0
+          const dy=at.y<yMin?yMin-at.y:at.y>yMax?at.y-yMax:0
+          const dz=at.z<zMin?zMin-at.z:at.z>zMax?at.z-zMax:0
           const distOut=Math.hypot(dx,dy,dz)
           const actor=world.getRigidBody(frozen.handle)
           const speed=Math.hypot(...xyz(actor.linvel()))
@@ -545,7 +554,7 @@ export function measurements(frozen,world){
         if(r.kind==='on'){
           const actor=world.getRigidBody(frozen.handle)
           let support=false
-          world.contactPair(x.body.collider(0),actor.collider(0),(m,flipped)=>{
+          touching(world,x.body,actor,(m,flipped)=>{
             if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.5)support=true
           })
           const speed=Math.hypot(...xyz(actor.linvel()))

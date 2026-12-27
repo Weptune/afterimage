@@ -1,0 +1,259 @@
+{
+  "wall_s": 602.3,
+  "training_performed": false,
+  "pipeline": "Real Decoded 1280x800 H.264 Oblique Video (\u00b115\u00b0/\u00b110\u00b0/\u00b15\u00b0) -> watch() -> Metadata-Free 60x40cm Card (\u00b11.5px taps, card-derived scale) -> Phase-0 Snapper -> Pass 13 Causal-Grid Co-Opt -> 3D Meter Scoring",
+  "overall_all_5_families": {
+    "n_queries": 80,
+    "n_courses": 20,
+    "methods": {
+      "Shipping_Raw_NoRect": {
+        "pass30": 0.1,
+        "n_pass": 8,
+        "median_peak_mm": 307.5
+      },
+      "Shipping_Card_Strict_2Film": {
+        "pass30": 0.175,
+        "n_pass": 14,
+        "median_peak_mm": 89.3
+      },
+      "P14_Visual_P0_M1": {
+        "pass30": 0.075,
+        "n_pass": 6,
+        "median_peak_mm": 103.1
+      },
+      "P14_Visual_P0_Oracle": {
+        "pass30": 0.075,
+        "n_pass": 6,
+        "median_peak_mm": 59.0
+      }
+    },
+    "gain_P14_M1_vs_Shipping_Card_pp": -10.0,
+    "ci95_M1_vs_Shipping_pp": [
+      -20.03,
+      0.0
+    ],
+    "headroom_Oracle_vs_P14_M1_pp": 0.0,
+    "ci95_headroom_pp": [
+      -7.5,
+      7.5
+    ]
+  },
+  "non_newtonian_only_4_families": {
+    "n_queries": 64,
+    "n_courses": 16,
+    "methods": {
+      "Shipping_Raw_NoRect": {
+        "pass30": 0.125,
+        "n_pass": 8,
+        "median_peak_mm": 317.9
+      },
+      "Shipping_Card_Strict_2Film": {
+        "pass30": 0.1875,
+        "n_pass": 12,
+        "median_peak_mm": 95.2
+      },
+      "P14_Visual_P0_M1": {
+        "pass30": 0.0938,
+        "n_pass": 6,
+        "median_peak_mm": 116.5
+      },
+      "P14_Visual_P0_Oracle": {
+        "pass30": 0.0938,
+        "n_pass": 6,
+        "median_peak_mm": 52.2
+      }
+    },
+    "gain_P14_M1_vs_Shipping_Card_pp": -9.38,
+    "ci95_M1_vs_Shipping_pp": [
+      -21.88,
+      1.56
+    ],
+    "headroom_Oracle_vs_P14_M1_pp": 0.0,
+    "ci95_headroom_pp": [
+      -9.38,
+      9.38
+    ]
+  },
+  "by_law": {
+    "L0_constant": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_Raw_NoRect": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 276.5
+        },
+        "Shipping_Card_Strict_2Film": {
+          "pass30": 0.125,
+          "n_pass": 2,
+          "median_peak_mm": 68.5
+        },
+        "P14_Visual_P0_M1": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 65.8
+        },
+        "P14_Visual_P0_Oracle": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 82.1
+        }
+      },
+      "gain_P14_M1_vs_Shipping_Card_pp": -12.5,
+      "ci95_M1_vs_Shipping_pp": [
+        -25.0,
+        0.0
+      ],
+      "headroom_Oracle_vs_P14_M1_pp": 0.0,
+      "ci95_headroom_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "L1_softening": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_Raw_NoRect": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 388.6
+        },
+        "Shipping_Card_Strict_2Film": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 201.8
+        },
+        "P14_Visual_P0_M1": {
+          "pass30": 0.0625,
+          "n_pass": 1,
+          "median_peak_mm": 176.2
+        },
+        "P14_Visual_P0_Oracle": {
+          "pass30": 0.0625,
+          "n_pass": 1,
+          "median_peak_mm": 45.9
+        }
+      },
+      "gain_P14_M1_vs_Shipping_Card_pp": 6.25,
+      "ci95_M1_vs_Shipping_pp": [
+        0.0,
+        18.75
+      ],
+      "headroom_Oracle_vs_P14_M1_pp": 0.0,
+      "ci95_headroom_pp": [
+        -18.75,
+        18.75
+      ]
+    },
+    "L5_hardening": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_Raw_NoRect": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 332.9
+        },
+        "Shipping_Card_Strict_2Film": {
+          "pass30": 0.125,
+          "n_pass": 2,
+          "median_peak_mm": 298.2
+        },
+        "P14_Visual_P0_M1": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 128.8
+        },
+        "P14_Visual_P0_Oracle": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 75.8
+        }
+      },
+      "gain_P14_M1_vs_Shipping_Card_pp": -12.5,
+      "ci95_M1_vs_Shipping_pp": [
+        -25.0,
+        0.0
+      ],
+      "headroom_Oracle_vs_P14_M1_pp": 0.0,
+      "ci95_headroom_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "L2_threshold_spin": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_Raw_NoRect": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 436.2
+        },
+        "Shipping_Card_Strict_2Film": {
+          "pass30": 0.3125,
+          "n_pass": 5,
+          "median_peak_mm": 38.9
+        },
+        "P14_Visual_P0_M1": {
+          "pass30": 0.3125,
+          "n_pass": 5,
+          "median_peak_mm": 112.2
+        },
+        "P14_Visual_P0_Oracle": {
+          "pass30": 0.1875,
+          "n_pass": 3,
+          "median_peak_mm": 40.5
+        }
+      },
+      "gain_P14_M1_vs_Shipping_Card_pp": 0.0,
+      "ci95_M1_vs_Shipping_pp": [
+        -18.75,
+        18.75
+      ],
+      "headroom_Oracle_vs_P14_M1_pp": -12.5,
+      "ci95_headroom_pp": [
+        -37.5,
+        0.0
+      ]
+    },
+    "L4_air_drag": {
+      "n_queries": 16,
+      "n_courses": 4,
+      "methods": {
+        "Shipping_Raw_NoRect": {
+          "pass30": 0.5,
+          "n_pass": 8,
+          "median_peak_mm": 29.9
+        },
+        "Shipping_Card_Strict_2Film": {
+          "pass30": 0.3125,
+          "n_pass": 5,
+          "median_peak_mm": 41.5
+        },
+        "P14_Visual_P0_M1": {
+          "pass30": 0.0,
+          "n_pass": 0,
+          "median_peak_mm": 49.9
+        },
+        "P14_Visual_P0_Oracle": {
+          "pass30": 0.125,
+          "n_pass": 2,
+          "median_peak_mm": 51.5
+        }
+      },
+      "gain_P14_M1_vs_Shipping_Card_pp": -31.25,
+      "ci95_M1_vs_Shipping_pp": [
+        -62.5,
+        0.0
+      ],
+      "headroom_Oracle_vs_P14_M1_pp": 12.5,
+      "ci95_headroom_pp": [
+        0.0,
+        37.5
+      ]
+    }
+  }
+}

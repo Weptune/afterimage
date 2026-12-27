@@ -51,6 +51,7 @@ try {
   const file=(name,raw,type='application/octet-stream')=>({name,mimeType:type,buffer:Buffer.from(raw)})
   const open=async files=>{
     await load(files)
+    await el('#things').uncheck() // fixed scenery. opened.test.mjs covers the other way
     await click('#confirmImport')
     await page.waitForFunction(()=>!document.querySelector('#modal').open||!document.querySelector('#error').hidden)
     if(await el('#modal').isVisible())throw Error(files[0].name+' '+await el('#error').textContent())

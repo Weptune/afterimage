@@ -46,7 +46,7 @@ For your own world, import it, add a moving object if needed and select it. In e
 | Hit #4 within 2 seconds | First contact at or before 2 s |
 | Move Target 2 by at least 20 cm | The target's center ends at least 20 cm from its start. The default movement threshold is 5 cm |
 | Knock over at least six dominoes | At least six other dynamic dominoes finish tilted by 60° or more from their starting orientation |
-| Finish within 2 m of #4 | Final 3D distance between centers is at most 2 m. “Finish near” uses 1 m |
+| Finish within 2 m of #4 | Final 3D distance between centers is at most 2 m. When the target came from an opened or imported model, the distance is from surface to surface. “Finish near” uses 1 m |
 | Land on Deck | At the end, the deck supports the launch object through an upward contact. “Stop on Deck” also requires a final linear speed of at most 0.1 m/s |
 | Travel 5 m and rise 1 m | At least 5 m final horizontal displacement and at least 1 m peak rise above the start |
 
@@ -57,6 +57,59 @@ The planner searches for one initial linear velocity for one moving body. It pre
 Half the budget goes to an initial set of aimed, ballistic and broad samples, including the original. Two further rounds perturb promising launches with progressively smaller changes while exploring additional directions. All attempts run in the simulator. A close approach helps guide search but cannot satisfy a collision condition. Successful launches are ordered by lowest initial speed among those found. Inspect the checks and contact times, compare the original, then download the chosen world or **Use launch in editor**. This preserves the full velocity precision even though the interface rounds values.
 
 If no launch succeeds, the closest attempts remain available with unmet conditions marked. Increase the search budget, duration or bounds, or change the layout. A miss does not establish impossibility. The fractions reflect targeted samples, not probabilities. A goal can already hold in the unchanged world, and movement alone cannot establish which object caused it. The planner cannot currently change materials, plan a sequence of timed actions, or evaluate arbitrary prose.
+
+## Learn from a video
+
+Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it from the side, with the camera as still as you can: something thrown, dropped or bounced, something that rolls or slides down a slope, swings on a string or bobs on a spring, two balls that run into each other on a table or side by side on strings, a ball that rolls down a ramp and out over a table, a ball that falls from plank to plank, or two arms joined end to end. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
+
+1. Afterimage finds what moves and draws its path. If it follows the wrong thing, click the right one. **Start here** and **End here** cut away a hand that still holds it. For two things, click the first one, choose **Follow a second thing too** and click the other, best in a picture in which they are apart.
+2. Say what it is. Something that falls freely needs only one of its width and the slow motion, because falling itself is the ruler. The same goes for swinging: the length of the string comes out of how fast it swings. On a surface, a table or a spring it needs both.
+3. **Learn from this** first learns from the first half and predicts the rest, and tells you how far off it was. Then it learns from the whole film.
+4. Under **What if**, change the slope, the speed, the bounce, what is inside, the length of the string, the weight or the planet, or let the string break. The blue path is what would happen.
+5. **Make it get somewhere** asks the other way round. Click a place in the picture, and it works out how to throw, when the string has to break, or how fast the first ball has to be so that the second stops there.
+6. **Open it as a world** puts the thing and its floor or ramp into the editor.
+
+For two arms joined end to end, choose **The last of two arms** under *Where is it?* and click the middle of that arm in a picture where all of it can be seen. It has to have a colour of its own. The first arm does not have to be clicked: its length and its joints follow from how the last one moves. Arms like these soon depend on the smallest differences, so it also says for how long it can be right. After that its arms are drawn dashed.
+
+### Tell a ball where to stop
+
+You need a ball, something to make a ramp from (a book, a strip of card, a toy track) and a level table with half a metre of room.
+
+1. Put the phone on something steady, at the height of the table and to the side of it. The top of the ramp and the place where the ball stops should both be in the picture. Measure how wide the ball is.
+2. Film, let the ball go **near the top of the ramp** without a push, and keep filming until it has stopped. A finger in the picture does no harm.
+3. Open the film, type in the width, and choose **Learn from this**. *Where is it?* should say **Down a ramp, then level**.
+4. Choose **Make it stop somewhere** and click a place on the table. It says how far up the ramp to let the ball go, draws the place, and marks how far around the spot it may stop.
+5. **Keep this prediction** saves it with the time and a fingerprint, so that nobody can say it was made afterwards. Then do it for real, film it from the same place, and choose **Open the film of the real try**. It compares both films, says where the ball was let go and where it stopped, and whether the prediction held.
+
+**Into a cup.** If the ball rolls off the end of the table, the same button reads **Make it fall into a cup**. Click where the opening of the cup is, or will be, somewhere on the floor beyond the edge. A fall is a ruler of its own, so here you need not measure the ball. The table, the ramp and the place where the ball comes down all have to be in the picture. This is far more exact than stopping on a table, because it does not depend on how rough the table is.
+
+It knows only the part of the ramp that the ball has rolled over. If you ask for a place that needs a higher start, it says so. On a cloth or a carpet balls stop sooner and more evenly than on glass.
+
+### Move a plank
+
+Film a ball that is let go on a plank, falls onto the next, bounces and ends on a table. Books, rulers and strips of card will do. Film from the side, at about the height of the planks, with the ball in the picture until it lies still. *Where is it?* should say **Over planks and a table**. Type in how wide the ball is, say whether it is solid or hollow if you know, and choose **Learn from this**. It draws the planks it has found over the film.
+
+- **Drag a plank**, or one of its ends, and the blue path shows where the ball would go. The sentence above the sliders says which planks it would touch or miss and where it would come to rest.
+- **Drag the ball** along the first plank to let it go somewhere else, or use the slider.
+- **Add a plank**, then click an empty place for a new one. If there is a plank in the picture that the ball never touched, click that one: Afterimage cannot know about it otherwise. If the ball left the picture before it reached the table, click the table too, at the place where the ball would land. How the ball bounces off a plank it never touched is taken from the others.
+- **Let it go so that it gets somewhere** looks for the place on the first plank from which the ball stops at, or passes, the spot you click.
+
+The path is solid for as long as Afterimage is sure of it and dashed after that. Small differences grow with every bounce, and past everything the ball touched in the film it knows nothing. In [the test](benchmark/course/README.md) it was meant to be right nine times out of ten where the line is solid.
+
+A film from a hand is held still first, but stand in one place and do not follow the thing with the camera. It cannot follow more than two things, or read a film taken from above unless two things meet on something level, and something very fast needs at least ten pictures. A weight can only be compared with that of the other thing: a film alone does not give kilograms. [What was measured, and what fails](benchmark/film/README.md).
+
+## Learn what is different here
+
+**Learn** also works without a film. Throw something for real, or in another simulator, and open the measured path as a recording:
+
+```json
+{ "format": "afterimage-recording", "version": 1,
+  "launch": { "body": "Ball", "vel": [3, 2, 0] },
+  "times": [0.033, 0.067, 0.1, 0.133, 0.167, 0.2],
+  "tracks": { "Ball": [[0.1, 0.16, 0], [0.2, 0.22, 0], [0.3, 0.26, 0], [0.4, 0.3, 0], [0.5, 0.33, 0], null] } }
+```
+
+Positions are in metres, at the middle of the thing, with y up. A body is named by its name or id. `null` marks a moment when it was not seen. **Hide something** makes a mystery for practice.
 
 ## GPU previews
 
@@ -127,9 +180,14 @@ Use **Inspector** to set position, rotation, dimensions, mass, friction, bounce 
 
 Use Import or drop the model and its companion files together. Select the primary model if several are present. Companion filenames must be unique. Network requests for textures, buffers and decoders are disabled.
 
-- **Open world** replaces the layout with fixed scenery. Mesh parts can be separated for editing. The initial collider uses the triangles of the imported mesh. **Add object** appends a model with a convex hull. Very thin parts start fixed. A single convex hull fills cavities, so keep a room fixed or split its walls. A box approximation is also available.
-- Geometry intake covers GLB, glTF, OBJ with optional MTL, FBX, STL, triangular PLY, Collada DAE and 3MF. For external glTF resources, select the .bin and image files alongside the .gltf. Prefer ordinary uncompressed GLB with embedded textures. Units specify the conversion applied to the loaded coordinates. Inspect dimensions, especially for CAD assets. Fit to scene scales the longest axis to 10 m for a world or 1.6 m for an object.
-- Geometry imports bake visible mesh transforms, recenter the group on XZ and place the bottom on the ground or drop point. This preserves relative placement. Hierarchy, animation, rigging, game scripts, native physics and exact shader appearance do not carry over. Point clouds and assets requiring external compression decoders are unsupported. This version caps a mesh import at 128 MiB and one million triangles, and a scene at 1,500 bodies. Practical performance depends on geometry and hardware.
+- **Open world** with **Work out what can move** ticked reads the scene into separate things. Names decide first. A scene in one unnamed mesh is taken apart by shape. Things that touch side by side, such as a table and its legs, stay one thing. Whatever would fall, tip or burst apart at the start is held still, and the summary says why. Things modelled a little inside what they stand on are lifted onto it first. At most 80 things can move at once.
+- Balls in an opened scene slow down as they roll. A push of 1 m/s rolls about 1.3 m, like a tennis ball on carpet. This is a guess too: select the ball and change **Rolling drag**, where 0.08 is the nearly free rolling of built scenes.
+- The summary suggests goals. **Correct my guesses** sets the real longest side of one thing, any weight, and what can move. To see the summary again, choose **World → Review the guesses**.
+- Units are guessed from the usual size of things with known names, such as "chair" or "mug", or else from the overall size. A glTF file is in metres by definition and is only overruled when it is far off. An unnamed STL or OBJ cannot say its unit, so check one size.
+- Untick **Work out what can move** to open the model as fixed scenery in one piece or by mesh, as before.
+- **Add object** appends a model that keeps its real shape. Very thin parts start fixed. A box approximation is also available.
+- Geometry intake covers GLB, glTF, OBJ with optional MTL, FBX, STL, triangular PLY, Collada DAE and 3MF. For external glTF resources, select the .bin and image files alongside the .gltf. Draco and Meshopt compression are supported. KTX2 textures are not. Units specify the conversion applied to the loaded coordinates. Inspect dimensions, especially for CAD assets. Fit to scene scales the longest axis to 10 m for a world or 1.6 m for an object.
+- Geometry imports bake visible mesh transforms, recenter the group on XZ and place the bottom on the ground or drop point. This preserves relative placement. Hierarchy, animation, rigging, game scripts, native physics and exact shader appearance do not carry over. Point clouds are unsupported. This version caps a mesh import at 128 MiB and one million triangles, or four million when it is read into things, and a scene at 1,500 bodies. Practical performance depends on geometry and hardware.
 - **MuJoCo XML / MJCF** opens in the native engine on the local server. Offline HTML uses a limited Rapier conversion for simple fixed and free boxes, spheres and cylinders and the [earlier block scene](../docs/evidence/afterimage-world-search/blocks.xml). Use the local server for articulation, includes and native contact dynamics.
 - **Afterimage worlds** reopen the saved layout and its assets. Undo can recover the previous layout after opening a file. Avoid importing untrusted or unexpectedly large archives.
 
@@ -137,7 +195,7 @@ Use Import or drop the model and its companion files together. Select the primar
 
 [Open Parcel in the local editor](http://127.0.0.1:4176/#parcel) or drag [Parcel.aiworld](examples/Parcel.aiworld) onto the viewport. Choose **World → World data** to inspect the import and export a portable world. In **V2 Compare**, choose **Open bundled demo** to replay the example, or record a push and choose **Export world + demo**. The example uses synthetic source records.
 
-See the [world format and importer guide](INTERCHANGE.md) for supported files, source coordinates, optional telemetry, native engine requirements and the adapter interface. Video, Unity, Unreal and full robotics integrations remain future work.
+See the [world format and importer guide](INTERCHANGE.md) for supported files, source coordinates, optional telemetry, native engine requirements and the adapter interface. Unity, Unreal and full robotics integrations remain future work.
 
 ## Compare V2 in the editor
 

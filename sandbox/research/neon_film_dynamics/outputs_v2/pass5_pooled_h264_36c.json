@@ -1,0 +1,29 @@
+{
+  "courses": "60012..60047 (36 fresh H.264 rendered courses, tracked through shipping readFilm())",
+  "n_courses": 36,
+  "fit_ok_courses": 34,
+  "total_queries": 216,
+  "always_one": {
+    "correct": 131,
+    "all30": 0.6065
+  },
+  "always_two_legacy": {
+    "correct": 146,
+    "all30": 0.6759,
+    "diff_vs_f1_pp": 6.94
+  },
+  "always_two_strict_gate": {
+    "correct": 145,
+    "all30": 0.6713,
+    "diff_vs_f1_pp": 6.48
+  },
+  "binary_rule_fixed50_strict_gate": {
+    "correct": 142,
+    "all30": 0.6574,
+    "diff_vs_f1_pp": 5.09,
+    "diff_vs_always_two_strict_pp": -1.39,
+    "asked_q": 59,
+    "saved_second_q_pct": 72.69
+  },
+  "pass5b_20c_qa_tm_note": "On 60028..60047 (20c), bin_50_str got 87/120 (72.5%, +2/-0) vs bin_qa_tm_str 86/120 (71.7%, +1/-0)."
+}

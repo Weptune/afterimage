@@ -43,6 +43,7 @@ try{
   await p.click('#exitLab')
   await p.setInputFiles('#picker',{name:'deck.obj',mimeType:'text/plain',
     buffer:Buffer.from('o deck\nv -2 0 -2\nv 2 0 -2\nv 2 0 2\nv -2 0 2\nf 1 4 3 2')})
+  await p.uncheck('#things')
   await p.click('#confirmImport')
   await p.waitForFunction(()=>document.getElementById('count').textContent==='1')
   await p.locator('#shapes button').first().click()

@@ -1,0 +1,282 @@
+{
+  "dev_id": {
+    "split": "dev_id",
+    "total_q": 480,
+    "methods": {
+      "analytical_frozen": {
+        "correct": 335,
+        "all30": 0.6979
+      },
+      "collision_physics_net_1film": {
+        "correct": 326,
+        "all30": 0.6792,
+        "rescued_vs_f1": 4,
+        "broken_vs_f1": 13,
+        "vs_f1": {
+          "diff_pp": -1.87,
+          "ci95_pp": [
+            -4.17,
+            -0.0
+          ],
+          "lower95_1sided_pp": -3.75
+        }
+      },
+      "always_two": {
+        "correct": 367,
+        "all30": 0.7646,
+        "vs_f1": {
+          "diff_pp": 6.67,
+          "ci95_pp": [
+            1.25,
+            12.29
+          ],
+          "lower95_1sided_pp": 2.08
+        }
+      },
+      "binary_rule_on_frozen": {
+        "correct": 371,
+        "all30": 0.7729,
+        "asked": 126,
+        "saved_second_pct": 73.75,
+        "vs_f1": {
+          "diff_pp": 7.5,
+          "ci95_pp": [
+            3.33,
+            12.08
+          ],
+          "lower95_1sided_pp": 3.96
+        },
+        "vs_always_two": {
+          "diff_pp": 0.83,
+          "ci95_pp": [
+            -2.08,
+            4.38
+          ],
+          "lower95_1sided_pp": -1.67
+        }
+      },
+      "collision_net_plus_binary_2film": {
+        "correct": 364,
+        "all30": 0.7583,
+        "asked": 126,
+        "saved_second_pct": 73.75,
+        "rescued_vs_bin_base": 3,
+        "broken_vs_bin_base": 10,
+        "vs_f1": {
+          "diff_pp": 6.04,
+          "ci95_pp": [
+            1.67,
+            11.04
+          ],
+          "lower95_1sided_pp": 2.29
+        },
+        "vs_always_two": {
+          "diff_pp": -0.62,
+          "ci95_pp": [
+            -4.38,
+            3.54
+          ],
+          "lower95_1sided_pp": -3.75
+        },
+        "vs_binary_base": {
+          "diff_pp": -1.46,
+          "ci95_pp": [
+            -3.33,
+            0.0
+          ],
+          "lower95_1sided_pp": -2.92
+        }
+      }
+    },
+    "strata": {
+      "prev_contact_novel0": {
+        "n": 438,
+        "f1": 0.7603,
+        "col_1film": 0.7397,
+        "col_rescued": 4,
+        "col_broken": 13,
+        "bin_base": 0.8311,
+        "col_plus_bin": 0.8151
+      },
+      "true_novel1": {
+        "n": 30,
+        "f1": 0.0667,
+        "col_1film": 0.0667,
+        "col_rescued": 0,
+        "col_broken": 0,
+        "bin_base": 0.2333,
+        "col_plus_bin": 0.2333
+      },
+      "start_queries": {
+        "n": 234,
+        "f1": 0.7051,
+        "col_1film": 0.6966,
+        "col_rescued": 2,
+        "col_broken": 4,
+        "bin_base": 0.812,
+        "col_plus_bin": 0.8077
+      },
+      "moved_queries": {
+        "n": 234,
+        "f1": 0.7265,
+        "col_1film": 0.6966,
+        "col_rescued": 2,
+        "col_broken": 9,
+        "bin_base": 0.7735,
+        "col_plus_bin": 0.7479
+      }
+    }
+  },
+  "dev_ood": {
+    "split": "dev_ood",
+    "total_q": 480,
+    "methods": {
+      "analytical_frozen": {
+        "correct": 280,
+        "all30": 0.5833
+      },
+      "collision_physics_net_1film": {
+        "correct": 278,
+        "all30": 0.5792,
+        "rescued_vs_f1": 6,
+        "broken_vs_f1": 8,
+        "vs_f1": {
+          "diff_pp": -0.42,
+          "ci95_pp": [
+            -1.88,
+            1.04
+          ],
+          "lower95_1sided_pp": -1.67
+        }
+      },
+      "always_two": {
+        "correct": 308,
+        "all30": 0.6417,
+        "vs_f1": {
+          "diff_pp": 5.83,
+          "ci95_pp": [
+            1.04,
+            10.83
+          ],
+          "lower95_1sided_pp": 1.67
+        }
+      },
+      "binary_rule_on_frozen": {
+        "correct": 314,
+        "all30": 0.6542,
+        "asked": 167,
+        "saved_second_pct": 65.21,
+        "vs_f1": {
+          "diff_pp": 7.08,
+          "ci95_pp": [
+            3.12,
+            11.46
+          ],
+          "lower95_1sided_pp": 3.75
+        },
+        "vs_always_two": {
+          "diff_pp": 1.25,
+          "ci95_pp": [
+            -1.04,
+            3.96
+          ],
+          "lower95_1sided_pp": -0.83
+        }
+      },
+      "collision_net_plus_binary_2film": {
+        "correct": 316,
+        "all30": 0.6583,
+        "asked": 167,
+        "saved_second_pct": 65.21,
+        "rescued_vs_bin_base": 6,
+        "broken_vs_bin_base": 4,
+        "vs_f1": {
+          "diff_pp": 7.5,
+          "ci95_pp": [
+            3.54,
+            11.88
+          ],
+          "lower95_1sided_pp": 3.96
+        },
+        "vs_always_two": {
+          "diff_pp": 1.67,
+          "ci95_pp": [
+            -0.83,
+            4.38
+          ],
+          "lower95_1sided_pp": -0.62
+        },
+        "vs_binary_base": {
+          "diff_pp": 0.42,
+          "ci95_pp": [
+            -0.62,
+            1.67
+          ],
+          "lower95_1sided_pp": -0.62
+        }
+      }
+    },
+    "strata": {
+      "prev_contact_novel0": {
+        "n": 409,
+        "f1": 0.6748,
+        "col_1film": 0.6748,
+        "col_rescued": 6,
+        "col_broken": 6,
+        "bin_base": 0.7311,
+        "col_plus_bin": 0.7359
+      },
+      "true_novel1": {
+        "n": 53,
+        "f1": 0.0755,
+        "col_1film": 0.0377,
+        "col_rescued": 0,
+        "col_broken": 2,
+        "bin_base": 0.283,
+        "col_plus_bin": 0.283
+      },
+      "start_queries": {
+        "n": 231,
+        "f1": 0.5671,
+        "col_1film": 0.5498,
+        "col_rescued": 1,
+        "col_broken": 5,
+        "bin_base": 0.6623,
+        "col_plus_bin": 0.6623
+      },
+      "moved_queries": {
+        "n": 231,
+        "f1": 0.645,
+        "col_1film": 0.6537,
+        "col_rescued": 5,
+        "col_broken": 3,
+        "bin_base": 0.697,
+        "col_plus_bin": 0.7056
+      }
+    }
+  },
+  "dev_unfamiliar": {
+    "split": "dev_unfamiliar",
+    "total_q": 240,
+    "methods": {
+      "analytical_frozen": {
+        "correct": 83,
+        "all30": 0.3458
+      },
+      "collision_physics_net_1film": {
+        "correct": 66,
+        "all30": 0.275,
+        "rescued_vs_f1": 8,
+        "broken_vs_f1": 25,
+        "vs_f1": {
+          "diff_pp": -7.08,
+          "ci95_pp": [
+            -14.17,
+            -0.83
+          ],
+          "lower95_1sided_pp": -12.92
+        }
+      }
+    }
+  }
+}

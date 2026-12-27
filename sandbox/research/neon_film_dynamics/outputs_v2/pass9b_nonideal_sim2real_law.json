@@ -1,0 +1,91 @@
+{
+  "architecture": "UniversalCollisionLaw(hidden=48)",
+  "n_params": 3219,
+  "train_courses": 60,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "per_seed_best_val_huber": {
+    "11": 3.1e-05,
+    "22": 3.2e-05,
+    "33": 3.3e-05
+  },
+  "note": "Controlled synthetic non-Newtonian viscoelastic contact stress test (NOT real phone footage).",
+  "wall_s": 1071.8,
+  "splits": {
+    "dev_id": {
+      "n_q": 468,
+      "frozen_all30": 0.1774,
+      "frozen_correct": 83,
+      "frozen_peak_med_mm": 52.4,
+      "learned_all30": 0.8974,
+      "learned_correct": 420,
+      "learned_peak_med_mm": 7.28,
+      "rescued": 337,
+      "broken": 0,
+      "vs_frozen": {
+        "diff": 0.7200854700854701,
+        "ci95": [
+          0.6495726495726495,
+          0.7884615384615384
+        ],
+        "lower95_1sided": 0.6602564102564101
+      },
+      "per_seed_all30": [
+        0.8974,
+        0.8718,
+        0.8761
+      ]
+    },
+    "dev_ood": {
+      "n_q": 462,
+      "frozen_all30": 0.026,
+      "frozen_correct": 12,
+      "frozen_peak_med_mm": 104.81,
+      "learned_all30": 0.7273,
+      "learned_correct": 336,
+      "learned_peak_med_mm": 18.31,
+      "rescued": 324,
+      "broken": 0,
+      "vs_frozen": {
+        "diff": 0.7012987012987013,
+        "ci95": [
+          0.6298701298701299,
+          0.7683982683982684
+        ],
+        "lower95_1sided": 0.6406926406926409
+      },
+      "per_seed_all30": [
+        0.7056,
+        0.6861,
+        0.6515
+      ]
+    },
+    "dev_unfamiliar": {
+      "n_q": 228,
+      "frozen_all30": 0.0,
+      "frozen_correct": 0,
+      "frozen_peak_med_mm": 370.09,
+      "learned_all30": 0.2237,
+      "learned_correct": 51,
+      "learned_peak_med_mm": 113.47,
+      "rescued": 51,
+      "broken": 0,
+      "vs_frozen": {
+        "diff": 0.2236842105263158,
+        "ci95": [
+          0.11842105263157894,
+          0.34649122807017535
+        ],
+        "lower95_1sided": 0.13157894736842105
+      },
+      "per_seed_all30": [
+        0.1096,
+        0.1667,
+        0.1053
+      ]
+    }
+  }
+}

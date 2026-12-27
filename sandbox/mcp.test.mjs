@@ -2,7 +2,7 @@
 // broken and hostile input, cancellation, and the page it writes for the app.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -54,7 +54,7 @@ assert.match(hello.instructions, /word for word/)
 s.raw('{"jsonrpc":"2.0","method":"notifications/initialized"}')
 assert.deepEqual((await s.rpc('ping')).result, {})
 const { tools } = (await s.rpc('tools/list')).result
-assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'open_in_app'])
+assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'open_model', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'learn_from_recording', 'learn_from_video', 'open_in_app'])
 for (const t of tools) assert(t.inputSchema.type === 'object' && t.description && t.call === undefined)
 const about = Object.fromEntries(tools.map(t => [t.name, t.description]))
 assert.match(about.build_world, /exact sentence/i)
@@ -138,6 +138,24 @@ const missed = (await s.tool('find_launch', { world: sealed.world, launches: 32 
 assert.equal(missed.found, false)
 assert(missed.closest_miss.evidence.some(e => /NOT met/.test(e)) && missed.searched)
 
+// ---------- Learning from what really happened ----------
+{
+  // A wind the world does not know about: found from one measured throw, and then part of a new world.
+  const { Runner, withCause } = await import('./src/learn.js'), { initPhysics } = await import('./src/physics.js'), { build, ready } = await import('./engine.mjs'); await initPhysics(); await ready()
+  const w = (await build(scene, sentence)).handle.world, i = w.items.findIndex(o => o.dynamic && o.kind === 'Ball'), velocity = [2, 3, 1], times = Array.from({ length: 40 }, (_, k) => (k + 1) / 20), windy = (await new Runner(new Map()).run(withCause(w, [{ kind: 'wind', p: [0, -2] }], i), { launch: { body: i, vel: velocity }, times, bodies: [i] }))[0], track = p => p.map((q, k) => q.map((v, c) => v + .0015 * Math.sin(37 * k + 5 * c)))
+  const learned = (await s.tool('learn_from_recording', { world: yes.world, recordings: [{ velocity, times, tracks: { [w.items[i].id]: track(windy) } }] })).data
+  assert(learned.explained && /steady push of 2/.test(learned.explanations[0].what[0]) && learned.world_learned !== yes.world, JSON.stringify(learned))
+  assert(!(await s.tool('find_launch', { world: learned.world_learned, launches: 8 })).bad, 'The learned world can be searched')
+  const plain = (await new Runner(new Map()).run(w, { launch: { body: i, vel: velocity }, times, bodies: [i] }))[0], same = (await s.tool('learn_from_recording', { world: yes.world, recordings: [{ velocity, times, tracks: { [w.items[i].id]: track(plain) } }] })).data
+  assert(same.as_expected && !same.world_learned, JSON.stringify(same))
+  // A film as a list of places: a ball thrown at 3 m/s to the right and up, seen at 300 pixels a metre and 60 pictures a second.
+  const points = Array.from({ length: 34 }, (_, k) => { const t = k / 60; return k === 9 ? null : [100 + 900 * t, 400 - 300 * (3 * t - 4.905 * t * t), 12] })
+  const film = (await s.tool('learn_from_video', { points, pictures_per_second: 60, slowed_down: 1, what_if: { gravity: 1.62 } })).data
+  assert(Math.abs(film.width_cm - 8) < .4 && film.test.off_by_cm_on_average < 1.5 && film.what_if.changed_instead[1].moved_cm[1] > film.what_if.as_filmed[1].moved_cm[1] + 40, JSON.stringify(film))
+  const file = (await s.tool('open_in_app', { world: film.world })).data; assert(existsSync(file.world_file) && file.page === null)
+  for (const [args, why] of [[{}, /either "file" or "points"/], [{ points }, /pictures_per_second/], [{ file: '/nowhere/x.mp4' }, /no file/], [{ points: points.slice(0, 12).map((_, k) => [100 + 9 * k, 200 + 3 * k, 12]), pictures_per_second: 30, where: 'on a surface' }, /How wide/], [{ points: [[1, 2]], pictures_per_second: 30 }, /needs/]]) { const r = await s.tool('learn_from_video', args); assert(r.bad, JSON.stringify(args).slice(0, 80)); assert.match(r.text, why) }
+}
+
 // ---------- 2. Bad arguments get an answer that says what is wanted ----------
 for (const [name, args, why] of [
   ['find_launch', {}, /world is missing/], ['find_launch', { world: 'w_nope' }, /No world/], ['find_launch', { world: yes.world, launches: 5000 }, /2 to 512/],
@@ -181,6 +199,33 @@ for (let k = 0; k < 40; k++) {
 }
 assert((await s.tool('what_if', { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } })).data.outcome)
 
+// ---------- a 3D model from disk ----------
+const { glb, room } = await import('./understand.lib.mjs')
+const model = join(folder, 'My room.glb')
+writeFileSync(model, glb(room().flatMap(([name, l]) => l.length === 1 ? [[name, l[0], null]] : [[name, null, null], ...l.map((g, i) => [name + (i ? '_leg_' + i : '_top'), g, name])])))
+const seen = (await s.tool('open_model', { file: model })).data
+assert.equal(seen.ready, false)
+assert.match(seen.read.join(' '), /I found 9 things\. 5 can move/)
+assert.equal(seen.launched, 'football')
+assert(seen.goals_that_fit.includes('Get the football into the bowl'), seen.goals_that_fit.join())
+assert(seen.parts.some(p => /^mug \| .*hollow, open at the top/.test(p)))
+assert.match((await s.tool('find_launch', { world: seen.world })).text, /not ready/)
+assert.match((await s.tool('open_model', { file: model, goal: 'Paint the bowl blue' })).data.goal_problem, /./)
+const inside = (await s.tool('open_model', { file: model, goal: 'Get the football into the bowl', changes: [{ part: 'mug', kg: .2 }] })).data
+assert(inside.ready && inside.parts.some(p => /^mug .*about 0\.2 kg/.test(p)), JSON.stringify(inside))
+const lob = (await s.tool('find_launch', { world: inside.world })).data
+assert(lob.found, JSON.stringify(lob))
+assert.match(lob.launches[0].result, /works at 120, 240 and 480/)
+const moon = (await s.tool('what_if', { world: inside.world, launch: lob.launches[0].launch, change: { kind: 'gravity', value: 1.62 } })).data
+assert.equal(moon.outcome, 'stops working')
+const kept = (await s.tool('open_in_app', { world: inside.world, launch: lob.launches[0].launch })).data
+assert(kept.world_file, JSON.stringify(kept))
+assert.equal(JSON.parse(readFileSync(kept.world_file, 'utf8')).sources[0].files[0].name, 'My room.glb')
+for (const [file, want] of [['room.glb', /full path/], [join(folder, 'none.glb'), /No file at/], [join(folder, 'x.exe'), /reads \.glb/], [folder + '/', /reads \.glb/]]) assert.match((await s.tool('open_model', { file })).text, want)
+writeFileSync(join(folder, 'bad.glb'), 'not a model')
+assert.match((await s.tool('open_model', { file: join(folder, 'bad.glb') })).text, /not a readable glTF/)
+console.log('A model file opened, was solved, changed and saved')
+
 // Cancelling work that is still waiting releases its id and leaves the running call alone. (Found by Codex.)
 const first = s.tool('find_flip', { world: yes.world, launch: 'L1', property: 'gravity' })
 s.raw(JSON.stringify({ jsonrpc: '2.0', id: 9002, method: 'tools/call', params: { name: 'what_if', arguments: { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } } } }))
@@ -207,7 +252,7 @@ assert.deepEqual(found2.supportedVersions, ['2026-07-28'])
 assert.equal(found2.resultType, 'complete')
 assert.equal(found2._meta['io.modelcontextprotocol/serverInfo'].name, 'afterimage')
 const list = (await s.rpc('tools/list', now)).result
-assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 9)
+assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 12)
 const old = (await s.rpc('tools/list', { _meta: meta('1900-01-01') })).error
 assert(old.code === -32022 && old.data.supported.includes('2026-07-28'))
 assert.equal((await s.rpc('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } })).error.code, -32602)

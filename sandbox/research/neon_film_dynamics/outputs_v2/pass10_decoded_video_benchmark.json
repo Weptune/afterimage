@@ -1,0 +1,2616 @@
+{
+  "dev_seeds": [
+    86000,
+    86001,
+    86002,
+    86003,
+    86004,
+    86006,
+    86007,
+    86008,
+    86011,
+    86012,
+    86016,
+    86018
+  ],
+  "rep_seeds": [
+    86501,
+    86503,
+    86506,
+    86509,
+    86510,
+    86511,
+    86514,
+    86516
+  ],
+  "note": "All video clips are synthetic H.264 renders tracked through actual shipping readFilm/watch \u2014 NOT real smartphone footage. IMU control uses known scene-relative yaw (+/-1.5 deg) and is an oracle-assisted control. 4-pt card uses 60x40 cm wall reference (+/-1.5 px taps).",
+  "wall_s": 4522.3,
+  "panels": {
+    "dev_86000": {
+      "clean_frontal": {
+        "n_courses": 12,
+        "total_q": 72,
+        "pre_fix_status_counts": {
+          "abstain_unsupported": 12
+        },
+        "optical_status_counts": {
+          "abstain_unsupported": 8,
+          "known_frontal": 2,
+          "rectify_supported": 2
+        },
+        "optical_abstain_reasons": {
+          "poor_2d_spatial_conditioning": 3,
+          "high_cv_radius_error": 3,
+          "uncertain_near_frontal": 1,
+          "low_cv_signal_r2": 1
+        },
+        "pre_silent_frontal_on_tilted": 0,
+        "opt_silent_frontal_on_tilted": 0,
+        "opt_accepted_yaw_mae_deg": 2.8,
+        "opt_accepted_pitch_mae_deg": 2.18,
+        "median_timing_d1_ms": {
+          "probe": 58.8,
+          "decode_full": 1575.5,
+          "js_fft_align": 0.0,
+          "watch_track": 5463.2,
+          "optical_radius": 426.2,
+          "total": 7126.9
+        },
+        "workflows": {
+          "pre_fix_raw": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 7,
+            "gate_struct_accepted_courses": 8,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "In this film I do not see the ball being let go on one of the planks.": 1,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "In this film I do not see the ball being let go on one of the planks.": 1
+            },
+            "always_one": {
+              "correct": 38,
+              "all30": 0.5278
+            },
+            "always_two_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "rescued": 5,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "rescued": 6,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 27
+            },
+            "two_part_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "asked_q": 32,
+              "rescued": 5,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 32,
+              "rescued": 6,
+              "broken": 1
+            }
+          },
+          "js_track_clean_only": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 7,
+            "gate_struct_accepted_courses": 8,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 38,
+              "all30": 0.5278
+            },
+            "always_two_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "rescued": 5,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "rescued": 6,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 27
+            },
+            "two_part_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "asked_q": 33,
+              "rescued": 5,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 33,
+              "rescued": 6,
+              "broken": 1
+            }
+          },
+          "js_fft_stab_only": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 7,
+            "gate_struct_accepted_courses": 8,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "In this film I do not see the ball being let go on one of the planks.": 1,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "In this film I do not see the ball being let go on one of the planks.": 1
+            },
+            "always_one": {
+              "correct": 38,
+              "all30": 0.5278
+            },
+            "always_two_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "rescued": 5,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "rescued": 6,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 27
+            },
+            "two_part_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "asked_q": 32,
+              "rescued": 5,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 32,
+              "rescued": 6,
+              "broken": 1
+            }
+          },
+          "js_fft_plus_clean": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 7,
+            "gate_struct_accepted_courses": 8,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 38,
+              "all30": 0.5278
+            },
+            "always_two_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "rescued": 5,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "rescued": 6,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 27
+            },
+            "two_part_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "asked_q": 33,
+              "rescued": 5,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 33,
+              "rescued": 6,
+              "broken": 1
+            }
+          },
+          "js_fft_plus_optical_auto": {
+            "fit_ok_courses": 10,
+            "gate_stat_accepted_courses": 6,
+            "gate_struct_accepted_courses": 7,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 3,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 38,
+              "all30": 0.5278
+            },
+            "always_two_stat": {
+              "correct": 36,
+              "all30": 0.5,
+              "rescued": 0,
+              "broken": 2
+            },
+            "always_two_struct": {
+              "correct": 37,
+              "all30": 0.5139,
+              "rescued": 1,
+              "broken": 2
+            },
+            "binary_stat": {
+              "correct": 38,
+              "all30": 0.5278,
+              "asked_q": 21
+            },
+            "two_part_stat": {
+              "correct": 37,
+              "all30": 0.5139,
+              "asked_q": 27,
+              "rescued": 0,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 38,
+              "all30": 0.5278,
+              "asked_q": 27,
+              "rescued": 1,
+              "broken": 1
+            }
+          },
+          "js_fft_plus_4pt_card_60x40cm": {
+            "fit_ok_courses": 10,
+            "gate_stat_accepted_courses": 7,
+            "gate_struct_accepted_courses": 9,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 1,
+              "clip1_degraded_after_fusion": 2,
+              "clip1_fit_failed": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 1,
+              "clip1_fit_failed": 2
+            },
+            "always_one": {
+              "correct": 43,
+              "all30": 0.5972
+            },
+            "always_two_stat": {
+              "correct": 43,
+              "all30": 0.5972,
+              "rescued": 2,
+              "broken": 2
+            },
+            "always_two_struct": {
+              "correct": 43,
+              "all30": 0.5972,
+              "rescued": 2,
+              "broken": 2
+            },
+            "binary_stat": {
+              "correct": 43,
+              "all30": 0.5972,
+              "asked_q": 14
+            },
+            "two_part_stat": {
+              "correct": 42,
+              "all30": 0.5833,
+              "asked_q": 20,
+              "rescued": 1,
+              "broken": 2
+            },
+            "two_part_struct": {
+              "correct": 42,
+              "all30": 0.5833,
+              "asked_q": 20,
+              "rescued": 1,
+              "broken": 2
+            }
+          },
+          "oracle_assisted_imu_control": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 6,
+            "gate_struct_accepted_courses": 10,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 1,
+              "clip1_degraded_after_fusion": 4,
+              "clip1_fit_failed": 1
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 1,
+              "clip1_fit_failed": 1
+            },
+            "always_one": {
+              "correct": 37,
+              "all30": 0.5139
+            },
+            "always_two_stat": {
+              "correct": 39,
+              "all30": 0.5417,
+              "rescued": 4,
+              "broken": 2
+            },
+            "always_two_struct": {
+              "correct": 40,
+              "all30": 0.5556,
+              "rescued": 5,
+              "broken": 2
+            },
+            "binary_stat": {
+              "correct": 39,
+              "all30": 0.5417,
+              "asked_q": 27
+            },
+            "two_part_stat": {
+              "correct": 39,
+              "all30": 0.5417,
+              "asked_q": 33,
+              "rescued": 4,
+              "broken": 2
+            },
+            "two_part_struct": {
+              "correct": 40,
+              "all30": 0.5556,
+              "asked_q": 33,
+              "rescued": 5,
+              "broken": 2
+            }
+          }
+        }
+      },
+      "clean_moderate": {
+        "n_courses": 12,
+        "total_q": 72,
+        "pre_fix_status_counts": {
+          "abstain_unsupported": 12
+        },
+        "optical_status_counts": {
+          "abstain_unsupported": 7,
+          "rectify_supported": 5
+        },
+        "optical_abstain_reasons": {
+          "poor_2d_spatial_conditioning": 4,
+          "high_cv_radius_error": 2,
+          "low_cv_signal_r2": 1
+        },
+        "pre_silent_frontal_on_tilted": 0,
+        "opt_silent_frontal_on_tilted": 0,
+        "opt_accepted_yaw_mae_deg": 3.78,
+        "opt_accepted_pitch_mae_deg": 5.68,
+        "median_timing_d1_ms": {
+          "probe": 58.0,
+          "decode_full": 1599.0,
+          "js_fft_align": 0.0,
+          "watch_track": 5628.1,
+          "optical_radius": 412.6,
+          "total": 8623.0
+        },
+        "workflows": {
+          "pre_fix_raw": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 5,
+            "gate_struct_accepted_courses": 10,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 5,
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 21,
+              "all30": 0.2917
+            },
+            "always_two_stat": {
+              "correct": 12,
+              "all30": 0.1667,
+              "rescued": 0,
+              "broken": 9
+            },
+            "always_two_struct": {
+              "correct": 10,
+              "all30": 0.1389,
+              "rescued": 2,
+              "broken": 13
+            },
+            "binary_stat": {
+              "correct": 14,
+              "all30": 0.1944,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 13,
+              "all30": 0.1806,
+              "asked_q": 34,
+              "rescued": 0,
+              "broken": 8
+            },
+            "two_part_struct": {
+              "correct": 15,
+              "all30": 0.2083,
+              "asked_q": 34,
+              "rescued": 2,
+              "broken": 8
+            }
+          },
+          "js_track_clean_only": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 5,
+            "gate_struct_accepted_courses": 10,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 5,
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 21,
+              "all30": 0.2917
+            },
+            "always_two_stat": {
+              "correct": 12,
+              "all30": 0.1667,
+              "rescued": 0,
+              "broken": 9
+            },
+            "always_two_struct": {
+              "correct": 10,
+              "all30": 0.1389,
+              "rescued": 2,
+              "broken": 13
+            },
+            "binary_stat": {
+              "correct": 14,
+              "all30": 0.1944,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 13,
+              "all30": 0.1806,
+              "asked_q": 34,
+              "rescued": 0,
+              "broken": 8
+            },
+            "two_part_struct": {
+              "correct": 15,
+              "all30": 0.2083,
+              "asked_q": 34,
+              "rescued": 2,
+              "broken": 8
+            }
+          },
+          "js_fft_stab_only": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 5,
+            "gate_struct_accepted_courses": 10,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 5,
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 21,
+              "all30": 0.2917
+            },
+            "always_two_stat": {
+              "correct": 12,
+              "all30": 0.1667,
+              "rescued": 0,
+              "broken": 9
+            },
+            "always_two_struct": {
+              "correct": 10,
+              "all30": 0.1389,
+              "rescued": 2,
+              "broken": 13
+            },
+            "binary_stat": {
+              "correct": 14,
+              "all30": 0.1944,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 13,
+              "all30": 0.1806,
+              "asked_q": 34,
+              "rescued": 0,
+              "broken": 8
+            },
+            "two_part_struct": {
+              "correct": 15,
+              "all30": 0.2083,
+              "asked_q": 34,
+              "rescued": 2,
+              "broken": 8
+            }
+          },
+          "js_fft_plus_clean": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 5,
+            "gate_struct_accepted_courses": 10,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 5,
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 21,
+              "all30": 0.2917
+            },
+            "always_two_stat": {
+              "correct": 12,
+              "all30": 0.1667,
+              "rescued": 0,
+              "broken": 9
+            },
+            "always_two_struct": {
+              "correct": 10,
+              "all30": 0.1389,
+              "rescued": 2,
+              "broken": 13
+            },
+            "binary_stat": {
+              "correct": 14,
+              "all30": 0.1944,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 13,
+              "all30": 0.1806,
+              "asked_q": 34,
+              "rescued": 0,
+              "broken": 8
+            },
+            "two_part_struct": {
+              "correct": 15,
+              "all30": 0.2083,
+              "asked_q": 34,
+              "rescued": 2,
+              "broken": 8
+            }
+          },
+          "js_fft_plus_optical_auto": {
+            "fit_ok_courses": 10,
+            "gate_stat_accepted_courses": 6,
+            "gate_struct_accepted_courses": 9,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 3,
+              "clip1_fit_failed": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 22,
+              "all30": 0.3056
+            },
+            "always_two_stat": {
+              "correct": 18,
+              "all30": 0.25,
+              "rescued": 7,
+              "broken": 11
+            },
+            "always_two_struct": {
+              "correct": 18,
+              "all30": 0.25,
+              "rescued": 8,
+              "broken": 12
+            },
+            "binary_stat": {
+              "correct": 19,
+              "all30": 0.2639,
+              "asked_q": 25
+            },
+            "two_part_stat": {
+              "correct": 19,
+              "all30": 0.2639,
+              "asked_q": 34,
+              "rescued": 6,
+              "broken": 9
+            },
+            "two_part_struct": {
+              "correct": 20,
+              "all30": 0.2778,
+              "asked_q": 34,
+              "rescued": 7,
+              "broken": 9
+            }
+          },
+          "js_fft_plus_4pt_card_60x40cm": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 8,
+            "gate_struct_accepted_courses": 11,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 3,
+              "clip1_fit_failed": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 1
+            },
+            "always_one": {
+              "correct": 50,
+              "all30": 0.6944
+            },
+            "always_two_stat": {
+              "correct": 50,
+              "all30": 0.6944,
+              "rescued": 1,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 49,
+              "all30": 0.6806,
+              "rescued": 1,
+              "broken": 2
+            },
+            "binary_stat": {
+              "correct": 51,
+              "all30": 0.7083,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 50,
+              "all30": 0.6944,
+              "asked_q": 30,
+              "rescued": 1,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 50,
+              "all30": 0.6944,
+              "asked_q": 30,
+              "rescued": 1,
+              "broken": 1
+            }
+          },
+          "oracle_assisted_imu_control": {
+            "fit_ok_courses": 11,
+            "gate_stat_accepted_courses": 8,
+            "gate_struct_accepted_courses": 10,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 1,
+              "clip1_degraded_after_fusion": 2,
+              "clip1_fit_failed": 1
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 1,
+              "clip1_fit_failed": 1
+            },
+            "always_one": {
+              "correct": 48,
+              "all30": 0.6667
+            },
+            "always_two_stat": {
+              "correct": 49,
+              "all30": 0.6806,
+              "rescued": 2,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 49,
+              "all30": 0.6806,
+              "rescued": 2,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 48,
+              "all30": 0.6667,
+              "asked_q": 10
+            },
+            "two_part_stat": {
+              "correct": 48,
+              "all30": 0.6667,
+              "asked_q": 21,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 48,
+              "all30": 0.6667,
+              "asked_q": 21,
+              "rescued": 0,
+              "broken": 0
+            }
+          }
+        }
+      },
+      "clean_severe": {
+        "n_courses": 12,
+        "total_q": 72,
+        "pre_fix_status_counts": {
+          "abstain_unsupported": 12
+        },
+        "optical_status_counts": {
+          "abstain_unsupported": 7,
+          "rectify_supported": 5
+        },
+        "optical_abstain_reasons": {
+          "poor_2d_spatial_conditioning": 4,
+          "high_cv_radius_error": 2,
+          "high_angle_uncertainty": 1
+        },
+        "pre_silent_frontal_on_tilted": 0,
+        "opt_silent_frontal_on_tilted": 0,
+        "opt_accepted_yaw_mae_deg": 2.45,
+        "opt_accepted_pitch_mae_deg": 4.05,
+        "median_timing_d1_ms": {
+          "probe": 61.8,
+          "decode_full": 1523.0,
+          "js_fft_align": 0.0,
+          "watch_track": 5439.1,
+          "optical_radius": 391.1,
+          "total": 7275.2
+        },
+        "workflows": {
+          "pre_fix_raw": {
+            "fit_ok_courses": 6,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 2,
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 1,
+              "all30": 0.0139
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "rescued": 2,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "asked_q": 18
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "asked_q": 27,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 27,
+              "rescued": 2,
+              "broken": 0
+            }
+          },
+          "js_track_clean_only": {
+            "fit_ok_courses": 6,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 2,
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 1,
+              "all30": 0.0139
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "rescued": 2,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "asked_q": 18
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "asked_q": 27,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 27,
+              "rescued": 2,
+              "broken": 0
+            }
+          },
+          "js_fft_stab_only": {
+            "fit_ok_courses": 6,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 2,
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 1,
+              "all30": 0.0139
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "rescued": 2,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "asked_q": 18
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "asked_q": 27,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 27,
+              "rescued": 2,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_clean": {
+            "fit_ok_courses": 6,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 2,
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 1,
+              "all30": 0.0139
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "rescued": 2,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "asked_q": 18
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0139,
+              "asked_q": 27,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 27,
+              "rescued": 2,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_optical_auto": {
+            "fit_ok_courses": 5,
+            "gate_stat_accepted_courses": 2,
+            "gate_struct_accepted_courses": 4,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 2,
+              "clip1_fit_failed": 7,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 7,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 3,
+              "all30": 0.0417
+            },
+            "always_two_stat": {
+              "correct": 4,
+              "all30": 0.0556,
+              "rescued": 1,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 6,
+              "all30": 0.0833,
+              "rescued": 3,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 18
+            },
+            "two_part_stat": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 22,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 5,
+              "all30": 0.0694,
+              "asked_q": 22,
+              "rescued": 2,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_4pt_card_60x40cm": {
+            "fit_ok_courses": 10,
+            "gate_stat_accepted_courses": 9,
+            "gate_struct_accepted_courses": 9,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 42,
+              "all30": 0.5833
+            },
+            "always_two_stat": {
+              "correct": 39,
+              "all30": 0.5417,
+              "rescued": 1,
+              "broken": 4
+            },
+            "always_two_struct": {
+              "correct": 39,
+              "all30": 0.5417,
+              "rescued": 1,
+              "broken": 4
+            },
+            "binary_stat": {
+              "correct": 41,
+              "all30": 0.5694,
+              "asked_q": 16
+            },
+            "two_part_stat": {
+              "correct": 40,
+              "all30": 0.5556,
+              "asked_q": 25,
+              "rescued": 1,
+              "broken": 3
+            },
+            "two_part_struct": {
+              "correct": 40,
+              "all30": 0.5556,
+              "asked_q": 25,
+              "rescued": 1,
+              "broken": 3
+            }
+          },
+          "oracle_assisted_imu_control": {
+            "fit_ok_courses": 10,
+            "gate_stat_accepted_courses": 9,
+            "gate_struct_accepted_courses": 10,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 2,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 2
+            },
+            "always_one": {
+              "correct": 38,
+              "all30": 0.5278
+            },
+            "always_two_stat": {
+              "correct": 41,
+              "all30": 0.5694,
+              "rescued": 5,
+              "broken": 2
+            },
+            "always_two_struct": {
+              "correct": 41,
+              "all30": 0.5694,
+              "rescued": 5,
+              "broken": 2
+            },
+            "binary_stat": {
+              "correct": 40,
+              "all30": 0.5556,
+              "asked_q": 17
+            },
+            "two_part_stat": {
+              "correct": 39,
+              "all30": 0.5417,
+              "asked_q": 30,
+              "rescued": 3,
+              "broken": 2
+            },
+            "two_part_struct": {
+              "correct": 39,
+              "all30": 0.5417,
+              "asked_q": 30,
+              "rescued": 3,
+              "broken": 2
+            }
+          }
+        }
+      },
+      "shaky_compressed_moderate": {
+        "n_courses": 12,
+        "total_q": 72,
+        "pre_fix_status_counts": {
+          "abstain_unsupported": 12
+        },
+        "optical_status_counts": {
+          "abstain_unsupported": 11,
+          "rectify_supported": 1
+        },
+        "optical_abstain_reasons": {
+          "poor_2d_spatial_conditioning": 4,
+          "high_cv_radius_error": 4,
+          "low_cv_signal_r2": 2,
+          "high_angle_uncertainty": 1
+        },
+        "pre_silent_frontal_on_tilted": 0,
+        "opt_silent_frontal_on_tilted": 0,
+        "opt_accepted_yaw_mae_deg": 0.6,
+        "opt_accepted_pitch_mae_deg": 7.71,
+        "median_timing_d1_ms": {
+          "probe": 53.5,
+          "decode_full": 1552.8,
+          "js_fft_align": 5474.9,
+          "watch_track": 9188.2,
+          "optical_radius": 3176.1,
+          "total": 18162.4
+        },
+        "workflows": {
+          "pre_fix_raw": {
+            "fit_ok_courses": 2,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 1,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 10,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 10,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 0,
+              "all30": 0.0
+            },
+            "always_two_stat": {
+              "correct": 3,
+              "all30": 0.0417,
+              "rescued": 3,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "rescued": 3,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 6
+            },
+            "two_part_stat": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 7,
+              "rescued": 3,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 3,
+              "all30": 0.0417,
+              "asked_q": 7,
+              "rescued": 3,
+              "broken": 0
+            }
+          },
+          "js_track_clean_only": {
+            "fit_ok_courses": 4,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 2,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "clip1_fit_failed": 8,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "clip1_fit_failed": 8
+            },
+            "always_one": {
+              "correct": 12,
+              "all30": 0.1667
+            },
+            "always_two_stat": {
+              "correct": 13,
+              "all30": 0.1806,
+              "rescued": 1,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 13,
+              "all30": 0.1806,
+              "rescued": 2,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 12,
+              "all30": 0.1667,
+              "asked_q": 6
+            },
+            "two_part_stat": {
+              "correct": 12,
+              "all30": 0.1667,
+              "asked_q": 8,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 12,
+              "all30": 0.1667,
+              "asked_q": 8,
+              "rescued": 0,
+              "broken": 0
+            }
+          },
+          "js_fft_stab_only": {
+            "fit_ok_courses": 6,
+            "gate_stat_accepted_courses": 2,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 6,
+              "clip1_degraded_after_fusion": 3,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 6,
+              "I cannot explain both films with the same planks. Did something move in between?": 1
+            },
+            "always_one": {
+              "correct": 7,
+              "all30": 0.0972
+            },
+            "always_two_stat": {
+              "correct": 11,
+              "all30": 0.1528,
+              "rescued": 5,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 12,
+              "all30": 0.1667,
+              "rescued": 8,
+              "broken": 3
+            },
+            "binary_stat": {
+              "correct": 11,
+              "all30": 0.1528,
+              "asked_q": 18
+            },
+            "two_part_stat": {
+              "correct": 11,
+              "all30": 0.1528,
+              "asked_q": 20,
+              "rescued": 5,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 11,
+              "all30": 0.1528,
+              "asked_q": 20,
+              "rescued": 5,
+              "broken": 1
+            }
+          },
+          "js_fft_plus_clean": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 4,
+            "gate_struct_accepted_courses": 6,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 4,
+              "clip1_degraded_after_fusion": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 4,
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "always_one": {
+              "correct": 13,
+              "all30": 0.1806
+            },
+            "always_two_stat": {
+              "correct": 15,
+              "all30": 0.2083,
+              "rescued": 5,
+              "broken": 3
+            },
+            "always_two_struct": {
+              "correct": 16,
+              "all30": 0.2222,
+              "rescued": 8,
+              "broken": 5
+            },
+            "binary_stat": {
+              "correct": 17,
+              "all30": 0.2361,
+              "asked_q": 24
+            },
+            "two_part_stat": {
+              "correct": 17,
+              "all30": 0.2361,
+              "asked_q": 26,
+              "rescued": 5,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 17,
+              "all30": 0.2361,
+              "asked_q": 26,
+              "rescued": 5,
+              "broken": 1
+            }
+          },
+          "js_fft_plus_optical_auto": {
+            "fit_ok_courses": 7,
+            "gate_stat_accepted_courses": 3,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 5,
+              "clip1_degraded_after_fusion": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 5,
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "always_one": {
+              "correct": 10,
+              "all30": 0.1389
+            },
+            "always_two_stat": {
+              "correct": 14,
+              "all30": 0.1944,
+              "rescued": 5,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 15,
+              "all30": 0.2083,
+              "rescued": 8,
+              "broken": 3
+            },
+            "binary_stat": {
+              "correct": 14,
+              "all30": 0.1944,
+              "asked_q": 24
+            },
+            "two_part_stat": {
+              "correct": 14,
+              "all30": 0.1944,
+              "asked_q": 25,
+              "rescued": 5,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 14,
+              "all30": 0.1944,
+              "asked_q": 25,
+              "rescued": 5,
+              "broken": 1
+            }
+          },
+          "js_fft_plus_4pt_card_60x40cm": {
+            "fit_ok_courses": 7,
+            "gate_stat_accepted_courses": 4,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 5,
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 5,
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "always_one": {
+              "correct": 27,
+              "all30": 0.375
+            },
+            "always_two_stat": {
+              "correct": 27,
+              "all30": 0.375,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 27,
+              "all30": 0.375,
+              "rescued": 0,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 27,
+              "all30": 0.375,
+              "asked_q": 7
+            },
+            "two_part_stat": {
+              "correct": 27,
+              "all30": 0.375,
+              "asked_q": 17,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 27,
+              "all30": 0.375,
+              "asked_q": 17,
+              "rescued": 0,
+              "broken": 0
+            }
+          },
+          "oracle_assisted_imu_control": {
+            "fit_ok_courses": 7,
+            "gate_stat_accepted_courses": 3,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 5,
+              "clip1_degraded_after_fusion": 2,
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 5,
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "always_one": {
+              "correct": 30,
+              "all30": 0.4167
+            },
+            "always_two_stat": {
+              "correct": 30,
+              "all30": 0.4167,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 30,
+              "all30": 0.4167,
+              "rescued": 0,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 30,
+              "all30": 0.4167,
+              "asked_q": 7
+            },
+            "two_part_stat": {
+              "correct": 30,
+              "all30": 0.4167,
+              "asked_q": 11,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 30,
+              "all30": 0.4167,
+              "asked_q": 11,
+              "rescued": 0,
+              "broken": 0
+            }
+          }
+        }
+      }
+    },
+    "rep_86500": {
+      "clean_frontal": {
+        "n_courses": 8,
+        "total_q": 48,
+        "pre_fix_status_counts": {
+          "abstain_unsupported": 8
+        },
+        "optical_status_counts": {
+          "abstain_unsupported": 6,
+          "known_frontal": 2
+        },
+        "optical_abstain_reasons": {
+          "low_cv_signal_r2": 3,
+          "high_cv_radius_error": 2,
+          "poor_2d_spatial_conditioning": 1
+        },
+        "pre_silent_frontal_on_tilted": 0,
+        "opt_silent_frontal_on_tilted": 0,
+        "opt_accepted_yaw_mae_deg": 1.87,
+        "opt_accepted_pitch_mae_deg": 1.34,
+        "median_timing_d1_ms": {
+          "probe": 55.5,
+          "decode_full": 2077.1,
+          "js_fft_align": 0.0,
+          "watch_track": 6025.0,
+          "optical_radius": 440.3,
+          "total": 8762.6
+        },
+        "workflows": {
+          "pre_fix_raw": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 4,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip2_high_residual": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 35,
+              "all30": 0.7292
+            },
+            "always_two_stat": {
+              "correct": 38,
+              "all30": 0.7917,
+              "rescued": 4,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 39,
+              "all30": 0.8125,
+              "rescued": 5,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 21
+            },
+            "two_part_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 25,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 40,
+              "all30": 0.8333,
+              "asked_q": 25,
+              "rescued": 5,
+              "broken": 0
+            }
+          },
+          "js_track_clean_only": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 4,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip2_high_residual": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 35,
+              "all30": 0.7292
+            },
+            "always_two_stat": {
+              "correct": 38,
+              "all30": 0.7917,
+              "rescued": 4,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 39,
+              "all30": 0.8125,
+              "rescued": 5,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 21
+            },
+            "two_part_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 25,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 40,
+              "all30": 0.8333,
+              "asked_q": 25,
+              "rescued": 5,
+              "broken": 0
+            }
+          },
+          "js_fft_stab_only": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 4,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip2_high_residual": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 35,
+              "all30": 0.7292
+            },
+            "always_two_stat": {
+              "correct": 38,
+              "all30": 0.7917,
+              "rescued": 4,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 39,
+              "all30": 0.8125,
+              "rescued": 5,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 21
+            },
+            "two_part_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 25,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 40,
+              "all30": 0.8333,
+              "asked_q": 25,
+              "rescued": 5,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_clean": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 4,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip2_high_residual": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 35,
+              "all30": 0.7292
+            },
+            "always_two_stat": {
+              "correct": 38,
+              "all30": 0.7917,
+              "rescued": 4,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 39,
+              "all30": 0.8125,
+              "rescued": 5,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 21
+            },
+            "two_part_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 25,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 40,
+              "all30": 0.8333,
+              "asked_q": 25,
+              "rescued": 5,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_optical_auto": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 4,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip2_high_residual": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 35,
+              "all30": 0.7292
+            },
+            "always_two_stat": {
+              "correct": 38,
+              "all30": 0.7917,
+              "rescued": 4,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 39,
+              "all30": 0.8125,
+              "rescued": 5,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 21
+            },
+            "two_part_stat": {
+              "correct": 39,
+              "all30": 0.8125,
+              "asked_q": 25,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 40,
+              "all30": 0.8333,
+              "asked_q": 25,
+              "rescued": 5,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_4pt_card_60x40cm": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 5,
+            "gate_struct_accepted_courses": 6,
+            "gate_stat_rejections": {
+              "clip2_high_residual": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "always_one": {
+              "correct": 31,
+              "all30": 0.6458
+            },
+            "always_two_stat": {
+              "correct": 32,
+              "all30": 0.6667,
+              "rescued": 4,
+              "broken": 3
+            },
+            "always_two_struct": {
+              "correct": 33,
+              "all30": 0.6875,
+              "rescued": 5,
+              "broken": 3
+            },
+            "binary_stat": {
+              "correct": 29,
+              "all30": 0.6042,
+              "asked_q": 15
+            },
+            "two_part_stat": {
+              "correct": 33,
+              "all30": 0.6875,
+              "asked_q": 24,
+              "rescued": 4,
+              "broken": 2
+            },
+            "two_part_struct": {
+              "correct": 34,
+              "all30": 0.7083,
+              "asked_q": 24,
+              "rescued": 5,
+              "broken": 2
+            }
+          },
+          "oracle_assisted_imu_control": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 3,
+            "gate_struct_accepted_courses": 4,
+            "gate_stat_rejections": {
+              "clip2_high_residual": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 4
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4
+            },
+            "always_one": {
+              "correct": 33,
+              "all30": 0.6875
+            },
+            "always_two_stat": {
+              "correct": 37,
+              "all30": 0.7708,
+              "rescued": 4,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 38,
+              "all30": 0.7917,
+              "rescued": 5,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 37,
+              "all30": 0.7708,
+              "asked_q": 15
+            },
+            "two_part_stat": {
+              "correct": 37,
+              "all30": 0.7708,
+              "asked_q": 19,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 37,
+              "all30": 0.7708,
+              "asked_q": 19,
+              "rescued": 4,
+              "broken": 0
+            }
+          }
+        }
+      },
+      "clean_severe": {
+        "n_courses": 8,
+        "total_q": 48,
+        "pre_fix_status_counts": {
+          "abstain_unsupported": 8
+        },
+        "optical_status_counts": {
+          "rectify_supported": 6,
+          "abstain_unsupported": 2
+        },
+        "optical_abstain_reasons": {
+          "high_cv_radius_error": 1,
+          "poor_2d_spatial_conditioning": 1
+        },
+        "pre_silent_frontal_on_tilted": 0,
+        "opt_silent_frontal_on_tilted": 0,
+        "opt_accepted_yaw_mae_deg": 2.84,
+        "opt_accepted_pitch_mae_deg": 4.49,
+        "median_timing_d1_ms": {
+          "probe": 56.4,
+          "decode_full": 2043.5,
+          "js_fft_align": 0.0,
+          "watch_track": 6555.1,
+          "optical_radius": 432.0,
+          "total": 8828.0
+        },
+        "workflows": {
+          "pre_fix_raw": {
+            "fit_ok_courses": 7,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4,
+              "clip1_fit_failed": 1,
+              "clip1_degraded_after_fusion": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4,
+              "clip1_fit_failed": 1
+            },
+            "always_one": {
+              "correct": 1,
+              "all30": 0.0208
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 6,
+              "all30": 0.125,
+              "rescued": 5,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 26,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 26,
+              "rescued": 0,
+              "broken": 0
+            }
+          },
+          "js_track_clean_only": {
+            "fit_ok_courses": 7,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4,
+              "clip1_fit_failed": 1,
+              "clip1_degraded_after_fusion": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4,
+              "clip1_fit_failed": 1
+            },
+            "always_one": {
+              "correct": 1,
+              "all30": 0.0208
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 6,
+              "all30": 0.125,
+              "rescued": 5,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 26,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 26,
+              "rescued": 0,
+              "broken": 0
+            }
+          },
+          "js_fft_stab_only": {
+            "fit_ok_courses": 7,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4,
+              "clip1_fit_failed": 1,
+              "clip1_degraded_after_fusion": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4,
+              "clip1_fit_failed": 1
+            },
+            "always_one": {
+              "correct": 1,
+              "all30": 0.0208
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 6,
+              "all30": 0.125,
+              "rescued": 5,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 26,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 26,
+              "rescued": 0,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_clean": {
+            "fit_ok_courses": 7,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4,
+              "clip1_fit_failed": 1,
+              "clip1_degraded_after_fusion": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 4,
+              "clip1_fit_failed": 1
+            },
+            "always_one": {
+              "correct": 1,
+              "all30": 0.0208
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "rescued": 0,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 6,
+              "all30": 0.125,
+              "rescued": 5,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 26,
+              "rescued": 0,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 26,
+              "rescued": 0,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_optical_auto": {
+            "fit_ok_courses": 6,
+            "gate_stat_accepted_courses": 3,
+            "gate_struct_accepted_courses": 4,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "clip1_fit_failed": 2,
+              "clip1_degraded_after_fusion": 1
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "clip1_fit_failed": 2
+            },
+            "always_one": {
+              "correct": 8,
+              "all30": 0.1667
+            },
+            "always_two_stat": {
+              "correct": 13,
+              "all30": 0.2708,
+              "rescued": 6,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 15,
+              "all30": 0.3125,
+              "rescued": 8,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 14,
+              "all30": 0.2917,
+              "asked_q": 24
+            },
+            "two_part_stat": {
+              "correct": 13,
+              "all30": 0.2708,
+              "asked_q": 27,
+              "rescued": 6,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 13,
+              "all30": 0.2708,
+              "asked_q": 27,
+              "rescued": 6,
+              "broken": 1
+            }
+          },
+          "js_fft_plus_4pt_card_60x40cm": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 5,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 3
+            },
+            "always_one": {
+              "correct": 32,
+              "all30": 0.6667
+            },
+            "always_two_stat": {
+              "correct": 41,
+              "all30": 0.8542,
+              "rescued": 10,
+              "broken": 1
+            },
+            "always_two_struct": {
+              "correct": 41,
+              "all30": 0.8542,
+              "rescued": 10,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 42,
+              "all30": 0.875,
+              "asked_q": 28
+            },
+            "two_part_stat": {
+              "correct": 41,
+              "all30": 0.8542,
+              "asked_q": 32,
+              "rescued": 10,
+              "broken": 1
+            },
+            "two_part_struct": {
+              "correct": 41,
+              "all30": 0.8542,
+              "asked_q": 32,
+              "rescued": 10,
+              "broken": 1
+            }
+          },
+          "oracle_assisted_imu_control": {
+            "fit_ok_courses": 8,
+            "gate_stat_accepted_courses": 6,
+            "gate_struct_accepted_courses": 6,
+            "gate_stat_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 2
+            },
+            "always_one": {
+              "correct": 36,
+              "all30": 0.75
+            },
+            "always_two_stat": {
+              "correct": 37,
+              "all30": 0.7708,
+              "rescued": 1,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 37,
+              "all30": 0.7708,
+              "rescued": 1,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 37,
+              "all30": 0.7708,
+              "asked_q": 27
+            },
+            "two_part_stat": {
+              "correct": 37,
+              "all30": 0.7708,
+              "asked_q": 30,
+              "rescued": 1,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 37,
+              "all30": 0.7708,
+              "asked_q": 30,
+              "rescued": 1,
+              "broken": 0
+            }
+          }
+        }
+      },
+      "shaky_compressed_moderate": {
+        "n_courses": 8,
+        "total_q": 48,
+        "pre_fix_status_counts": {
+          "abstain_unsupported": 8
+        },
+        "optical_status_counts": {
+          "abstain_unsupported": 6,
+          "rectify_supported": 2
+        },
+        "optical_abstain_reasons": {
+          "uncertain_near_frontal": 2,
+          "high_cv_radius_error": 3,
+          "poor_2d_spatial_conditioning": 1
+        },
+        "pre_silent_frontal_on_tilted": 0,
+        "opt_silent_frontal_on_tilted": 0,
+        "opt_accepted_yaw_mae_deg": 2.64,
+        "opt_accepted_pitch_mae_deg": 2.44,
+        "median_timing_d1_ms": {
+          "probe": 53.2,
+          "decode_full": 2074.4,
+          "js_fft_align": 6537.6,
+          "watch_track": 11104.6,
+          "optical_radius": 3543.1,
+          "total": 23336.8
+        },
+        "workflows": {
+          "pre_fix_raw": {
+            "fit_ok_courses": 1,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 1,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 7
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 7
+            },
+            "always_one": {
+              "correct": 0,
+              "all30": 0.0
+            },
+            "always_two_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "rescued": 1,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 1,
+              "all30": 0.0208,
+              "rescued": 1,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 6
+            },
+            "two_part_stat": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 6,
+              "rescued": 1,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 1,
+              "all30": 0.0208,
+              "asked_q": 6,
+              "rescued": 1,
+              "broken": 0
+            }
+          },
+          "js_track_clean_only": {
+            "fit_ok_courses": 1,
+            "gate_stat_accepted_courses": 1,
+            "gate_struct_accepted_courses": 1,
+            "gate_stat_rejections": {
+              "clip1_fit_failed": 7
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 7
+            },
+            "always_one": {
+              "correct": 0,
+              "all30": 0.0
+            },
+            "always_two_stat": {
+              "correct": 3,
+              "all30": 0.0625,
+              "rescued": 3,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 3,
+              "all30": 0.0625,
+              "rescued": 3,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 3,
+              "all30": 0.0625,
+              "asked_q": 6
+            },
+            "two_part_stat": {
+              "correct": 3,
+              "all30": 0.0625,
+              "asked_q": 6,
+              "rescued": 3,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 3,
+              "all30": 0.0625,
+              "asked_q": 6,
+              "rescued": 3,
+              "broken": 0
+            }
+          },
+          "js_fft_stab_only": {
+            "fit_ok_courses": 4,
+            "gate_stat_accepted_courses": 2,
+            "gate_struct_accepted_courses": 4,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 1,
+              "clip1_fit_failed": 4,
+              "clip2_high_residual": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 4
+            },
+            "always_one": {
+              "correct": 4,
+              "all30": 0.0833
+            },
+            "always_two_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "rescued": 4,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 6,
+              "all30": 0.125,
+              "rescued": 4,
+              "broken": 2
+            },
+            "binary_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 14
+            },
+            "two_part_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 14,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 14,
+              "rescued": 4,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_clean": {
+            "fit_ok_courses": 4,
+            "gate_stat_accepted_courses": 2,
+            "gate_struct_accepted_courses": 4,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 1,
+              "clip1_fit_failed": 4,
+              "clip2_high_residual": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 4
+            },
+            "always_one": {
+              "correct": 4,
+              "all30": 0.0833
+            },
+            "always_two_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "rescued": 4,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 7,
+              "all30": 0.1458,
+              "rescued": 4,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 14
+            },
+            "two_part_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 16,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 16,
+              "rescued": 4,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_optical_auto": {
+            "fit_ok_courses": 5,
+            "gate_stat_accepted_courses": 3,
+            "gate_struct_accepted_courses": 5,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 1,
+              "clip1_fit_failed": 3,
+              "clip2_high_residual": 1
+            },
+            "gate_struct_rejections": {
+              "clip1_fit_failed": 3
+            },
+            "always_one": {
+              "correct": 4,
+              "all30": 0.0833
+            },
+            "always_two_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "rescued": 4,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 7,
+              "all30": 0.1458,
+              "rescued": 4,
+              "broken": 1
+            },
+            "binary_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 14
+            },
+            "two_part_stat": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 16,
+              "rescued": 4,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 8,
+              "all30": 0.1667,
+              "asked_q": 16,
+              "rescued": 4,
+              "broken": 0
+            }
+          },
+          "js_fft_plus_4pt_card_60x40cm": {
+            "fit_ok_courses": 6,
+            "gate_stat_accepted_courses": 3,
+            "gate_struct_accepted_courses": 4,
+            "gate_stat_rejections": {
+              "clip2_high_residual": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "clip1_fit_failed": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 2,
+              "clip1_fit_failed": 2
+            },
+            "always_one": {
+              "correct": 22,
+              "all30": 0.4583
+            },
+            "always_two_stat": {
+              "correct": 31,
+              "all30": 0.6458,
+              "rescued": 9,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 32,
+              "all30": 0.6667,
+              "rescued": 10,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 31,
+              "all30": 0.6458,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 31,
+              "all30": 0.6458,
+              "asked_q": 20,
+              "rescued": 9,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 31,
+              "all30": 0.6458,
+              "asked_q": 20,
+              "rescued": 9,
+              "broken": 0
+            }
+          },
+          "oracle_assisted_imu_control": {
+            "fit_ok_courses": 6,
+            "gate_stat_accepted_courses": 2,
+            "gate_struct_accepted_courses": 3,
+            "gate_stat_rejections": {
+              "clip1_degraded_after_fusion": 1,
+              "I cannot explain both films with the same planks. Did something move in between?": 3,
+              "clip1_fit_failed": 2
+            },
+            "gate_struct_rejections": {
+              "I cannot explain both films with the same planks. Did something move in between?": 3,
+              "clip1_fit_failed": 2
+            },
+            "always_one": {
+              "correct": 25,
+              "all30": 0.5208
+            },
+            "always_two_stat": {
+              "correct": 26,
+              "all30": 0.5417,
+              "rescued": 1,
+              "broken": 0
+            },
+            "always_two_struct": {
+              "correct": 27,
+              "all30": 0.5625,
+              "rescued": 2,
+              "broken": 0
+            },
+            "binary_stat": {
+              "correct": 26,
+              "all30": 0.5417,
+              "asked_q": 20
+            },
+            "two_part_stat": {
+              "correct": 26,
+              "all30": 0.5417,
+              "asked_q": 20,
+              "rescued": 1,
+              "broken": 0
+            },
+            "two_part_struct": {
+              "correct": 26,
+              "all30": 0.5417,
+              "asked_q": 20,
+              "rescued": 1,
+              "broken": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

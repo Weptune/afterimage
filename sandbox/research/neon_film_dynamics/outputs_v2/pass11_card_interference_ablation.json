@@ -1,0 +1,60 @@
+{
+  "wall_s": 761.0,
+  "panel": "rep_86500 (8 disjoint layouts)",
+  "results": {
+    "clean_frontal__card_removed_before_drop": {
+      "no_rect": {
+        "n_q": 48,
+        "fit_ok_rate": 1.0,
+        "pass30_1f": 0.7292,
+        "pass30_policy": 0.8125
+      },
+      "card_planar_mf": {
+        "n_q": 144,
+        "fit_ok_rate": 1.0,
+        "pass30_1f": 0.7361,
+        "pass30_policy": 0.7778
+      }
+    },
+    "clean_severe__card_removed_before_drop": {
+      "no_rect": {
+        "n_q": 48,
+        "fit_ok_rate": 0.875,
+        "pass30_1f": 0.0208,
+        "pass30_policy": 0.0208
+      },
+      "card_planar_mf": {
+        "n_q": 144,
+        "fit_ok_rate": 0.958,
+        "pass30_1f": 0.6319,
+        "pass30_policy": 0.7431
+      },
+      "card_out_of_plane_tilt_10deg": {
+        "n_q": 144,
+        "fit_ok_rate": 0.708,
+        "pass30_1f": 0.1806,
+        "pass30_policy": 0.1806
+      },
+      "card_out_of_plane_tilt_20deg": {
+        "n_q": 144,
+        "fit_ok_rate": 0.542,
+        "pass30_1f": 0.0139,
+        "pass30_policy": 0.0139
+      }
+    },
+    "clean_severe__card_painted_over_ramps": {
+      "no_rect": {
+        "n_q": 48,
+        "fit_ok_rate": 0.875,
+        "pass30_1f": 0.0,
+        "pass30_policy": 0.0
+      },
+      "card_planar_mf": {
+        "n_q": 144,
+        "fit_ok_rate": 0.917,
+        "pass30_1f": 0.5417,
+        "pass30_policy": 0.5278
+      }
+    }
+  }
+}

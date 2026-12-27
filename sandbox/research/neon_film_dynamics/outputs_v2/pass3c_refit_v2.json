@@ -1,0 +1,59 @@
+{
+  "dev_id": {
+    "split": "dev_id",
+    "n_courses": 80,
+    "total_q": 480,
+    "attempted": 13,
+    "accepted": 6,
+    "twins_found": 2,
+    "f1_correct": 335,
+    "f1_all30": 0.6979,
+    "v2_correct": 344,
+    "v2_all30": 0.7167,
+    "rescued": 10,
+    "broken": 1,
+    "diff_pp": 1.88,
+    "ci95_pp": [
+      0.0,
+      4.58
+    ]
+  },
+  "dev_ood": {
+    "split": "dev_ood",
+    "n_courses": 80,
+    "total_q": 480,
+    "attempted": 20,
+    "accepted": 2,
+    "twins_found": 1,
+    "f1_correct": 280,
+    "f1_all30": 0.5833,
+    "v2_correct": 285,
+    "v2_all30": 0.5938,
+    "rescued": 5,
+    "broken": 0,
+    "diff_pp": 1.04,
+    "ci95_pp": [
+      0.0,
+      2.92
+    ]
+  },
+  "dev_unfamiliar": {
+    "split": "dev_unfamiliar",
+    "n_courses": 40,
+    "total_q": 240,
+    "attempted": 6,
+    "accepted": 1,
+    "twins_found": 0,
+    "f1_correct": 83,
+    "f1_all30": 0.3458,
+    "v2_correct": 85,
+    "v2_all30": 0.3542,
+    "rescued": 2,
+    "broken": 0,
+    "diff_pp": 0.83,
+    "ci95_pp": [
+      0.0,
+      2.5
+    ]
+  }
+}

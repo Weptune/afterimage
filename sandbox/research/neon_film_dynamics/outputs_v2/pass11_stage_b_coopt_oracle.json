@@ -1,0 +1,88 @@
+{
+  "wall_s": 378.4,
+  "training_performed": false,
+  "visual_plankAt_detected": "58/58",
+  "median_coopt_time_ms": {
+    "m0_coopt": 4973.3,
+    "m1_coopt": 5146.5,
+    "oracle_coopt": 5394.0
+  },
+  "groups": {
+    "core_matched": {
+      "n_queries": 72,
+      "methods": {
+        "M0_coopt_2demo": {
+          "pass30": 0.3611,
+          "n_pass": 26,
+          "median_peak_mm": 42.9
+        },
+        "M1_coopt_2demo": {
+          "pass30": 0.4167,
+          "n_pass": 30,
+          "median_peak_mm": 40.4
+        },
+        "Oracle_coopt_2demo": {
+          "pass30": 0.4861,
+          "n_pass": 35,
+          "median_peak_mm": 36.0
+        }
+      },
+      "headroom_oracle_vs_m1_pp": 6.94,
+      "ci95_pp": [
+        -2.78,
+        18.06
+      ],
+      "clears_10pp_rule": false,
+      "by_law": {
+        "L0_constant": {
+          "M0_coopt_2demo": 0.5833,
+          "M1_coopt_2demo": 0.5833,
+          "Oracle_coopt_2demo": 0.5833
+        },
+        "L1_softening": {
+          "M0_coopt_2demo": 0.3333,
+          "M1_coopt_2demo": 0.375,
+          "Oracle_coopt_2demo": 0.5417
+        },
+        "L5_hardening": {
+          "M0_coopt_2demo": 0.1667,
+          "M1_coopt_2demo": 0.2917,
+          "Oracle_coopt_2demo": 0.3333
+        }
+      }
+    },
+    "unseen_nonlinear_law": {
+      "n_queries": 16,
+      "methods": {
+        "M0_coopt_2demo": {
+          "pass30": 0.125,
+          "n_pass": 2,
+          "median_peak_mm": 77.8
+        },
+        "M1_coopt_2demo": {
+          "pass30": 0.3125,
+          "n_pass": 5,
+          "median_peak_mm": 52.9
+        },
+        "Oracle_coopt_2demo": {
+          "pass30": 0.5625,
+          "n_pass": 9,
+          "median_peak_mm": 4.9
+        }
+      },
+      "headroom_oracle_vs_m1_pp": 25.0,
+      "ci95_pp": [
+        0.0,
+        50.0
+      ],
+      "clears_10pp_rule": false,
+      "by_law": {
+        "L2_threshold_spin": {
+          "M0_coopt_2demo": 0.125,
+          "M1_coopt_2demo": 0.3125,
+          "Oracle_coopt_2demo": 0.5625
+        }
+      }
+    }
+  }
+}

@@ -97,7 +97,7 @@ export function worldFingerprint(world) {
     name: world.name,
     gravity: world.gravity,
     floor: world.floor,
-    items: world.items.map(o => [o.kind, o.name, o.pos, o.size, o.rot, o.dynamic, o.mass, o.friction, o.bounce, o.vel, o.spin ?? null, o.color ?? null, o.asset ?? null, o.box ?? null]),
+    items: world.items.map(o => [o.kind, o.name, o.pos, o.size, o.rot, o.dynamic, o.mass, o.friction, o.bounce, o.vel, o.spin ?? null, o.color ?? null, o.asset ?? null, o.box ?? null, ...(o.pieces ? ['pieces'] : []), ...(o.cavity ? [o.cavity] : []), ...(o.drag === undefined ? [] : [{ drag: o.drag }])]),
     systems,
     apertures: resolveLiveApertures(world).map(a => [a.name, a.kind, a.valid, a.plane, a.xMin, a.xMax, a.yMin, a.yMax, a.zMin, a.zMax]),
   })

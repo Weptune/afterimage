@@ -1,0 +1,114 @@
+{
+  "wall_s": 505.5,
+  "training_performed": false,
+  "scale_error_pct_median_before": 0.368,
+  "scale_error_pct_median_after_parabola": 0.725,
+  "median_fit_time_ms": {
+    "m0": 5246.5,
+    "m1_global": 5418.3,
+    "m1_per_surf": 5624.9,
+    "oracle": 5562.0
+  },
+  "groups": {
+    "core_matched": {
+      "n_queries": 72,
+      "methods": {
+        "M0_parabola_coopt": {
+          "pass30": 0.2778,
+          "n_pass": 20,
+          "median_peak_mm": 107.1,
+          "mean_traj_err_mm": 71.9
+        },
+        "M1_global_parabola_coopt": {
+          "pass30": 0.2778,
+          "n_pass": 20,
+          "median_peak_mm": 78.0,
+          "mean_traj_err_mm": 62.5
+        },
+        "M1_per_surf_parabola_coopt": {
+          "pass30": 0.3194,
+          "n_pass": 23,
+          "median_peak_mm": 65.1,
+          "mean_traj_err_mm": 62.6
+        },
+        "Oracle_parabola_coopt": {
+          "pass30": 0.4306,
+          "n_pass": 31,
+          "median_peak_mm": 78.2,
+          "mean_traj_err_mm": 60.4
+        }
+      },
+      "best_conventional_m1": "M1_per_surf_parabola_coopt",
+      "headroom_oracle_vs_best_m1_pp": 11.11,
+      "ci95_pp": [
+        4.17,
+        20.83
+      ],
+      "clears_10pp_rule": true,
+      "by_law": {
+        "L0_constant": {
+          "M0_parabola_coopt": 0.4583,
+          "M1_global_parabola_coopt": 0.2083,
+          "M1_per_surf_parabola_coopt": 0.375,
+          "Oracle_parabola_coopt": 0.4583
+        },
+        "L1_softening": {
+          "M0_parabola_coopt": 0.2917,
+          "M1_global_parabola_coopt": 0.3333,
+          "M1_per_surf_parabola_coopt": 0.2917,
+          "Oracle_parabola_coopt": 0.5
+        },
+        "L5_hardening": {
+          "M0_parabola_coopt": 0.0833,
+          "M1_global_parabola_coopt": 0.2917,
+          "M1_per_surf_parabola_coopt": 0.2917,
+          "Oracle_parabola_coopt": 0.3333
+        }
+      }
+    },
+    "unseen_nonlinear_law": {
+      "n_queries": 16,
+      "methods": {
+        "M0_parabola_coopt": {
+          "pass30": 0.125,
+          "n_pass": 2,
+          "median_peak_mm": 78.2,
+          "mean_traj_err_mm": 25.9
+        },
+        "M1_global_parabola_coopt": {
+          "pass30": 0.375,
+          "n_pass": 6,
+          "median_peak_mm": 51.3,
+          "mean_traj_err_mm": 21.1
+        },
+        "M1_per_surf_parabola_coopt": {
+          "pass30": 0.3125,
+          "n_pass": 5,
+          "median_peak_mm": 65.3,
+          "mean_traj_err_mm": 27.5
+        },
+        "Oracle_parabola_coopt": {
+          "pass30": 0.125,
+          "n_pass": 2,
+          "median_peak_mm": 59.5,
+          "mean_traj_err_mm": 13.0
+        }
+      },
+      "best_conventional_m1": "M1_global_parabola_coopt",
+      "headroom_oracle_vs_best_m1_pp": -25.0,
+      "ci95_pp": [
+        -43.75,
+        -6.25
+      ],
+      "clears_10pp_rule": false,
+      "by_law": {
+        "L2_threshold_spin": {
+          "M0_parabola_coopt": 0.125,
+          "M1_global_parabola_coopt": 0.375,
+          "M1_per_surf_parabola_coopt": 0.3125,
+          "Oracle_parabola_coopt": 0.125
+        }
+      }
+    }
+  }
+}

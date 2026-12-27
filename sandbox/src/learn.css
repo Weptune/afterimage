@@ -1,0 +1,39 @@
+body:not(.learning) .learn,
+:is(.exploring,.comparing,.native,.hidden-mode,.learning) #learnBtn,
+.learning :is(#left,#right,#transport,.fileActions,#explore,#compare,#hiddenBtn,#labsBtn,#openShowcase,.undo,.modes,#state,#hint,footer,#editorPrompt){display:none!important}
+.learning #worldMenu{pointer-events:none}
+.learning #worldMenu svg{display:none}
+#learnExit{margin-left:auto}
+#learnPanel{width:clamp(296px,26vw,372px);border-right:1px solid var(--border);overflow:auto;min-height:0;background:#fff}
+#learnPanel section{display:grid;gap:10px;padding:15px 18px;border-bottom:1px solid var(--border)}
+#learnPanel h2{font-size:17px;margin:0}
+#learnPanel h3{font-size:13.5px;margin:0}
+#learnPanel p{font-size:13px;line-height:1.5;margin:0;color:#3d475a;overflow-wrap:anywhere}
+#learnPanel .lnNote{font-size:12px;color:#5d687c}
+#learnPanel .lnNote:empty,#learnPanel p:empty{display:none}
+.lnRow{display:grid;gap:6px;font-size:12px;font-weight:540}
+.lnPair{display:flex;gap:7px}
+.lnPair button{flex:1;min-width:0;white-space:normal;height:auto;min-height:36px;line-height:1.25}
+.lnBusy{display:grid;gap:7px;font-size:12px;color:#5d687c}
+.lnBusy progress{width:100%;height:5px}
+.lnList{display:grid;gap:7px}
+.lnItem{display:grid;gap:4px;justify-items:start;text-align:left;height:auto;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;white-space:normal;line-height:1.45;font-weight:450}
+.lnItem b{font-size:11.5px;font-weight:620;color:#b3481a}
+.lnItem span{font-size:13px;color:#1f2838}
+.lnItem[aria-pressed=true]{border-color:#e2632b;background:#fff8f4}
+.lnForm{display:flex;gap:7px}
+.lnForm input{flex:1;min-width:0}
+#learnPanel .bad{color:#a8321c}
+.lnStatus{padding:0 18px 14px}
+#learnLegend{position:absolute;top:14px;left:14px;display:flex;flex-wrap:wrap;gap:2px;padding:4px;background:#fffffff7;border-radius:11px;box-shadow:0 3px 18px #10234014}
+#learnLegend[hidden],#learnTransport[hidden]{display:none!important}
+#learnLegend button{height:31px;font-size:12px;border:1px solid transparent;background:none}
+#learnLegend button[hidden]{display:none}
+#learnLegend button:before{content:'';display:inline-block;width:14px;margin-right:6px;border-top:3px solid;vertical-align:middle}
+#learnLegend [data-show=real]{color:#0b7a63}#learnLegend [data-show=expected]{color:#626c7d}#learnLegend [data-show=expected]:before{border-top-style:dashed}
+#learnLegend [data-show=found]{color:#b3481a}#learnLegend [data-show=answer]{color:#2f56d6}
+#learnLegend [aria-pressed=true]{border-color:currentColor;background:#f7f8fb}
+#learnTransport{display:flex;align-items:center;gap:14px;border-top:1px solid var(--border);padding:12px 18px;background:#fff}
+#learnTransport input{flex:1}
+#learnTransport output{font-size:12px;font-variant-numeric:tabular-nums}
+#learnPlay{min-width:84px}
