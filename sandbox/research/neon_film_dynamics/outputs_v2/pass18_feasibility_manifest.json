@@ -1,0 +1,65 @@
+{
+  "manifest_version": "pass18_feasibility_v1.0",
+  "panel_type": "fresh_development_paired_geometry_across_all_5_laws",
+  "locked_panels_untouched": [
+    "<1000",
+    "2001-2060",
+    "2101-2160",
+    "9001-9060"
+  ],
+  "prior_dev_87000_excluded": true,
+  "n_independent_base_layouts": 12,
+  "base_layout_seeds": [
+    88000,
+    88001,
+    88002,
+    88004,
+    88008,
+    88009,
+    88012,
+    88013,
+    88014,
+    88015,
+    88016,
+    88017
+  ],
+  "laws_per_layout": [
+    "L0_constant",
+    "L1_softening",
+    "L5_hardening",
+    "L2_threshold_spin",
+    "L4_air_drag"
+  ],
+  "n_courses": 60,
+  "n_queries_per_course": 4,
+  "total_requests": 240,
+  "demo_releases": {
+    "demo1": 0.85,
+    "demo2": 0.42
+  },
+  "prechosen_queries": [
+    "start_0.30",
+    "start_0.78",
+    "moved_plank_0",
+    "moved_plank_1"
+  ],
+  "input_provenance": {
+    "image_derived": [
+      "plank endpoints from plankAt() on rendered 640x400 empty background",
+      "ball tracks (+0.25 px noise)",
+      "Phase-0 snapped plank normal heights & Plank-0 rolling drag"
+    ],
+    "supplied": [
+      "ball diameter (size)",
+      "inertia class (solid/hollow)",
+      "noisy plank clicks (+-2.0 px)",
+      "noisy card-derived scalar scale (+-0.8%)",
+      "counterfactual query start or rigid plank edit"
+    ]
+  },
+  "preregistered_future_holdout_policy": {
+    "note": "L2 cannot be both a known family and a held-out family in the same comparison!",
+    "track_A_known_family_unseen_params_and_layouts": "Train on L0/L1/L5/L2(v_c in [0.85,1.25])/L4 on disjoint dev layouts; test on unseen layouts & unseen parameter ranges.",
+    "track_B_held_out_family_transfer": "Hold out L2_threshold_spin completely from training; test zero-shot/few-shot adaptation from Demo 1+2 alone."
+  }
+}
