@@ -27,7 +27,7 @@ import {
   solveHomography4Pt,
 } from './perspective_rectifier.mjs'
 
-export const EVALUATOR_VERSION = '1.1.0'
+export const EVALUATOR_VERSION = '1.2.0'
 
 const T_HZ = 60
 const T_STEPS = 241
@@ -421,10 +421,11 @@ export function evaluateTapSensitivity(pts1In, bgIn, fps1, obs, baseTapCoords, {
   widthM = 0.60,
   heightM = 0.40,
   sigmaPx = 1.5,
-  nDraws = 4,
+  nDraws = 2,
   W = 640,
   H_img = 400,
   spreadPxThreshold = 22.0,
+  precomputedBaseRes = null,
 } = {}) {
   if (!Array.isArray(baseTapCoords) || baseTapCoords.length !== 4) return null
 
@@ -447,7 +448,7 @@ export function evaluateTapSensitivity(pts1In, bgIn, fps1, obs, baseTapCoords, {
 
   const baseH = getH(baseTapCoords)
   if (!baseH?.H) return null
-  const baseRes = evaluateDecodedWorkflow(pts1In, null, bgIn, fps1, fps1, obs, {
+  const baseRes = precomputedBaseRes ?? evaluateDecodedWorkflow(pts1In, null, bgIn, fps1, fps1, obs, {
     H: baseH.H,
     tapCoords: baseTapCoords,
     cardDst: baseH.dst,
@@ -561,7 +562,7 @@ export function evaluateWithClosedLoopRetap(pts1In, pts2In, bgIn, fps1, fps2, ob
   widthM = 0.60,
   heightM = 0.40,
   sigmaPx = 1.5,
-  nDraws = 4,
+  nDraws = 2,
   spreadPxThreshold = 22.0,
   W = 640,
   H_img = 400,
@@ -594,6 +595,7 @@ export function evaluateWithClosedLoopRetap(pts1In, pts2In, bgIn, fps1, fps2, ob
     spreadPxThreshold,
     W,
     H_img,
+    precomputedBaseRes: initialEval,
   })
   const flaggedQids = (sensitivity?.per_query || []).filter(q => q.recommend_retap).map(q => q.qid)
   const anyFlagged = !initialEval.fit_ok || flaggedQids.length > 0

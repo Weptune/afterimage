@@ -114,7 +114,7 @@ const H_mf = solveHomography4Pt(offCenterSrc, derived.dstCorners)
 assert.ok(H_mf && H_mf.length === 9)
 
 // 7. Closed-loop retap averaging helper (`averageTapSets`) & malformed input rejection
-assert.equal(EVALUATOR_VERSION, '1.1.0')
+assert.equal(EVALUATOR_VERSION, '1.2.0')
 const avg = averageTapSets([
   [[100, 200], [300, 202], [304, 80], [98, 82]],
   [[102, 198], [298, 200], [300, 84], [102, 78]],
