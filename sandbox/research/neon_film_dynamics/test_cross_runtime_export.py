@@ -19,6 +19,7 @@ BROWSER_MODULES = [
     os.path.join(HERE, "export_production", "optical_radius_tracker.mjs"),
     os.path.join(HERE, "export_production", "video_fft_stabilizer.mjs"),
     os.path.join(HERE, "export_production", "contact_geometry_snapper.mjs"),
+    os.path.join(HERE, "export_production", "nonnewtonian_m1_fitter.mjs"),
 ]
 
 
@@ -79,9 +80,45 @@ def main():
     res_g = subprocess.run(["node", GATE_TEST_JS], capture_output=True, text=True, check=True)
     assert "all passed" in res_g.stdout.lower(), res_g.stdout
     print("  [PASS] test_gate_failclosed.mjs: 2 positive pairs (unequal length & fps) + 22 adversarial probes + structural/statistical separation passed", flush=True)
-    for ut in ("test_video_track_stabilizer.mjs", "test_perspective_rectifier.mjs", "test_optical_and_fft.mjs", "test_contact_geometry_snapper.mjs"):
+    for ut in (
+        "test_video_track_stabilizer.mjs",
+        "test_perspective_rectifier.mjs",
+        "test_optical_and_fft.mjs",
+        "test_contact_geometry_snapper.mjs",
+        "test_nonnewtonian_m1_fitter.mjs",
+    ):
         res_u = subprocess.run(["node", os.path.join(HERE, ut)], capture_output=True, text=True, check=True)
         print(f"  {res_u.stdout.strip()}", flush=True)
+
+    # 4. Cross-runtime Python vs Browser-JS SI RK4+Drag physics parity across all 5 laws (< 0.05 mm!)
+    sys.path.insert(0, HERE)
+    from pass12_freeflight_drag_branch import rollout_si_torch_with_drag
+    px_m = 500.0
+    planks = [
+        {"a": [0.15, -0.15], "b": [0.48, -0.23], "e": 0.50, "drag": 0.022, "grip": 0.55},
+        {"a": [0.42, -0.42], "b": [0.88, -0.45], "e": 0.65, "drag": 0.018, "grip": 0.55},
+        {"a": [0.00, -0.74], "b": [1.30, -0.74], "e": 0.45, "drag": 0.025, "grip": 0.55},
+    ]
+    see_p = lambda pts: np.column_stack([pts[:, 0] * px_m * 2.0 + 1.0, -pts[:, 1] * px_m * 2.0 + 1.0, np.full(len(pts), px_m * 2.0)])
+    L0 = float(np.hypot(planks[0]["b"][0] - planks[0]["a"][0], planks[0]["b"][1] - planks[0]["a"][1]))
+    js_par = (
+        "import { simulateSiCourseWithDrag } from './export_production/nonnewtonian_m1_fitter.mjs';"
+        f"const pl = {json.dumps(planks)};"
+        "const out = {};"
+        "for (const [lw, cd] of [['L0_constant',0],['L1_softening',0],['L5_hardening',0],['L2_threshold_spin',0],['L4_air_drag',0.35]]) {"
+        f"  out[lw] = simulateSiCourseWithDrag(pl, 0.016, 0.4, {0.85 * L0}, {px_m}, {{ cDrag: cd, oracleLaw: lw }});"
+        "}"
+        "console.log(JSON.stringify(out));"
+    )
+    js_out = json.loads(subprocess.run(["node", "--input-type=module", "-e", js_par], cwd=HERE, capture_output=True, text=True, check=True).stdout)
+    max_par_mm = 0.0
+    for lw, cd in [("L0_constant", 0.0), ("L1_softening", 0.0), ("L5_hardening", 0.0), ("L2_threshold_spin", 0.0), ("L4_air_drag", 0.35)]:
+        uv_py = rollout_si_torch_with_drag(planks, 0.016, 0.4, 0.85 * L0, see_p, c_drag_si=cd, oracle_law=lw)
+        uv_js = np.asarray(js_out[lw], dtype=np.float64)
+        err_mm = float(np.max(np.hypot(uv_py[:, 0] - uv_js[:, 0], uv_py[:, 1] - uv_js[:, 1]) / px_m * 1000.0))
+        max_par_mm = max(max_par_mm, err_mm)
+        assert err_mm < 0.05, f"Python vs JS SI parity mismatch on {lw}: {err_mm:.4f} mm!"
+    print(f"  [PASS] Cross-runtime Python==BrowserJS SI RK4+Drag parity across all 5 laws: max_diff={max_par_mm:.6f} mm!", flush=True)
 
 
 if __name__ == "__main__":
