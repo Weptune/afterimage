@@ -68,6 +68,6 @@ def camera(d, pts):
     return np.c_[640 + x, 400 + y, f / deep]
 
 if __name__ == '__main__':
-    d = desk(int(sys.argv[1])); s = sum(p[0] for p in d['parts']); 
+    d = desk(int(sys.argv[1])); s = sum(p[0] for p in d['parts']);
     for share in (.4, .6, .9):
         t = run(d, share * s); print(d['kind'], round(d['size'], 3), 'from', round(share * s, 3), 'stops', t[-1].round(3))

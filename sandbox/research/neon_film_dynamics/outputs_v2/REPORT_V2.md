@@ -1,7 +1,7 @@
 # Afterimage Neon ML Research — Comprehensive Technical Report v2 (Passes 1–10)
 
-**Branch:** `research/neon-film-dynamics` (isolated clone `<research checkout>`, verified against base `03ffdfa`; primary checkout `<main checkout>` and shipping `sandbox/src/` + `sandbox/benchmark/` left 100% untouched).  
-**Hardware:** NVIDIA RTX 3050 Laptop GPU (4.29 GB VRAM, PyTorch `2.6.0+cu124`) + local CPU, MuJoCo `3.17.0` (`dt=1/38400`, plus `dt=1/76800` sensitivity check), Node `v24.5.0`, `ffmpeg`, Playwright Chromium.  
+**Branch:** `research/neon-film-dynamics` (isolated clone `<research checkout>`, verified against base `03ffdfa`; primary checkout `<main checkout>` and shipping `sandbox/src/` + `sandbox/benchmark/` left 100% untouched).
+**Hardware:** NVIDIA RTX 3050 Laptop GPU (4.29 GB VRAM, PyTorch `2.6.0+cu124`) + local CPU, MuJoCo `3.17.0` (`dt=1/38400`, plus `dt=1/76800` sensitivity check), Node `v24.5.0`, `ffmpeg`, Playwright Chromium.
 **Scope honesty:** All track splits use synthetic MuJoCo physics; rendered-video evaluations use synthetic H.264 clips tracked through shipping `mcp/film.mjs` `readFilm()`. **No real smartphone footage has been collected or tested yet.** Reserved/locked seed panels (`<1000`, `2001–2060`, `2101–2160`, `9001–9060`) remain unopened.
 
 ---
@@ -92,7 +92,7 @@
 - [fig3_paired_replay_audit.png](fig3_paired_replay_audit.png) — Paired checkpoint selection replay & `DirectFourierGRU`.
 - [fig4_pass7_causal_and_transfer.png](fig4_pass7_causal_and_transfer.png) — Pass 7 hard-family causal oracles & MuJoCo `dt` chaos, 60-course unseen transfer, and disentangled noisy edits + paired Clean vs Real-Perturbed Disjoint H.264.
 - [fig5_pass8_9_robustness_and_sim2real.png](fig5_pass8_9_robustness_and_sim2real.png) — Passes 8–9 real-world handheld H.264 rescue, oblique 3D camera collapse & browser homography cure, Bayesian probabilistic calibration & particle degeneracy, and differentiable-physics sim-to-real proof.
-- [Afterimage-epistemic-demo.html](Afterimage-epistemic-demo.html) ([epistemic_demo_preview.png](epistemic_demo_preview.png)) — Interactive browser demo of multi-hypothesis plausible worlds, selective uncertainty triggers, and honest failure transparency.
+- [Afterimage-epistemic-demo.html](Afterimage-epistemic-demo.html) — Interactive browser demo of multi-hypothesis plausible worlds, selective uncertainty triggers, and honest failure transparency.
 - [pass7_per_query_audit.csv](pass7_per_query_audit.csv) — Per-query audit table covering all 960 `dev_id + dev_ood` requests.
 
 ---
@@ -179,7 +179,7 @@ Following the independent Pass-9 audit, Pass 10 ran **zero new neural training**
 | **`rep_86500` Clean Severe** *(frozen, 8c, 48q)* | `2.1% / 2.1%` | `2.1% / 2.1%` | `16.7% / 27.1%` *(yawMAE 2.84°)* | **`66.7% / 85.4%`** (`+10/-1`) | `75.0% / 77.1%` |
 | **`rep_86500` Shaky + CRF 32 + Mod** *(frozen)* | `0.0% / 2.1%` (`1/8`) | `8.3% / 16.7%` (`4/8`) | `8.3% / 16.7%` *(6/8 abstain)* | **`45.8% / 64.6%`** (`+9/-0`) | `52.1% / 54.2%` |
 
-- **Interactive Before/After Decoded-Video Demo:** [Afterimage-video-rescue-demo.html](Afterimage-video-rescue-demo.html) ([video_rescue_demo_preview.png](video_rescue_demo_preview.png)), verified in headless Chromium (`0` page errors): shows `Seed 86002` (`418.4 → 41.8 mm`), `Seed 86003` (honest optical abstention `high_cv_radius_error`), and `Seed 86006` Shaky+Tilt+CRF32 (`179.3 → 9.3 mm` PASS!).
+- **Interactive Before/After Decoded-Video Demo:** [Afterimage-video-rescue-demo.html](Afterimage-video-rescue-demo.html), verified in headless Chromium (`0` page errors): shows `Seed 86002` (`418.4 → 41.8 mm`), `Seed 86003` (honest optical abstention `high_cv_radius_error`), and `Seed 86006` Shaky+Tilt+CRF32 (`179.3 → 9.3 mm` PASS!).
 - **Honest Remaining Limitations:**
   1. Optical-radius auto-rectification achieves `2.5–2.8°` yaw MAE when observable (`0/52` silent errors), yet abstains on `58–92%` of narrow/low-contrast/shaky clips and leaves `~4°` pitch error—so **4-corner calibration (`+51 to +83 pp` on decoded video)** is the reliable user-facing rectification path, with optical radius acting as a safe tilt-warning diagnostic.
   2. Pure-JS 2D FFT takes `~5.5–6.5 s` per shaky clip on CPU (`512×256` per frame); WebAssembly/GPU FFT or downsampled `256×256` stride-2 alignment would cut latency ~4× for browser UX.

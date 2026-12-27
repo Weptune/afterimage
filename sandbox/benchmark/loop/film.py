@@ -9,7 +9,7 @@ def cloud(r, sizes, w=W, h=H):
     out = np.zeros((h, w), np.float32)
     for s, a in sizes: out += a * cv2.resize(r.random((max(2, h // s), max(2, w // s))).astype(np.float32) - .5, (w, h), interpolation=cv2.INTER_CUBIC)
     return out
-def shift(d, move): 
+def shift(d, move):
     """A phone that was put back almost in the same place: turned a little, moved a little."""
     a, k, dx, dy = move; return np.float32([[k * math.cos(a), -k * math.sin(a), dx], [k * math.sin(a), k * math.cos(a), dy]])
 
@@ -75,7 +75,7 @@ def film(path, d, t, hold, seed, move=(0, 1, 0, 0), after=.6, cup=None):
             img[y0:y1, x0:x1] = np.clip(acc / len(go), 0, 255)
         if hand:
             # A finger on top that lifts off when the ball is let go.
-            u, v, rad, _ = spots[0] if k <= 0 else (*hold_at, 0); hold_at = (u, v, rad); up = max(0, k / 480) ** 2 * 6000 + (0 if k <= 0 else 0); tip = (u + 3 * math.sin(i / 7), v - rad - 6 - up); 
+            u, v, rad, _ = spots[0] if k <= 0 else (*hold_at, 0); hold_at = (u, v, rad); up = max(0, k / 480) ** 2 * 6000 + (0 if k <= 0 else 0); tip = (u + 3 * math.sin(i / 7), v - rad - 6 - up);
             if tip[1] > -30: over = img.astype(np.uint8); cv2.line(over, (int(tip[0] * 16), int(tip[1] * 16)), (int((tip[0] - way * 130) * 16), int((tip[1] - 420) * 16)), skin.tolist(), 34, cv2.LINE_AA, 4); img = over
         g = grain[i % 3]; a, b = r.integers(0, 64, 2); f = img.astype(np.float32); f += g[a:a + H, b:b + W, None]; p.stdin.write(cv2.convertScaleAbs(np.clip(f, 0, 255)).tobytes())
     p.stdin.close(); assert p.wait() == 0; json.dump(truth, open(path + '.json', 'w')); return n

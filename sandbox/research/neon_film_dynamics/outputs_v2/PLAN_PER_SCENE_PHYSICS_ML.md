@@ -1,6 +1,6 @@
 # Proposed Pass 11 Experimental Plan: Per-Scene Unknown Physics Discovery (Awaiting Approval)
 
-**Status:** Design proposal ONLY — **zero training started**.  
+**Status:** Design proposal ONLY — **zero training started**.
 **Motivation:** Pass 9B ("Controlled synthetic collision-law recovery") showed that our 3,219-parameter differentiable-physics `UniversalCollisionLaw` can recover one global synthetic viscoelastic law across geometries (`807/1,158` reported, aggregate-only because checkpoints were not archived). However, Codex's independent stress check (`88/1,158` when applying that fixed callback to standard MuJoCo) proved why learning a single global correction is insufficient: **different physical setups obey different contact laws**, and Afterimage must infer *which* physics applies to *this* scene from observed demonstrations alone.
 
 ---

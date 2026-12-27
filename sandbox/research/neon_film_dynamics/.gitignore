@@ -8,3 +8,5 @@ _tmp_*
 __pycache__/
 *.pyc
 *.mp4
+outputs_v2/*_preview.png
+outputs_v2/pass18_browser_upload_smoke.json

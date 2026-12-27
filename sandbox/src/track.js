@@ -390,7 +390,7 @@ async function closer(got, { k, frame }, count, W, H, tell) {
   for (const [j, i] of seen.entries()) { tell(.3 + .5 * j / seen.length); pieces.set(i, cut(await frame(i), w, h, { ...big(P[i]), r: R0 })) }
   // First how large it is, then where it is.
   const flat = got.round.flat, all = seen.map(i => rim(pieces.get(i), empty, w, { ...big(P[i]), r: R0, flat })), good = all.filter(g => g && g.sure > .6); if (good.length < .4 * seen.length) return got
-  const out = P.map(() => null), r = middle(good.map(g => g.r)), late = seen.map((i, j) => { tell(.8 + .2 * j / seen.length); 
+  const out = P.map(() => null), r = middle(good.map(g => g.r)), late = seen.map((i, j) => { tell(.8 + .2 * j / seen.length);
     // Two ways to see the middle: from a circle through the edge, and from how well a disc fills the place. Each has its own small errors.
     const g = rim(pieces.get(i), empty, w, { ...all[j] ?? big(P[i]), r, flat }, true), d = ring(pieces.get(i), empty, w, g ?? big(P[i]), [r], [flat], .25 * r), a = g && g.sure > .4, b = d.s > .5, both = a && b && Math.hypot(g.x - d.x, g.y - d.y) < .2 * r, q = both ? { x: (g.x + d.x) / 2, y: (g.y + d.y) / 2 } : a ? g : d; return { i, ok: a || b, x: small(q.x), y: small(q.y) }
   })

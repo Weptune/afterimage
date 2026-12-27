@@ -28,7 +28,7 @@ def where(d, M=None):
 def one(seed, folder):
     d = desk(seed); r = np.random.default_rng(seed + 9 * 10 ** 6); S = sum(p[0] for p in d['parts']); row = dict(seed=seed, kind=d['kind'], size=d['size'], fps=d['camera']['fps'], long=S)
     wide = 1280 / 2; share = r.uniform(.85, 1); t = run(d, share * S); a = f'{folder}/{seed}-a.mp4'; film(a, d, t, int(r.integers(6, 25)), seed); row['share'] = share; row['first'] = t[-1][1]
-    got = ask(op='learn', film=a, size=d['size']); 
+    got = ask(op='learn', film=a, size=d['size']);
     if 'failed' in got: row['failed'] = got['failed']; return row
     row.update(judged=got['judged'], fit=got['off'], px=got['px'])
     # A spot on the table that this ramp can reach, in the picture, clicked with a pixel or so of error.
@@ -49,7 +49,7 @@ def one(seed, folder):
 
 def at(d, q):
     """Where the middle of the ball is when it is as low as the rim of the cup."""
-    z = d['cup'] - d['fall']; k = np.argmax(q[:, 2] <= z); 
+    z = d['cup'] - d['fall']; k = np.argmax(q[:, 2] <= z);
     if q[-1, 2] > z: return None
     a, b = q[k - 1], q[k]; return float(a[1] + (b[1] - a[1]) * (a[2] - z) / (a[2] - b[2]))
 
@@ -61,7 +61,7 @@ def two(seed, folder):
     if 'failed' in got: row['failed'] = got['failed']; return row
     row.update(judged=got['judged'], fit=got['off'], px=got['px'], edge=got['end'], learned=got['says'])
     # Put the cup somewhere this ramp can reach.
-    for low in (.3, .5, .7): 
+    for low in (.3, .5, .7):
         near = at(d, run(d, low * S))
         if near is not None and near > d['edge'] + .02: break
     goal = float(r.uniform(near, at(d, run(d, S)))); z = d['cup'] - d['fall']; spot = camera(d, np.array([[goal, z]]))[0, :2] / 2 + r.normal(0, .7, 2)
