@@ -1,3 +1,5 @@
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
 # Afterimage: Can a World Model Tell What It Saw from What It Dreamed?
 
 ## Status on 8 December 2026
@@ -20,7 +22,7 @@ The stages below describe the overall research design. Resume at the current exe
 
 This plan replaces the earlier paper direction centered on fixed-position wall recall. That experiment remains an important pilot and diagnostic result; it is no longer the paper's main question. The new research program asks whether a predictive world model can separate sensory evidence from its own imagined content, recover when its dream was wrong, and spend limited observations to check the most consequential uncertainty.
 
-The complete original assignment is still in scope: Windows/RTX 3050 setup, upstream reproduction and audit, strict Dream mode, training, experiments, local instrument, figures/video, static site, tracking documents, attribution, and reproducible release. The [assignment traceability matrix](docs/assignment_traceability.md) maps those requirements to current evidence and remaining acceptance work.
+The complete original assignment is still in scope: Windows/RTX 3050 setup, upstream reproduction and audit, strict Dream mode, training, experiments, local instrument, figures/video, static site, tracking documents, attribution, and reproducible release. The [assignment traceability matrix](../assignment_traceability.md) maps those requirements to current evidence and remaining acceptance work.
 
 ## The hook
 
@@ -293,7 +295,7 @@ The central claim is earned only if the preregistered results support it. If the
 
 1. **Completed (development):** Five replacement GRU weights, donor-swap replication, paired blind ranking, donor-reuse dependence, ledger-vs-prior, one-glance benchmark (`1850000`), matched-history (`1800000`, failed pilot `1700000` preserved), baseline dark re-emergence (`1900000`), dose–response (`1910000`), and SNR overwrite (`1920000`).
 2. **Completed (development):** 20-model cross-architecture study (`gru-baseline`, `blind-gru`, `transformer-blind`, `transformer-tagged`), natural-error latency (`1950000`), 100% unedited donor-swap dark re-emergence (`1970000`), direct attention-mass mechanism (`attention-mass.json`), inference-time KV provenance benchmark (`1960000`), and completed `docs/related_work_matrix.md` (`docs/evidence/arch-compare-20261208/`).
-3. **Next — Owner review & preregistration freeze:** Review [preregistration draft](docs/preregistration_draft.md) (confirm whether locked cohorts A and B will evaluate the baseline GRU donor-swap/matched-history protocol, the Causal Transformer latent-afterimage + `provenance_mask` protocol, or both). Generate the separate freeze manifest from the approved commit, record its SHA-256 externally, and run the locked protocol once on untouched final cohorts A (`2000000+`) and B (`3000000+`). Publish all intervals regardless of direction.
+3. **Next — Owner review & preregistration freeze:** Review [preregistration draft](../preregistration_draft.md) (confirm whether locked cohorts A and B will evaluate the baseline GRU donor-swap/matched-history protocol, the Causal Transformer latent-afterimage + `provenance_mask` protocol, or both). Generate the separate freeze manifest from the approved commit, record its SHA-256 externally, and run the locked protocol once on untouched final cohorts A (`2000000+`) and B (`3000000+`). Publish all intervals regardless of direction.
 4. **After locked evaluation:** Export the final recorded trial using the prespecified deterministic replay rule, regenerate figures and paper solely from locked raw rows, and optionally test re-darkening training (`observe → blind → recontact → blind_again`) for soft provenance tags. Keep Study 0 labeled as prior pilot work.
 
 See [GEMINI.md](GEMINI.md) for branch, commands, artifacts and recovery paths.

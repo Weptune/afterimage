@@ -1,4 +1,6 @@
-> **Latest development update, 14 December 2026.** See [STATUS.md](STATUS.md), [evidence and reproduction](docs/evidence/second-question/README.md) and [the revised paper](paper/main.pdf). The earlier handoff below records a previous stage.
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
+> **Latest development update, 14 December 2026.** See [STATUS.md](STATUS.md), [evidence and reproduction](../evidence/second-question/README.md) and [the revised paper](../../paper/main.pdf). The earlier handoff below records a previous stage.
 
 # Afterimage handoff (next cycle)
 

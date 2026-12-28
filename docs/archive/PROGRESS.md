@@ -1,3 +1,5 @@
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
 # Progress
 
 ## 2026-12-10 (LOCKED ROUND 3 CONFIRMATORY EVALUATION — Reserved Cohorts C & D: `CONFIRMED`, `16/16` Criteria)
@@ -94,7 +96,7 @@
 
 The donor replay found 44/100 conflicting wall facts on the planted-control development cohort and 47/100 on the primary development cohort. The revised assay logs donor truth, the donor dream readout and recipient input agreement across arms. Outbound recontact turns now reach the agent. The revised final analysis checks run identities and recomputes its primary scores from the registered worlds. The original five model files were absent locally. No final outcomes were collected. [Commands and continuation priorities](GEMINI.md).
 
-The revised CPU suite passed 41 tests. The post-repair smoke ran 4 development worlds with 12 probe worlds and a 2-step blind interval. All 16 rows passed the matched-pixel check. [Audit output](docs/evidence/dream-contamination-v1-handoff/audit.json).
+The revised CPU suite passed 41 tests. The post-repair smoke ran 4 development worlds with 12 probe worlds and a 2-step blind interval. All 16 rows passed the matched-pixel check. [Audit output](../evidence/dream-contamination-v1-handoff/audit.json).
 
 ## 2026-12-07
 
@@ -147,4 +149,4 @@ The revised CPU suite passed 41 tests. The post-repair smoke ran 4 development w
 
 ## 8 December 2026 — corrected replication and blind wall ranking
 
-Completed five replacement models, ten corrected recontact assays and two blind readout diagnostics per model. Ordinary recontact averaged +.0076 Brier (1/5 positive intervals) and planted persistence +.0664 (5/5). On 54 new matched-action pairs with discordant wall labels the five models ranked the right maze higher 63–76% of the time. The local archive includes exact weights, raw rows and a Git bundle. The execution queue now starts with a matched-history intervention. [Results and commands](docs/evidence/dream-replication-20261208/README.md)
+Completed five replacement models, ten corrected recontact assays and two blind readout diagnostics per model. Ordinary recontact averaged +.0076 Brier (1/5 positive intervals) and planted persistence +.0664 (5/5). On 54 new matched-action pairs with discordant wall labels the five models ranked the right maze higher 63–76% of the time. The local archive includes exact weights, raw rows and a Git bundle. The execution queue now starts with a matched-history intervention. [Results and commands](../evidence/dream-replication-20261208/README.md)

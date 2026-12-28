@@ -1,6 +1,6 @@
 # Original assignment: traceability and acceptance gates
 
-> December 8 status supersedes the original planning snapshot below. Stages 1–4 have development implementations. The original six studies remain available. The paper and final cohorts are pending. See [the current execution queue](../GEMINI.md).
+> December 8 status supersedes the original planning snapshot below. Stages 1–4 have development implementations. The original six studies remain available. The paper and final cohorts are pending. See [the current execution queue](archive/GEMINI.md).
 
 This document audits the original pasted build brief against the repository as it stands on 2026-12-07. The brief's initial name, *Hypnagogia*, was superseded by the owner's explicit choice of **afterimage**. Requirements are preserved; the product and paper name are afterimage.
 
@@ -87,7 +87,7 @@ Each gate should leave a committed artifact and a dated entry in `PROGRESS.md` a
 
 ## Novelty status
 
-The crowded-field audit and the candidate dream-contamination contribution are now maintained in [`PROJECT_PLAN.md`](../PROJECT_PLAN.md#novelty-position-and-related-work). Novelty is unproven until the related-work matrix compares the exact temporal intervention, equal recontact evidence, causal carryover estimand, and budgeted verification outcome with current hallucination, memory, and evidence-conditioned generation work.
+The crowded-field audit and the candidate dream-contamination contribution are now maintained in [`PROJECT_PLAN.md`](archive/PROJECT_PLAN.md#novelty-position-and-related-work). Novelty is unproven until the related-work matrix compares the exact temporal intervention, equal recontact evidence, causal carryover estimand, and budgeted verification outcome with current hallucination, memory, and evidence-conditioned generation work.
 
 Current working title: *Afterimage: Can a World Model Tell What It Saw from What It Dreamed?* Possible subtitle: *Measuring and correcting dream contamination after sensory recontact.* Keep this title provisional until the related-work comparison and preregistered assay validate the question. If the exact intervention is already studied, refine the research question or frame the result as a replication/diagnostic contribution.
 

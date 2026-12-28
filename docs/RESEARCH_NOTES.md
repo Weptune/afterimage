@@ -34,7 +34,7 @@ Run the commands below from the root of a full clone. They were written for Wind
 
 ### Full Integrated Archive & Historical Paper
 
-**New Antigravity session?** Read the [continuation prompt](../ANTIGRAVITY_START_HERE.md) and [evidence map](AFTERIMAGE_EVIDENCE_MAP.md) before starting a job. They cover the full historical integrated manuscript ([`paper/main.pdf`](../paper/main.pdf)), earlier completed studies, and research archive.
+**New Antigravity session?** Read the [continuation prompt](archive/ANTIGRAVITY_START_HERE.md) and [evidence map](AFTERIMAGE_EVIDENCE_MAP.md) before starting a job. They cover the full historical integrated manuscript ([`paper/main.pdf`](../paper/main.pdf)), earlier completed studies, and research archive.
 
 **[Read the historical integrated manuscript](../paper/main.pdf)** · [Editable source](../paper/main.tex) · [Standalone TeX archive](../paper/afterimage-tex.zip) · [Build and reading guide](../paper/README.md)
 
@@ -42,7 +42,7 @@ The latest [physical-record pilot](evidence/physical-record/README.md) asks if o
 
 The paper follows the project from the first wall forecasts through memory swaps, two locked maze studies, moving doors, parity, choosing a camera and testing what the agent learned about the wiring. Pages 31–33 show how to check that wiring when one physical measurement can be wrong. Pages 34–38 ask whether the agent can recognize an unreliable display, choose evidence and notice a repair. Page 39 tests model width and derives the one-check limit. Pages 40–44 test how training scale changes visual prediction and why an inspection policy fails at 32 bays. Pages 45–48 test up to 16 plausible targets, a fallible reference and the value of deciding when to investigate. Pages 49–51 show an agent using learned visual predictions to decide when its checks are redundant. Pages 52–55 show when pushing a door can expose a lamp failure and why a planner tries a door it has already ruled out. Pages 56–60 remove the supplied fault list and ask whether the cart learns when to try a different experiment. Page 2 links to the questions, page 67 maps the evidence and pages 68–72 give individual runs and training details. The first locked study was inconclusive overall. The second passed on its own terms. The later door and inspection experiments are development results.
 
-For future edits, keep one manuscript rooted at `paper/main.tex`. Run `python paper/build.py` from the project root. Read [STATUS.md](../STATUS.md) for current work and the [latest evidence index](evidence/unnamed-states/README.md) for reproduction.
+For future edits, keep one manuscript rooted at `paper/main.tex`. Run `python paper/build.py` from the project root. Read [STATUS.md](archive/STATUS.md) for current work and the [latest evidence index](evidence/unnamed-states/README.md) for reproduction.
 
 ## Earlier project notes
 
@@ -50,7 +50,7 @@ The material below records the state of the project at earlier milestones.
 
 **Read the [paper](../paper/main.pdf).** A world model can get better at predicting what it just saw while losing track of what it saw earlier. Across two locked maze cohorts, the selective model answered both passage questions correctly on 74.1% and 71.6% of trials, compared with 47.8% and 48.3% for a training-matched whole-frame model. The paper also includes a development test in which two doors face the same direction and can exchange bays. A heading rule scores 62.5% on both answers, and a rule that matches the painted signs to earlier views scores 100%. [Same-heading test and reproduction command](evidence/door-identity-pilot/README.md)
 
-**Continue the research** with the [current handoff and setup](../CLAUDE.md). The [latch pilot](evidence/latch-development/README.md) tests whether a later clue changes a decision about an earlier fault. The [independent review](../artifacts/latch-v1/INDEPENDENT_REVIEW.md) describes which facts supervised readers recovered from the frozen model. The [next research assignment](../CLAUDE_AFTERIMAGE_RESEARCH_PROMPT.md) covers the three-door experiment and the unified paper.
+**Continue the research** with the [current handoff and setup](archive/CLAUDE.md). The [latch pilot](evidence/latch-development/README.md) tests whether a later clue changes a decision about an earlier fault. The [independent review](../artifacts/latch-v1/INDEPENDENT_REVIEW.md) describes which facts supervised readers recovered from the frozen model. The [next research assignment](archive/CLAUDE_AFTERIMAGE_RESEARCH_PROMPT.md) covers the three-door experiment and the unified paper.
 
 When the signs are repainted and partly covered, a trained matcher reads door identity correctly on 97.6% of queries and a hand-written stripe alignment rule on 97.1%. A fitted readout of the original frozen world-model encoder reaches 52.4% on full images. The revised paper includes this comparison and an executed two-junction replay. [Evidence and reproduction commands](evidence/painted-route-development/README.md)
 

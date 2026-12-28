@@ -14,4 +14,4 @@ Inputs that must exist first (regenerable, deterministic):
     python -m scripts.fourdoor_structured devset --out runs/fourdoor/dev/parity-v1
 
 `token_learners.sh` holds the exact commands of the symbolic, noisy and active learner runs.
-Analysis commands (rescoring, projections, interventions, figures, numbers) are listed in HANDOFF.md.
+Analysis commands (rescoring, projections, interventions, figures, numbers) are listed in the [archived handoff](../docs/archive/HANDOFF.md).

@@ -1,3 +1,5 @@
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
 # Decisions
 
 ## 2026-12-08

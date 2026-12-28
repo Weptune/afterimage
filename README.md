@@ -1,10 +1,16 @@
 # Afterimage
 
-**Type what you want to happen in a 3D world. Afterimage simulates hundreds of attempts on your laptop and shows you one that works.**
+[![Tests](https://github.com/Weptune/afterimage/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Weptune/afterimage/actions/workflows/test.yml)
+[![License · MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-417e38)](https://nodejs.org/)
+
+**Explore what could happen in a 3D world on your laptop.** Describe a goal, let Afterimage try hundreds of actions, then replay a solution. Change the world and see whether the same action still works.
+
+[Quick start](#try-it) · [Documentation](docs/README.md) · [Results](docs/README.md#how-well-it-works) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 [![Three goals typed in English and solved: a ball arcs over a wall into a gold block, a ball topples a line of dominoes, and a cue ball bounces off a rail into the red ball](docs/media/afterimage-studies.gif)](docs/media/afterimage-studies.mp4)
 
-*Three goals, 256 simulated launches each. [Watch the full quality video](docs/media/afterimage-studies.mp4). To run these scenes yourself, follow the steps below and open <http://127.0.0.1:4176/#showcase/arc>.*
+*Three goals, 256 simulated launches each. [Watch the full video](docs/media/afterimage-studies.mp4).*
 
 ## Try it
 
@@ -18,78 +24,40 @@ npm --prefix sandbox ci
 npm --prefix sandbox start
 ```
 
-Open <http://127.0.0.1:4176/>. Click one of the ready-made worlds to see one solved, or choose **Describe a world** and type your own, such as:
+Open the [first demo](http://127.0.0.1:4176/#showcase/arc) to watch a shot clear a wall. To build a scene yourself, open the [editor](http://127.0.0.1:4176/), choose **Describe a world** and try this prompt.
 
 > A heavy orange ball facing a row of 10 teal dominoes spaced 55 cm apart. Knock over all the dominoes.
 
-Typing directly works for a limited set of shapes, measurements and goals. For anything richer, let an AI assistant write the scene (below).
+The parser supports a specific vocabulary of shapes, measurements and goals. Check how it read your request before searching.
 
-You can also drag in objects, or open your own 3D scene (GLB, glTF, OBJ, FBX or STL). Afterimage finds the separate things in it, works out what can move and suggests goals to try. Sizes and weights are guesses that you can correct. Stop at any moment, change something, and play it again from there.
+The sparse checkout keeps research data out of your download. Run `git sparse-checkout disable` for the full repository. After the build, you can open `sandbox/dist/Afterimage.html` offline for the browser sandbox.
 
-These commands download only the sandbox and its dependencies. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
+## What can you try?
 
-## What you can ask
+| Start with | Experiment | Guide |
+| --- | --- | --- |
+| A scene you build | Compare two launches, add wind or cut a rope. Search for a small edit that changes the outcome. | [Editor](sandbox/GUIDE.md) |
+| An imported model | Open a GLB, glTF, OBJ, FBX or STL. Check the suggested movable objects, scale and masses before searching. | [Setup and imports](sandbox/README.md) |
+| A short video | Track motion such as a bouncing ball, fit a physical model and compare its prediction with the recording. | [Film experiments and limits](sandbox/benchmark/film/README.md) |
+| A robot | Open an MJCF model, search for motor commands or compare a frozen policy with command replay after a mass change. | [MuJoCo setup](sandbox/README.md#set-up-mujoco) · [Policy audit](sandbox/README.md#audit-a-frozen-agent) |
+| An AI assistant | Generate a scene description, check it against the request and run the search locally. | [Copy and paste](sandbox/BUILD_WITH_AI.md) · [MCP server](sandbox/mcp/README.md) |
 
-- **How do I make this happen?** It tries 255 launches, picks one that works, and runs it again with physics steps two and four times smaller. If the result changes, it says so.
-- **What if I change one thing?** Put it on the Moon, cut the rope, drain the pool or add a crosswind, and compare the two runs side by side.
-- **What should I change?** Give it the goal and it looks for a small change to the world that makes it work, makes it more reliable, or stops it from happening.
-- **What if one push isn't enough?** It can plan two or three, one after another.
+### When one push isn't enough
 
 <img src="docs/media/maze-three-pushes.png" width="720" alt="A red ball goes through three gaps in a maze and reaches the target in three pushes">
 
-*"Hit the target through the maze." None of 255 single launches gets through all three gaps. This plan does it in three pushes.*
+*“Hit the target through the maze.” None of the 255 single launches tried here cleared all three gaps. This plan uses three pushes.*
 
-Worlds can have balls, boxes, ramps, dominoes, hinges, ropes, springs, links that break, pools that things float in, conveyor belts, magnets, wind and buttons that trigger other things. It doesn't simulate cloth, fire, tearing or real fluids, and it tells you so when you ask.
+## What does a verified result mean?
 
-## Use it with an AI assistant
+The browser sandbox uses Rapier. For launch verification, Afterimage repeats the action with smaller physics steps and flags outcomes that change. The optional MuJoCo backend replays robot commands from the initial state and requires Python 3.10–3.12.
 
-There are two ways, and neither needs an API key.
+A replay checks the simulation. Imported masses and collision shapes can be wrong, video tracking can fail, and a simulated plan can fail on a real robot. A failed search only tells you what happened within its budget.
 
-- **Copy and paste.** Describe your scene, click **Copy the request for your assistant**, and paste it into ChatGPT, Claude, Gemini or another assistant. Paste its answer back. [One page guide](sandbox/BUILD_WITH_AI.md).
-- **Connect it.** Afterimage includes a local [MCP server](sandbox/mcp/README.md), so Claude Desktop, Cursor and similar apps can build a world, fix their own mistakes, find a launch and ask what-ifs without you copying anything.
+[See the evaluation results](docs/README.md#how-well-it-works), including where conventional physics beat the learned models.
 
-Assistants make mistakes. Afterimage reads your sentence itself and measures the scene against it. Each part comes back as matching, not matching or not checked, and a scene that doesn't match can't be searched until it is fixed.
+## Contributing
 
-## Use it with robots
+[Report a bug or suggest a scenario](https://github.com/Weptune/afterimage/issues/new/choose). A small scene, the exact goal and what you expected make a good starting point. The [contributor guide](CONTRIBUTING.md) covers setup, tests and pull requests.
 
-<img src="sandbox/media/goal-search.gif" width="480" alt="A robot arm knocks over the orange parcel without touching the blue one">
-
-Afterimage also opens MuJoCo models, such as an arm, a walker or your own MJCF file. There it searches for motor commands, and it replays the whole motion from the start before calling it solved.
-
-This part needs Python 3.10, 3.11 or 3.12 and [two more commands](sandbox/README.md#set-up-mujoco).
-
-### Audit a frozen agent
-
-What happens if a running robot suddenly has a heavier torso? [Try the HalfCheetah example](sandbox/README.md#audit-a-frozen-agent) to compare its original motion, the same motor commands in a changed world, and the response of a pretrained policy. You can inspect the first changed action, check the result at three physics rates and save a replay. The policy runs locally on the CPU. MuJoCo simulates the world.
-
-## Why I'm building it
-
-I think anyone with an ordinary laptop should be able to ask "what if?" about a world they control, without needing a lab's compute or its permission.
-
-## How well it works
-
-- It solved [10 of 12 short goals](docs/evidence/afterimage-scenarios/README.md) on eight DeepMind Control models. On [24 more goals](docs/evidence/afterimage-scenario-v2/README.md), tried three times each, it solved 54 of 72.
-- It struggles when the model's masses or friction are wrong. In [that test](docs/evidence/afterimage-incomplete-physics/README.md) my learned model got one demonstration and solved 78 of 180 goals. A simple estimator solved 102, so the sandbox uses plain physics by default.
-- On [eight worlds that no single launch solves](sandbox/benchmark/multistep/results.json), the several-push planner solved all 24 runs. Random pushes with the same budget solved 9.
-- I broke [24 working worlds](sandbox/benchmark/design/results-dev.json) on purpose. "What should I change?" repaired all 24, and it didn't claim a repair for any of the 6 that had none. I wrote these worlds while building the feature, so expect it to do worse on yours.
-- Typed sentences only work for a fixed set of phrases. It shows you how it read your goal before it runs, and tells you when it can't.
-- The goals so far take a few seconds of simulated time. A plan that works here may not work on a real robot.
-
-## Papers
-
-None of these has been peer reviewed.
-
-- [What should a world model forget when it looks again?](https://www.weptune.dev/research/afterimage) A short write-up, with the [preprint on Zenodo](https://doi.org/10.5281/zenodo.25075704).
-- [What Must a World Model Remember Before It Knows the Question?](paper/main.pdf) A longer draft on the same subject.
-- [Preserving Evidence Across Resets](paper_ve/main.pdf) A separate draft on placing objects so a camera can still check the work after a restart.
-
-## More
-
-- [Sandbox setup and common errors](sandbox/README.md)
-- [Guide to the editor](sandbox/GUIDE.md) and [to prompts for robots](sandbox/SCENARIOS.md)
-- [Experiments and how to rerun them](sandbox/EXPERIMENTS.md)
-- [Research notes](docs/RESEARCH_NOTES.md) from the earlier memory and placement studies
-
-Found a bug, or a goal it should handle? [Open an issue](https://github.com/Weptune/afterimage/issues).
-
-[MIT license](LICENSE). The first version was built on [Mini Dreamer](https://github.com/tomaszwi66/mini-dreamer-world-model) by Tomasz Wietrzykowski ([attribution](ATTRIBUTION.md)).
+[MIT license](LICENSE) · Built originally on [Mini Dreamer](https://github.com/tomaszwi66/mini-dreamer-world-model) by Tomasz Wietrzykowski. See [attribution](ATTRIBUTION.md).

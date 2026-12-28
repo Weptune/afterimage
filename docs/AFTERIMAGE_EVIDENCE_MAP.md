@@ -1,6 +1,6 @@
 # Afterimage evidence map
 
-Updated 16 December 2026 after the physical-record pilot. The earlier evidence inventory is preserved below. Read [the continuation prompt](../ANTIGRAVITY_START_HERE.md) for the assignment. The [single paper](../paper/main.pdf) is the narrative. This is a retrieval index. Main text page numbers locate the studies in the current manuscript. Earlier appendix anchors can be resolved using the linked source. Some historical work only motivated those pages. **A directory appearing here does not give its results confirmatory status.**
+Updated 16 December 2026 after the physical-record pilot. The earlier evidence inventory is preserved below. Read [the continuation prompt](archive/ANTIGRAVITY_START_HERE.md) for the assignment. The [single paper](../paper/main.pdf) is the narrative. This is a retrieval index. Main text page numbers locate the studies in the current manuscript. Earlier appendix anchors can be resolved using the linked source. Some historical work only motivated those pages. **A directory appearing here does not give its results confirmatory status.**
 
 Directory links open the evidence, entry links open a selected file, and manuscript links lead to the editable source. Counts include tracked files recursively, including metadata and figures. They are never counts of experiments or independent samples.
 
@@ -82,7 +82,7 @@ Directory links open the evidence, entry links open a selected file, and manuscr
 
 ## Earlier stand-alone records
 
-These include timing and hardware checks, baseline training, observation images, original dreams and pilot memory traces. Use [the wall study](wall_memory_study.md), [the upstream audit](upstream_audit.md) and [the research log](../RESEARCH_LOG.md) for definitions.
+These include timing and hardware checks, baseline training, observation images, original dreams and pilot memory traces. Use [the wall study](wall_memory_study.md), [the upstream audit](upstream_audit.md) and [the research log](archive/RESEARCH_LOG.md) for definitions.
 
 [cases.png](evidence/cases.png) · [counterfactuals.png](evidence/counterfactuals.png) · [cuda-extended-timing.json](evidence/cuda-extended-timing.json) · [cuda-local-timing.json](evidence/cuda-local-timing.json) · [cuda-memory.json](evidence/cuda-memory.json) · [cuda-smoke-training.json](evidence/cuda-smoke-training.json) · [cuda-study.json](evidence/cuda-study.json) · [cuda-upstream-trace.json](evidence/cuda-upstream-trace.json) · [extended-timing.json](evidence/extended-timing.json) · [feedforward-training.json](evidence/feedforward-training.json) · [horizon.png](evidence/horizon.png) · [local-timing.json](evidence/local-timing.json) · [memory-pair.png](evidence/memory-pair.png) · [memory.json](evidence/memory.json) · [reset-training.json](evidence/reset-training.json) · [sequence-training.json](evidence/sequence-training.json) · [study.json](evidence/study.json) · [upstream-dream.png](evidence/upstream-dream.png) · [upstream-observation.png](evidence/upstream-observation.png) · [upstream-trace.json](evidence/upstream-trace.json)
 

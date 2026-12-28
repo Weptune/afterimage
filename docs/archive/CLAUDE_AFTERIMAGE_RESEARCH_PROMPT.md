@@ -1,6 +1,8 @@
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
 # Afterimage | One paper about what a world model remembers and what it can use
 
-**Fresh checkout of main.** Follow the first setup paragraph in [CLAUDE.md](CLAUDE.md) to prepare `runs/latch` from [the included checkpoint and analysis](artifacts/latch-v1/). This checkout includes the research through `f4c5db2`. The ZIP is optional.
+**Fresh checkout of main.** Follow the first setup paragraph in [CLAUDE.md](CLAUDE.md) to prepare `runs/latch` from [the included checkpoint and analysis](../../artifacts/latch-v1). This checkout includes the research through `f4c5db2`. The ZIP is optional.
 
 Claude, take ownership of the next research cycle. Work in the actual repository. Implement the experiments, train the models you can support, inspect the episodes, try to disprove your explanation, and integrate the strongest evidence into **one paper**. I want a technically serious study a first-time reader can understand from a few seconds of real simulation. You have room for sustained work. Spend it on comparisons that could overturn the story.
 

@@ -1,3 +1,5 @@
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
 # Known issues
 
 - Sustained training and the optional curiosity study are pending.
@@ -8,7 +10,7 @@
 
 - Donor geometry differs in only 47/100 of the headline development worlds. The intervention also replaces observed history. Interpret per-arm probe differences as differences in decodability. The newer matched-history intervention (`afterimage/matched_history.py`) holds observed history, blind actions, and real pixels fixed across arms.
 - Partial/indirect recontact used an unmatched outbound turn in the original assay. The implementation is repaired. Refitting shared and arm-specific probes can also affect direct estimates.
-- The original training workspace is unavailable. Five replacement checkpoints have recorded hashes in the [replication report](docs/evidence/dream-replication-20261208/README.md). Their precision and weights differ from the historical CPU study. The original candidate manifest applies only to that historical record.
+- The original training workspace is unavailable. Five replacement checkpoints have recorded hashes in the [replication report](../evidence/dream-replication-20261208/README.md). Their precision and weights differ from the historical CPU study. The original candidate manifest applies only to that historical record.
 - Active verification (one-glance reality check) failed to beat fixed and random looks across the five replacement seeds on cohort `1850000` (even after adding `raw_uncertainty` to break `w_dreamed = 0` ties; budget 2 was adverse relative to a fixed route). A learned policy, timed correction and noisy-pose stress tests remain open.
 - In the matched-history intervention, linear probes can be steered even when unedited precontact AUC is at chance (seed `1731`: AUC `.499`, edit shift `+.786`), and heading selectivity varies across seeds (`1.4×` in seed `1732` vs `17.4×` in seed `1729`). Always pair probe shifts with absolute wall-vs-sham magnitudes and independent native RGB forecast errors.
 - Calibrated ledger shrinkage on uncovered views (`indirect`, `none`) does not reliably outperform a simple prior-only rule (`0/5` seeds on cohort `1400000`); the ledger's practical benefit comes from provenance gating rather than fitted `w_dreamed`.

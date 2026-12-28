@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a crash, an incorrect result or a scene that fails to load.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Remove private file paths, personal recordings and credentials.
+        If possible, reproduce the problem with a built-in scene.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the scene, exact prompt, seed or launch settings, and steps from a fresh start.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include the error or replay result. If the behavior varies, tell us how often.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Version or commit, OS, browser, and Node.js or Python version if applicable.
+      placeholder: Windows 11, Chrome, Node.js 22, local server
+    validations:
+      required: true

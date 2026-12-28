@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a scenario, workflow or capability.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: A specific scene, task or prompt helps us understand the request.
+    validations:
+      required: true
+  - type: textarea
+    id: limitation
+    attributes:
+      label: Where does the current workflow fall short?
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How would you check that it works?
+      description: Describe one example of the result you would like to see.

@@ -11,7 +11,7 @@ cd sandbox
 npx playwright install chromium
 ```
 
-All the product code is in `sandbox/`. The other folders hold older research and its data. You do not need them.
+For product work, start in `sandbox/`. The [repository map](docs/README.md#repository-map) separates the application from research code and saved results.
 
 | Where | What |
 | --- | --- |
@@ -19,6 +19,12 @@ All the product code is in `sandbox/`. The other folders hold older research and
 | `sandbox/build.mjs` | Packs everything into one offline HTML file in `dist/` |
 | `sandbox/serve.mjs` | The local server. It passes MuJoCo work to Python. |
 | `sandbox/mujoco_native/` | The Python side |
+
+For a full test run from a sparse checkout, include the saved world-search fixtures. Run this from the repository root.
+
+```bash
+git sparse-checkout add docs/evidence/afterimage-world-search
+```
 
 ## Test
 
@@ -29,6 +35,7 @@ Run these from `sandbox/`.
 | `npm run test:fast` | The short suites. Run it before each commit. |
 | `npm test` | Every suite that can run on your machine. Run it before a pull request. |
 | `node run-tests.mjs claims goal` | Only these suites. Run `npm run build` first if you changed `src/`. |
+| `node run-tests.mjs film` | All video checks. To isolate a failure, use `film-core`, `film-playback` or `film-planning` after building. |
 | `node run-tests.mjs --jobs 2` | Two suites at a time |
 
 The summary lists each suite, its time and why any were skipped. Logs and screenshots go to a new folder in `test-output/` for each run. Suites pick free ports, so two runs can overlap.

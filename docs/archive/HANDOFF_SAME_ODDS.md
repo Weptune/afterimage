@@ -1,3 +1,5 @@
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
 # Handoff: same-odds continuation (14 December 2026, 10:10 IST)
 
 Branch `claude/same-odds`. The assignment is `CLAUDE_SAME_ODDS_CONTINUATION.md`. The record is in:

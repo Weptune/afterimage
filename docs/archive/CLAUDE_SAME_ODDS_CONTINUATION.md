@@ -1,3 +1,5 @@
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
 # Afterimage | Can a model learn the relationship that makes a later clue useful?
 
 Claude, continue the research from your completed same-odds experiments. Take ownership of implementation, training, analysis, reproducibility and the manuscript. We are making **one ambitious, readable paper**. I want a reader to solve the opening puzzle, understand why several plausible models fail, and see a fair test of a better way to remember. Start executing in this session. Work through the milestones as far as available compute and evidence allow. Use long training runs to develop the independent scorer, inspect episodes, work on figures and challenge the interpretation.

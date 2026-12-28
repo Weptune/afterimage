@@ -1,3 +1,5 @@
+> **Historical document.** For the current project, see the [README](../../README.md) and [contributor guide](../../CONTRIBUTING.md).
+
 # Afterimage — build one paper about what a world model should remember
 
 Claude, take ownership of this research project as an experimentalist, research engineer and lead manuscript editor. The project is **afterimage**. The owner wants one ambitious, readable paper with real simulator evidence. Start working in the repository during this session. Your first milestone is an executable experiment someone can understand by watching about twenty seconds of video. Your eventual deliverables are a defensible scientific result, a reproducible artifact, and one submission-ready manuscript. Publication, priority and the outcome of any experiment are open questions.
