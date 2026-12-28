@@ -1,8 +1,8 @@
 // Learning from a video: following something, building its world, testing it, and asking what if.
-// Usage: node film.test.mjs [track|world|strings|arms|ramp|course|blind|panel ...]
+// Usage: node film.test.mjs [track|world|strings|arms|ramp|course|blind|panel|playback|planning ...]
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { initPhysics } from './src/physics.js'
 import { Runner } from './src/learn.js'
 import { make } from './src/world.js'
@@ -259,51 +259,71 @@ if (want('blind')) {
   assert.deepEqual(await see(false), await see(true)); console.log('blind: ok')
 }
 
-if (want('panel')) {
-  const browser = await openBrowser(), page = await browser.newPage({ viewport: { width: 1360, height: 840 } }), bad = []
-  page.on('pageerror', e => bad.push(e.message)); page.on('console', m => { if (m.type() === 'error') bad.push(m.text()) }); page.on('request', r => { if (/^https?:/.test(r.url())) bad.push('Went online: ' + r.url()) })
-  const app = pathToFileURL(new URL('./dist/Afterimage.html', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')).href; await page.goto(app + '#editor')
-  await page.click('#learnBtn'); await page.click('.lnFilm'); await page.waitForSelector('#film[open]')
-  // Something that is not a video says so and leaves the choice open.
-  await page.setInputFiles('#film input[type=file]', { name: 'x.mp4', mimeType: 'video/mp4', buffer: Buffer.from('not a video') }); await page.waitForFunction(() => /cannot play/.test(document.querySelector('.fmStatus').textContent)); assert(await page.isVisible('.fmPick'))
-  await page.click('[data-sample=full]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 })
-  assert.equal(await page.inputValue('.fmOn'), 'surface'); await page.fill('.fmSize', ''); await page.dispatchEvent('.fmSize', 'change'); assert(await page.isDisabled('.fmGo')); assert.match(await page.textContent('.fmHint'), /how big/); await page.fill('.fmSize', '6.6'); await page.dispatchEvent('.fmSize', 'change')
-  await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 })
-  assert.match(await page.textContent('.fmSays'), /full can/); assert.match(await page.textContent('.fmScore'), /Test:.*first half/)
-  await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 60; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400)
-  const blue = () => page.$eval('#film canvas', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i] + 60 && d[i + 2] > 180) n++; return n })
-  const none = await blue(); await page.selectOption('.fmKnobs [data-key=spread]', '2'); await page.waitForTimeout(300); assert(await blue() > none + 200, 'What would happen is drawn over the film'); await page.screenshot({ path: out('film-what-if.png') })
-  await page.selectOption('.fmKnobs [data-key=spread]', ''); await page.waitForTimeout(300); assert(await blue() < none + 50)
-  await page.click('.fmOpen'); await page.waitForFunction(() => !document.querySelector('#film').open && document.querySelector('#title').textContent === 'From a video'); await page.click('#play'); await page.waitForTimeout(500); await page.click('#play')
-  // Two things at once: they are both followed, compared, and one can be made heavier.
-  await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=two]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 }); assert.equal(await page.inputValue('.fmOn'), 'meet'); assert.match(await page.textContent('.fmAlso'), /only one/)
-  await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 }); assert.match(await page.textContent('.fmSays'), /Ball 1 is [\d.]+ times as heavy as Ball 2/)
-  await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 200; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400); const before = await blue(); await page.$eval('.fmKnobs [data-key=heavy]', e => { e.value = .1; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(300); assert(await blue() > before + 200, 'Both are drawn again')
-  // Asked to stop somewhere, it finds the speed and sets the slider.
-  await page.click('.fmAim'); const box = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 512); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 512 * k) / 2, k } }); await page.mouse.click(box.x + 430 * box.k, box.y + 226 * box.k)
-  await page.waitForFunction(() => /Ball 2 stops there/.test(document.querySelector('.fmThen').textContent), null, { timeout: 60000 }); assert(Number(await page.inputValue('.fmKnobs [data-key=speed]')) < .8)
-  // A real double pendulum, from its last arm alone.
-  await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=arms]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 }); assert.equal(await page.inputValue('.fmOn'), 'arms'); assert.equal(await page.getAttribute('.fmTime input', 'max'), '491', 'It counts the pictures of a film right'); assert.equal(await page.textContent('.fmWide'), 'Its length (cm)')
-  await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 120000 }); assert.match(await page.textContent('.fmSays'), /hidden first arm is 1[789] cm long/); assert(Number((await page.textContent('.fmScore')).match(/stayed with the film for ([\d.]+) s/)?.[1] ?? 9) > 1)
-  await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 80; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400); const still = await blue(); await page.$eval('.fmKnobs [data-key=length]', e => { e.value = 1.5; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(300); assert(await blue() > still + 200, 'The longer arm is drawn'); await page.screenshot({ path: out('film-arms.png') })
-  // The whole loop: learn from a ball on a ramp, mark a spot, keep the prediction, then open a film of a try.
-  await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=ramp]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 180000 }); assert.equal(await page.inputValue('.fmOn'), 'track')
-  await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 }); assert.match(await page.textContent('.fmSays'), /cm up the ramp.*It stops [45]\d(\.\d)? cm from the foot/s); assert(await page.isHidden('.fmTry')); await page.click('.fmRun')
-  await page.$eval('.fmKnobs [data-key=table]', e => { e.value = 2; e.dispatchEvent(new Event('input', { bubbles: true })) }); assert.match(await page.textContent('.fmThen'), /it stops [23]\d cm from the foot of the ramp instead of [45]\d cm/)
-  await page.click('.fmAim'); { const b = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 400); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 400 * k) / 2, k } }); await page.mouse.click(b.x + 420 * b.k, b.y + 262 * b.k) }
-  await page.waitForFunction(() => /Let it go [\d.]+ cm up the ramp.*lower than in this film. It should stop within/.test(document.querySelector('.fmThen').textContent), null, { timeout: 60000 }); await page.screenshot({ path: out('film-ramp.png') })
-  const [kept] = await Promise.all([page.waitForEvent('download'), page.click('.fmKeep')]), promise = out('prediction.json'); await kept.saveAs(promise); assert.match(await page.textContent('.fmStatus'), /Kept/)
-  // A ball on planks: take the second one away from under it, put it back, and add one that catches it.
-  await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=planks]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 180000 }); assert.equal(await page.inputValue('.fmOn'), 'course')
-  await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 90000 }); assert.match(await page.textContent('.fmSays'), /touches 4 things.*solid ball.*comes to rest/s); if (await page.textContent('.fmRun') !== 'Play') await page.click('.fmRun')
-  { const b = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 400); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 400 * k) / 2, k } }), go = (x, y) => page.mouse.move(b.x + x * b.k, b.y + y * b.k), drag = async (x, y, X, Y) => { await go(x, y); await page.mouse.down(); for (let i = 1; i < 6; i++) await go(x + (X - x) * i / 5, y + (Y - y) * i / 5); await page.mouse.up() }
-    await drag(330, 184, 480, 190); assert.match(await page.textContent('.fmThen'), /over the first plank.*It would miss the second plank/); await page.screenshot({ path: out('film-planks.png') })
-    await page.click('.fmUndo'); assert.equal(await page.textContent('.fmThen'), ''); assert(await page.isHidden('.fmUndo'))
-    await page.click('.fmPlank'); await page.mouse.click(b.x + 330 * b.k, b.y + 60 * b.k); await page.click('.fmPlank'); await page.mouse.click(b.x + 290 * b.k, b.y + 150 * b.k); assert.match(await page.textContent('.fmThen'), /the first plank, new plank 2/); await page.click('.fmUndo')
-    await page.$eval('.fmKnobs [data-key=higher]', e => { e.value = -12; e.dispatchEvent(new Event('input', { bubbles: true })) }); assert.match(await page.textContent('.fmThen'), /It would come to rest/) }
-  // Here the try is the same film: the ball is let go too high, and rolls past the mark.
-  await page.goto('about:blank'); await page.goto(app + '#film'); await page.setInputFiles('#film input[type=file]', promise); await page.waitForFunction(() => /prediction from/.test(document.querySelector('.fmStatus').textContent))
-  await page.setInputFiles('#film input[type=file]', new URL('./samples/ramp.webm', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')); await page.waitForSelector('.fmJudge:not([hidden])', { timeout: 180000 }); assert.match(await page.textContent('.fmVerdict'), /let go [\d.]+ cm higher than asked, and stopped [\d.]+ cm past the mark.*did not hold/); await page.screenshot({ path: out('film-try.png') })
-  await page.setInputFiles('#film input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(readFileSync(promise, 'utf8').replace(/"goal": \d/, '"goal": 9')) }); await page.waitForFunction(() => /was changed after it was made/.test(document.querySelector('.fmStatus').textContent))
-  await page.click('.fmClose'); assert.deepEqual(bad, []); await browser.close(); console.log('panel: ok')
+const playback = want('panel') || want('playback')
+const planning = want('panel') || want('planning')
+if (playback || planning) {
+  const browser = await openBrowser()
+  try {
+    const page = await browser.newPage({ viewport: { width: 1360, height: 840 } }), bad = []
+    page.on('pageerror', e => bad.push(e.message)); page.on('console', m => { if (m.type() === 'error') bad.push(m.text()) }); page.on('request', r => { if (/^https?:/.test(r.url())) bad.push('Went online: ' + r.url()) })
+    const app = new URL('./dist/Afterimage.html', import.meta.url).href
+    if (playback) {
+      console.log('panel: can and invalid file')
+      await page.goto(app + '#editor')
+      await page.click('#learnBtn'); await page.click('.lnFilm'); await page.waitForSelector('#film[open]')
+      // Something that is not a video says so and leaves the choice open.
+      await page.setInputFiles('#film input[type=file]', { name: 'x.mp4', mimeType: 'video/mp4', buffer: Buffer.from('not a video') }); await page.waitForFunction(() => /cannot play/.test(document.querySelector('.fmStatus').textContent)); assert(await page.isVisible('.fmPick'))
+      await page.click('[data-sample=full]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 })
+      assert.equal(await page.inputValue('.fmOn'), 'surface'); await page.fill('.fmSize', ''); await page.dispatchEvent('.fmSize', 'change'); assert(await page.isDisabled('.fmGo')); assert.match(await page.textContent('.fmHint'), /how big/); await page.fill('.fmSize', '6.6'); await page.dispatchEvent('.fmSize', 'change')
+      await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 })
+      assert.match(await page.textContent('.fmSays'), /full can/); assert.match(await page.textContent('.fmScore'), /Test:.*first half/)
+      await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 60; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400)
+      const blue = () => page.$eval('#film canvas', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i] + 60 && d[i + 2] > 180) n++; return n })
+      const none = await blue(); await page.selectOption('.fmKnobs [data-key=spread]', '2'); await page.waitForTimeout(300); assert(await blue() > none + 200, 'What would happen is drawn over the film'); await page.screenshot({ path: out('film-what-if.png') })
+      await page.selectOption('.fmKnobs [data-key=spread]', ''); await page.waitForTimeout(300); assert(await blue() < none + 50)
+      await page.click('.fmOpen'); await page.waitForFunction(() => !document.querySelector('#film').open && document.querySelector('#title').textContent === 'From a video'); await page.click('#play'); await page.waitForTimeout(500); await page.click('#play')
+      console.log('panel: collision')
+      // Two things at once: they are both followed, compared, and one can be made heavier.
+      await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=two]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 }); assert.equal(await page.inputValue('.fmOn'), 'meet'); assert.match(await page.textContent('.fmAlso'), /only one/)
+      await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 }); assert.match(await page.textContent('.fmSays'), /Ball 1 is [\d.]+ times as heavy as Ball 2/)
+      await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 200; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400); const before = await blue(); await page.$eval('.fmKnobs [data-key=heavy]', e => { e.value = .1; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(300); assert(await blue() > before + 200, 'Both are drawn again')
+      // Asked to stop somewhere, it finds the speed and sets the slider.
+      await page.click('.fmAim'); const box = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 512); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 512 * k) / 2, k } }); await page.mouse.click(box.x + 430 * box.k, box.y + 226 * box.k)
+      await page.waitForFunction(() => /Ball 2 stops there/.test(document.querySelector('.fmThen').textContent), null, { timeout: 60000 }); assert(Number(await page.inputValue('.fmKnobs [data-key=speed]')) < .8)
+      console.log('panel: double pendulum')
+      // A real double pendulum, from its last arm alone.
+      await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=arms]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 }); assert.equal(await page.inputValue('.fmOn'), 'arms'); assert.equal(await page.getAttribute('.fmTime input', 'max'), '491', 'It counts the pictures of a film right'); assert.equal(await page.textContent('.fmWide'), 'Its length (cm)')
+      await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 120000 }); assert.match(await page.textContent('.fmSays'), /hidden first arm is 1[789] cm long/); assert(Number((await page.textContent('.fmScore')).match(/stayed with the film for ([\d.]+) s/)?.[1] ?? 9) > 1)
+      await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 80; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400); const still = await blue(); await page.$eval('.fmKnobs [data-key=length]', e => { e.value = 1.5; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(300); assert(await blue() > still + 200, 'The longer arm is drawn'); await page.screenshot({ path: out('film-arms.png') })
+    }
+    if (planning) {
+      console.log('panel: ramp and prediction download')
+      // The whole loop: learn from a ball on a ramp, mark a spot, keep the prediction, then open a film of a try.
+      await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=ramp]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 180000 }); assert.equal(await page.inputValue('.fmOn'), 'track')
+      await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 }); assert.match(await page.textContent('.fmSays'), /cm up the ramp.*It stops [45]\d(\.\d)? cm from the foot/s); assert(await page.isHidden('.fmTry')); await page.click('.fmRun')
+      await page.$eval('.fmKnobs [data-key=table]', e => { e.value = 2; e.dispatchEvent(new Event('input', { bubbles: true })) }); assert.match(await page.textContent('.fmThen'), /it stops [23]\d cm from the foot of the ramp instead of [45]\d cm/)
+      await page.click('.fmAim'); { const b = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 400); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 400 * k) / 2, k } }); await page.mouse.click(b.x + 420 * b.k, b.y + 262 * b.k) }
+      await page.waitForFunction(() => /Let it go [\d.]+ cm up the ramp.*lower than in this film. It should stop within/.test(document.querySelector('.fmThen').textContent), null, { timeout: 60000 }); await page.screenshot({ path: out('film-ramp.png') })
+      const [kept] = await Promise.all([page.waitForEvent('download'), page.click('.fmKeep')]), promise = out('prediction.json'); await kept.saveAs(promise); assert.match(await page.textContent('.fmStatus'), /Kept/)
+      console.log('panel: planks')
+      // A ball on planks: take the second one away from under it, put it back, and add one that catches it.
+      await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=planks]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 180000 }); assert.equal(await page.inputValue('.fmOn'), 'course')
+      await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 90000 }); assert.match(await page.textContent('.fmSays'), /touches 4 things.*solid ball.*comes to rest/s); if (await page.textContent('.fmRun') !== 'Play') await page.click('.fmRun')
+      { const b = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 400); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 400 * k) / 2, k } }), go = (x, y) => page.mouse.move(b.x + x * b.k, b.y + y * b.k), drag = async (x, y, X, Y) => { await go(x, y); await page.mouse.down(); for (let i = 1; i < 6; i++) await go(x + (X - x) * i / 5, y + (Y - y) * i / 5); await page.mouse.up() }
+        await drag(330, 184, 480, 190); assert.match(await page.textContent('.fmThen'), /over the first plank.*It would miss the second plank/); await page.screenshot({ path: out('film-planks.png') })
+        await page.click('.fmUndo'); assert.equal(await page.textContent('.fmThen'), ''); assert(await page.isHidden('.fmUndo'))
+        await page.click('.fmPlank'); await page.mouse.click(b.x + 330 * b.k, b.y + 60 * b.k); await page.click('.fmPlank'); await page.mouse.click(b.x + 290 * b.k, b.y + 150 * b.k); assert.match(await page.textContent('.fmThen'), /the first plank, new plank 2/); await page.click('.fmUndo')
+        await page.$eval('.fmKnobs [data-key=higher]', e => { e.value = -12; e.dispatchEvent(new Event('input', { bubbles: true })) }); assert.match(await page.textContent('.fmThen'), /It would come to rest/) }
+      console.log('panel: prediction replay')
+      // Here the try is the same film: the ball is let go too high, and rolls past the mark.
+      await page.goto('about:blank'); await page.goto(app + '#film'); await page.setInputFiles('#film input[type=file]', promise); await page.waitForFunction(() => /prediction from/.test(document.querySelector('.fmStatus').textContent))
+      await page.setInputFiles('#film input[type=file]', fileURLToPath(new URL('./samples/ramp.webm', import.meta.url))); await page.waitForSelector('.fmJudge:not([hidden])', { timeout: 180000 }); assert.match(await page.textContent('.fmVerdict'), /let go [\d.]+ cm higher than asked, and stopped [\d.]+ cm past the mark.*did not hold/); await page.screenshot({ path: out('film-try.png') })
+      await page.setInputFiles('#film input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(readFileSync(promise, 'utf8').replace(/"goal": \d/, '"goal": 9')) }); await page.waitForFunction(() => /was changed after it was made/.test(document.querySelector('.fmStatus').textContent))
+      await page.click('.fmClose')
+    }
+    assert.deepEqual(bad, [])
+    console.log('panel: ok')
+  } finally {
+    await browser.close()
+  }
 }

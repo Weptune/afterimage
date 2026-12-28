@@ -26,7 +26,14 @@ const manual={v2:'needs an NVIDIA GPU and the V2 weights. Run npm run test:v2',
   scenario:'downloads DeepMind Control models. Run npm run test:scenarios'}
 
 const stop=message=>{console.error(message);process.exit(2)}
-const file=name=>name==='test'?'test.mjs':name+'.test.mjs'
+// Film has three independent groups, each with its own log and the same timeout.
+// Keep "film" as the public command for running the whole suite.
+const filmGroups = {
+  'film-core': ['world', 'strings', 'track', 'arms', 'ramp', 'course', 'blind'],
+  'film-playback': ['playback'],
+  'film-planning': ['planning'],
+}
+const file=name=>Object.hasOwn(filmGroups, name)?'film.test.mjs':name==='test'?'test.mjs':name+'.test.mjs'
 const known=[...fast,...full,...Object.keys(native),...Object.keys(manual)]
 const missing=known.filter(name=>!existsSync(join(here,file(name))))
 if(missing.length)stop('Listed in run-tests.mjs but not found: '+missing.map(file).join(', '))
@@ -43,7 +50,7 @@ while(args.length){
     if(!Number.isInteger(jobs)||jobs<1)stop('--jobs needs a whole number of 1 or more.')
   }else{
     const name=arg.replace(/(\.test)?\.mjs$/,'')
-    if(!known.includes(name)&&!unlisted.includes(name))stop('Unknown option or suite: '+arg+'\nSuites: '+[...known,...unlisted].join(', '))
+    if(!known.includes(name)&&!unlisted.includes(name)&&!Object.hasOwn(filmGroups,name))stop('Unknown option or suite: '+arg+'\nSuites: '+[...known,...unlisted].join(', '))
     picked.push(name)
   }
 }
@@ -54,7 +61,7 @@ const skipped=[]
 const canImport=modules=>existsSync(python)&&
   spawnSync(python,['-c','import '+modules.join(',')],{windowsHide:true,timeout:120000}).status===0
 // New suites run in the full set until someone lists them.
-const chosen=(picked.length?picked:quick?fast:[...fast,...full,...unlisted,...Object.keys(native),...Object.keys(manual)]).filter(name=>{
+const requested=(picked.length?picked:quick?fast:[...fast,...full,...unlisted,...Object.keys(native),...Object.keys(manual)]).filter(name=>{
   if(manual[name]&&!picked.length){skipped.push([name,manual[name]]);return false}
   if(outside[name]&&!existsSync(join(here,'..',outside[name]))){
     skipped.push([name,'needs a folder outside sandbox. Run git sparse-checkout add '+outside[name],noSkip])
@@ -65,6 +72,7 @@ const chosen=(picked.length?picked:quick?fast:[...fast,...full,...unlisted,...Ob
   return false
 })
 
+const chosen=[...new Set(requested.flatMap(name => name === 'film' ? Object.keys(filmGroups) : [name]))]
 const output=join(here,'test-output')
 mkdirSync(output,{recursive:true})
 for(const name of readdirSync(output)){
@@ -91,7 +99,7 @@ const limit=20*60*1000
 function run(name){
   return new Promise(done=>{
     const log=join(folder,name+'.log'),sink=createWriteStream(log),start=performance.now()
-    const child=spawn(process.execPath,[file(name)],{cwd:here,detached:!windows,windowsHide:true,stdio:['ignore','pipe','pipe'],
+    const child=spawn(process.execPath,[file(name),...(filmGroups[name] ?? [])],{cwd:here,detached:!windows,windowsHide:true,stdio:['ignore','pipe','pipe'],
       env:{...process.env,AFTERIMAGE_TEST_OUT:join(folder,name),AFTERIMAGE_PYTHON:python,
         AFTERIMAGE_TEST_PATIENCE:process.env.AFTERIMAGE_TEST_PATIENCE||String(jobs)}})
     active.add(child)
