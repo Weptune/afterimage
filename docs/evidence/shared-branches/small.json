@@ -1,0 +1,274 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "cuda": "12.4",
+  "free_start_mib": 3305,
+  "results": [
+    {
+      "scene": "stadium",
+      "sha256": "50f93097363a1864027c2d7326aabab72ae4894af1c3852227682939dc8f97b7",
+      "triangles": 11978,
+      "bodies": 100,
+      "plans": 16,
+      "stress": false,
+      "setup_ms": 546.7262000020128,
+      "first_background_ms": 1085.6987000006484,
+      "reference_bytes": 1076000,
+      "timings_ms": {
+        "dense": [
+          30.947,
+          30.817,
+          30.904,
+          30.671,
+          30.577,
+          30.729,
+          30.363,
+          30.756,
+          31.066
+        ],
+        "shared_build": [
+          42.204,
+          41.56,
+          42.246,
+          41.902,
+          41.838,
+          42.071,
+          41.676,
+          41.588,
+          42.127
+        ],
+        "shared_warm": [
+          12.22,
+          11.914,
+          12.305,
+          12.299,
+          11.876,
+          12.344,
+          12.605,
+          12.91,
+          12.04
+        ],
+        "edit_dense": [
+          31.845,
+          31.716,
+          32.381,
+          32.552,
+          32.001,
+          32.779,
+          32.294,
+          33.155,
+          32.328
+        ],
+        "edit_shared": [
+          15.412,
+          13.521,
+          14.04,
+          15.386,
+          13.982,
+          15.192,
+          15.025,
+          16.197,
+          14.596
+        ],
+        "edit_bank": [
+          14.403,
+          13.998,
+          14.395,
+          14.131,
+          14.102,
+          13.641,
+          13.432,
+          13.833,
+          13.962
+        ]
+      },
+      "median_p95": {
+        "dense": [
+          30.756,
+          31.018
+        ],
+        "shared_build": [
+          41.902,
+          42.229
+        ],
+        "shared_warm": [
+          12.299,
+          12.788
+        ],
+        "edit_dense": [
+          32.328,
+          33.005
+        ],
+        "edit_shared": [
+          15.025,
+          15.883
+        ],
+        "edit_bank": [
+          13.998,
+          14.4
+        ]
+      },
+      "checks": {
+        "launch": {
+          "active_fraction": 0.04380208333333333,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 100295.0,
+          "matched_body_ticks": 192000
+        },
+        "edit": {
+          "active_fraction": 0.05896875,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 100435.0,
+          "matched_body_ticks": 192000
+        },
+        "bank": {
+          "active_fraction": 0.04689583333333333,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 100435.0,
+          "matched_body_ticks": 192000
+        }
+      },
+      "first_hits": 221,
+      "added_or_retimed": 16,
+      "removed_or_retimed": 35,
+      "edit_changed_events": 31,
+      "peak_allocated_mib": 79.2236328125,
+      "peak_reserved_mib": 100.0,
+      "bank_bytes": 17216000,
+      "bank_ms": 40.25230000843294
+    },
+    {
+      "scene": "samurai_monastry",
+      "sha256": "104a59367a7c345b8e4e2d754495e2702e935fbd7b7bb495fbb004ac58694580",
+      "triangles": 124706,
+      "bodies": 500,
+      "plans": 16,
+      "stress": false,
+      "setup_ms": 244.53429999994114,
+      "first_background_ms": 99.4763999915449,
+      "reference_bytes": 5780000,
+      "timings_ms": {
+        "dense": [
+          101.97,
+          102.196,
+          102.943,
+          102.127,
+          105.827,
+          103.771,
+          104.128,
+          104.274,
+          105.494
+        ],
+        "shared_build": [
+          140.429,
+          139.61,
+          138.715,
+          142.757,
+          142.285,
+          142.33,
+          140.995,
+          141.978,
+          139.194
+        ],
+        "shared_warm": [
+          41.542,
+          41.911,
+          42.095,
+          43.294,
+          44.621,
+          44.425,
+          45.002,
+          45.288,
+          43.559
+        ],
+        "edit_dense": [
+          105.629,
+          106.455,
+          105.778,
+          110.064,
+          114.213,
+          109.205,
+          111.972,
+          109.478,
+          106.594
+        ],
+        "edit_shared": [
+          32.042,
+          32.559,
+          33.079,
+          34.221,
+          39.224,
+          37.312,
+          39.095,
+          37.908,
+          32.441
+        ],
+        "edit_bank": [
+          47.686,
+          118.742,
+          47.677,
+          48.91,
+          52.912,
+          52.876,
+          52.692,
+          48.278,
+          50.749
+        ]
+      },
+      "median_p95": {
+        "dense": [
+          103.771,
+          105.694
+        ],
+        "shared_build": [
+          140.995,
+          142.586
+        ],
+        "shared_warm": [
+          43.559,
+          45.174
+        ],
+        "edit_dense": [
+          109.205,
+          113.317
+        ],
+        "edit_shared": [
+          34.221,
+          39.172
+        ],
+        "edit_bank": [
+          50.749,
+          92.41
+        ]
+      },
+      "checks": {
+        "launch": {
+          "active_fraction": 0.011219791666666666,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 183407.0,
+          "matched_body_ticks": 960000
+        },
+        "edit": {
+          "active_fraction": 0.011720833333333333,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 183257.0,
+          "matched_body_ticks": 960000
+        },
+        "bank": {
+          "active_fraction": 0.016169791666666666,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 183257.0,
+          "matched_body_ticks": 960000
+        }
+      },
+      "first_hits": 2236,
+      "added_or_retimed": 46,
+      "removed_or_retimed": 18,
+      "edit_changed_events": 92,
+      "peak_allocated_mib": 418.4580078125,
+      "peak_reserved_mib": 460.0,
+      "bank_bytes": 92480000,
+      "bank_ms": 108.04640001151711
+    }
+  ]
+}

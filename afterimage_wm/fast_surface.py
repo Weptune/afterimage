@@ -18,7 +18,8 @@ def check(code):
 def kernel(device, filename="surface_lookup.cu", entry="interpolate", *, prelude=None):
     src = Path(__file__).with_name(filename).read_bytes()
     if prelude is not None:
-        src = Path(__file__).with_name(prelude).read_bytes() + b"\n" + src
+        names = (prelude,) if isinstance(prelude, str) else prelude
+        src = b"\n".join([Path(__file__).with_name(name).read_bytes() for name in names] + [src])
     nv = ct.CDLL(str(Path(torch.__file__).parent/"lib"/"nvrtc64_120_0.dll"))
     driver = ct.CDLL("nvcuda.dll")
     program = P()

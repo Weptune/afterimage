@@ -89,13 +89,13 @@ __device__ Hit sweep(V p,V v,float r,float duration,const float *tree,const floa
     return h;
 }
 template<bool tight=false>
-__device__ void advance(V &p,V &v,V &spin,float r,float mu,float bounce,float ratio,
+__device__ bool advance(V &p,V &v,V &spin,float r,float mu,float bounce,float ratio,
                          float dt,const float *tree,const float *tri,int leaves,int count){
     float left=dt;
     for(int j=0;j<4 && left>1.e-8f;j++){
         Hit h=sweep<tight>(p,v,r,left,tree,tri,leaves,count);
         p=p+v*h.t;
-        if(h.depth<0.f)return;
+        if(h.depth<0.f)return j!=0;
         left-=h.t;
         p=p+h.n*(h.depth+2.e-6f);
         float vn=dot(v,h.n);
@@ -107,6 +107,7 @@ __device__ void advance(V &p,V &v,V &spin,float r,float mu,float bounce,float ra
         v=v+h.n*kick-drag;
         spin=spin+cross(h.n,drag)*(ratio/r);
     }
+    return true;
 }
 extern "C" __global__ void contacts(const float *body,const float *g,const float *state,
     const float *command,const float *confidence,const float *tree,const float *tri,

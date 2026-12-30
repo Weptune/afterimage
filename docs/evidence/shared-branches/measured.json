@@ -1,0 +1,688 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "cuda": "12.4",
+  "free_start_mib": 3305,
+  "results": [
+    {
+      "scene": "stadium",
+      "sha256": "50f93097363a1864027c2d7326aabab72ae4894af1c3852227682939dc8f97b7",
+      "triangles": 11978,
+      "bodies": 8,
+      "plans": 64,
+      "stress": false,
+      "setup_ms": 782.2967999964021,
+      "first_background_ms": 1367.914499991457,
+      "reference_bytes": 84608,
+      "timings_ms": {
+        "dense": [
+          19.326,
+          19.142,
+          18.505,
+          18.58,
+          18.751,
+          19.307,
+          18.638,
+          19.01,
+          18.769
+        ],
+        "shared_build": [
+          15.224,
+          14.808,
+          14.579,
+          14.496,
+          14.979,
+          15.165,
+          14.77,
+          14.66,
+          15.255
+        ],
+        "shared_warm": [
+          7.308,
+          7.462,
+          6.678,
+          6.661,
+          6.888,
+          6.757,
+          6.794,
+          6.657,
+          7.131
+        ],
+        "edit_dense": [
+          20.438,
+          19.8,
+          20.337,
+          20.166,
+          19.979,
+          19.914,
+          20.462,
+          20.133,
+          20.403
+        ],
+        "edit_shared": [
+          20.741,
+          19.921,
+          20.121,
+          20.288,
+          20.257,
+          20.396,
+          20.231,
+          20.064,
+          20.692
+        ],
+        "warp": [
+          12.047,
+          11.435,
+          11.781,
+          11.416,
+          11.501,
+          11.714,
+          11.414,
+          11.531,
+          11.849
+        ],
+        "edit_bank": [
+          20.16,
+          20.357,
+          20.103,
+          20.285,
+          20.129,
+          20.286,
+          20.076,
+          20.135,
+          20.263
+        ]
+      },
+      "median_p95": {
+        "dense": [
+          18.769,
+          19.318
+        ],
+        "shared_build": [
+          14.808,
+          15.243
+        ],
+        "shared_warm": [
+          6.794,
+          7.4
+        ],
+        "edit_dense": [
+          20.166,
+          20.452
+        ],
+        "edit_shared": [
+          20.257,
+          20.721
+        ],
+        "warp": [
+          11.531,
+          11.968
+        ],
+        "edit_bank": [
+          20.16,
+          20.329
+        ]
+      },
+      "checks": {
+        "launch": {
+          "active_fraction": 0.125,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 24812.0,
+          "matched_body_ticks": 61440
+        },
+        "edit": {
+          "active_fraction": 1.0,
+          "fallback_branches": 64,
+          "mesh_contact_ticks": 25490.0,
+          "matched_body_ticks": 61440
+        },
+        "bank": {
+          "active_fraction": 1.0,
+          "fallback_branches": 64,
+          "mesh_contact_ticks": 25490.0,
+          "matched_body_ticks": 61440
+        }
+      },
+      "first_hits": 0,
+      "added_or_retimed": 0,
+      "removed_or_retimed": 0,
+      "edit_changed_events": 0,
+      "peak_allocated_mib": 25.99951171875,
+      "peak_reserved_mib": 42.0,
+      "bank_bytes": 5414912,
+      "bank_ms": 24.621200005640276
+    },
+    {
+      "scene": "stadium",
+      "sha256": "50f93097363a1864027c2d7326aabab72ae4894af1c3852227682939dc8f97b7",
+      "triangles": 11978,
+      "bodies": 100,
+      "plans": 64,
+      "stress": false,
+      "setup_ms": 17.388499996741302,
+      "first_background_ms": 30.815100006293505,
+      "reference_bytes": 1076000,
+      "timings_ms": {
+        "dense": [
+          63.825,
+          64.895,
+          64.496,
+          63.791,
+          63.55,
+          64.989,
+          112.898,
+          64.298,
+          65.706
+        ],
+        "shared_build": [
+          54.37,
+          54.405,
+          54.313,
+          54.255,
+          53.599,
+          54.151,
+          53.861,
+          53.861,
+          54.091
+        ],
+        "shared_warm": [
+          25.011,
+          25.055,
+          24.247,
+          24.052,
+          23.889,
+          24.803,
+          23.852,
+          24.786,
+          25.167
+        ],
+        "edit_dense": [
+          65.117,
+          65.095,
+          65.108,
+          64.567,
+          65.221,
+          64.665,
+          64.788,
+          65.196,
+          65.158
+        ],
+        "edit_shared": [
+          27.505,
+          27.253,
+          26.792,
+          26.913,
+          24.576,
+          26.141,
+          25.919,
+          25.852,
+          25.085
+        ],
+        "edit_bank": [
+          28.415,
+          28.355,
+          28.198,
+          27.772,
+          26.94,
+          27.192,
+          26.466,
+          26.894,
+          26.873
+        ]
+      },
+      "median_p95": {
+        "dense": [
+          64.496,
+          94.021
+        ],
+        "shared_build": [
+          54.151,
+          54.391
+        ],
+        "shared_warm": [
+          24.786,
+          25.122
+        ],
+        "edit_dense": [
+          65.108,
+          65.211
+        ],
+        "edit_shared": [
+          26.141,
+          27.404
+        ],
+        "edit_bank": [
+          27.192,
+          28.391
+        ]
+      },
+      "checks": {
+        "launch": {
+          "active_fraction": 0.04324609375,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 401388.0,
+          "matched_body_ticks": 768000
+        },
+        "edit": {
+          "active_fraction": 0.0590390625,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 402040.0,
+          "matched_body_ticks": 768000
+        },
+        "bank": {
+          "active_fraction": 0.0481953125,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 402040.0,
+          "matched_body_ticks": 768000
+        }
+      },
+      "first_hits": 890,
+      "added_or_retimed": 76,
+      "removed_or_retimed": 146,
+      "edit_changed_events": 137,
+      "peak_allocated_mib": 312.36669921875,
+      "peak_reserved_mib": 342.0,
+      "bank_bytes": 68864000,
+      "bank_ms": 68.15930000448134
+    },
+    {
+      "scene": "sponza_closed",
+      "sha256": "45308f2bd6b6fc5cfb7273d1c5c677b6b0441a40db566f53f0ba256aa9a33e07",
+      "triangles": 67461,
+      "bodies": 250,
+      "plans": 256,
+      "stress": false,
+      "setup_ms": 110.64040000201203,
+      "first_background_ms": 47.19990000012331,
+      "reference_bytes": 2765000,
+      "timings_ms": {
+        "dense": [
+          457.718,
+          451.029,
+          516.231,
+          542.107,
+          460.436,
+          480.868,
+          592.293,
+          456.467,
+          459.093
+        ],
+        "shared_build": [
+          214.526,
+          283.982,
+          301.866,
+          310.682,
+          289.065,
+          325.853,
+          232.652,
+          215.134,
+          213.513
+        ],
+        "shared_warm": [
+          192.081,
+          271.452,
+          172.134,
+          184.912,
+          189.24,
+          198.377,
+          177.917,
+          232.769,
+          167.579
+        ],
+        "edit_dense": [
+          532.566,
+          459.439,
+          461.548,
+          462.962,
+          483.633,
+          459.918,
+          483.097,
+          568.869,
+          550.182
+        ],
+        "edit_shared": [
+          204.226,
+          216.775,
+          203.461,
+          284.869,
+          221.588,
+          259.341,
+          320.139,
+          202.377,
+          200.357
+        ],
+        "edit_bank": [
+          308.339,
+          297.128,
+          219.543,
+          224.441,
+          276.514,
+          295.029,
+          222.805,
+          266.268,
+          273.166
+        ]
+      },
+      "median_p95": {
+        "dense": [
+          460.436,
+          572.219
+        ],
+        "shared_build": [
+          283.982,
+          319.785
+        ],
+        "shared_warm": [
+          189.24,
+          255.979
+        ],
+        "edit_dense": [
+          483.097,
+          561.394
+        ],
+        "edit_shared": [
+          216.775,
+          306.031
+        ],
+        "edit_bank": [
+          273.166,
+          303.855
+        ]
+      },
+      "checks": {
+        "launch": {
+          "active_fraction": 0.03346171875,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 3978043.0,
+          "matched_body_ticks": 7680000
+        },
+        "edit": {
+          "active_fraction": 0.04765703125,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 3980618.0,
+          "matched_body_ticks": 7680000
+        },
+        "bank": {
+          "active_fraction": 0.04748033854166667,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 3980618.0,
+          "matched_body_ticks": 7680000
+        }
+      },
+      "first_hits": 38067,
+      "added_or_retimed": 1015,
+      "removed_or_retimed": 1092,
+      "edit_changed_events": 2570,
+      "peak_allocated_mib": 1021.48046875,
+      "peak_reserved_mib": 1066.0,
+      "bank_bytes": 707840000,
+      "bank_ms": 762.612500009709
+    },
+    {
+      "scene": "samurai_monastry",
+      "sha256": "104a59367a7c345b8e4e2d754495e2702e935fbd7b7bb495fbb004ac58694580",
+      "triangles": 124706,
+      "bodies": 500,
+      "plans": 256,
+      "stress": false,
+      "setup_ms": 177.05830000340939,
+      "first_background_ms": 98.94310000527184,
+      "reference_bytes": 5780000,
+      "timings_ms": {
+        "dense": [
+          1144.368,
+          1091.445,
+          1080.218,
+          1157.833,
+          1159.632,
+          1152.051,
+          1082.884,
+          1083.244,
+          1101.849
+        ],
+        "shared_build": [
+          415.652,
+          347.307,
+          421.961,
+          429.797,
+          351.775,
+          349.116,
+          359.632,
+          461.754,
+          367.591
+        ],
+        "shared_warm": [
+          250.303,
+          347.755,
+          258.46,
+          253.831,
+          322.051,
+          321.576,
+          250.165,
+          265.701,
+          319.763
+        ],
+        "edit_dense": [
+          1077.769,
+          1159.485,
+          1089.742,
+          1086.335,
+          1085.11,
+          1084.589,
+          1183.924,
+          1153.88,
+          1207.176
+        ],
+        "edit_shared": [
+          231.942,
+          258.748,
+          301.588,
+          232.973,
+          240.214,
+          230.843,
+          234.143,
+          246.968,
+          246.77
+        ],
+        "edit_bank": [
+          332.161,
+          267.603,
+          273.653,
+          346.197,
+          274.605,
+          282.736,
+          338.555,
+          341.356,
+          260.046
+        ]
+      },
+      "median_p95": {
+        "dense": [
+          1101.849,
+          1158.912
+        ],
+        "shared_build": [
+          367.591,
+          448.971
+        ],
+        "shared_warm": [
+          265.701,
+          337.473
+        ],
+        "edit_dense": [
+          1089.742,
+          1197.875
+        ],
+        "edit_shared": [
+          240.214,
+          284.452
+        ],
+        "edit_bank": [
+          282.736,
+          344.261
+        ]
+      },
+      "checks": {
+        "launch": {
+          "active_fraction": 0.009509635416666667,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 2931324.0,
+          "matched_body_ticks": 15360000
+        },
+        "edit": {
+          "active_fraction": 0.012005208333333333,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 2931486.0,
+          "matched_body_ticks": 15360000
+        },
+        "bank": {
+          "active_fraction": 0.015191080729166667,
+          "fallback_branches": 0,
+          "mesh_contact_ticks": 2931486.0,
+          "matched_body_ticks": 15360000
+        }
+      },
+      "first_hits": 35647,
+      "added_or_retimed": 535,
+      "removed_or_retimed": 216,
+      "edit_changed_events": 1252,
+      "peak_allocated_mib": 1765.03857421875,
+      "peak_reserved_mib": 1822.0,
+      "bank_bytes": 1479680000,
+      "bank_ms": 1936.7377000016859
+    },
+    {
+      "scene": "stadium",
+      "sha256": "50f93097363a1864027c2d7326aabab72ae4894af1c3852227682939dc8f97b7",
+      "triangles": 11978,
+      "bodies": 500,
+      "plans": 64,
+      "stress": true,
+      "setup_ms": 19.870599993737414,
+      "first_background_ms": 53.259099993738346,
+      "reference_bytes": 5780000,
+      "timings_ms": {
+        "dense": [
+          266.123,
+          387.593,
+          494.402,
+          394.429,
+          397.466,
+          379.965,
+          272.817,
+          369.975,
+          373.302
+        ],
+        "shared_build": [
+          432.905,
+          474.763,
+          503.138,
+          418.82,
+          483.266,
+          473.99,
+          479.165,
+          422.83,
+          427.064
+        ],
+        "shared_warm": [
+          379.635,
+          373.056,
+          346.41,
+          372.548,
+          413.321,
+          408.525,
+          425.48,
+          397.699,
+          401.744
+        ],
+        "edit_dense": [
+          409.088,
+          359.487,
+          439.279,
+          396.123,
+          423.155,
+          374.946,
+          464.391,
+          385.736,
+          393.718
+        ],
+        "edit_shared": [
+          376.391,
+          372.681,
+          449.93,
+          420.782,
+          314.415,
+          375.484,
+          383.527,
+          383.656,
+          265.774
+        ],
+        "edit_bank": [
+          383.611,
+          383.433,
+          459.951,
+          392.685,
+          447.692,
+          384.472,
+          402.118,
+          406.92,
+          380.397
+        ]
+      },
+      "median_p95": {
+        "dense": [
+          379.965,
+          455.628
+        ],
+        "shared_build": [
+          473.99,
+          495.189
+        ],
+        "shared_warm": [
+          397.699,
+          420.616
+        ],
+        "edit_dense": [
+          396.123,
+          454.346
+        ],
+        "edit_shared": [
+          376.391,
+          438.271
+        ],
+        "edit_bank": [
+          392.685,
+          455.047
+        ]
+      },
+      "checks": {
+        "launch": {
+          "active_fraction": 0.9496385416666666,
+          "fallback_branches": 64,
+          "mesh_contact_ticks": 2235260.0,
+          "matched_body_ticks": 3840000
+        },
+        "edit": {
+          "active_fraction": 0.9652346354166667,
+          "fallback_branches": 64,
+          "mesh_contact_ticks": 2246647.0,
+          "matched_body_ticks": 3840000
+        },
+        "bank": {
+          "active_fraction": 0.9652864583333334,
+          "fallback_branches": 64,
+          "mesh_contact_ticks": 2246647.0,
+          "matched_body_ticks": 3840000
+        }
+      },
+      "first_hits": 92968,
+      "added_or_retimed": 14472,
+      "removed_or_retimed": 14240,
+      "edit_changed_events": 33776,
+      "peak_allocated_mib": 699.93701171875,
+      "peak_reserved_mib": 746.0,
+      "bank_bytes": 369920000,
+      "bank_ms": 288.2737000036286
+    }
+  ]
+}

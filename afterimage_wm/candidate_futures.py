@@ -14,9 +14,9 @@ class CandidateFutures:
         self.device = torch.device('cuda',torch.cuda.current_device())
         bodies = world['bodies']
         self.moving = [i for i,b in enumerate(bodies) if b['dynamic']]
-        if (not 1 <= len(self.moving) <= 8 or self.moving[0] != 0 or world.get('floor')
+        if (not 1 <= len(self.moving) <= 512 or self.moving[0] != 0 or world.get('floor')
                 or any(world['systems'].values()) or len(bodies) != len(self.moving)+1):
-            raise ValueError('Expected 1–8 moving balls and a single static mesh without controllers')
+            raise ValueError('Expected 1–512 moving balls and a single static mesh without controllers')
         for i in self.moving:
             b=bodies[i]
             if b['kind']!='Ball' or b.get('asset') or not np.isfinite(b['size'][0]) or b['size'][0]<=0:
@@ -60,11 +60,9 @@ class CandidateFutures:
             raise ValueError('Invalid physical parameters')
         return rows,gravity
 
-    @torch.inference_mode()
-    def simulate(self,reset,plans,seconds,program=None):
+    def _inputs(self,reset,plans,seconds,program):
         if torch.cuda.current_device()!=self.device.index:
             raise RuntimeError('Wrong CUDA context for registered BVH')
-        n=len(self.moving)
         batch=len(plans)
         ticks=int(120*seconds)
         if not 0<batch<=16384 or ticks!=120*seconds or ticks%10 or not 10<=ticks<=1200:
@@ -82,6 +80,39 @@ class CandidateFutures:
         if not np.isfinite(controls).all():
             raise ValueError('Nonfinite impulse')
         params,g=self.parameters(reset,program)
+        return params,g,controls,ticks
+
+    def prepare_branches(self,reset,seconds,program=None,*,plans=None):
+        """Record one moving background or a separate timeline for each supplied plan."""
+        from .shared_futures import prepare
+        return prepare(self,reset,seconds,program,plans)
+
+    @torch.inference_mode()
+    def simulate(self,reset,plans,seconds,program=None,*,mode='auto',reference=None):
+        """Use the legacy warp for small worlds and share larger launch batches.
+
+        mode='dense' forces fresh evaluation. A prepared reference may be used
+        for local parameter, reset or impulse changes on this registered mesh.
+        """
+        if mode not in ('auto','dense','shared','warp'):
+            raise ValueError('Unknown forecast mode')
+        if mode=='auto':
+            if reference is not None:
+                mode='shared'
+            elif len(self.moving)<=8:
+                mode='warp'
+            else:
+                mode='dense' if len(plans)<=16 else 'shared'
+        if mode!='shared' and reference is not None:
+            raise ValueError('Only shared mode accepts a reference')
+        if mode!='warp':
+            from .shared_futures import evaluate
+            return evaluate(self,reset,plans,seconds,program,mode,reference)
+        n=len(self.moving)
+        if n>8:
+            raise ValueError('Warp solver supports at most eight moving balls')
+        batch=len(plans)
+        params,g,controls,ticks=self._inputs(reset,plans,seconds,program)
         x=torch.as_tensor(params,device=self.device)
         u=torch.as_tensor(controls,device=self.device)
         pos=x.new_empty((batch,ticks//10+1,n,3))
