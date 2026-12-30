@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "unseen_glb": {
+    "file": "unseen_warehouse_bay.glb",
+    "prompt_parsed": "Parsed objective: Actor → Red package · Target → Loading bay (1.35, 1.45) · Avoid → Glass containers",
+    "in_v6_envelope": true,
+    "before_ref_dist_m": 2.0162,
+    "before_pass": false,
+    "after_neural_v6_action": "A086",
+    "after_ref_dist_m_120_240": [
+      0.4633,
+      0.2125
+    ],
+    "after_verified_pass": true,
+    "after_contacts_120": [],
+    "goal_move_server_ms": 13.7,
+    "goal_move_click_ms": 106,
+    "goal_move_sim_calls": 0,
+    "goal_move_neural_calls": 0
+  },
+  "sample_tabletop_room_glb": {
+    "prompt_parsed": "Parsed objective: Actor → Ball · Target → Bowl (0.95, 0.02) · Avoid → Mug",
+    "native_supported": true,
+    "neural_supported": false,
+    "top_action": "A004",
+    "verified_pass": true,
+    "rates_dist_m": [
+      0.2782,
+      0.2806
+    ]
+  }
+}

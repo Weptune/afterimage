@@ -991,18 +991,28 @@ def world_to_canonical_public_spec(world: WorldRepresentation, frame: CanonicalT
     }
 
 
+def _workspace_speed_scale(world: WorldRepresentation) -> float:
+    """Scale launch velocity fan smoothly for compact imported tabletops (<10 m) without changing 10 m scenes."""
+    fsize = world.global_properties.get("floor_size_xz")
+    floor_x = float(fsize.value[0]) if (fsize is not None and isinstance(fsize.value, list) and len(fsize.value) >= 1) else 10.0
+    if floor_x >= 9.5:
+        return 1.0
+    return math.sqrt(max(2.0, min(10.0, floor_x)) / 10.0)
+
+
 def generate_workspace_candidates(world: WorldRepresentation, n: int = 128) -> tuple[list[str], list[list[float]]]:
     """Generate 128 diverse horizontal launch commands in WORLD frame without peeking at goal/truth."""
     frame = compute_canonical_frame(world)
+    scale_v = _workspace_speed_scale(world)
     seed = int(_canon_hash({"id": world.world_id, "yaw": round(frame.yaw_rad, 3)})[:8], 16)
     rng = np.random.default_rng(seed)
     local_cmds: list[list[float]] = []
-    vxs = np.linspace(2.2, 6.8, 16)
-    vzs = np.linspace(-2.6, 2.6, 8)
+    vxs = np.linspace(2.2 * scale_v, 6.8 * scale_v, 16)
+    vzs = np.linspace(-2.6 * scale_v, 2.6 * scale_v, 8)
     for vx in vxs:
         for vz in vzs:
-            jx = float(rng.uniform(-0.05, 0.05))
-            jz = float(rng.uniform(-0.05, 0.05))
+            jx = float(rng.uniform(-0.05, 0.05)) * scale_v
+            jz = float(rng.uniform(-0.05, 0.05)) * scale_v
             local_cmds.append([round(float(vx + jx), 3), 0.0, round(float(vz + jz), 3)])
     local_cmds = local_cmds[:n]
     world_cmds = [[round(c, 3) for c in frame.to_world_vec(v)] for v in local_cmds]
@@ -1104,20 +1114,23 @@ def build_hidden_reference_mechanism(world: WorldRepresentation, anomaly_kind: s
     if not anomaly_kind or anomaly_kind == "none":
         return None
     frame = compute_canonical_frame(world)
+    fsize = world.global_properties.get("floor_size_xz")
+    floor_x = float(fsize.value[0]) if (fsize is not None and isinstance(fsize.value, list) and len(fsize.value) >= 1) else 10.0
+    span_s = 1.0 if floor_x >= 6.0 else max(0.30, floor_x / 8.0)
     if abs(frame.yaw_rad) < 1e-3:
         box = [
-            round(frame.origin_x + 1.05, 3),
-            round(frame.origin_x + 3.45, 3),
-            round(frame.origin_z + 0.45, 3),
-            round(frame.origin_z + 2.50, 3),
+            round(frame.origin_x + 1.05 * span_s, 3),
+            round(frame.origin_x + 3.45 * span_s, 3),
+            round(frame.origin_z + 0.45 * span_s, 3),
+            round(frame.origin_z + 2.50 * span_s, 3),
         ]
     else:
-        center_w = frame.to_world_pt([2.25, 0.0, 1.45])
+        center_w = frame.to_world_pt([2.25 * span_s, 0.0, 1.45 * span_s])
         box = [
-            round(center_w[0] - 1.15, 3),
-            round(center_w[0] + 1.15, 3),
-            round(center_w[2] - 1.05, 3),
-            round(center_w[2] + 1.05, 3),
+            round(center_w[0] - 1.15 * span_s, 3),
+            round(center_w[0] + 1.15 * span_s, 3),
+            round(center_w[2] - 1.05 * span_s, 3),
+            round(center_w[2] + 1.05 * span_s, 3),
         ]
     if anomaly_kind == "rough_patch":
         return {"kind": "localized_rough_strip", "box": box, "extra_decel": 3.15}
@@ -2020,6 +2033,32 @@ class UnifiedWorkspaceService:
                 goal_e.properties["radius_m"].value = gr
                 goal_e.size = [gr * 2.0, 0.04, gr * 2.0]
                 entity_edits.append({"entity_id": goal_e.entity_id, "radius_m": gr})
+            if "goal_label" in edits and edits["goal_label"]:
+                goal_e.name = str(edits["goal_label"])[:64]
+                entity_edits.append({"entity_id": goal_e.entity_id, "label": goal_e.name})
+            if "set_entity_role" in edits and edits["set_entity_role"] is not None:
+                for sr in (edits["set_entity_role"] if isinstance(edits["set_entity_role"], list) else [edits["set_entity_role"]]):
+                    eid = str(sr["entity_id"])
+                    new_role = str(sr["role"])
+                    if eid not in world.entities or world.entities[eid].dynamic or world.entities[eid].kind == "goal_zone":
+                        raise ValueError(f"Cannot change role of '{eid}'")
+                    ent = world.entities[eid]
+                    if new_role == "hazard":
+                        ent.kind = "hazard_zone"
+                        ent.tags = ["hazard", "forbidden"]
+                        ent.properties["hx"] = EpistemicValue(round(ent.size[0] * 0.5, 4), "known", 0.0, "user_edit")
+                        ent.properties["hz"] = EpistemicValue(round(ent.size[2] * 0.5, 4), "known", 0.0, "user_edit")
+                    elif new_role == "wall":
+                        if ent.kind == "hazard_zone":
+                            ent.kind = "Box"
+                        ent.tags = ["static", "wall"]
+                    elif new_role == "obstacle":
+                        if ent.kind == "hazard_zone":
+                            ent.kind = "Box"
+                        ent.tags = ["static", "obstacle"]
+                    else:
+                        raise ValueError(f"Unsupported entity role '{new_role}'")
+                    entity_edits.append({"entity_id": eid, "role": new_role})
             if "mass_kg" in edits and edits["mass_kg"] is not None:
                 m = _num(edits["mass_kg"], 0.1, 30.0, "mass_kg")
                 actor.properties["mass_kg"].value = m
@@ -2229,7 +2268,8 @@ class UnifiedWorkspaceService:
             secs = float(world.global_properties["seconds"].value)
             if raw_obs is None:
                 frame = compute_canonical_frame(world)
-                probe_act = [round(c, 3) for c in frame.to_world_vec([5.15, 0.0, 1.85])]
+                sv = _workspace_speed_scale(world)
+                probe_act = [round(c, 3) for c in frame.to_world_vec([5.15 * sv, 0.0, 1.85 * sv])]
                 label = f"Reference probe ({anomaly})"
                 spec_ref = world_to_rapier_spec(world, hidden_mechanism=build_hidden_reference_mechanism(world, anomaly))
                 sim_log.append(1)

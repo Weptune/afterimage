@@ -2,30 +2,33 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'self'; img-src data: blob:">
-<title>Unified Workspace · Afterimage</title><link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; font-src data:; connect-src 'self' blob:; img-src data: blob:">
+<title>Afterimage 0.3 · Unified Workspace</title><link rel="icon" href="data:,">
 <!--style-->
 </head>
 <body>
 <header>
 <a href="/" aria-label="Afterimage home"><svg viewBox="0 0 42 30" width="29" fill="currentColor"><path d="M0 28 11 2h4L4 28zM7 28 18 2h7L14 28zM17 28 28 2h9L26 28zM30 28l6-14 6 14z"/></svg>Afterimage</a>
-<span class="slash">/</span><b>Workspace</b>
-<select id="starter" aria-label="Starter scene">
+<span class="slash">/</span><b>Workspace 0.3</b>
+<select id="starter" aria-label="Starter or sample 3D scene">
   <option value="corridor_split">Corridor Tabletop</option>
   <option value="rotated_workshop">Rotated Workshop (+32°)</option>
   <option value="open_gallery">Open Multi-Obstacle Floor</option>
+  <option value="glb_tabletop_room">Sample .glb: Tabletop Room</option>
+  <option value="glb_tabletop_alt">Sample .glb: Tabletop Room Alt</option>
   <option value="unsupported_slope">Unsupported Sloped Ramp</option>
 </select>
 <div class="spacer"></div>
-<button id="importScene">Import scene / .aiworld</button>
+<button id="importScene" class="solid">Import .glb / scene</button>
 <button id="exportScene">Export scene ↓</button>
-<button id="saveWorld" class="solid">Save .aiworld ↓</button>
+<button id="saveWorld">Save .aiworld ↓</button>
 <button id="reset">Reset</button>
-<input type="file" id="fileInput" hidden accept=".json,.aiworld">
+<input type="file" id="fileInput" hidden accept=".glb,.gltf,.obj,.stl,.fbx,.dae,.3mf,.json,.aiworld">
 </header>
 <main>
 <section id="work">
   <div id="view">
+    <div id="dropOverlay" hidden>Drop .glb / .gltf / .obj / .stl / .aiworld to import into Afterimage</div>
     <div class="ribbon">
       <span id="kindBadge">RIGID TABLETOP</span>
       <span id="countBadge">128 FUTURES</span>
@@ -53,6 +56,7 @@
       <output id="clock">0.00 s</output>
       <button id="fanBtn" aria-pressed="true">All paths</button>
       <button id="memBtn" aria-pressed="true">Visual pins</button>
+      <button id="colBtn" aria-pressed="false">Colliders</button>
     </div>
   </section>
   <section class="routes">
@@ -76,6 +80,11 @@
   <div class="section">
     <div class="eyebrow" id="branchBadge">BASE · REV</div>
     <h1 id="sceneTitle">Corridor Tabletop</h1>
+    <form id="promptForm" class="prompt-row">
+      <input id="promptInput" type="text" placeholder="Describe objective (e.g. Move the ball into the bowl without hitting the mug)" aria-label="Natural language objective">
+      <button type="submit" id="promptBtn">Go</button>
+    </form>
+    <div id="promptStatus" class="prompt-status" hidden></div>
     <div id="comparisonCard" class="compare-card" hidden></div>
     <div id="selection"></div>
     <div id="nativeBlockBox" class="callout" hidden></div>
@@ -108,7 +117,7 @@
     <div id="contenders"></div>
     <div id="evidenceBox" class="evidence-box"></div>
     <div id="memoryList"></div>
-    <p id="explain">Run an action in reference physics or launch a probe to observe how reality differs from nominal physics, then revise all 128 futures.</p>
+    <p id="explain">Drag in a .glb file or use a scene above, test an action in Rapier, then learn from discrepancies to revise all 128 futures.</p>
     <button class="full" id="probeBtn">Run reference probe &amp; revise</button>
     <div class="row links">
       <button id="importTrackBtn">Import track</button>
@@ -116,11 +125,16 @@
     </div>
   </div>
 
+  <div class="section" id="inspectorSection">
+    <div class="row"><h2>Objects &amp; assumptions</h2><div class="spacer"></div><small id="importMeta"></small></div>
+    <div id="objectInspector" class="inspector-list"></div>
+  </div>
+
   <div class="section">
     <div class="row"><h2>Edit scene &amp; replan</h2><div class="spacer"></div><button id="undoBtn">Undo</button></div>
     <form id="editor">
       <div class="row"><label>Goal X / Z</label><input id="gx" type="number" step="0.05" required><input id="gz" type="number" step="0.05" required></div>
-      <div class="row"><label>Mass (kg) / Fric</label><input id="mass" type="number" step="0.05" min="0.1" max="30" required><input id="fric" type="number" step="0.01" min="0.02" max="1.2" required></div>
+      <div class="row"><label>Mass (kg) / Fric</label><input id="mass" type="number" step="0.05" min="0.05" max="30" required><input id="fric" type="number" step="0.01" min="0.02" max="1.2" required></div>
       <div class="row"><label for="obsSelect">Obstacle</label><select id="obsSelect" aria-label="Select obstacle"></select></div>
       <div class="row"><label>Obstacle X / Z</label><input id="ox" type="number" step="0.05"><input id="oz" type="number" step="0.05"></div>
       <div class="row">
@@ -132,7 +146,7 @@
 
   <div class="section info">
     <strong id="modelBadge">v6 dense_small (0.47M)</strong>
-    <p id="scopeNote">Wall policy: bank walls allow rebound; obstacle pillars &amp; hazards fail verification. Pure goal moves rescore cached paths with 0 simulator &amp; 0 neural calls.</p>
+    <p id="scopeNote">Drag &amp; drop any .glb/.gltf/.obj/.stl/.aiworld onto the 3D view. Wall policy: bank walls allow rebound; obstacle pillars &amp; avoided hazards fail verification. Pure goal moves rescore cached paths with 0 sims &amp; 0 neural calls.</p>
   </div>
 </aside>
 </main>

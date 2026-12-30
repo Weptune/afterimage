@@ -19,6 +19,12 @@ const server=createServer((req,res)=>{
       return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(page)
     }catch{return res.writeHead(503).end('Rebuild the sandbox with npm run build.')}
   }
+  if(req.url==='/examples/Tabletop-room.glb'||req.url==='/examples/Tabletop-room-alt.glb'){
+    try{
+      const bin=readFileSync(new URL('.'+req.url,import.meta.url))
+      return res.writeHead(200,{'Content-Type':'model/gltf-binary','Cache-Control':'no-store'}).end(bin)
+    }catch{return res.writeHead(404).end()}
+  }
   if(req.url==='/api/warehouse')return serveWarehouse(req,res)
   if(req.url==='/warehouse'){
     try{

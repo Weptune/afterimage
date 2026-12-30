@@ -1,9 +1,11 @@
 import {workspaceView} from './workspace-view.js'
+import {ext} from './import.js'
+import {MODEL_FORMATS,extractGlbToWorkspaceImport,buildSceneFromImportedGlb,parseWorkspaceObjective} from './glb-bridge.js'
 
 const $=id=>document.getElementById(id)
 const sessionId='tab_'+(crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12))
 const history=[]
-let state=null,selected=null,previous=null,lastVerifyByAction={},busy=false,raf=null,probing=false,fileMode='scene',addBlockMode=false,lastClickMs=null
+let state=null,selected=null,previous=null,importedGlb=null,lastVerifyByAction={},busy=false,raf=null,probing=false,fileMode='scene',addBlockMode=false,lastClickMs=null
 
 const view=workspaceView(xz=>{
   if(busy||!state)return
@@ -67,7 +69,6 @@ function select(r,probe=false,force=false){
   $('verifyBtn').disabled=probe||!nativeOk
   $('compareProbeBtn').textContent=probe?'Show routes':'Show probe'
 
-  // Show prior choice path side-by-side when available!
   const priorTop=previous?.routes?.[0]
   const priorSame=previous?.routes?.find(p=>p.id===r.id)
   const oldPath=probe?state.probe_prior:(priorTop&&priorTop.id!==r.id?priorTop.path:priorSame?.path)
@@ -93,15 +94,82 @@ function select(r,probe=false,force=false){
   $('strip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!probe&&b.dataset.id===r.id)))
 }
 
+function renderInspector(){
+  const box=$('objectInspector')
+  box.replaceChildren()
+  if(importedGlb){
+    $('importMeta').textContent=`${importedGlb.sourceFileName} · ${importedGlb.parts.length} parts (${importedGlb.unitFrom})`
+    for(const p of importedGlb.parts){
+      const row=document.createElement('div')
+      row.className='insp-row'
+      const nm=document.createElement('span')
+      nm.className='iname';nm.title=p.rawName;nm.textContent=p.name
+      const meta=document.createElement('span')
+      meta.className='imeta'
+      meta.textContent=p.role==='floor'?'floor':`${p.kind} · ${p.mass} kg (assumed)`
+      const sel=document.createElement('select')
+      sel.setAttribute('aria-label',`Role for ${p.name}`)
+      for(const [val,lbl] of [['actor','Actor'],['goal','Target'],['obstacle','Obstacle'],['wall','Wall'],['hazard','Avoid'],['floor','Floor']]){
+        sel.append(new Option(lbl,val))
+      }
+      sel.value=p.role
+      sel.onchange=async()=>{
+        const next=sel.value
+        if(next==='actor'){
+          for(const q of importedGlb.parts)if(q.role==='actor')q.role='obstacle'
+        }else if(next==='goal'){
+          for(const q of importedGlb.parts)if(q.role==='goal')q.role='obstacle'
+        }
+        p.role=next
+        const scenePayload=buildSceneFromImportedGlb(importedGlb,{anomaly:$('anomaly').value})
+        await request('import_scene',{data:scenePayload,anomaly:$('anomaly').value,keepGlb:true})
+      }
+      row.append(nm,meta,sel)
+      box.append(row)
+    }
+    return
+  }
+  $('importMeta').textContent=`${state.world.entities.length} entities`
+  for(const e of state.world.entities){
+    const row=document.createElement('div')
+    row.className='insp-row'
+    const nm=document.createElement('span')
+    nm.className='iname';nm.textContent=e.name
+    const meta=document.createElement('span')
+    meta.className='imeta'
+    if(e.dynamic){
+      const mp=e.properties?.mass_kg
+      meta.textContent=`${e.kind} · ${mp?.value??1} kg (${mp?.status||'known'})`
+      const tag=document.createElement('span');tag.className='pill';tag.textContent='Actor'
+      row.append(nm,meta,tag)
+    }else if(e.kind==='goal_zone'){
+      meta.textContent=`r=${e.properties?.radius_m?.value??.55} m`
+      const tag=document.createElement('span');tag.className='pill';tag.textContent='Target'
+      row.append(nm,meta,tag)
+    }else{
+      const curRole=e.kind==='hazard_zone'?'hazard':(e.tags||[]).includes('wall')?'wall':'obstacle'
+      meta.textContent=`${e.entity_id}`
+      const sel=document.createElement('select')
+      sel.setAttribute('aria-label',`Role for ${e.name}`)
+      for(const [val,lbl] of [['obstacle','Obstacle'],['wall','Wall'],['hazard','Avoid']]){
+        sel.append(new Option(lbl,val))
+      }
+      sel.value=curRole
+      sel.onchange=()=>request('edit',{edits:{set_entity_role:{entity_id:e.entity_id,role:sel.value},label:`Set ${e.name} -> ${sel.value}`}})
+      row.append(nm,meta,sel)
+    }
+    box.append(row)
+  }
+}
+
 function render(){
   const {world,routes,native_support:ns,support,backend_meta:bm,telemetry:tel,contenders,evidence_summary:ev,inference,observed,changes,evidence_cleared_notice:clr}=state
   const act=actor()
   $('sceneTitle').textContent=world.title
   $('branchBadge').textContent=`${world.active_branch_id.toUpperCase()} · ${world.revision.slice(4,12).toUpperCase()}`
-  $('kindBadge').textContent=world.domain.toUpperCase().replace('_',' ')
+  $('kindBadge').textContent=importedGlb?`IMPORTED ${importedGlb.format.toUpperCase()}`:world.domain.toUpperCase().replace('_',' ')
   $('countBadge').textContent=`${routes.length} FUTURES`
 
-  // Separate Native Simulation vs Neural Support badges!
   const nativeOk=ns?.supported!==false
   $('nativeBadge').textContent=nativeOk?'NATIVE RAPIER READY':'PREVIEW ONLY (VERIFY BLOCKED)'
   $('nativeBadge').className=nativeOk?'ok':'warn'
@@ -128,7 +196,6 @@ function render(){
   $('compareProbeBtn').hidden=!observed
   $('priorBtn').hidden=!previous
 
-  // Previous vs Revised choice comparison card!
   const cc=$('comparisonCard')
   if(previous&&previous.routes?.length&&routes.length){
     const pTop=previous.routes[0],cTop=routes[0]
@@ -146,16 +213,9 @@ function render(){
     cc.hidden=true
   }
 
-  // Reference anomaly carryover cleared notice
   const cn=$('clearedNotice')
-  if(clr){
-    cn.hidden=false
-    cn.textContent=clr
-  }else{
-    cn.hidden=true
-  }
+  if(clr){cn.hidden=false;cn.textContent=clr}else{cn.hidden=true}
 
-  // Support / Honest In-Sample Diagnostic Box
   const sb=$('supportBox')
   if(!support.supported){
     sb.hidden=false
@@ -170,7 +230,6 @@ function render(){
     sb.hidden=true
   }
 
-  // Contenders comparison
   const cb=$('contenders')
   cb.replaceChildren()
   if(contenders){
@@ -184,15 +243,11 @@ function render(){
       const right=document.createElement('span')
       right.textContent=`${c.pass_count} pass · ${c.ms} ms${c.abstained?' · ABSTAIN':''}`
       b.append(left,right)
-      b.onclick=()=>{
-        $('backend').value=k
-        request('replan')
-      }
+      b.onclick=()=>{$('backend').value=k;request('replan')}
       cb.append(b)
     }
   }
 
-  // Explicit separation: Active observations used by model vs stored visual pins!
   const eb=$('evidenceBox')
   const used=ev?.active_observations_used_for_inference||[]
   eb.replaceChildren()
@@ -225,12 +280,11 @@ function render(){
     ?`Observed ${dist(inference.end_error_m)} discrepancy from nominal. ${changes?.newly_invalidated_ids?.length||0} routes invalidated, ${changes?.newly_rescued_ids?.length||0} rescued. Observations persist across target moves & scene edits.`
     :used.length
       ?'Using stored observations to revise all 128 futures. Move the target to rescore instantly with 0 simulator & 0 neural calls.'
-      :'Test the recommended route in Rapier or run a probe to observe unexpected physics and revise all 128 futures.'
+      :'Drag in a .glb file or use a scene above, test an action in Rapier, then learn from discrepancies to revise all 128 futures.'
 
   const ck=bm.checkpoint_sha256&&bm.checkpoint_sha256!=='NONE'?` · ckpt ${bm.checkpoint_sha256.slice(0,8)}`:''
   $('modelBadge').textContent=`${bm.backend} (${bm.status||'ready'}${ck} · model ${bm.revision_ms_this_request??bm.revision_ms} ms)`
 
-  // Sync dropdowns & editor form
   if(state.anomaly&&$('anomaly').value!==state.anomaly)$('anomaly').value=state.anomaly
   $('gx').value=state.goal.target_xz[0]
   $('gz').value=state.goal.target_xz[1]
@@ -245,6 +299,7 @@ function render(){
   }
   if(obsList.some(o=>o.entity_id===prevSel))obsSel.value=prevSel
   syncObstacleInputs()
+  renderInspector()
 
   $('strip').replaceChildren()
   $('pick').replaceChildren()
@@ -258,7 +313,7 @@ function render(){
     }
   }
 
-  view.layout(world)
+  view.layout(world,importedGlb)
   view.showFan(routes)
   select(routes[0],false,true)
 }
@@ -292,13 +347,15 @@ async function request(op,extra={}){
   const tClick=performance.now()
   $('loading').hidden=false
   $('error').hidden=true
+  const {keepGlb,...apiExtra}=extra
   try{
+    if((op==='start'||op==='import_scene')&&!keepGlb)importedGlb=null
     const payload={
       op,
       backend:$('backend').value,
-      ...(op==='import_scene'?{}:{anomaly:$('anomaly').value}),
+      ...(op==='import_scene'&&apiExtra.anomaly===undefined?{}:{anomaly:apiExtra.anomaly??$('anomaly').value}),
       ...(state&&op!=='start'&&op!=='import_scene'?{world:state.world}:{}),
-      ...extra,
+      ...apiExtra,
     }
     const data=await callApi(payload)
     lastClickMs=performance.now()-tClick
@@ -318,6 +375,58 @@ async function request(op,extra={}){
   }finally{
     busy=false
     $('loading').hidden=true
+  }
+}
+
+async function importFiles(files){
+  const list=Array.from(files||[])
+  if(!list.length)return
+  const suffix=ext(list[0].name)
+  if(fileMode==='track'){
+    try{
+      const parsed=JSON.parse(await list[0].text())
+      await request('observe',{observation:parsed})
+    }catch(err){warn('Track import failed: '+(err.message||String(err)))}
+    return
+  }
+  if(MODEL_FORMATS.has(suffix)){
+    if(busy)return
+    $('loading').textContent=`Unpacking ${list[0].name} & estimating physics…`
+    $('loading').hidden=false
+    $('error').hidden=true
+    try{
+      const imp=await extractGlbToWorkspaceImport(list)
+      importedGlb=imp
+      const scenePayload=buildSceneFromImportedGlb(imp,{anomaly:'none'})
+      $('loading').textContent='Simulating 128 futures…'
+      $('promptStatus').hidden=true
+      await request('import_scene',{data:scenePayload,anomaly:'none',keepGlb:true})
+    }catch(err){
+      $('loading').hidden=true
+      $('loading').textContent='Simulating 128 futures…'
+      warn('3D model import failed: '+(err.message||String(err)))
+    }
+    return
+  }
+  try{
+    const parsed=JSON.parse(await list[0].text())
+    $('promptStatus').hidden=true
+    await request('import_scene',{data:parsed})
+  }catch(err){
+    warn('Scene import failed: '+(err.message||String(err)))
+  }
+}
+
+async function loadBundledGlb(url,filename){
+  try{
+    const res=await fetch(url)
+    if(!res.ok)throw Error(`Could not fetch ${url} (${res.status})`)
+    const buf=await res.arrayBuffer()
+    const file=new File([buf],filename,{type:'model/gltf-binary'})
+    fileMode='scene'
+    await importFiles([file])
+  }catch(err){
+    warn(err.message||String(err))
   }
 }
 
@@ -408,8 +517,69 @@ function downloadJson(obj,filename){
   setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 
-$('starter').onchange=()=>request('start',{scene_id:$('starter').value})
-$('reset').onclick=()=>request('start',{scene_id:$('starter').value})
+// Natural-language objective submission
+$('promptForm').onsubmit=async e=>{
+  e.preventDefault()
+  if(!state||busy)return
+  const parsed=parseWorkspaceObjective($('promptInput').value,state.world,importedGlb)
+  if(!parsed.ok){warn(parsed.error);return}
+  $('promptStatus').hidden=false
+  $('promptStatus').textContent='Parsed objective: '+parsed.summary
+  if(importedGlb&&(parsed.actorId||parsed.goalPart)){
+    if(parsed.actorId){
+      for(const p of importedGlb.parts)if(p.role==='actor')p.role='obstacle'
+      const ap=importedGlb.parts.find(p=>p.id===parsed.actorId)
+      if(ap)ap.role='actor'
+    }
+    if(parsed.goalPart){
+      for(const p of importedGlb.parts)if(p.role==='goal')p.role='obstacle'
+      const gp=importedGlb.parts.find(p=>p.id===parsed.goalPart.id)
+      if(gp)gp.role='goal'
+    }
+    for(const aid of parsed.avoidIds){
+      const hp=importedGlb.parts.find(p=>p.id===aid)
+      if(hp&&hp.role!=='actor'&&hp.role!=='goal')hp.role='hazard'
+    }
+    const scenePayload=buildSceneFromImportedGlb(importedGlb,{
+      goalXZ:parsed.goalXz||undefined,
+      goalLabel:parsed.goalPart?.name,
+      anomaly:$('anomaly').value,
+    })
+    await request('import_scene',{data:scenePayload,anomaly:$('anomaly').value,keepGlb:true})
+    return
+  }
+  const edits={label:'Objective prompt'}
+  if(parsed.goalXz)edits.goal_xz=parsed.goalXz
+  if(parsed.goalPart)edits.goal_label=parsed.goalPart.name
+  if(parsed.avoidIds.length){
+    edits.set_entity_role=parsed.avoidIds
+      .filter(id=>state.world.entities.some(en=>en.entity_id===id&&!en.dynamic&&en.kind!=='goal_zone'))
+      .map(id=>({entity_id:id,role:'hazard'}))
+  }
+  await request('edit',{edits})
+}
+
+// Drag & Drop 3D / .aiworld onto viewport
+const viewEl=$('view')
+viewEl.addEventListener('dragover',e=>{e.preventDefault();$('dropOverlay').hidden=false})
+viewEl.addEventListener('dragleave',e=>{if(!viewEl.contains(e.relatedTarget))$('dropOverlay').hidden=true})
+viewEl.addEventListener('drop',async e=>{
+  e.preventDefault()
+  $('dropOverlay').hidden=true
+  fileMode='scene'
+  await importFiles(e.dataTransfer?.files)
+})
+
+function handleStarterChange(){
+  const val=$('starter').value
+  $('promptStatus').hidden=true
+  if(val==='glb_tabletop_room')return loadBundledGlb('/examples/Tabletop-room.glb','Tabletop-room.glb')
+  if(val==='glb_tabletop_alt')return loadBundledGlb('/examples/Tabletop-room-alt.glb','Tabletop-room-alt.glb')
+  return request('start',{scene_id:val})
+}
+
+$('starter').onchange=handleStarterChange
+$('reset').onclick=handleStarterChange
 $('backend').onchange=()=>request('replan')
 $('anomaly').onchange=()=>request('replan')
 $('verifyBtn').onclick=verifySelected
@@ -421,6 +591,7 @@ $('overhead').onclick=()=>view.fit(true)
 $('fit').onclick=()=>view.fit(false)
 $('fanBtn').onclick=e=>e.target.setAttribute('aria-pressed',String(view.toggleFan()))
 $('memBtn').onclick=e=>e.target.setAttribute('aria-pressed',String(view.toggleMemory()))
+$('colBtn').onclick=e=>e.target.setAttribute('aria-pressed',String(view.toggleColliders()))
 $('pick').onchange=e=>{const r=state.routes.find(x=>x.id===e.target.value);if(r)select(r)}
 $('bestBtn').onclick=()=>state&&select(state.routes[0])
 $('priorBtn').onclick=()=>{if(!previous||!state)return;const r=state.routes.find(x=>x.id===previous.routes[0].id);if(r)select(r)}
@@ -451,14 +622,19 @@ $('editor').onsubmit=e=>{
     goal_xz:[+$('gx').value,+$('gz').value],
     label:'Manual scene edit',
   }
-  // Only include physics edits when actually changed, so pure goal edits hit 0-sim cache!
-  if(Math.abs(+$('mass').value-curMass)>1e-6)edits.mass_kg=+$('mass').value
+  if(Math.abs(+$('mass').value-curMass)>1e-6){
+    edits.mass_kg=+$('mass').value
+    const ga=importedGlb?.parts?.find(p=>p.role==='actor')
+    if(ga)ga.mass=+$('mass').value
+  }
   if(Math.abs(+$('fric').value-curFric)>1e-6)edits.floor_friction=+$('fric').value
   const oid=$('obsSelect').value
   const obsObj=obstacles().find(x=>x.entity_id===oid)
   if(obsObj&&$('ox').value!==''&&$('oz').value!==''){
     if(Math.abs(+$('ox').value-obsObj.pose[0])>1e-3||Math.abs(+$('oz').value-obsObj.pose[2])>1e-3){
       edits.move_obstacle={entity_id:oid,pos_xz:[+$('ox').value,+$('oz').value]}
+      const gp=importedGlb?.parts?.find(p=>p.id===oid)
+      if(gp){gp.pos[0]=+$('ox').value;gp.pos[2]=+$('oz').value}
     }
   }
   request('edit',{edits})
@@ -468,19 +644,6 @@ $('saveWorld').onclick=()=>state&&downloadJson(state.world,`${state.world.world_
 $('exportScene').onclick=()=>state&&downloadJson(state.portable_scene,`${state.world.world_id}-scene.json`)
 $('importScene').onclick=()=>{fileMode='scene';$('fileInput').value='';$('fileInput').click()}
 $('importTrackBtn').onclick=()=>{fileMode='track';$('fileInput').value='';$('fileInput').click()}
-$('fileInput').onchange=async e=>{
-  const f=e.target.files?.[0];if(!f)return
-  try{
-    const txt=await f.text()
-    const parsed=JSON.parse(txt)
-    if(fileMode==='track'){
-      await request('observe',{observation:parsed})
-    }else{
-      await request('import_scene',{data:parsed})
-    }
-  }catch(err){
-    warn('Import failed: '+(err.message||String(err)))
-  }
-}
+$('fileInput').onchange=async e=>{await importFiles(e.target.files)}
 
 request('start',{scene_id:'corridor_split',anomaly:'rough_patch'})

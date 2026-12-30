@@ -14,10 +14,12 @@ button.solid{background:var(--accent);border-color:var(--accent);color:#fff;font
 button.solid:hover:not(:disabled){background:#006154}
 button[aria-pressed=true]{background:#e3f3f0;border-color:var(--accent);color:#00574c;font-weight:600}
 button.full{width:100%;height:34px;margin-top:8px}
-main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 390px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 400px}
 #work{display:flex;flex-direction:column;min-height:0}
 #view{position:relative;flex:1;min-height:300px;overflow:hidden}
 #view canvas{width:100%;height:100%;display:block}
+#dropOverlay{position:absolute;inset:12px;border:2px dashed var(--accent);border-radius:12px;background:rgba(232,246,242,.92);color:#055a4d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;z-index:12;pointer-events:none}
+#dropOverlay[hidden]{display:none}
 .ribbon{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .ribbon span{padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.03em;background:rgba(255,255,255,.92);border:1px solid var(--line)}
 .ribbon span.ok{color:#006658;border-color:#88cabd}
@@ -29,7 +31,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 390px}
 .legend{position:absolute;bottom:12px;left:12px;display:flex;gap:12px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.92);border:1px solid var(--line);font-size:11px;font-weight:600}
 .legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .l-sel::before{background:#007566}.l-prev::before{background:#b5651d}.l-obs::before{background:#8b3fa8}.l-ver::before{background:#1855b5}
-#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(219,228,234,.75);font-weight:700;font-size:14px}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(219,228,234,.75);font-weight:700;font-size:14px;z-index:10}
 #loading[hidden]{display:none}
 .transport,.routes{padding:10px 14px;background:var(--panel);border-top:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:8px;margin-top:6px}
@@ -47,7 +49,11 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
 aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
 .section{padding:12px 14px;border-bottom:1px solid var(--line)}
 .section label{font-size:12px;color:var(--muted);min-width:96px}
-.section input[type=number],.section select{flex:1;min-width:0;height:29px;padding:0 7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.section input[type=number],.section input[type=text],.section select{flex:1;min-width:0;height:29px;padding:0 7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.prompt-row{display:flex;gap:6px;margin-bottom:6px}
+.prompt-row button{height:29px;padding:0 12px;font-weight:600}
+.prompt-status{margin-bottom:7px;padding:6px 8px;border-radius:6px;font-size:11.5px;background:#eef7f5;border:1px solid #9ad1c5;color:#08574b}
+.prompt-status[hidden]{display:none}
 .compare-card{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
 .compare-card[hidden],.callout[hidden]{display:none}
 .compare-col{padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:#f8fbfc;font-size:11.5px}
@@ -72,6 +78,11 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;di
 .evidence-box strong{color:var(--ink);display:block;margin-bottom:2px}
 #memoryList{margin-top:6px;display:flex;flex-direction:column;gap:4px}
 .mem-item{padding:6px 8px;border-radius:7px;background:#f7effa;border:1px solid #dfc5eb;font-size:11px;color:#4f1c66}
+.inspector-list{margin-top:6px;display:flex;flex-direction:column;gap:4px;max-height:175px;overflow:auto}
+.insp-row{display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:6px;background:#f7fafb;border:1px solid var(--line);font-size:11px}
+.insp-row .iname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.insp-row .imeta{color:var(--muted);font-size:10px;white-space:nowrap}
+.insp-row select{flex:0 0 96px;height:24px;font-size:11px;padding:0 4px}
 #explain{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .links{justify-content:space-between}
 .links button{flex:1}

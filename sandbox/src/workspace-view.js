@@ -17,13 +17,14 @@ export function workspaceView(onFloorClick){
   orbit.maxPolarAngle=1.42
   orbit.enablePan=true
   orbit.minZoom=.4
-  orbit.maxZoom=3.5
+  orbit.maxZoom=4.5
 
   const target=new T.Vector3(2.8,.2,0)
   let width=0,height=0,labels=[],moving=null,paths=null,renderQueued=false
-  let floorBounds={minX:-10,maxX:15,minZ:-10,maxZ:10},actorHalfY=.15
-  const worldGrp=new T.Group(),trailsGrp=new T.Group(),fanGrp=new T.Group(),memGrp=new T.Group()
-  scene.add(worldGrp,fanGrp,memGrp,trailsGrp)
+  let floorBounds={minX:-10,maxX:15,minZ:-10,maxZ:10},actorHalfY=.15,sceneSpan=11.0
+  const worldGrp=new T.Group(),colliderGrp=new T.Group(),trailsGrp=new T.Group(),fanGrp=new T.Group(),memGrp=new T.Group()
+  colliderGrp.visible=false
+  scene.add(worldGrp,colliderGrp,fanGrp,memGrp,trailsGrp)
 
   const sun=new T.DirectionalLight(0xfff7e6,2.2)
   sun.position.set(-3,13,6)
@@ -34,6 +35,14 @@ export function workspaceView(onFloorClick){
   sun.shadow.bias=-.0003
   sun.shadow.normalBias=.018
   scene.add(sun,sun.target,new T.HemisphereLight(0xf3f8ff,0xadc0cf,1.85))
+
+  function updateCamFrustum(){
+    if(!width||!height)return
+    const base=Math.max(4.0,Math.min(18.0,sceneSpan*1.12))
+    const spanW=Math.max(base,base*.78*width/height),spanH=spanW*height/width
+    Object.assign(cam,{left:-spanW/2,right:spanW/2,top:spanH/2,bottom:-spanH/2})
+    cam.updateProjectionMatrix()
+  }
 
   function paint(){
     if(renderQueued)return
@@ -51,8 +60,10 @@ export function workspaceView(onFloorClick){
   }
 
   function fit(top=false){
+    updateCamFrustum()
     orbit.target.copy(target)
-    cam.position.copy(target).add(top?new T.Vector3(0,18,.001):new T.Vector3(3.4,11.5,11.5))
+    const distScale=Math.max(4.5,sceneSpan*1.05)
+    cam.position.copy(target).add(top?new T.Vector3(0,distScale*1.5,.001):new T.Vector3(distScale*.32,distScale*.98,distScale*.98))
     cam.zoom=1
     orbit.update()
     cam.updateProjectionMatrix()
@@ -64,18 +75,23 @@ export function workspaceView(onFloorClick){
     width=el.clientWidth;height=el.clientHeight
     if(!width||!height)return
     renderer.setSize(width,height,false)
-    const spanW=Math.max(12.2,9.2*width/height),spanH=spanW*height/width
-    Object.assign(cam,{left:-spanW/2,right:spanW/2,top:spanH/2,bottom:-spanH/2})
-    cam.updateProjectionMatrix()
+    updateCamFrustum()
     paint()
   }).observe(el)
 
   function clear(g){
-    g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+    g.traverse(o=>{
+      if(o.userData?.sharedVisual)return
+      o.geometry?.dispose()
+      if(Array.isArray(o.material))o.material.forEach(m=>m?.dispose())
+      else o.material?.dispose()
+    })
     g.clear()
   }
   function mesh(g,color,geo,x,y,z,rotDeg=[0,0,0],opts={}){
-    const mat=new T.MeshStandardMaterial({color,roughness:opts.roughness??.66,transparent:!!opts.opacity,opacity:opts.opacity??1})
+    const mat=new T.MeshStandardMaterial({
+      color,roughness:opts.roughness??.66,transparent:!!opts.opacity,opacity:opts.opacity??1,wireframe:!!opts.wireframe
+    })
     const m=new T.Mesh(geo,mat)
     m.position.set(x,y,z)
     if(rotDeg&&(rotDeg[0]||rotDeg[1]||rotDeg[2])){
@@ -100,14 +116,21 @@ export function workspaceView(onFloorClick){
     labels.push({node,at:new T.Vector3(x,y,z)})
   }
 
-  function layout(worldData){
-    clear(worldGrp);clear(fanGrp);clear(memGrp)
+  function cloneSharedVisual(vis){
+    const c=vis.clone(true)
+    c.traverse(o=>{o.userData={...(o.userData||{}),sharedVisual:true};if(o.isMesh){o.castShadow=o.receiveShadow=true}})
+    return c
+  }
+
+  function layout(worldData,importedGlb=null){
+    clear(worldGrp);clear(colliderGrp);clear(fanGrp);clear(memGrp)
     labels.forEach(l=>l.node.remove());labels=[]
 
     const gp=worldData.global_properties||{}
     const fSize=gp.floor_size_xz?.value||[11,7.5]
     const fCenter=gp.floor_center_xz?.value||[3,0]
     const slopeDeg=gp.floor_slope_deg?.value||0
+    sceneSpan=Math.max(fSize[0],fSize[1],3.4)
     floorBounds={
       minX:fCenter[0]-fSize[0]/2,maxX:fCenter[0]+fSize[0]/2,
       minZ:fCenter[1]-fSize[1]/2,maxZ:fCenter[1]+fSize[1]/2
@@ -117,20 +140,31 @@ export function workspaceView(onFloorClick){
     const actor=entities.find(e=>e.dynamic)||entities[0]
     const goal=entities.find(e=>e.kind==='goal_zone')
     if(actor&&goal){
-      target.set((actor.pose[0]+goal.pose[0])/2,.22,(actor.pose[2]+goal.pose[2])/2)
+      target.set((actor.pose[0]+goal.pose[0])/2,.16,(actor.pose[2]+goal.pose[2])/2)
     }else{
-      target.set(fCenter[0],.22,fCenter[1])
+      target.set(fCenter[0],.16,fCenter[1])
     }
-    sun.position.set(target.x-5,13,target.z+6)
+    sun.position.set(target.x-sceneSpan*.5,sceneSpan*1.3,target.z+sceneSpan*.6)
     sun.target.position.copy(target)
 
-    // Floor slab + clean 1 m grid
-    const slab=mesh(worldGrp,0xb9c7cf,new RoundedBoxGeometry(fSize[0],.28,fSize[1],2,.07),fCenter[0],-.14,fCenter[1],[0,0,-slopeDeg],{castShadow:false})
-    slab.receiveShadow=true
-    const gx0=Math.ceil(floorBounds.minX),gx1=Math.floor(floorBounds.maxX)
-    const gz0=Math.ceil(floorBounds.minZ),gz1=Math.floor(floorBounds.maxZ)
-    for(let x=gx0;x<=gx1;x++)mesh(worldGrp,0xa2b3bc,new T.BoxGeometry(.01,.004,fSize[1]-.2),x,.003,fCenter[1],[0,0,0],{castShadow:false})
-    for(let z=gz0;z<=gz1;z++)mesh(worldGrp,0xa2b3bc,new T.BoxGeometry(fSize[0]-.2,.004,.01),fCenter[0],.003,z,[0,0,0],{castShadow:false})
+    const glbById=importedGlb?Object.fromEntries(importedGlb.parts.map(p=>[p.id,p])):{}
+    const glbFloor=importedGlb?.parts?.find(p=>p.role==='floor')
+    const glbActor=importedGlb?.parts?.find(p=>p.role==='actor')
+    const glbGoal=importedGlb?.parts?.find(p=>p.role==='goal')
+
+    // Floor slab (use imported GLB floor visual if available, else crisp procedural tabletop slab)
+    if(glbFloor?.visual){
+      const fv=cloneSharedVisual(glbFloor.visual)
+      fv.position.set(glbFloor.pos[0],glbFloor.pos[1],glbFloor.pos[2])
+      worldGrp.add(fv)
+    }else{
+      const slab=mesh(worldGrp,0xb9c7cf,new RoundedBoxGeometry(fSize[0],.28,fSize[1],2,.07),fCenter[0],-.14,fCenter[1],[0,0,-slopeDeg],{castShadow:false})
+      slab.receiveShadow=true
+      const gx0=Math.ceil(floorBounds.minX),gx1=Math.floor(floorBounds.maxX)
+      const gz0=Math.ceil(floorBounds.minZ),gz1=Math.floor(floorBounds.maxZ)
+      for(let x=gx0;x<=gx1;x++)mesh(worldGrp,0xa2b3bc,new T.BoxGeometry(.01,.004,fSize[1]-.2),x,.003,fCenter[1],[0,0,0],{castShadow:false})
+      for(let z=gz0;z<=gz1;z++)mesh(worldGrp,0xa2b3bc,new T.BoxGeometry(fSize[0]-.2,.004,.01),fCenter[0],.003,z,[0,0,0],{castShadow:false})
+    }
 
     for(const e of entities){
       const [x,y,z,rx,ry,rz]=e.pose
@@ -140,51 +174,77 @@ export function workspaceView(onFloorClick){
         moving=new T.Group()
         moving.position.set(x,y,z)
         worldGrp.add(moving)
-        mesh(moving,0xe6943f,makeGeo(e.kind,e.size,.022),0,0,0,[0,0,0])
-        if(e.kind==='Box'){
-          mesh(moving,0xffdea6,new T.BoxGeometry(sx*.22,sy+.006,sz+.006),0,0,0)
+        if(glbActor?.visual){
+          moving.add(cloneSharedVisual(glbActor.visual))
+        }else{
+          mesh(moving,0xe6943f,makeGeo(e.kind,e.size,.022),0,0,0,[0,0,0])
+          if(e.kind==='Box')mesh(moving,0xffdea6,new T.BoxGeometry(sx*.22,sy+.006,sz+.006),0,0,0)
         }
-        addLabel(e.name.toUpperCase(),x,y+sy*.5+.18,z)
+        mesh(colliderGrp,0x008773,makeGeo(e.kind,e.size,0),x,y,z,[0,0,0],{castShadow:false,receiveShadow:false,wireframe:true})
+        addLabel(e.name.toUpperCase(),x,y+sy*.5+Math.max(.09,sceneSpan*.016),z)
       }else if(e.kind==='goal_zone'){
         const r=e.properties?.radius_m?.value||sx*.5
-        mesh(worldGrp,0x85cfb1,new T.CylinderGeometry(r,r,.032,56),x,.018,z,[0,0,0],{castShadow:false})
-        for(const rr of [r,Math.max(.14,r*.28)]){
-          const ring=mesh(worldGrp,0x066c5b,new T.TorusGeometry(rr,.019,8,56),x,.042,z,[90,0,0],{castShadow:false})
+        if(glbGoal?.visual){
+          const gv=cloneSharedVisual(glbGoal.visual)
+          gv.position.set(x,Math.max(glbGoal.size[1]*.5,glbGoal.pos[1]),z)
+          worldGrp.add(gv)
+        }
+        mesh(worldGrp,0x85cfb1,new T.CylinderGeometry(r,r,.022,56),x,.012,z,[0,0,0],{castShadow:false,opacity:glbGoal?.visual?.38:1})
+        for(const rr of [r,Math.max(.08,r*.28)]){
+          const ring=mesh(worldGrp,0x066c5b,new T.TorusGeometry(rr,Math.max(.01,r*.035),8,56),x,.03,z,[90,0,0],{castShadow:false})
           ring.receiveShadow=false
         }
-        addLabel(e.name.toUpperCase(),x,.16,z-r-.18)
+        addLabel(e.name.toUpperCase(),x,Math.max(.12,sceneSpan*.02),z-r-Math.max(.1,sceneSpan*.015))
       }else if(e.kind==='hazard_zone'){
-        mesh(worldGrp,0xda6c4c,new RoundedBoxGeometry(sx,sy,sz,2,.03),x,y,z,[0,0,0],{opacity:.88})
-        mesh(worldGrp,0x913b2b,new T.BoxGeometry(sx+.02,sy*.14,sz+.02),x,y+sy*.32,z)
-        addLabel('HAZARD · '+e.name.toUpperCase(),x,y+sy*.5+.18,z)
+        const glbPart=glbById[e.entity_id]
+        if(glbPart?.visual){
+          const hv=cloneSharedVisual(glbPart.visual)
+          hv.position.set(x,Math.max(glbPart.size[1]*.5,glbPart.pos[1]),z)
+          worldGrp.add(hv)
+          mesh(worldGrp,0xd95338,new T.BoxGeometry(sx*1.06,sy*1.05,sz*1.06),x,Math.max(sy*.5,y),z,[0,0,0],{castShadow:false,opacity:.26})
+        }else{
+          mesh(worldGrp,0xda6c4c,new RoundedBoxGeometry(sx,sy,sz,2,.03),x,y,z,[0,0,0],{opacity:.88})
+          mesh(worldGrp,0x913b2b,new T.BoxGeometry(sx+.02,sy*.14,sz+.02),x,y+sy*.32,z)
+        }
+        mesh(colliderGrp,0xc93b2b,new T.BoxGeometry(sx,sy,sz),x,Math.max(sy*.5,y),z,[0,0,0],{castShadow:false,receiveShadow:false,wireframe:true})
+        addLabel('AVOID · '+e.name.toUpperCase(),x,y+sy*.5+Math.max(.1,sceneSpan*.016),z)
       }else{
         const isWall=(e.tags||[]).includes('wall')
         const isUser=(e.tags||[]).includes('user_added')
-        const col=isUser?0x3e7ca8:isWall?0x4c6573:0xf0a830
-        mesh(worldGrp,col,makeGeo(e.kind,e.size,.03),x,y,z,[rx,ry,rz])
+        const glbPart=glbById[e.entity_id]
+        if(glbPart?.visual){
+          const ov=cloneSharedVisual(glbPart.visual)
+          ov.position.set(x,y,z)
+          if(rx||ry||rz)ov.rotation.set(rx*Math.PI/180,ry*Math.PI/180,rz*Math.PI/180)
+          worldGrp.add(ov)
+        }else{
+          const col=isUser?0x3e7ca8:isWall?0x4c6573:0xf0a830
+          mesh(worldGrp,col,makeGeo(e.kind,e.size,.03),x,y,z,[rx,ry,rz])
+        }
+        mesh(colliderGrp,isWall?0x2d5e7a:0xe08e1b,makeGeo(e.kind,e.size,0),x,y,z,[rx,ry,rz],{castShadow:false,receiveShadow:false,wireframe:true})
         if(!isWall){
-          addLabel(e.name.toUpperCase(),x,y+sy*.5+.16,z)
+          addLabel(e.name.toUpperCase(),x,y+sy*.5+Math.max(.09,sceneSpan*.015),z)
         }
       }
     }
 
-    // Physical Memory 3D Discrepancy Markers
+    // Physical Memory 3D Discrepancy Markers (visual display pins)
+    const pinR=Math.max(.1,Math.min(.22,sceneSpan*.022))
     for(const mem of (worldData.physical_memory||[])){
       const ip=mem.inferred_params||{}
       if(ip.trigger_x==null||ip.trigger_z==null)continue
       const tx=ip.trigger_x,tz=ip.trigger_z
-      mesh(memGrp,0x8b3fa8,new T.CylinderGeometry(.22,.22,.025,28),tx,.026,tz,[0,0,0],{castShadow:false,opacity:.55})
-      const ring=mesh(memGrp,0x6e248a,new T.TorusGeometry(.26,.016,8,32),tx,.045,tz,[90,0,0],{castShadow:false})
+      mesh(memGrp,0x8b3fa8,new T.CylinderGeometry(pinR,pinR,.02,28),tx,.022,tz,[0,0,0],{castShadow:false,opacity:.55})
+      const ring=mesh(memGrp,0x6e248a,new T.TorusGeometry(pinR*1.18,.014,8,32),tx,.038,tz,[90,0,0],{castShadow:false})
       ring.receiveShadow=false
       const rx=ip.mean_res_x||0,rz=ip.mean_res_z||0
       const rlen=Math.hypot(rx,rz)
-      if(rlen>.08){
-        const scale=Math.min(1.1,rlen*.65)
+      if(rlen>.06){
+        const scale=Math.min(sceneSpan*.15,rlen*.6)
         const dir=new T.Vector3(rx/rlen,0,rz/rlen)
-        const arrow=new T.ArrowHelper(dir,new T.Vector3(tx,.16,tz),scale,0x7d2d9c,.22,.14)
-        memGrp.add(arrow)
+        memGrp.add(new T.ArrowHelper(dir,new T.Vector3(tx,.12,tz),scale,0x7d2d9c,.18,.11))
       }
-      addLabel('MEMORY · Δ'+Number(ip.end_error_m||0).toFixed(2)+'m',tx,.28,tz,'tag mem')
+      addLabel('PIN · Δ'+Number(ip.end_error_m||0).toFixed(2)+'m',tx,.22,tz,'tag mem')
     }
     fit()
   }
@@ -192,23 +252,24 @@ export function workspaceView(onFloorClick){
   function showFan(routes){
     clear(fanGrp)
     const passAttr=[],failAttr=[]
+    const yLine=Math.max(.05,Math.min(.12,actorHalfY*.9))
     for(const r of routes){
       const dst=r.pred_pass?passAttr:failAttr
       const pth=r.path||[]
       for(let i=1;i<pth.length;i++){
         const p=pth[i-1],q=pth[i]
-        dst.push(p[0],.12,p[2],q[0],.12,q[2])
+        dst.push(p[0],yLine,p[2],q[0],yLine,q[2])
       }
     }
     if(failAttr.length){
       const g1=new T.BufferGeometry()
       g1.setAttribute('position',new T.Float32BufferAttribute(failAttr,3))
-      fanGrp.add(new T.LineSegments(g1,new T.LineBasicMaterial({color:0x365b6e,transparent:true,opacity:.11,depthWrite:false})))
+      fanGrp.add(new T.LineSegments(g1,new T.LineBasicMaterial({color:0x365b6e,transparent:true,opacity:.13,depthWrite:false})))
     }
     if(passAttr.length){
       const g2=new T.BufferGeometry()
       g2.setAttribute('position',new T.Float32BufferAttribute(passAttr,3))
-      fanGrp.add(new T.LineSegments(g2,new T.LineBasicMaterial({color:0x008773,transparent:true,opacity:.32,depthWrite:false})))
+      fanGrp.add(new T.LineSegments(g2,new T.LineBasicMaterial({color:0x008773,transparent:true,opacity:.36,depthWrite:false})))
     }
     paint()
   }
@@ -216,15 +277,17 @@ export function workspaceView(onFloorClick){
   function show(items){
     clear(trailsGrp)
     paths=items[0]?.[0]||null
+    const rScale=Math.max(.45,Math.min(1.0,sceneSpan/9.0))
+    const yMin=Math.max(.05,actorHalfY)
     for(const [p,c,r] of items){
       if(!p||p.length<2)continue
-      const pts=p.map(([x,y,z])=>new T.Vector3(x,Math.max(.14,y||.15),z))
+      const pts=p.map(([x,y,z])=>new T.Vector3(x,Math.max(yMin,y||yMin),z))
       if(pts.some(v=>v.distanceTo(pts[0])>.001)){
-        const tube=new T.TubeGeometry(new T.CatmullRomCurve3(pts),72,r,8,false)
+        const tube=new T.TubeGeometry(new T.CatmullRomCurve3(pts),72,r*rScale,8,false)
         trailsGrp.add(new T.Mesh(tube,new T.MeshBasicMaterial({color:c})))
       }
       const end=pts.at(-1)
-      mesh(trailsGrp,c,new T.SphereGeometry(.07,14,12),end.x,end.y,end.z)
+      mesh(trailsGrp,c,new T.SphereGeometry(.066*rScale,14,12),end.x,end.y,end.z)
     }
     seek(0)
   }
@@ -258,5 +321,6 @@ export function workspaceView(onFloorClick){
     layout,showFan,show,seek,fit,
     toggleFan:()=>{fanGrp.visible=!fanGrp.visible;paint();return fanGrp.visible},
     toggleMemory:()=>{memGrp.visible=!memGrp.visible;paint();return memGrp.visible},
+    toggleColliders:()=>{colliderGrp.visible=!colliderGrp.visible;paint();return colliderGrp.visible},
   }
 }
