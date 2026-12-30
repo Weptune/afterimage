@@ -166,6 +166,13 @@ export function workspaceView(onFloorClick){
       for(let z=gz0;z<=gz1;z++)mesh(worldGrp,0xa2b3bc,new T.BoxGeometry(fSize[0]-.2,.004,.01),fCenter[0],.003,z,[0,0,0],{castShadow:false})
     }
 
+    // Subtle outline highlighting exact physical finite floor bounds
+    const fw=fSize[0],fd=fSize[1]
+    const borderGeo=new T.EdgesGeometry(new T.BoxGeometry(fw,.02,fd))
+    const borderLines=new T.LineSegments(borderGeo,new T.LineBasicMaterial({color:0x4a6978,transparent:true,opacity:.65}))
+    borderLines.position.set(fCenter[0],.012,fCenter[1])
+    worldGrp.add(borderLines)
+
     for(const e of entities){
       const [x,y,z,rx,ry,rz]=e.pose
       const [sx,sy,sz]=e.size
@@ -184,17 +191,31 @@ export function workspaceView(onFloorClick){
         addLabel(e.name.toUpperCase(),x,y+sy*.5+Math.max(.09,sceneSpan*.016),z)
       }else if(e.kind==='goal_zone'){
         const r=e.properties?.radius_m?.value||sx*.5
+        const pred=e.properties?.predicate?.value||'center_near'
+        const he=e.properties?.half_extents_xz?.value||[sx*.5,sz*.5]
         if(glbGoal?.visual){
           const gv=cloneSharedVisual(glbGoal.visual)
           gv.position.set(x,Math.max(glbGoal.size[1]*.5,glbGoal.pos[1]),z)
           worldGrp.add(gv)
         }
-        mesh(worldGrp,0x85cfb1,new T.CylinderGeometry(r,r,.022,56),x,.012,z,[0,0,0],{castShadow:false,opacity:glbGoal?.visual?.38:1})
-        for(const rr of [r,Math.max(.08,r*.28)]){
-          const ring=mesh(worldGrp,0x066c5b,new T.TorusGeometry(rr,Math.max(.01,r*.035),8,56),x,.03,z,[90,0,0],{castShadow:false})
-          ring.receiveShadow=false
+        if(pred==='center_inside_box'||pred==='footprint_inside_box'){
+          mesh(worldGrp,0x85cfb1,new T.BoxGeometry(he[0]*2,.022,he[1]*2),x,.012,z,[0,0,0],{castShadow:false,opacity:glbGoal?.visual?.32:.75})
+          const boxEdge=new T.LineSegments(
+            new T.EdgesGeometry(new T.BoxGeometry(he[0]*2,.03,he[1]*2)),
+            new T.LineBasicMaterial({color:0x066c5b})
+          )
+          boxEdge.position.set(x,.028,z)
+          worldGrp.add(boxEdge)
+        }else{
+          const col=pred==='contain_in_vessel'?0xd98a3c:0x85cfb1
+          const ringCol=pred==='contain_in_vessel'?0x9a4814:0x066c5b
+          mesh(worldGrp,col,new T.CylinderGeometry(r,r,.022,56),x,.012,z,[0,0,0],{castShadow:false,opacity:glbGoal?.visual?.34:1})
+          for(const rr of [r,Math.max(.08,r*.28)]){
+            const ring=mesh(worldGrp,ringCol,new T.TorusGeometry(rr,Math.max(.01,r*.035),8,56),x,.03,z,[90,0,0],{castShadow:false})
+            ring.receiveShadow=false
+          }
         }
-        addLabel(e.name.toUpperCase(),x,Math.max(.12,sceneSpan*.02),z-r-Math.max(.1,sceneSpan*.015))
+        addLabel(e.name.toUpperCase(),x,Math.max(.12,sceneSpan*.02),z-Math.max(r,he[1])-Math.max(.1,sceneSpan*.015))
       }else if(e.kind==='hazard_zone'){
         const glbPart=glbById[e.entity_id]
         if(glbPart?.visual){
@@ -317,8 +338,40 @@ export function workspaceView(onFloorClick){
     }
   })
 
+  function previewGlb(imp){
+    clear(worldGrp);clear(colliderGrp);clear(fanGrp);clear(memGrp);clear(trailsGrp)
+    labels.forEach(l=>l.node.remove());labels=[]
+    moving=null;paths=null
+    const fSize=imp.floorSizeXZ||[8,8],fCenter=imp.floorCenterXZ||[0,0]
+    sceneSpan=Math.max(fSize[0],fSize[1],3.4)
+    floorBounds={
+      minX:fCenter[0]-fSize[0]/2,maxX:fCenter[0]+fSize[0]/2,
+      minZ:fCenter[1]-fSize[1]/2,maxZ:fCenter[1]+fSize[1]/2,
+    }
+    target.set(fCenter[0],.2,fCenter[1])
+    sun.position.set(target.x-sceneSpan*.5,sceneSpan*1.3,target.z+sceneSpan*.6)
+    sun.target.position.copy(target)
+    const glbFloor=imp.parts.find(p=>p.role==='floor')
+    if(!glbFloor?.visual){
+      mesh(worldGrp,0xb9c7cf,new RoundedBoxGeometry(fSize[0],.24,fSize[1],2,.05),fCenter[0],-.12,fCenter[1],[0,0,0],{castShadow:false})
+    }
+    for(const p of imp.parts){
+      if(p.visual){
+        const v=cloneSharedVisual(p.visual)
+        v.position.set(p.pos[0],p.pos[1],p.pos[2])
+        worldGrp.add(v)
+      }else{
+        mesh(worldGrp,p.role==='actor'?0xe6943f:0xf0a830,makeGeo(p.kind,p.size,.02),p.pos[0],p.pos[1],p.pos[2])
+      }
+      if(p.role!=='floor'&&p.role!=='wall'){
+        addLabel(p.name.toUpperCase(),p.pos[0],p.pos[1]+p.size[1]*.5+Math.max(.09,sceneSpan*.015),p.pos[2])
+      }
+    }
+    fit()
+  }
+
   return {
-    layout,showFan,show,seek,fit,
+    layout,previewGlb,showFan,show,seek,fit,
     toggleFan:()=>{fanGrp.visible=!fanGrp.visible;paint();return fanGrp.visible},
     toggleMemory:()=>{memGrp.visible=!memGrp.visible;paint();return memGrp.visible},
     toggleColliders:()=>{colliderGrp.visible=!colliderGrp.visible;paint();return colliderGrp.visible},

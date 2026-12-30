@@ -32,6 +32,7 @@ import copy
 import hashlib
 import json
 import math
+import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,7 +41,6 @@ from uuid import uuid4
 
 import numpy as np
 
-from track_b.rapier_client import RapierTabletopBridge
 from track_b_v4.model_v4 import HORIZON, extract_candidate_tokens, resample_path
 from track_b_v5.fast_tabletop import apply_tabletop_spatial_correction_v5_fast
 from track_b_v5.model_v5 import apply_revision_and_eval_v5, extract_history_tokens_v5
@@ -58,11 +58,15 @@ from .world_state import (
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_V6_CHECKPOINT = REPO_ROOT / "artifacts" / "revision" / "dense_small_seed137.pt"
+WORKSPACE_RAPIER_WORKER = Path(__file__).resolve().parent / "workspace_rapier_worker.mjs"
 
 SUPPORTED_ACTOR_KINDS = ("Box", "Cylinder", "Ball")
 SUPPORTED_BACKENDS = ("nominal", "analytical", "neural_v6")
 SUPPORTED_WALL_POLICIES = ("allow_wall_rebound", "forbid_walls")
 DEFAULT_WALL_POLICY = "allow_wall_rebound"
+SUPPORTED_GOAL_PREDICATES = ("center_near", "center_inside_box", "footprint_inside_box", "contain_in_vessel")
+DEFAULT_GOAL_PREDICATE = "center_near"
+PARTIAL_CLIP_MIN_COVERAGE = 0.85
 ENTITY_TOKEN_PREFIX = "__ent__"
 
 
@@ -132,17 +136,90 @@ class RevisionBackend(Protocol):
     ) -> dict[str, Any]: ...
 
 
+class WorkspaceRapierBridge:
+    """Persistent client for afterimage_core/workspace_rapier_worker.mjs (leaves track_b worker untouched)."""
+
+    def __init__(self, worker_path: Path = WORKSPACE_RAPIER_WORKER) -> None:
+        self._proc = subprocess.Popen(
+            ["node", str(worker_path)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+        self._seq = 0
+        resp = self._rpc({"op": "ping"})
+        if not resp.get("ok"):
+            raise RuntimeError(f"Workspace Rapier worker failed to start: {resp}")
+
+    def _rpc(self, payload: dict[str, Any]) -> dict[str, Any]:
+        self._seq += 1
+        payload["id"] = self._seq
+        assert self._proc.stdin and self._proc.stdout
+        self._proc.stdin.write(json.dumps(payload) + "\n")
+        self._proc.stdin.flush()
+        line = self._proc.stdout.readline()
+        if not line:
+            err = self._proc.stderr.read() if self._proc.stderr else ""
+            raise RuntimeError(f"Workspace Rapier worker terminated unexpectedly: {err}")
+        resp = json.loads(line)
+        if not resp.get("ok"):
+            raise RuntimeError(f"Workspace Rapier worker error: {resp.get('error')}")
+        return resp
+
+    def simulate_batch(
+        self,
+        world: dict[str, Any],
+        actions: list[list[float]],
+        *,
+        rate_hz: int = 120,
+        seconds: float | None = None,
+    ) -> tuple[list[dict[str, Any]], float]:
+        opts: dict[str, Any] = {"rate_hz": int(rate_hz)}
+        if seconds is not None:
+            opts["seconds"] = float(seconds)
+        resp = self._rpc({"op": "batch", "world": world, "actions": actions, "opts": opts})
+        return resp["results"], float(resp.get("elapsed_ms", 0.0))
+
+    def simulate_one(
+        self,
+        world: dict[str, Any],
+        action: list[float],
+        *,
+        rate_hz: int = 120,
+        seconds: float | None = None,
+    ) -> dict[str, Any]:
+        rows, _ = self.simulate_batch(world, [action], rate_hz=rate_hz, seconds=seconds)
+        return rows[0]
+
+    def close(self) -> None:
+        if self._proc.poll() is None:
+            self._proc.terminate()
+            try:
+                self._proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                self._proc.kill()
+                self._proc.wait(timeout=2)
+        for pipe in (self._proc.stdin, self._proc.stdout, self._proc.stderr):
+            if pipe is not None:
+                try:
+                    pipe.close()
+                except Exception:
+                    pass
+
+
 class RapierRolloutBackend:
-    """Authoritative native Rapier 3D tabletop rollout backend (persistent worker)."""
+    """Authoritative native Rapier 3D tabletop rollout backend (dedicated workspace worker)."""
 
-    backend_name = "rapier_3d_native"
+    backend_name = "rapier_3d_workspace_native"
 
-    def __init__(self, bridge: RapierTabletopBridge | None = None) -> None:
+    def __init__(self, bridge: Any | None = None) -> None:
         self._bridge = bridge
 
-    def _ensure_bridge(self) -> RapierTabletopBridge:
+    def _ensure_bridge(self) -> Any:
         if self._bridge is None:
-            self._bridge = RapierTabletopBridge()
+            self._bridge = WorkspaceRapierBridge()
         return self._bridge
 
     def simulate_batch(
@@ -211,7 +288,7 @@ def resample_path_time_aligned(
     horizon: int = HORIZON,
     duration_s: float | None = None,
 ) -> np.ndarray:
-    """Resample a [L, 3] path onto a uniform time grid using actual timestamps (handles uneven clocks)."""
+    """Resample a [L, 3] path onto a uniform time grid over its actual span (never extrapolates past ts[-1])."""
     arr = np.asarray(path, dtype=np.float32)
     if len(arr) == 0:
         return np.zeros((horizon, 3), dtype=np.float32)
@@ -222,12 +299,106 @@ def resample_path_time_aligned(
     ts = np.asarray(timestamps, dtype=np.float64)
     if len(ts) < 2 or not np.all(np.isfinite(ts)) or np.any(np.diff(ts) <= 0.0):
         return resample_path(path, horizon)
-    t_end = float(duration_s) if (duration_s is not None and duration_s > ts[0]) else float(ts[-1])
+    t_end = min(float(ts[-1]), float(duration_s)) if (duration_s is not None and duration_s > ts[0]) else float(ts[-1])
     dst_t = np.linspace(float(ts[0]), t_end, horizon, dtype=np.float64)
     out = np.empty((horizon, 3), dtype=np.float32)
     for j in range(3):
         out[:, j] = np.interp(dst_t, ts, arr[:, j]).astype(np.float32)
     return out
+
+
+def analyze_observation_overlap(
+    obs_path: list[list[float]],
+    obs_ts: list[float] | None,
+    nom_path: list[list[float]],
+    nom_ts: list[float] | None,
+    *,
+    horizon_seconds: float,
+) -> dict[str, Any]:
+    """Compare observed & nominal paths STRICTLY over overlapping timestamps (never fabricates tail motion)."""
+    p_obs = np.asarray(obs_path, dtype=np.float64)
+    p_nom = np.asarray(nom_path, dtype=np.float64)
+    if len(p_obs) < 2 or len(p_nom) < 2:
+        return {
+            "t_start": 0.0,
+            "t_end": 0.0,
+            "coverage_s": 0.0,
+            "coverage_ratio": 0.0,
+            "is_partial": True,
+            "max_err_m": 0.0,
+            "end_err_m": 0.0,
+            "trigger_pos": [0.0, 0.0, 0.0],
+            "mean_residual_xyz": [0.0, 0.0, 0.0],
+            "overlap_samples": 0,
+        }
+    t_o = np.asarray(obs_ts, dtype=np.float64) if (obs_ts and len(obs_ts) == len(p_obs)) else np.linspace(0.0, horizon_seconds, len(p_obs))
+    t_n = np.asarray(nom_ts, dtype=np.float64) if (nom_ts and len(nom_ts) == len(p_nom)) else np.linspace(0.0, horizon_seconds, len(p_nom))
+    t_start = max(float(t_o[0]), float(t_n[0]))
+    t_end = min(float(t_o[-1]), float(t_n[-1]))
+    if t_end <= t_start + 1e-6:
+        return {
+            "t_start": t_start,
+            "t_end": t_end,
+            "coverage_s": 0.0,
+            "coverage_ratio": 0.0,
+            "is_partial": True,
+            "max_err_m": 0.0,
+            "end_err_m": 0.0,
+            "trigger_pos": [round(float(x), 3) for x in p_nom[0]],
+            "mean_residual_xyz": [0.0, 0.0, 0.0],
+            "overlap_samples": 0,
+        }
+    mask = (t_o >= t_start - 1e-6) & (t_o <= t_end + 1e-6)
+    t_ov = t_o[mask]
+    po_ov = p_obs[mask]
+    pn_ov = np.empty_like(po_ov)
+    for j in range(3):
+        pn_ov[:, j] = np.interp(t_ov, t_n, p_nom[:, j])
+    diffs = po_ov - pn_ov
+    norms = np.linalg.norm(diffs, axis=1)
+    max_idx = int(np.argmax(norms))
+    max_err = float(norms[max_idx])
+    end_err = float(norms[-1])
+    trig_indices = np.where(norms > 0.03)[0]
+    trig_idx = int(trig_indices[0]) if len(trig_indices) else max_idx
+    trig_pos = [round(float(x), 3) for x in pn_ov[trig_idx]]
+    mean_res = [round(float(x), 3) for x in np.mean(diffs[trig_idx:], axis=0)]
+    cov_s = max(0.0, t_end - t_start)
+    cov_ratio = cov_s / max(1e-6, float(horizon_seconds))
+    return {
+        "t_start": round(t_start, 4),
+        "t_end": round(t_end, 4),
+        "coverage_s": round(cov_s, 4),
+        "coverage_ratio": round(cov_ratio, 4),
+        "is_partial": bool(cov_ratio < PARTIAL_CLIP_MIN_COVERAGE),
+        "max_err_m": max_err,
+        "end_err_m": end_err,
+        "trigger_pos": trig_pos,
+        "mean_residual_xyz": mean_res,
+        "overlap_samples": int(len(t_ov)),
+    }
+
+
+def align_obs_no_tail_extrapolation(
+    obs_path: list[list[float]],
+    obs_ts: list[float] | None,
+    nom_path: list[list[float]],
+    nom_ts: list[float] | None,
+    *,
+    horizon: int = HORIZON,
+    duration_s: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Align obs & nominal onto [0..duration_s] with ZERO residual (not stationary hold!) past obs_ts[-1]."""
+    p_nom_u = resample_path_time_aligned(nom_path, nom_ts, horizon=horizon, duration_s=duration_s)
+    p_obs_arr = np.asarray(obs_path, dtype=np.float64)
+    t_o = np.asarray(obs_ts, dtype=np.float64) if (obs_ts and len(obs_ts) == len(p_obs_arr)) else np.linspace(0.0, duration_s, len(p_obs_arr))
+    dst_t = np.linspace(0.0, float(duration_s), horizon, dtype=np.float64)
+    p_obs_u = p_nom_u.astype(np.float64).copy()
+    valid = (dst_t >= float(t_o[0]) - 1e-6) & (dst_t <= float(t_o[-1]) + 1e-6)
+    if np.any(valid):
+        for j in range(3):
+            p_obs_u[valid, j] = np.interp(dst_t[valid], t_o, p_obs_arr[:, j])
+    return p_obs_u.astype(np.float32), p_nom_u.astype(np.float32)
 
 
 # ---------------------------------------------------------------------------
@@ -293,6 +464,116 @@ def get_goal_entity(world: WorldRepresentation) -> EntityState:
     raise ValueError("Scene must contain a goal_zone entity.")
 
 
+def get_floor_bounds(world: WorldRepresentation) -> dict[str, Any]:
+    fsize = world.global_properties.get("floor_size_xz")
+    fcenter = world.global_properties.get("floor_center_xz")
+    sx, sz = (float(fsize.value[0]), float(fsize.value[1])) if (fsize is not None and isinstance(fsize.value, list) and len(fsize.value) == 2) else (10.0, 6.8)
+    cx, cz = (float(fcenter.value[0]), float(fcenter.value[1])) if (fcenter is not None and isinstance(fcenter.value, list) and len(fcenter.value) == 2) else (3.0, 0.0)
+    return {
+        "center_xz": [cx, cz],
+        "size_xz": [sx, sz],
+        "min_x": round(cx - sx * 0.5, 4),
+        "max_x": round(cx + sx * 0.5, 4),
+        "min_z": round(cz - sz * 0.5, 4),
+        "max_z": round(cz + sz * 0.5, 4),
+        "edge_policy": "physical_finite_slab",
+        "description": f"Physical finite floor slab {sx:.2f} x {sz:.2f} m (X in [{cx - sx * 0.5:.2f}, {cx + sx * 0.5:.2f}], Z in [{cz - sz * 0.5:.2f}, {cz + sz * 0.5:.2f}]). Actors leaving the slab fall off and fail verification.",
+    }
+
+
+def get_goal_spec(world: WorldRepresentation) -> dict[str, Any]:
+    goal_e = get_goal_entity(world)
+    gx, gz = float(goal_e.pose[0]), float(goal_e.pose[2])
+    grad = float(goal_e.properties.get("radius_m", EpistemicValue(0.55)).value)
+    he_prop = goal_e.properties.get("half_extents_xz")
+    if he_prop is not None and isinstance(he_prop.value, list) and len(he_prop.value) == 2:
+        hx, hz = float(he_prop.value[0]), float(he_prop.value[1])
+    else:
+        hx, hz = float(goal_e.size[0]) * 0.5, float(goal_e.size[2]) * 0.5
+    pred_prop = goal_e.properties.get("predicate")
+    pred = str(pred_prop.value) if pred_prop is not None else DEFAULT_GOAL_PREDICATE
+    if pred not in SUPPORTED_GOAL_PREDICATES:
+        pred = DEFAULT_GOAL_PREDICATE
+    vessel_prop = goal_e.properties.get("is_vessel")
+    is_vessel = bool(vessel_prop.value) if vessel_prop is not None else False
+    prox_acc_prop = goal_e.properties.get("proximity_override_accepted")
+    proximity_override_accepted = bool(prox_acc_prop.value) if prox_acc_prop is not None else False
+
+    if pred == "center_near":
+        desc = f"Center proximity: actor center within {grad:.3f} m of {goal_e.name}"
+        if is_vessel:
+            desc += " (proximity only — NOT 3D vessel containment)"
+    elif pred == "center_inside_box":
+        desc = f"Center inside box: actor center inside {goal_e.name} ({hx * 2:.2f} x {hz * 2:.2f} m)"
+    elif pred == "footprint_inside_box":
+        desc = f"Full footprint inside box: entire actor footprint inside {goal_e.name} ({hx * 2:.2f} x {hz * 2:.2f} m)"
+    else:
+        desc = f"Vessel containment inside {goal_e.name} (DECLINED in planar solver — lacks 3D rim/walls & settling)"
+
+    return {
+        "target_xz": [round(gx, 4), round(gz, 4)],
+        "target_xz_exact": [gx, gz],
+        "radius_m": grad,
+        "half_extents_xz": [round(hx, 4), round(hz, 4)],
+        "half_extents_xz_exact": [hx, hz],
+        "predicate": pred,
+        "predicate_description": desc,
+        "label": goal_e.name,
+        "is_vessel": is_vessel,
+        "proximity_override_accepted": proximity_override_accepted,
+    }
+
+
+def evaluate_goal_predicate(world: WorldRepresentation, end_pos: list[float]) -> dict[str, Any]:
+    """Evaluate explicit goal predicate without conflating proximity, center-in-box, footprint-in-box, and vessel containment."""
+    gs = get_goal_spec(world)
+    actor = get_actor_entity(world)
+    gx, gz = gs["target_xz_exact"]
+    hx, hz = gs["half_extents_xz_exact"]
+    grad = float(gs["radius_m"])
+    pred = gs["predicate"]
+
+    ex, ez = float(end_pos[0]), float(end_pos[2])
+    dx = abs(ex - gx)
+    dz = abs(ez - gz)
+    dist_m = math.hypot(dx, dz)
+
+    if actor.kind in ("Ball", "Cylinder"):
+        ar = max(float(actor.size[0]), float(actor.size[2])) * 0.5
+        arx, arz = ar, ar
+    else:
+        arx, arz = float(actor.size[0]) * 0.5, float(actor.size[2]) * 0.5
+
+    center_near = dist_m <= grad
+    center_in_box = (dx <= hx) and (dz <= hz)
+    footprint_in_box = (dx + arx <= hx) and (dz + arz <= hz)
+    overhang_m = max(0.0, dx + arx - hx, dz + arz - hz)
+
+    if pred == "center_near":
+        satisfied = center_near
+        unsupported = False
+    elif pred == "center_inside_box":
+        satisfied = center_in_box
+        unsupported = False
+    elif pred == "footprint_inside_box":
+        satisfied = footprint_in_box
+        unsupported = False
+    else:  # contain_in_vessel
+        satisfied = False
+        unsupported = True
+
+    return {
+        "predicate": pred,
+        "satisfied": satisfied,
+        "unsupported": unsupported,
+        "dist_m": dist_m,
+        "center_near": center_near,
+        "center_inside_box": center_in_box,
+        "footprint_inside_box": footprint_in_box,
+        "overhang_m": round(overhang_m, 4),
+    }
+
+
 def compute_canonical_frame(world: WorldRepresentation) -> CanonicalTabletopFrame:
     actor = get_actor_entity(world)
     yaw_prop = world.global_properties.get("canonical_yaw_rad")
@@ -307,10 +588,11 @@ def compute_canonical_frame(world: WorldRepresentation) -> CanonicalTabletopFram
 def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
     """Gate native Rapier verification independently of neural support.
 
-    Blocks verification whenever the scene declares physics the native flat-floor worker
-    cannot genuinely simulate (such as a sloped floor or unsupported physical feature).
+    Blocks verification whenever the scene declares physics or a goal predicate the planar
+    workspace Rapier worker cannot genuinely simulate (e.g., sloped floor or 3D vessel containment).
     """
     reasons: list[str] = []
+    can_accept_proximity = False
     if world.domain != "rigid_tabletop":
         reasons.append(f"Native tabletop Rapier worker does not simulate domain '{world.domain}'.")
 
@@ -326,6 +608,7 @@ def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
             f"Floor slope ({float(slope.value):.1f} deg) is not modeled by the flat-floor native Rapier worker."
         )
 
+    fb = get_floor_bounds(world)
     dynamic_entities = [e for e in world.entities.values() if e.dynamic]
     if len(dynamic_entities) != 1:
         reasons.append(f"Native workspace expects 1 dynamic actor, found {len(dynamic_entities)}.")
@@ -333,19 +616,44 @@ def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
         actor = dynamic_entities[0]
         if actor.kind not in SUPPORTED_ACTOR_KINDS:
             reasons.append(f"Unsupported actor shape '{actor.kind}' for native Rapier worker.")
-        if abs(actor.pose[0]) > 27.0 or abs(actor.pose[2]) > 27.0:
-            reasons.append("Actor start lies outside the native Rapier 60x60 m floor slab.")
+        if not (fb["min_x"] <= float(actor.pose[0]) <= fb["max_x"] and fb["min_z"] <= float(actor.pose[2]) <= fb["max_z"]):
+            reasons.append(
+                f"Actor start ({actor.pose[0]:.2f}, {actor.pose[2]:.2f}) lies outside physical floor slab "
+                f"X=[{fb['min_x']:.2f}, {fb['max_x']:.2f}], Z=[{fb['min_z']:.2f}, {fb['max_z']:.2f}]."
+            )
 
     for e in world.entities.values():
         if not e.dynamic and e.kind not in ("goal_zone", "hazard_zone") and e.kind not in SUPPORTED_ACTOR_KINDS:
             reasons.append(f"Obstacle '{e.entity_id}' uses unsupported collider kind '{e.kind}'.")
 
+    gs = get_goal_spec(world)
+    if gs["predicate"] == "contain_in_vessel":
+        can_accept_proximity = True
+        reasons.append(
+            f"Containment inside hollow vessel '{gs['label']}' is declined: planar tabletop Rapier removes the target mesh "
+            f"from collision geometry and does not model 3D bowl walls, rim clearance, or vertical settling. "
+            f"Accept a clearly labelled center-proximity objective ({gs['radius_m']:.3f} m) only if proximity is acceptable."
+        )
+
     supported = len(reasons) == 0
+    if supported:
+        status = "supported_native_rapier"
+    elif can_accept_proximity and len(reasons) == 1:
+        status = "blocked_unsupported_predicate"
+    else:
+        status = "blocked_unsupported_physics"
+
     return {
         "supported": supported,
-        "status": "supported_native_rapier" if supported else "blocked_unsupported_physics",
+        "status": status,
         "reasons": reasons,
-        "preview_note": None if supported else "Displayed paths are a flat-floor surrogate preview only; native verification is blocked.",
+        "can_accept_proximity": can_accept_proximity,
+        "floor_bounds": fb,
+        "preview_note": None if supported else (
+            "Vessel containment is declined in planar simulation; accept proximity explicitly to verify center distance only."
+            if can_accept_proximity and len(reasons) == 1
+            else "Displayed paths are a planar surrogate preview only; native verification is blocked."
+        ),
     }
 
 
@@ -440,7 +748,72 @@ def _dist_point_to_obb_xz(px: float, pz: float, cx: float, cz: float, hx: float,
     return math.hypot(ox, oz)
 
 
-def _sweep_hazard_events(world: WorldRepresentation, path: list[list[float]], timestamps: list[float] | None) -> tuple[list[dict[str, Any]], float]:
+def _sweep_segment_to_obb_xz(
+    x0: float, z0: float, x1: float, z1: float,
+    cx: float, cz: float, hx: float, hz: float, yaw_deg: float, actor_r: float,
+) -> tuple[bool, float, float | None]:
+    """Exact continuous distance & earliest entry t in [0, 1] between 2D segment and OBB expanded by actor_r."""
+    if abs(yaw_deg) > 1e-4:
+        rad = math.radians(yaw_deg)
+        c, s = math.cos(rad), math.sin(rad)
+        ax0, az0 = (x0 - cx) * c - (z0 - cz) * s, (x0 - cx) * s + (z0 - cz) * c
+        ax1, az1 = (x1 - cx) * c - (z1 - cz) * s, (x1 - cx) * s + (z1 - cz) * c
+    else:
+        ax0, az0 = x0 - cx, z0 - cz
+        ax1, az1 = x1 - cx, z1 - cz
+
+    dx, dz = ax1 - ax0, az1 - az0
+    len2 = dx * dx + dz * dz
+    cand_t = [0.0, 1.0]
+    if abs(dx) > 1e-12:
+        for edge in (-hx, hx):
+            t = (edge - ax0) / dx
+            if 0.0 < t < 1.0:
+                cand_t.append(t)
+    if abs(dz) > 1e-12:
+        for edge in (-hz, hz):
+            t = (edge - az0) / dz
+            if 0.0 < t < 1.0:
+                cand_t.append(t)
+    if len2 > 1e-12:
+        for qx, qz in ((-hx, -hz), (-hx, hz), (hx, -hz), (hx, hz)):
+            tc = ((qx - ax0) * dx + (qz - az0) * dz) / len2
+            if 0.0 < tc < 1.0:
+                cand_t.append(tc)
+
+    def _d(t: float) -> float:
+        px = ax0 + dx * t
+        pz = az0 + dz * t
+        return math.hypot(max(0.0, abs(px) - hx), max(0.0, abs(pz) - hz)) - actor_r
+
+    best_d = 1e9
+    best_t = 0.0
+    for t in cand_t:
+        d = _d(t)
+        if d < best_d:
+            best_d = d
+            best_t = t
+    if best_d > 0.0:
+        return False, best_d, None
+    if _d(0.0) <= 0.0:
+        return True, best_d, 0.0
+    lo, hi = 0.0, best_t
+    for _ in range(14):
+        mid = 0.5 * (lo + hi)
+        if _d(mid) <= 0.0:
+            hi = mid
+        else:
+            lo = mid
+    return True, best_d, hi
+
+
+def _sweep_hazard_events(
+    world: WorldRepresentation,
+    path: list[list[float]],
+    timestamps: list[float] | None,
+    *,
+    source: str = "continuous_segment_sweep",
+) -> tuple[list[dict[str, Any]], float]:
     actor = get_actor_entity(world)
     actor_r = max(float(actor.size[0]), float(actor.size[2])) * 0.5
     hazards = [e for e in world.entities.values() if e.kind == "hazard_zone"]
@@ -450,14 +823,35 @@ def _sweep_hazard_events(world: WorldRepresentation, path: list[list[float]], ti
     min_cl = 99.0
     first_hit: dict[str, dict[str, Any]] = {}
     n_pts = len(path)
-    for idx, p in enumerate(path):
-        px, pz = float(p[0]), float(p[2])
-        t_s = float(timestamps[idx]) if (timestamps and idx < len(timestamps)) else (secs * idx / max(1, n_pts - 1))
-        for hz in hazards:
-            cl = _dist_point_to_obb_xz(px, pz, float(hz.pose[0]), float(hz.pose[2]), float(hz.size[0]) * 0.5, float(hz.size[2]) * 0.5, 0.0) - actor_r
-            if cl < min_cl:
-                min_cl = cl
-            if cl <= 0.0 and hz.entity_id not in first_hit:
+    ts_list = [
+        float(timestamps[i]) if (timestamps and i < len(timestamps)) else (secs * i / max(1, n_pts - 1))
+        for i in range(n_pts)
+    ]
+    for hz in hazards:
+        cx, cz = float(hz.pose[0]), float(hz.pose[2])
+        hx, hzd = float(hz.size[0]) * 0.5, float(hz.size[2]) * 0.5
+        if n_pts == 1:
+            cl = _dist_point_to_obb_xz(float(path[0][0]), float(path[0][2]), cx, cz, hx, hzd, 0.0) - actor_r
+            min_cl = min(min_cl, cl)
+            if cl <= 0.0:
+                first_hit[hz.entity_id] = {
+                    "entity_id": hz.entity_id,
+                    "label": hz.name,
+                    "category": "hazard",
+                    "time_s": round(ts_list[0], 4),
+                    "tick": None,
+                    "speed_mps": None,
+                    "source": source,
+                }
+            continue
+        for idx in range(1, n_pts):
+            x0, z0 = float(path[idx - 1][0]), float(path[idx - 1][2])
+            x1, z1 = float(path[idx][0]), float(path[idx][2])
+            hit, seg_cl, t_hit = _sweep_segment_to_obb_xz(x0, z0, x1, z1, cx, cz, hx, hzd, 0.0, actor_r)
+            if seg_cl < min_cl:
+                min_cl = seg_cl
+            if hit and hz.entity_id not in first_hit:
+                t_s = ts_list[idx - 1] + (ts_list[idx] - ts_list[idx - 1]) * (t_hit if t_hit is not None else 1.0)
                 first_hit[hz.entity_id] = {
                     "entity_id": hz.entity_id,
                     "label": hz.name,
@@ -465,7 +859,7 @@ def _sweep_hazard_events(world: WorldRepresentation, path: list[list[float]], ti
                     "time_s": round(t_s, 4),
                     "tick": None,
                     "speed_mps": None,
-                    "source": "hazard_zone_sweep",
+                    "source": source,
                 }
     events = sorted(first_hit.values(), key=lambda ev: (ev["time_s"], ev["entity_id"]))
     return events, round(min_cl, 4)
@@ -479,7 +873,8 @@ def classify_native_contacts(
 ) -> dict[str, Any]:
     """Translate raw Rapier contact events into entity-ID-attributed, category-typed contact diagnostics.
 
-    Actual native Rapier contact events ALWAYS outrank approximate sampled clearances!
+    Actual native Rapier contact events and equal-resolution substep hazard crossings ALWAYS
+    outrank approximate sampled clearances!
     """
     actor = get_actor_entity(world)
     actor_tok = _entity_token(actor.entity_id)
@@ -510,8 +905,39 @@ def classify_native_contacts(
             "source": "native_rapier_event",
         })
 
-    haz_events, min_haz_cl = _sweep_hazard_events(world, row.get("actor_path", []), row.get("timestamps"))
+    # Prefer worker's equal-resolution per-substep continuous segment hazard events when present!
+    if "hazard_events" in row and isinstance(row["hazard_events"], list):
+        haz_events = []
+        for he in row["hazard_events"]:
+            eid = str(he.get("entity_id", ""))
+            ent = world.entities.get(eid)
+            haz_events.append({
+                "entity_id": eid,
+                "label": ent.name if ent is not None else str(he.get("label", eid)),
+                "category": "hazard",
+                "time_s": round(float(he.get("time_s", 0.0)), 4),
+                "tick": int(he["tick"]) if he.get("tick") is not None else None,
+                "speed_mps": round(float(he.get("speed_mps", 0.0)), 3) if he.get("speed_mps") is not None else None,
+                "source": str(he.get("source", "native_substep_segment")),
+            })
+        min_haz_cl = float(row.get("min_forbidden_clearance_m", 99.0))
+    else:
+        haz_events, min_haz_cl = _sweep_hazard_events(world, row.get("actor_path", []), row.get("timestamps"))
     events.extend(haz_events)
+
+    floor_exit = bool(row.get("floor_exit", False))
+    floor_exit_time = row.get("floor_exit_time_s")
+    if floor_exit:
+        events.append({
+            "entity_id": "floor_slab",
+            "label": "Floor edge",
+            "category": "floor_exit",
+            "time_s": round(float(floor_exit_time), 4) if floor_exit_time is not None else 0.0,
+            "tick": None,
+            "speed_mps": None,
+            "source": "native_physical_floor",
+        })
+
     events.sort(key=lambda ev: (ev["time_s"], ev["entity_id"]))
 
     obs_events = [c for c in events if c["category"] == "obstacle"]
@@ -526,6 +952,7 @@ def classify_native_contacts(
     row["obstacle_hit"] = obstacle_hit
     row["wall_hit"] = wall_hit
     row["forbidden_hit"] = forbidden_hit
+    row["floor_exit"] = floor_exit
     row["min_forbidden_clearance_m"] = min(float(row.get("min_forbidden_clearance_m", 99.0)), min_haz_cl)
     row["contact_check_source"] = "native_rapier_event"
     return row
@@ -541,7 +968,7 @@ def classify_revised_contacts(
     """Apply identical entity-ID contact semantics to revised trajectories.
 
     Preserves native Rapier events bit-for-bit when the path is unshifted; otherwise uses
-    swept oriented-box (OBB) clearance and explicitly marks source as 'approx_shifted_obb'.
+    continuous swept segment-to-OBB clearance and physical floor bounds check.
     """
     p_rev = np.asarray(row.get("actor_path", []), dtype=np.float64)
     p_nom = resample_path(orig_nom_row.get("actor_path", []), len(p_rev)) if len(p_rev) > 0 else np.zeros((0, 3))
@@ -552,6 +979,7 @@ def classify_revised_contacts(
         row["obstacle_hit"] = bool(orig_nom_row.get("obstacle_hit", False))
         row["wall_hit"] = bool(orig_nom_row.get("wall_hit", False))
         row["forbidden_hit"] = bool(orig_nom_row.get("forbidden_hit", False))
+        row["floor_exit"] = bool(orig_nom_row.get("floor_exit", False))
         row["min_forbidden_clearance_m"] = float(orig_nom_row.get("min_forbidden_clearance_m", 99.0))
         row["contact_check_source"] = orig_nom_row.get("contact_check_source", "native_rapier_event")
         return row
@@ -560,35 +988,63 @@ def classify_revised_contacts(
     actor_r = max(float(actor.size[0]), float(actor.size[2])) * 0.5
     secs = float(world.global_properties.get("seconds", EpistemicValue(2.4)).value)
     statics = [e for e in world.entities.values() if not e.dynamic and e.kind not in ("goal_zone", "hazard_zone")]
+    fb = get_floor_bounds(world)
 
     first_hit: dict[str, dict[str, Any]] = {}
     n_pts = len(p_rev)
+    floor_exit = False
+    floor_exit_time = None
     for idx in range(n_pts):
-        px, pz = float(p_rev[idx, 0]), float(p_rev[idx, 2])
+        px, py, pz = float(p_rev[idx, 0]), float(p_rev[idx, 1]), float(p_rev[idx, 2])
         t_s = secs * idx / max(1, n_pts - 1)
+        if not floor_exit:
+            if (
+                py < -0.12
+                or px < fb["min_x"] - actor_r * 0.25
+                or px > fb["max_x"] + actor_r * 0.25
+                or pz < fb["min_z"] - actor_r * 0.25
+                or pz > fb["max_z"] + actor_r * 0.25
+            ):
+                floor_exit = True
+                floor_exit_time = round(t_s, 4)
+        if idx == 0:
+            continue
+        x0, z0 = float(p_rev[idx - 1, 0]), float(p_rev[idx - 1, 2])
+        t_prev = secs * (idx - 1) / max(1, n_pts - 1)
         for st in statics:
             if st.entity_id in first_hit:
                 continue
-            cl = _dist_point_to_obb_xz(
-                px, pz,
+            hit, _, t_hit = _sweep_segment_to_obb_xz(
+                x0, z0, px, pz,
                 float(st.pose[0]), float(st.pose[2]),
                 float(st.size[0]) * 0.5, float(st.size[2]) * 0.5,
-                float(st.pose[4]),
-            ) - actor_r
-            if cl <= 0.0:
+                float(st.pose[4]), actor_r,
+            )
+            if hit:
+                t_ev = t_prev + (t_s - t_prev) * (t_hit if t_hit is not None else 1.0)
                 first_hit[st.entity_id] = {
                     "entity_id": st.entity_id,
                     "label": st.name,
                     "category": _entity_contact_category(st),
-                    "time_s": round(t_s, 4),
+                    "time_s": round(t_ev, 4),
                     "tick": None,
                     "speed_mps": None,
                     "source": "approx_shifted_obb",
                 }
 
     events = sorted(first_hit.values(), key=lambda ev: (ev["time_s"], ev["entity_id"]))
-    haz_events, min_haz_cl = _sweep_hazard_events(world, row.get("actor_path", []), None)
+    haz_events, min_haz_cl = _sweep_hazard_events(world, row.get("actor_path", []), None, source="approx_shifted_segment")
     events.extend(haz_events)
+    if floor_exit:
+        events.append({
+            "entity_id": "floor_slab",
+            "label": "Floor edge",
+            "category": "floor_exit",
+            "time_s": floor_exit_time or 0.0,
+            "tick": None,
+            "speed_mps": None,
+            "source": "approx_shifted_floor",
+        })
     events.sort(key=lambda ev: (ev["time_s"], ev["entity_id"]))
 
     obs_events = [c for c in events if c["category"] == "obstacle"]
@@ -603,6 +1059,7 @@ def classify_revised_contacts(
     row["obstacle_hit"] = obstacle_hit
     row["wall_hit"] = wall_hit
     row["forbidden_hit"] = forbidden_hit
+    row["floor_exit"] = floor_exit
     row["min_forbidden_clearance_m"] = min_haz_cl
     row["contact_check_source"] = "approx_shifted_obb"
     return row
@@ -645,6 +1102,13 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
         w = WorldRepresentation.from_dict(_normalize_aiworld_from_js(data))
         get_actor_entity(w)
         get_goal_entity(w)
+        secs = float(w.global_properties.get("seconds", EpistemicValue(2.4)).value)
+        # Validate every reopened observation clock & action identically to live uploads!
+        for obs in w.observations:
+            _vec(obs.action, 3, -25.0, 25.0, f"observations[{obs.obs_id}].action")
+            clean_path, clean_ts = validate_observation_clock(obs.actor_path, obs.timestamps, horizon_seconds=secs)
+            obs.actor_path = clean_path
+            obs.timestamps = clean_ts
         for b in w.branches.values():
             b.verification_status = "unverified"
             b.cached_futures_digest = None
@@ -664,7 +1128,7 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
     floor_fric = _num(floor.get("friction", 0.22), 0.01, 1.5, "floor.friction")
     floor_bounce = _num(floor.get("bounce", 0.15), 0.0, 0.98, "floor.bounce")
     floor_slope = _num(floor.get("slope_deg", 0.0), -45.0, 45.0, "floor.slope_deg")
-    floor_size = _vec(floor.get("size_xz", [12.0, 8.0]), 2, 2.0, 40.0, "floor.size_xz")
+    floor_size = _vec(floor.get("size_xz", [12.0, 8.0]), 2, 1.0, 60.0, "floor.size_xz")
     floor_center = _vec(floor.get("center_xz", [3.0, 0.0]), 2, -50.0, 50.0, "floor.center_xz")
 
     actor_raw = data.get("actor")
@@ -682,7 +1146,13 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
     if not isinstance(goal_raw, dict):
         raise ValueError("Scene requires a 'goal' object with target_xz and radius_m.")
     g_xz = _vec(goal_raw.get("target_xz", [4.8, 0.0]), 2, -50.0, 50.0, "goal.target_xz")
-    g_rad = _num(goal_raw.get("radius_m", 0.55), 0.12, 3.0, "goal.radius_m")
+    g_rad = _num(goal_raw.get("radius_m", 0.55), 0.08, 3.0, "goal.radius_m")
+    g_he = _vec(goal_raw.get("half_extents_xz", [g_rad, g_rad]), 2, 0.06, 5.0, "goal.half_extents_xz")
+    g_pred = str(goal_raw.get("predicate", DEFAULT_GOAL_PREDICATE))
+    if g_pred not in SUPPORTED_GOAL_PREDICATES:
+        raise ValueError(f"Unsupported goal.predicate '{g_pred}'; expected one of {SUPPORTED_GOAL_PREDICATES}.")
+    g_is_vessel = bool(goal_raw.get("is_vessel", g_pred == "contain_in_vessel"))
+    g_prox_acc = bool(goal_raw.get("proximity_override_accepted", False))
     g_label = str(goal_raw.get("label", "Target Zone"))[:64]
 
     if "launch_yaw_deg" in data:
@@ -713,19 +1183,25 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
             kind="goal_zone",
             dynamic=False,
             pose=[g_xz[0], 0.02, g_xz[1], 0.0, 0.0, 0.0],
-            size=[g_rad * 2.0, 0.04, g_rad * 2.0],
-            properties={"radius_m": EpistemicValue(g_rad, "known", 0.0, "user_objective")},
+            size=[g_he[0] * 2.0, 0.04, g_he[1] * 2.0],
+            properties={
+                "radius_m": EpistemicValue(g_rad, "known", 0.0, "user_objective"),
+                "half_extents_xz": EpistemicValue(g_he, "known", 0.0, "user_objective"),
+                "predicate": EpistemicValue(g_pred, "known", 0.0, "user_objective"),
+                "is_vessel": EpistemicValue(g_is_vessel, "known", 0.0, "imported_scene"),
+                "proximity_override_accepted": EpistemicValue(g_prox_acc, "known", 0.0, "user_objective"),
+            },
             tags=["goal", "target"],
         ),
     ]
 
     obstacles = data.get("obstacles", [])
-    if not isinstance(obstacles, list) or len(obstacles) > 24:
-        raise ValueError("obstacles must be a list of at most 24 static bodies.")
+    if not isinstance(obstacles, list) or len(obstacles) > 256:
+        raise ValueError("obstacles must be a list of at most 256 static bodies.")
     seen_ids = {"actor_01", "goal_01"}
     for idx, obs in enumerate(obstacles):
         o_pos = _vec(obs["pos"], 3, -50.0, 50.0, f"obstacles[{idx}].pos")
-        o_size = _vec(obs["size"], 3, 0.04, 20.0, f"obstacles[{idx}].size")
+        o_size = _vec(obs["size"], 3, 0.02, 40.0, f"obstacles[{idx}].size")
         o_rot = _vec(obs.get("rot", [0.0, 0.0, 0.0]), 3, -180.0, 180.0, f"obstacles[{idx}].rot")
         role = str(obs.get("role", "obstacle"))
         eid = str(obs.get("id", f"obs_{idx + 1:02d}"))[:32]
@@ -749,13 +1225,13 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
         )
 
     hazards = data.get("hazards", [])
-    if not isinstance(hazards, list) or len(hazards) > 8:
-        raise ValueError("hazards must be a list of at most 8 forbidden/fragile zones.")
+    if not isinstance(hazards, list) or len(hazards) > 64:
+        raise ValueError("hazards must be a list of at most 64 forbidden/fragile zones.")
     for idx, hz in enumerate(hazards):
         cx = _num(hz["cx"], -50.0, 50.0, f"hazards[{idx}].cx")
         cz = _num(hz["cz"], -50.0, 50.0, f"hazards[{idx}].cz")
-        hx = _num(hz.get("hx", 0.34), 0.08, 4.0, f"hazards[{idx}].hx")
-        hz_dim = _num(hz.get("hz", 0.34), 0.08, 4.0, f"hazards[{idx}].hz")
+        hx = _num(hz.get("hx", 0.34), 0.04, 10.0, f"hazards[{idx}].hx")
+        hz_dim = _num(hz.get("hz", 0.34), 0.04, 10.0, f"hazards[{idx}].hz")
         eid = str(hz.get("id", f"haz_{idx + 1:02d}"))[:32]
         if eid in seen_ids:
             raise ValueError(f"Duplicate entity id '{eid}' in imported scene.")
@@ -774,6 +1250,10 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
         )
 
     unsupported = data.get("unsupported_features", [])
+    simplifications = data.get("simplifications", [])
+    if not isinstance(simplifications, list):
+        simplifications = [str(simplifications)]
+    provenance = data.get("source_provenance")
     ref_anom = str(data.get("reference_anomaly", data.get("default_anomaly", "none")))
     global_props = {
         "gravity": EpistemicValue(gravity, "known", 0.0, "imported_scene"),
@@ -783,8 +1263,10 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
         "floor_slope_deg": EpistemicValue(floor_slope, "known", 0.0, "imported_scene"),
         "floor_size_xz": EpistemicValue(floor_size, "known", 0.0, "imported_scene"),
         "floor_center_xz": EpistemicValue(floor_center, "known", 0.0, "imported_scene"),
-        "canonical_yaw_rad": EpistemicValue(round(yaw_rad, 6), "known", 0.0, "canonical_frame"),
+        "canonical_yaw_rad": EpistemicValue(float(yaw_rad), "known", 0.0, "canonical_frame"),
         "unsupported_features": EpistemicValue(list(unsupported), "known", 0.0, "imported_scene"),
+        "scene_simplifications": EpistemicValue([str(s) for s in simplifications], "known", 0.0, "imported_scene"),
+        "source_provenance": EpistemicValue(_to_float_tree(copy.deepcopy(provenance)) if isinstance(provenance, dict) else {}, "known", 0.0, "imported_scene"),
         "reference_anomaly": EpistemicValue(ref_anom, "known", 0.0, "reference_harness"),
     }
 
@@ -797,10 +1279,19 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
     )
 
 
-def world_to_portable_scene(world: WorldRepresentation, *, include_goal: bool = True) -> dict[str, Any]:
-    """Export clean portable rigid-body scene JSON (strips observations/memory/private state)."""
+def world_to_portable_scene(
+    world: WorldRepresentation,
+    *,
+    include_goal: bool = True,
+    lossless: bool = False,
+) -> dict[str, Any]:
+    """Export portable rigid-body scene JSON. When lossless=True, preserves exact unrounded floats for cache keys."""
     actor = get_actor_entity(world)
-    goal = get_goal_entity(world)
+    gs = get_goal_spec(world)
+
+    def _f(v: float, nd: int) -> float:
+        return float(v) if lossless else round(float(v), nd)
+
     obstacles = []
     hazards = []
     for eid in sorted(world.entities):
@@ -811,10 +1302,10 @@ def world_to_portable_scene(world: WorldRepresentation, *, include_goal: bool = 
             hazards.append({
                 "id": e.entity_id,
                 "name": e.name,
-                "cx": round(float(e.pose[0]), 4),
-                "cz": round(float(e.pose[2]), 4),
-                "hx": round(float(e.size[0] * 0.5), 4),
-                "hz": round(float(e.size[2] * 0.5), 4),
+                "cx": _f(e.pose[0], 4),
+                "cz": _f(e.pose[2], 4),
+                "hx": _f(e.size[0] * 0.5, 4),
+                "hz": _f(e.size[2] * 0.5, 4),
             })
         else:
             role = "wall" if "wall" in e.tags else "obstacle"
@@ -823,14 +1314,16 @@ def world_to_portable_scene(world: WorldRepresentation, *, include_goal: bool = 
                 "name": e.name,
                 "kind": e.kind,
                 "role": role,
-                "pos": [round(float(x), 4) for x in e.pose[:3]],
-                "size": [round(float(x), 4) for x in e.size],
-                "rot": [round(float(x), 3) for x in e.pose[3:]],
-                "friction": round(float(e.properties.get("friction", EpistemicValue(0.25)).value), 3),
-                "bounce": round(float(e.properties.get("bounce", EpistemicValue(0.60)).value), 3),
+                "pos": [_f(x, 4) for x in e.pose[:3]],
+                "size": [_f(x, 4) for x in e.size],
+                "rot": [_f(x, 3) for x in e.pose[3:]],
+                "friction": _f(e.properties.get("friction", EpistemicValue(0.25)).value, 3),
+                "bounce": _f(e.properties.get("bounce", EpistemicValue(0.60)).value, 3),
             })
     yaw_rad = float(world.global_properties.get("canonical_yaw_rad", EpistemicValue(0.0)).value)
     ref_anom = str(world.global_properties.get("reference_anomaly", EpistemicValue("none")).value)
+    simpls = list(world.global_properties.get("scene_simplifications", EpistemicValue([])).value or [])
+    prov = dict(world.global_properties.get("source_provenance", EpistemicValue({})).value or {})
     out: dict[str, Any] = {
         "schema_version": "afterimage_rigid_scene_v1",
         "scene_id": world.world_id,
@@ -838,19 +1331,19 @@ def world_to_portable_scene(world: WorldRepresentation, *, include_goal: bool = 
         "domain": world.domain,
         "gravity": float(world.global_properties["gravity"].value),
         "seconds": float(world.global_properties["seconds"].value),
-        "launch_yaw_deg": round(math.degrees(yaw_rad), 3),
+        "launch_yaw_deg": float(math.degrees(yaw_rad)) if lossless else round(math.degrees(yaw_rad), 3),
         "floor": {
             "friction": float(world.global_properties["floor_friction"].value),
             "bounce": float(world.global_properties["floor_bounce"].value),
             "slope_deg": float(world.global_properties.get("floor_slope_deg", EpistemicValue(0.0)).value),
-            "size_xz": list(world.global_properties["floor_size_xz"].value),
-            "center_xz": list(world.global_properties["floor_center_xz"].value),
+            "size_xz": [float(x) for x in world.global_properties["floor_size_xz"].value],
+            "center_xz": [float(x) for x in world.global_properties["floor_center_xz"].value],
         },
         "actor": {
             "name": actor.name,
             "kind": actor.kind,
-            "pos": [round(float(x), 4) for x in actor.pose[:3]],
-            "size": [round(float(x), 4) for x in actor.size],
+            "pos": [_f(x, 4) for x in actor.pose[:3]],
+            "size": [_f(x, 4) for x in actor.size],
             "mass": float(actor.properties["mass_kg"].value),
             "friction": float(actor.properties["friction"].value),
             "bounce": float(actor.properties["bounce"].value),
@@ -859,13 +1352,19 @@ def world_to_portable_scene(world: WorldRepresentation, *, include_goal: bool = 
         "obstacles": obstacles,
         "hazards": hazards,
         "unsupported_features": list(world.global_properties.get("unsupported_features", EpistemicValue([])).value),
+        "simplifications": simpls,
+        "source_provenance": prov,
         "reference_anomaly": ref_anom,
     }
     if include_goal:
         out["goal"] = {
-            "target_xz": [round(float(goal.pose[0]), 4), round(float(goal.pose[2]), 4)],
-            "radius_m": float(goal.properties["radius_m"].value),
-            "label": goal.name,
+            "target_xz": list(gs["target_xz_exact"]) if lossless else list(gs["target_xz"]),
+            "radius_m": float(gs["radius_m"]),
+            "half_extents_xz": list(gs["half_extents_xz_exact"]) if lossless else list(gs["half_extents_xz"]),
+            "predicate": gs["predicate"],
+            "is_vessel": gs["is_vessel"],
+            "proximity_override_accepted": gs["proximity_override_accepted"],
+            "label": gs["label"],
         }
     return out
 
@@ -875,7 +1374,7 @@ def world_to_rapier_spec(
     *,
     hidden_mechanism: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build native Rapier spec using stable entity_id tokens (immune to labels & duplicate names)."""
+    """Build native Rapier spec with physical floor slab & equal-resolution all_hazards."""
     actor = get_actor_entity(world)
     items: list[dict[str, Any]] = [
         {
@@ -891,13 +1390,15 @@ def world_to_rapier_spec(
             "drag": float(actor.properties.get("drag", EpistemicValue(0.04)).value),
         }
     ]
-    hazards: list[dict[str, float]] = []
+    hazards: list[dict[str, Any]] = []
     for eid in sorted(world.entities):
         e = world.entities[eid]
         if e.entity_id == actor.entity_id or e.kind == "goal_zone":
             continue
         if e.kind == "hazard_zone":
             hazards.append({
+                "entity_id": e.entity_id,
+                "label": e.name,
                 "cx": float(e.pose[0]),
                 "cz": float(e.pose[2]),
                 "hx": float(e.size[0] * 0.5),
@@ -914,11 +1415,14 @@ def world_to_rapier_spec(
                 "friction": float(e.properties.get("friction", EpistemicValue(0.25)).value),
                 "bounce": float(e.properties.get("bounce", EpistemicValue(0.60)).value),
             })
+    fb = get_floor_bounds(world)
     spec: dict[str, Any] = {
         "domain": "tabletop",
         "gravity": float(world.global_properties["gravity"].value),
         "floor_friction": float(world.global_properties["floor_friction"].value),
         "floor_bounce": float(world.global_properties["floor_bounce"].value),
+        "floor_size_xz": list(fb["size_xz"]),
+        "floor_center_xz": list(fb["center_xz"]),
         "friction_scale": 1.0,
         "bounce_scale": 1.0,
         "drag_add": 0.0,
@@ -1262,10 +1766,19 @@ class V6DenseSmallRevisionBackend:
 
         secs = float(world.global_properties["seconds"].value)
         max_obs_err = 0.0
+        partial_clips: list[dict[str, Any]] = []
+        full_obs_pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
         for o, onom in zip(obs_dicts, obs_nominal_rows):
-            po = resample_path_time_aligned(o["actor_path"], o.get("timestamps"), horizon=HORIZON, duration_s=secs)
-            pn = resample_path_time_aligned(onom["actor_path"], onom.get("timestamps"), horizon=HORIZON, duration_s=secs)
-            max_obs_err = max(max_obs_err, float(np.linalg.norm(po[-1] - pn[-1])))
+            ov = analyze_observation_overlap(
+                o["actor_path"], o.get("timestamps"),
+                onom["actor_path"], onom.get("timestamps"),
+                horizon_seconds=secs,
+            )
+            max_obs_err = max(max_obs_err, float(ov["max_err_m"]), float(ov["end_err_m"]))
+            if ov["is_partial"]:
+                partial_clips.append(ov)
+            else:
+                full_obs_pairs.append((o, onom))
 
         if not obs_dicts or max_obs_err < 0.035:
             return {
@@ -1281,8 +1794,34 @@ class V6DenseSmallRevisionBackend:
                     **self.inspect(),
                     "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                     "zero_evidence_passthrough": True,
+                    "partial_clips_count": len(partial_clips),
                     "in_sample_obs_fit_ratio": None,
                     "in_sample_obs_fit_note": None,
+                },
+            }
+
+        # Frozen v6 expects full-horizon rollout tokens; never fabricate stationary tail motion for partial clips!
+        if not full_obs_pairs:
+            best_cov = max(c["coverage_s"] for c in partial_clips)
+            best_pct = int(round(max(c["coverage_ratio"] for c in partial_clips) * 100))
+            reason = (
+                f"Observation clip covers {best_cov:.2f} s of {secs:.2f} s ({best_pct}% < {int(PARTIAL_CLIP_MIN_COVERAGE * 100)}%); "
+                f"frozen v6 requires full rollout coverage and refuses to extrapolate stationary tail motion."
+            )
+            return {
+                "rows": copy.deepcopy(nominal_rows),
+                "uncertainties": [0.12] * len(nominal_rows),
+                "invalid_probs": [0.0] * len(nominal_rows),
+                "abstained": True,
+                "abstention_reason": reason,
+                "support": support,
+                "neural_calls": 0,
+                "in_sample_obs_fit_ratio": None,
+                "neural_meta": {
+                    **self.inspect(),
+                    "status": "abstained_partial_clip",
+                    "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    "partial_clips_count": len(partial_clips),
                 },
             }
 
@@ -1299,20 +1838,21 @@ class V6DenseSmallRevisionBackend:
             lr["end_pos"] = lr["actor_path"][-1]
             local_nom_rows.append(lr)
 
-        recent_obs = obs_dicts[-4:]
-        recent_obs_nom = obs_nominal_rows[-4:]
+        recent_pairs = full_obs_pairs[-4:]
         local_obs = []
         local_obs_nom = []
-        for o, onom in zip(recent_obs, recent_obs_nom):
-            # Time-align uneven observation timestamps onto uniform HORIZON grid BEFORE canonical tokenizing!
-            po_aligned = resample_path_time_aligned(o["actor_path"], o.get("timestamps"), horizon=HORIZON, duration_s=secs).tolist()
-            pn_aligned = resample_path_time_aligned(onom["actor_path"], onom.get("timestamps"), horizon=HORIZON, duration_s=secs).tolist()
+        for o, onom in recent_pairs:
+            po_aligned, pn_aligned = align_obs_no_tail_extrapolation(
+                o["actor_path"], o.get("timestamps"),
+                onom["actor_path"], onom.get("timestamps"),
+                horizon=HORIZON, duration_s=secs,
+            )
             local_obs.append({
                 "action": frame.to_local_vec(o["action"]),
-                "actor_path": frame.to_local_path(po_aligned),
+                "actor_path": frame.to_local_path(po_aligned.tolist()),
             })
             local_obs_nom.append({
-                "actor_path": frame.to_local_path(pn_aligned),
+                "actor_path": frame.to_local_path(pn_aligned.tolist()),
                 "min_obstacle_clearance_m": onom.get("min_obstacle_clearance_m", 1.0),
                 "min_forbidden_clearance_m": onom.get("min_forbidden_clearance_m", 1.0),
                 "obstacle_hit": onom.get("obstacle_hit", False),
@@ -1419,22 +1959,30 @@ def score_and_rank_routes(
     *,
     include_paths: bool = True,
 ) -> list[dict[str, Any]]:
-    """Score & rank all candidate futures on the current user goal (zero physics/neural work)."""
-    goal_e = get_goal_entity(world)
-    gx, gz = float(goal_e.pose[0]), float(goal_e.pose[2])
-    grad = float(goal_e.properties["radius_m"].value)
+    """Score & rank all candidate futures on the explicit goal predicate (zero physics/neural work)."""
+    native_ok = check_native_sim_support(world)["supported"]
     scored: list[dict[str, Any]] = []
     for aid, act, row, unc, inv in zip(action_ids, actions, rows, uncertainties, invalid_probs):
         end = row.get("_end_r")
         if end is None:
             end = [round(float(c), 4) for c in row["end_pos"]]
             row["_end_r"] = end
-        dist = math.hypot(end[0] - gx, end[2] - gz)
+        pe = evaluate_goal_predicate(world, end)
+        dist = float(pe["dist_m"])
         haz = bool(row.get("forbidden_hit", False))
         obs = bool(row.get("obstacle_hit", False))
         wall_hit = bool(row.get("wall_hit", False))
-        pred_pass = (dist <= grad) and (not haz) and (not obs)
-        cost = dist + (0.35 * float(unc)) + (0.25 * float(inv)) + (5.0 if haz else 0.0) + (3.5 if obs else 0.0)
+        floor_exit = bool(row.get("floor_exit", False))
+        pred_pass = bool(native_ok and pe["satisfied"] and (not haz) and (not obs) and (not floor_exit))
+        cost = (
+            dist
+            + (0.35 * float(unc))
+            + (0.25 * float(inv))
+            + (5.0 if haz else 0.0)
+            + (3.5 if obs else 0.0)
+            + (6.0 if floor_exit else 0.0)
+            + (0.8 * float(pe["overhang_m"]) if pe["predicate"] == "footprint_inside_box" else 0.0)
+        )
         path_r = None
         if include_paths:
             path_r = row.get("_path_r")
@@ -1447,9 +1995,16 @@ def score_and_rank_routes(
             "end_pos": end,
             "dist_m": round(dist, 4),
             "pred_pass": pred_pass,
+            "predicate": pe["predicate"],
+            "predicate_satisfied": bool(pe["satisfied"]),
+            "center_near": bool(pe["center_near"]),
+            "center_inside_box": bool(pe["center_inside_box"]),
+            "footprint_inside_box": bool(pe["footprint_inside_box"]),
+            "overhang_m": float(pe["overhang_m"]),
             "hazard": haz,
             "obstacle": obs,
             "wall_hit": wall_hit,
+            "floor_exit": floor_exit,
             "contact_events": row.get("contact_events", []),
             "contact_check_source": row.get("contact_check_source", "native_rapier_event"),
             "uncertainty_m": round(float(unc), 4),
@@ -1532,10 +2087,18 @@ class UnifiedWorkspaceService:
         self.rollout.close()
 
     def _physics_key(self, world: WorldRepresentation, actions: list[list[float]], wall_policy: str) -> str:
-        # Excludes goal_zone pose/radius & reference_anomaly so pure goal edits hit nominal cache 100%!
-        scene_no_goal = world_to_portable_scene(world, include_goal=False)
+        # Lossless simulator-input hash excluding goal & reference_anomaly so pure goal edits hit 100%,
+        # while even tiny material changes (0.55001 vs 0.55049) get distinct cache keys!
+        scene_no_goal = world_to_portable_scene(world, include_goal=False, lossless=True)
         scene_no_goal.pop("reference_anomaly", None)
-        return _canon_hash({"scene": scene_no_goal, "actions": actions, "wall_policy": wall_policy})
+        scene_no_goal.pop("simplifications", None)
+        scene_no_goal.pop("source_provenance", None)
+        return _canon_hash({
+            "worker": "workspace_rapier_v2",
+            "scene": scene_no_goal,
+            "actions": [[float(c) for c in a] for a in actions],
+            "wall_policy": wall_policy,
+        })
 
     def _obs_digest_no_goal(self, world: WorldRepresentation) -> str:
         compact = []
@@ -1544,11 +2107,13 @@ class UnifiedWorkspaceService:
             if isinstance(lay, dict):
                 lay.pop("goal", None)
                 lay.pop("reference_anomaly", None)
+                lay.pop("simplifications", None)
+                lay.pop("source_provenance", None)
             compact.append({
                 "obs_id": o.obs_id,
-                "action": o.action,
-                "timestamps": o.timestamps,
-                "actor_path": o.actor_path,
+                "action": [float(x) for x in o.action],
+                "timestamps": [float(t) for t in o.timestamps],
+                "actor_path": [[float(c) for c in p] for p in o.actor_path],
                 "obs_layout": lay,
             })
         return _canon_hash(compact)
@@ -1655,30 +2220,35 @@ class UnifiedWorkspaceService:
         elif backend == "analytical":
             if obs_dicts:
                 secs = float(world.global_properties["seconds"].value)
-                aligned_obs = [
-                    {
-                        **o,
-                        "actor_path": resample_path_time_aligned(
-                            o["actor_path"], o.get("timestamps"), horizon=HORIZON, duration_s=secs
-                        ).tolist(),
-                    }
-                    for o in obs_dicts
-                ]
-                aligned_nom = [
-                    {
-                        **onom,
-                        "actor_path": resample_path_time_aligned(
-                            onom["actor_path"], onom.get("timestamps"), horizon=HORIZON, duration_s=secs
-                        ).tolist(),
-                    }
-                    for onom in obs_nom_rows
-                ]
-                bg = apply_tabletop_spatial_correction_v5_fast(rapier_spec, nom_rows, actions, aligned_obs, aligned_nom)
-                rev_rows = bg["rows"]
-                unc = bg["uncertainties"]
-                inv = [0.0] * len(actions)
-                for rr, nr in zip(rev_rows, nom_rows):
-                    classify_revised_contacts(world, rr, nr, wall_policy=wall_policy)
+                max_ov_err = 0.0
+                for o, onom in zip(obs_dicts, obs_nom_rows):
+                    ov = analyze_observation_overlap(
+                        o["actor_path"], o.get("timestamps"),
+                        onom["actor_path"], onom.get("timestamps"),
+                        horizon_seconds=secs,
+                    )
+                    max_ov_err = max(max_ov_err, float(ov["max_err_m"]), float(ov["end_err_m"]))
+                if max_ov_err < 0.035:
+                    rev_rows = copy.deepcopy(nom_rows)
+                    unc = [0.06] * len(actions)
+                    inv = [0.0] * len(actions)
+                else:
+                    aligned_obs = []
+                    aligned_nom = []
+                    for o, onom in zip(obs_dicts, obs_nom_rows):
+                        po_u, pn_u = align_obs_no_tail_extrapolation(
+                            o["actor_path"], o.get("timestamps"),
+                            onom["actor_path"], onom.get("timestamps"),
+                            horizon=HORIZON, duration_s=secs,
+                        )
+                        aligned_obs.append({**o, "actor_path": po_u.tolist()})
+                        aligned_nom.append({**onom, "actor_path": pn_u.tolist()})
+                    bg = apply_tabletop_spatial_correction_v5_fast(rapier_spec, nom_rows, actions, aligned_obs, aligned_nom)
+                    rev_rows = bg["rows"]
+                    unc = bg["uncertainties"]
+                    inv = [0.0] * len(actions)
+                    for rr, nr in zip(rev_rows, nom_rows):
+                        classify_revised_contacts(world, rr, nr, wall_policy=wall_policy)
             else:
                 rev_rows = copy.deepcopy(nom_rows)
                 unc = [0.06] * len(actions)
@@ -1719,17 +2289,15 @@ class UnifiedWorkspaceService:
         nom_row: dict[str, Any],
     ) -> dict[str, Any]:
         secs = float(world.global_properties["seconds"].value)
-        p_obs = resample_path_time_aligned(obs.actor_path, obs.timestamps, horizon=HORIZON, duration_s=secs)
-        p_nom = resample_path_time_aligned(nom_row["actor_path"], nom_row.get("timestamps"), horizon=HORIZON, duration_s=secs)
-        diffs = p_obs - p_nom
-        norms = np.linalg.norm(diffs, axis=1)
-        max_idx = int(np.argmax(norms))
-        max_err = float(norms[max_idx])
-        end_err = float(norms[-1])
-        trig_indices = np.where(norms > 0.03)[0]
-        trig_idx = int(trig_indices[0]) if len(trig_indices) else max_idx
-        trig_pos = [round(float(x), 3) for x in p_nom[trig_idx]]
-        mean_res = [round(float(x), 3) for x in np.mean(diffs[trig_idx:], axis=0)]
+        ov = analyze_observation_overlap(
+            obs.actor_path, obs.timestamps,
+            nom_row["actor_path"], nom_row.get("timestamps"),
+            horizon_seconds=secs,
+        )
+        max_err = float(ov["max_err_m"])
+        end_err = float(ov["end_err_m"])
+        trig_pos = ov["trigger_pos"]
+        mean_res = ov["mean_residual_xyz"]
 
         actor = get_actor_entity(world)
         surprise = end_err > 0.05 or max_err > 0.06
@@ -1762,6 +2330,9 @@ class UnifiedWorkspaceService:
             "surprise_detected": surprise,
             "end_error_m": round(end_err, 4),
             "max_error_m": round(max_err, 4),
+            "coverage_s": ov["coverage_s"],
+            "coverage_ratio": ov["coverage_ratio"],
+            "is_partial_clip": ov["is_partial"],
             "trigger_pos": trig_pos,
             "mean_residual_xz": [mean_res[0], mean_res[2]],
         }
@@ -1842,11 +2413,16 @@ class UnifiedWorkspaceService:
             plans[bk] = {"routes": routes, "forecast_digest": f_digest, "meta": meta_copy}
 
         active = plans[backend]
-        goal_e = get_goal_entity(world)
+        gs = get_goal_spec(world)
         goal_obj = {
-            "target_xz": [round(float(goal_e.pose[0]), 4), round(float(goal_e.pose[2]), 4)],
-            "radius_m": float(goal_e.properties["radius_m"].value),
-            "label": goal_e.name,
+            "target_xz": list(gs["target_xz"]),
+            "radius_m": float(gs["radius_m"]),
+            "half_extents_xz": list(gs["half_extents_xz"]),
+            "predicate": gs["predicate"],
+            "predicate_description": gs["predicate_description"],
+            "is_vessel": bool(gs["is_vessel"]),
+            "proximity_override_accepted": bool(gs["proximity_override_accepted"]),
+            "label": gs["label"],
         }
         ckpt_sha = str(active["meta"].get("checkpoint_sha256", "NONE"))
         bound_digest = _canon_hash({
@@ -1887,20 +2463,32 @@ class UnifiedWorkspaceService:
             top = plans[bk]["routes"][0]
             contenders[bk] = {
                 "id": top["id"],
+                "action": list(top["action"]),
                 "dist_m": top["dist_m"],
                 "pred_pass": top["pred_pass"],
+                "predicate_satisfied": top["predicate_satisfied"],
+                "overhang_m": top["overhang_m"],
                 "obstacle": top["obstacle"],
+                "hazard": top["hazard"],
                 "wall_hit": top["wall_hit"],
+                "floor_exit": top["floor_exit"],
+                "contact_events": top["contact_events"],
                 "pass_count": sum(1 for r in plans[bk]["routes"] if r["pred_pass"]),
                 "ms": plans[bk]["meta"]["revision_ms_this_request"],
                 "cold_revision_ms": plans[bk]["meta"]["revision_ms"],
                 "status": plans[bk]["meta"].get("status", bk),
                 "abstained": bool(plans[bk]["meta"].get("abstained", False)),
+                "abstention_reason": plans[bk]["meta"].get("abstention_reason"),
             }
 
         native_support = check_native_sim_support(world)
         neural_support = check_v6_neural_support(world)
         server_total_ms = round((time.perf_counter() - t_req_start) * 1000.0, 2)
+        fb = get_floor_bounds(world)
+        simpls = list(world.global_properties.get("scene_simplifications", EpistemicValue([])).value or [])
+        if fb["description"] not in simpls:
+            simpls = [fb["description"]] + simpls
+        provenance = dict(world.global_properties.get("source_provenance", EpistemicValue({})).value or {})
 
         active_obs_used = [
             {"obs_id": o.obs_id, "label": o.label, "source_kind": o.source_kind, "action": o.action}
@@ -1921,6 +2509,9 @@ class UnifiedWorkspaceService:
             "world": world.to_dict(),
             "portable_scene": world_to_portable_scene(world),
             "goal": goal_obj,
+            "floor_bounds": fb,
+            "simplifications": simpls,
+            "source_provenance": provenance,
             "backend": backend,
             "anomaly": anomaly,
             "wall_policy": wall_policy,
@@ -2029,10 +2620,29 @@ class UnifiedWorkspaceService:
                 goal_e.pose[0], goal_e.pose[2] = gx, gz
                 entity_edits.append({"entity_id": goal_e.entity_id, "pose_xz": [gx, gz]})
             if "goal_radius_m" in edits and edits["goal_radius_m"] is not None:
-                gr = _num(edits["goal_radius_m"], 0.15, 3.0, "goal_radius_m")
-                goal_e.properties["radius_m"].value = gr
-                goal_e.size = [gr * 2.0, 0.04, gr * 2.0]
+                gr = _num(edits["goal_radius_m"], 0.08, 3.0, "goal_radius_m")
+                goal_e.properties["radius_m"] = EpistemicValue(gr, "known", 0.0, "user_objective")
+                if "goal_half_extents_xz" not in edits or edits["goal_half_extents_xz"] is None:
+                    goal_e.size = [gr * 2.0, 0.04, gr * 2.0]
+                    goal_e.properties["half_extents_xz"] = EpistemicValue([gr, gr], "known", 0.0, "user_objective")
                 entity_edits.append({"entity_id": goal_e.entity_id, "radius_m": gr})
+            if "goal_half_extents_xz" in edits and edits["goal_half_extents_xz"] is not None:
+                ghe = _vec(edits["goal_half_extents_xz"], 2, 0.06, 5.0, "goal_half_extents_xz")
+                goal_e.properties["half_extents_xz"] = EpistemicValue(ghe, "known", 0.0, "user_objective")
+                goal_e.size = [ghe[0] * 2.0, 0.04, ghe[1] * 2.0]
+                entity_edits.append({"entity_id": goal_e.entity_id, "half_extents_xz": ghe})
+            if "goal_predicate" in edits and edits["goal_predicate"] is not None:
+                gp_val = str(edits["goal_predicate"])
+                if gp_val not in SUPPORTED_GOAL_PREDICATES:
+                    raise ValueError(f"Unsupported goal_predicate '{gp_val}'; expected one of {SUPPORTED_GOAL_PREDICATES}.")
+                goal_e.properties["predicate"] = EpistemicValue(gp_val, "known", 0.0, "user_objective")
+                entity_edits.append({"entity_id": goal_e.entity_id, "predicate": gp_val})
+            if "goal_is_vessel" in edits and edits["goal_is_vessel"] is not None:
+                goal_e.properties["is_vessel"] = EpistemicValue(bool(edits["goal_is_vessel"]), "known", 0.0, "user_objective")
+            if edits.get("accept_proximity_override"):
+                goal_e.properties["predicate"] = EpistemicValue("center_near", "known", 0.0, "user_accepted_proximity")
+                goal_e.properties["proximity_override_accepted"] = EpistemicValue(True, "known", 0.0, "user_accepted_proximity")
+                entity_edits.append({"entity_id": goal_e.entity_id, "predicate": "center_near", "proximity_override_accepted": True})
             if "goal_label" in edits and edits["goal_label"]:
                 goal_e.name = str(edits["goal_label"])[:64]
                 entity_edits.append({"entity_id": goal_e.entity_id, "label": goal_e.name})
@@ -2127,10 +2737,11 @@ class UnifiedWorkspaceService:
             if not native_sup["supported"]:
                 return {
                     "verification_blocked": True,
-                    "status": "blocked_unsupported_physics",
+                    "status": native_sup["status"],
                     "verified_pass": False,
                     "rate_agreed": False,
                     "reasons": native_sup["reasons"],
+                    "can_accept_proximity": bool(native_sup.get("can_accept_proximity", False)),
                     "preview_note": native_sup["preview_note"],
                     "rates": [],
                     "ticket": {
@@ -2157,11 +2768,16 @@ class UnifiedWorkspaceService:
             cached_bound = bucket.bound_banks.get(expected_bound)
             verify_cache_hit = False
             matched_route = None
-            goal_e = get_goal_entity(world)
+            gs = get_goal_spec(world)
             cur_goal = {
-                "target_xz": [round(float(goal_e.pose[0]), 4), round(float(goal_e.pose[2]), 4)],
-                "radius_m": float(goal_e.properties["radius_m"].value),
-                "label": goal_e.name,
+                "target_xz": list(gs["target_xz"]),
+                "radius_m": float(gs["radius_m"]),
+                "half_extents_xz": list(gs["half_extents_xz"]),
+                "predicate": gs["predicate"],
+                "predicate_description": gs["predicate_description"],
+                "is_vessel": bool(gs["is_vessel"]),
+                "proximity_override_accepted": bool(gs["proximity_override_accepted"]),
+                "label": gs["label"],
             }
             if (
                 cached_bound is not None
@@ -2196,8 +2812,6 @@ class UnifiedWorkspaceService:
 
             hidden = build_hidden_reference_mechanism(world, anomaly) if use_ref else None
             spec = world_to_rapier_spec(world, hidden_mechanism=hidden)
-            gx, gz = float(goal_e.pose[0]), float(goal_e.pose[2])
-            grad = float(goal_e.properties["radius_m"].value)
 
             rates_out = []
             sim_120 = None
@@ -2207,17 +2821,26 @@ class UnifiedWorkspaceService:
                 classify_native_contacts(world, row, wall_policy=wall_policy)
                 if hz == 120:
                     sim_120 = row
-                dist = math.hypot(float(row["end_pos"][0]) - gx, float(row["end_pos"][2]) - gz)
+                pe = evaluate_goal_predicate(world, row["end_pos"])
+                dist = float(pe["dist_m"])
                 haz = bool(row["forbidden_hit"])
                 obs = bool(row["obstacle_hit"])
                 wall_hit = bool(row["wall_hit"])
-                passed = (dist <= grad) and (not haz) and (not obs)
+                floor_exit = bool(row.get("floor_exit", False))
+                passed = bool(pe["satisfied"] and (not haz) and (not obs) and (not floor_exit))
                 rates_out.append({
                     "hz": hz,
                     "distance_m": round(dist, 4),
+                    "predicate": pe["predicate"],
+                    "predicate_satisfied": bool(pe["satisfied"]),
+                    "center_near": bool(pe["center_near"]),
+                    "center_inside_box": bool(pe["center_inside_box"]),
+                    "footprint_inside_box": bool(pe["footprint_inside_box"]),
+                    "overhang_m": float(pe["overhang_m"]),
                     "hazard": haz,
                     "obstacle": obs,
                     "wall_hit": wall_hit,
+                    "floor_exit": floor_exit,
                     "contact_events": row["contact_events"],
                     "passed": passed,
                 })
@@ -2232,12 +2855,15 @@ class UnifiedWorkspaceService:
                 "execution_mode": execution_mode,
                 "anomaly_executed": anomaly_executed,
                 "wall_policy": wall_policy,
+                "goal_predicate": gs["predicate"],
             }
             receipt_body["receipt_sha256"] = _canon_hash(receipt_body)
             return {
                 "verification_blocked": False,
                 "status": "verified_pass" if verified_pass else ("rate_sensitive" if not rate_agreed else "verified_fail"),
                 "ticket": receipt_body,
+                "goal_predicate": gs["predicate"],
+                "goal_predicate_description": gs["predicate_description"],
                 "reference": use_ref,
                 "execution_mode": execution_mode,
                 "anomaly": anomaly_executed,
@@ -2255,6 +2881,120 @@ class UnifiedWorkspaceService:
                     "sim_calls": int(sum(sim_log)),
                     "neural_calls": 0,
                     "verify_cache_hit": verify_cache_hit,
+                },
+            }
+
+        if op == "compare_planners":
+            # Evaluate nominal, analytical, and neural_v6 on the SAME observations & 128-action bank,
+            # deduplicate identical recommended actions, and replay each unique choice at 120 & 240 Hz!
+            notice = self._reconcile_reference_anomaly(world, anomaly)
+            native_sup = check_native_sim_support(world)
+            use_ref = bool(req.get("reference", True))
+            anomaly_executed = anomaly if use_ref else "none"
+            plan_resp = self._build_response(
+                world, session_id=session_id, backend=backend, anomaly=anomaly,
+                wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+                evidence_cleared_notice=notice,
+            )
+            contenders = plan_resp["contenders"]
+            gs = plan_resp["goal"]
+
+            # Group identical action_ids so ties are deduplicated and explicitly shown!
+            action_to_backends: dict[str, list[str]] = {}
+            for bk in SUPPORTED_BACKENDS:
+                aid = contenders[bk]["id"]
+                action_to_backends.setdefault(aid, []).append(bk)
+
+            replays_by_action: dict[str, dict[str, Any]] = {}
+            if native_sup["supported"]:
+                hidden = build_hidden_reference_mechanism(world, anomaly) if use_ref else None
+                spec = world_to_rapier_spec(world, hidden_mechanism=hidden)
+                for aid, bks in action_to_backends.items():
+                    canonical_action = [float(x) for x in contenders[bks[0]]["action"]]
+                    rates_out = []
+                    for hz in (120, 240):
+                        sim_log.append(1)
+                        row = self.rollout.simulate_one(spec, canonical_action, rate_hz=hz)
+                        classify_native_contacts(world, row, wall_policy=wall_policy)
+                        pe = evaluate_goal_predicate(world, row["end_pos"])
+                        haz = bool(row["forbidden_hit"])
+                        obs = bool(row["obstacle_hit"])
+                        wall_hit = bool(row["wall_hit"])
+                        floor_exit = bool(row.get("floor_exit", False))
+                        passed = bool(pe["satisfied"] and (not haz) and (not obs) and (not floor_exit))
+                        rates_out.append({
+                            "hz": hz,
+                            "distance_m": round(float(pe["dist_m"]), 4),
+                            "predicate": pe["predicate"],
+                            "predicate_satisfied": bool(pe["satisfied"]),
+                            "overhang_m": float(pe["overhang_m"]),
+                            "hazard": haz,
+                            "obstacle": obs,
+                            "wall_hit": wall_hit,
+                            "floor_exit": floor_exit,
+                            "contact_events": row["contact_events"],
+                            "passed": passed,
+                        })
+                    replays_by_action[aid] = {
+                        "verified_pass": all(r["passed"] for r in rates_out),
+                        "rate_agreed": rates_out[0]["passed"] == rates_out[1]["passed"],
+                        "rates": rates_out,
+                    }
+
+            rows_out = []
+            for bk in SUPPORTED_BACKENDS:
+                c = contenders[bk]
+                aid = c["id"]
+                tied = [other for other in action_to_backends[aid] if other != bk]
+                meas = replays_by_action.get(aid)
+                if not native_sup["supported"]:
+                    summary = "BLOCKED"
+                elif c["abstained"]:
+                    summary = "ABSTAINED_PASS" if (meas and meas["verified_pass"]) else "ABSTAINED_FAIL"
+                elif meas and meas["verified_pass"]:
+                    summary = "TIE_PASS" if tied else "PASS"
+                elif meas and not meas["rate_agreed"]:
+                    summary = "RATE_SENSITIVE"
+                else:
+                    summary = "TIE_FAIL" if tied else "FAIL"
+                rows_out.append({
+                    "backend": bk,
+                    "action_id": aid,
+                    "action": c["action"],
+                    "tied_with": tied,
+                    "abstained": bool(c["abstained"]),
+                    "abstention_reason": c.get("abstention_reason"),
+                    "predicted": {
+                        "dist_m": c["dist_m"],
+                        "pred_pass": c["pred_pass"],
+                        "predicate_satisfied": c["predicate_satisfied"],
+                        "overhang_m": c["overhang_m"],
+                        "obstacle": c["obstacle"],
+                        "hazard": c["hazard"],
+                        "wall_hit": c["wall_hit"],
+                        "floor_exit": c["floor_exit"],
+                        "contact_events": c["contact_events"],
+                    },
+                    "measured": meas,
+                    "verdict_summary": summary,
+                })
+
+            return {
+                "world_revision": world.revision,
+                "bound_digest": plan_resp["bound_digest"],
+                "goal": gs,
+                "anomaly": anomaly_executed,
+                "wall_policy": wall_policy,
+                "observation_count": len(world.observations),
+                "verification_blocked": not native_sup["supported"],
+                "block_reasons": native_sup["reasons"],
+                "unique_actions_replayed": sorted(action_to_backends.keys()),
+                "comparisons": rows_out,
+                "telemetry": {
+                    "server_total_ms": round((time.perf_counter() - t_req_start) * 1000.0, 2),
+                    "sim_batch_sizes": list(sim_log),
+                    "sim_calls": int(sum(sim_log)),
+                    "neural_calls": plan_resp["telemetry"]["neural_calls"],
                 },
             }
 
@@ -2290,7 +3030,7 @@ class UnifiedWorkspaceService:
             nom_row = self.rollout.simulate_one(spec_nom, probe_act, rate_hz=120)
             classify_native_contacts(world, nom_row, wall_policy=wall_policy)
 
-            obs_layout_snap = _to_float_tree(world_to_portable_scene(world))
+            obs_layout_snap = _to_float_tree(world_to_portable_scene(world, lossless=True))
             obs_rec = ObservationRecord(
                 obs_id=uuid4().hex[:12],
                 label=label,
@@ -2306,6 +3046,8 @@ class UnifiedWorkspaceService:
             lay_key = copy.deepcopy(obs_layout_snap)
             lay_key.pop("goal", None)
             lay_key.pop("reference_anomaly", None)
+            lay_key.pop("simplifications", None)
+            lay_key.pop("source_provenance", None)
             okey = _canon_hash({"obs_id": obs_rec.obs_id, "action": obs_rec.action, "lay": lay_key, "wall_policy": wall_policy})
             self.cache.bucket(session_id).obs_nominals.put(okey, nom_row)
             world.observations.append(obs_rec)

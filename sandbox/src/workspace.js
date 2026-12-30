@@ -1,11 +1,18 @@
 import {workspaceView} from './workspace-view.js'
 import {ext} from './import.js'
-import {MODEL_FORMATS,extractGlbToWorkspaceImport,buildSceneFromImportedGlb,parseWorkspaceObjective} from './glb-bridge.js'
+import {
+  MODEL_FORMATS,
+  extractGlbToWorkspaceImport,
+  buildSceneFromImportedGlb,
+  addStandardTestActor,
+  isPartValidActorSize,
+  parseWorkspaceObjective,
+} from './glb-bridge.js'
 
 const $=id=>document.getElementById(id)
 const sessionId='tab_'+(crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12))
 const history=[]
-let state=null,selected=null,previous=null,importedGlb=null,lastVerifyByAction={},busy=false,raf=null,probing=false,fileMode='scene',addBlockMode=false,lastClickMs=null
+let state=null,selected=null,previous=null,importedGlb=null,pendingGlb=null,lastVerifyByAction={},lastComparison=null,busy=false,raf=null,probing=false,fileMode='scene',addBlockMode=false,lastClickMs=null
 
 const view=workspaceView(xz=>{
   if(busy||!state)return
@@ -23,8 +30,14 @@ const dist=d=>Number(d).toFixed(2)+' m'
 const warn=msg=>{$('error').textContent=msg;$('error').hidden=false}
 $('error').onclick=()=>$('error').hidden=true
 
-const actor=()=>state.world.entities.find(e=>e.dynamic)
-const obstacles=()=>state.world.entities.filter(e=>!e.dynamic&&e.kind!=='goal_zone'&&e.kind!=='hazard_zone')
+const actor=()=>state?.world?.entities?.find(e=>e.dynamic)
+const obstacles=()=>state?.world?.entities?.filter(e=>!e.dynamic&&e.kind!=='goal_zone'&&e.kind!=='hazard_zone')||[]
+
+function invalidateComparison(){
+  lastComparison=null
+  const panel=$('compareAllPanel')
+  if(panel){panel.hidden=true;panel.replaceChildren()}
+}
 
 function horizonMs(){
   return Math.round(((state?.world?.global_properties?.seconds?.value)||2.4)*1000)
@@ -57,6 +70,13 @@ function formatContactsShort(events){
   return events.map(c=>`${c.label} (${c.entity_id}) @ ${Number(c.time_s).toFixed(2)}s [${c.category}]`).join('; ')
 }
 
+function predicateShortLabel(pred){
+  if(pred==='center_inside_box')return 'CENTER IN BOX'
+  if(pred==='footprint_inside_box')return 'FULL FOOTPRINT'
+  if(pred==='contain_in_vessel')return 'VESSEL CONTAINMENT (DECLINED)'
+  return 'CENTER PROXIMITY'
+}
+
 function select(r,probe=false,force=false){
   if((busy&&!force)||!r)return
   stop()
@@ -84,9 +104,21 @@ function select(r,probe=false,force=false){
   seek(0)
   $('pick').value=r.id
   const cNote=r.contact_events?.length?(' · '+formatContactsShort(r.contact_events)):''
+  const overhangNote=r.predicate==='footprint_inside_box'&&r.overhang_m>0?` · overhang ${dist(r.overhang_m)}`:''
+  const failTag=r.floor_exit
+    ?'Left floor slab'
+    :r.hazard
+      ?'Hazard hit'
+      :r.obstacle
+        ?'Obstacle hit'
+        :r.predicate==='contain_in_vessel'
+          ?'Vessel containment declined'
+          :r.pred_pass
+            ?'Predicted PASS'
+            :'Outside target'
   $('selection').textContent=probe
     ?'Observed probe trajectory'
-    :`${r.id} · ${r.hazard?'Hazard hit':r.obstacle?'Obstacle hit':r.pred_pass?'Predicted PASS':'Outside target'} · ${dist(r.dist_m)} from target${r.wall_hit?' · wall rebound (permitted)':''}`
+    :`${r.id} · ${failTag} · ${dist(r.dist_m)} from target${overhangNote}${r.wall_hit?' · wall rebound (permitted)':''}`
   $('selection').className=probe?'':r.pred_pass?'pass':'fail'
   $('routeInfo').textContent=probe
     ?`Recorded observation · ${(horizonMs()/1000).toFixed(1)} s`
@@ -94,41 +126,149 @@ function select(r,probe=false,force=false){
   $('strip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!probe&&b.dataset.id===r.id)))
 }
 
-function renderInspector(){
+function renderSimplifications(list){
+  const sb=$('simplificationsBox')
+  sb.replaceChildren()
+  if(!list||!list.length){sb.hidden=true;return}
+  sb.hidden=false
+  const h=document.createElement('strong')
+  h.textContent='Scene simplifications & solver limits'
+  const ul=document.createElement('ul')
+  for(const item of list){
+    const li=document.createElement('li')
+    li.textContent=item
+    ul.append(li)
+  }
+  sb.append(h,ul)
+}
+
+function renderActorSetupMode(imp){
+  $('sceneTitle').textContent=imp.title
+  $('branchBadge').textContent='IMPORT PREVIEW · SELECT ACTOR'
+  $('kindBadge').textContent=`IMPORTED ${imp.format.toUpperCase()}`
+  $('countBadge').textContent='PENDING ACTOR'
+  $('predicateBadge').textContent='PRE-SIM SETUP'
+  $('predicateBadge').className='warn'
+  $('nativeBadge').textContent='SELECT ACTOR FIRST'
+  $('nativeBadge').className='warn'
+  $('supportBadge').textContent='AWAITING ACTOR'
+  $('supportBadge').className='warn'
+  $('verifyBtn').disabled=true
+  $('compareAllBtn').disabled=true
+  $('verdict').replaceChildren();$('verdict').className=''
+  $('comparisonCard').hidden=true
+  $('supportBox').hidden=true
+  $('nativeBlockBox').hidden=true
+  $('clearedNotice').hidden=true
+  $('predicateInfo').textContent='Select an actor or place a standard test actor before simulating.'
+  $('predicateInfo').className='predicate-bar warn'
+  $('selection').textContent='Awaiting actor selection'
+  $('selection').className=''
+  $('strip').replaceChildren()
+  $('contenders').replaceChildren()
+  $('passCount').textContent='0 predicted passes'
+  const aside=document.querySelector('aside')
+  if(aside)aside.scrollTop=0
+
+  const box=$('actorSetupBox')
+  box.hidden=false
+  box.replaceChildren()
+  const hdr=document.createElement('strong')
+  hdr.textContent='Actor selection required before simulating'
+  const p=document.createElement('div')
+  p.textContent=imp.actorSelectionReason||'Select a valid movable part (<= 5.0 m) below or place a standard test actor on the floor.'
+  const btn=document.createElement('button')
+  btn.type='button';btn.id='placeTestActorSetupBtn';btn.className='solid full'
+  btn.textContent='+ Place standard test actor (0.36 m box, 1.0 kg) & simulate'
+  btn.onclick=async()=>{
+    addStandardTestActor(imp)
+    pendingGlb=null
+    importedGlb=imp
+    box.hidden=true
+    const payload=buildSceneFromImportedGlb(imp,{anomaly:'none'})
+    await request('import_scene',{data:payload,anomaly:'none',keepGlb:true})
+  }
+  box.append(hdr,p,btn)
+  renderSimplifications(imp.simplifications)
+  renderInspector(imp)
+  view.previewGlb(imp)
+}
+
+function renderInspector(glbOverride=null){
   const box=$('objectInspector')
   box.replaceChildren()
-  if(importedGlb){
-    $('importMeta').textContent=`${importedGlb.sourceFileName} · ${importedGlb.parts.length} parts (${importedGlb.unitFrom})`
-    for(const p of importedGlb.parts){
+  const glb=glbOverride||importedGlb
+  $('addTestActorBtn').hidden=!glb
+  if(glb){
+    $('importMeta').textContent=`${glb.sourceFileName} · ${glb.parts.length} parts (${glb.unitFrom})`
+    for(const p of glb.parts){
       const row=document.createElement('div')
       row.className='insp-row'
       const nm=document.createElement('span')
-      nm.className='iname';nm.title=p.rawName;nm.textContent=p.name
+      nm.className='iname';nm.title=`${p.rawName} (${p.size.join(' x ')} m)`;nm.textContent=p.name
       const meta=document.createElement('span')
       meta.className='imeta'
-      meta.textContent=p.role==='floor'?'floor':`${p.kind} · ${p.mass} kg (assumed)`
+      const validAct=isPartValidActorSize(p)
+      meta.textContent=p.role==='floor'
+        ?'floor'
+        :`${p.kind} · ${p.mass} kg${p.isUserAdded?' (added)':' (assumed)'}${!validAct?' · >5m':''}`
       const sel=document.createElement('select')
       sel.setAttribute('aria-label',`Role for ${p.name}`)
       for(const [val,lbl] of [['actor','Actor'],['goal','Target'],['obstacle','Obstacle'],['wall','Wall'],['hazard','Avoid'],['floor','Floor']]){
-        sel.append(new Option(lbl,val))
+        const opt=new Option(lbl,val)
+        if(val==='actor'&&!validAct)opt.disabled=true
+        sel.append(opt)
       }
       sel.value=p.role
       sel.onchange=async()=>{
         const next=sel.value
         if(next==='actor'){
-          for(const q of importedGlb.parts)if(q.role==='actor')q.role='obstacle'
-        }else if(next==='goal'){
-          for(const q of importedGlb.parts)if(q.role==='goal')q.role='obstacle'
+          if(!isPartValidActorSize(p)){
+            warn(`'${p.name}' exceeds 5.0 m simulator actor limit. Pick a smaller part or place a standard test actor.`)
+            sel.value=p.role
+            return
+          }
+          for(const q of glb.parts)if(q.role==='actor')q.role='obstacle'
+          p.role='actor'
+          glb.needsActorSelection=false
+          pendingGlb=null
+          importedGlb=glb
+          $('actorSetupBox').hidden=true
+          const scenePayload=buildSceneFromImportedGlb(glb,{anomaly:$('anomaly').value})
+          await request('import_scene',{data:scenePayload,anomaly:$('anomaly').value,keepGlb:true})
+          return
+        }
+        if(next==='goal'){
+          for(const q of glb.parts)if(q.role==='goal')q.role='obstacle'
+          p.role='goal'
+          if(pendingGlb){renderActorSetupMode(glb);return}
+          // Goal-only update on existing world preserves learned observations when possible!
+          await request('edit',{edits:{
+            goal_xz:[p.pos[0],p.pos[2]],
+            goal_radius_m:Number(Math.max(0.08,Math.max(p.size[0],p.size[2])*0.5).toFixed(4)),
+            goal_half_extents_xz:[Number(Math.max(0.08,p.size[0]*0.5).toFixed(4)),Number(Math.max(0.08,p.size[2]*0.5).toFixed(4))],
+            goal_is_vessel:Boolean(p.isVessel),
+            goal_predicate:p.isVessel?'contain_in_vessel':'center_near',
+            goal_label:p.name,
+            label:`Target -> ${p.name}`,
+          }})
+          return
         }
         p.role=next
-        const scenePayload=buildSceneFromImportedGlb(importedGlb,{anomaly:$('anomaly').value})
-        await request('import_scene',{data:scenePayload,anomaly:$('anomaly').value,keepGlb:true})
+        if(pendingGlb){renderActorSetupMode(glb);return}
+        if(state&&state.world.entities.some(en=>en.entity_id===p.id&&!en.dynamic&&en.kind!=='goal_zone')&&(next==='obstacle'||next==='wall'||next==='hazard')){
+          await request('edit',{edits:{set_entity_role:{entity_id:p.id,role:next},label:`Set ${p.name} -> ${next}`}})
+        }else{
+          const scenePayload=buildSceneFromImportedGlb(glb,{anomaly:$('anomaly').value})
+          await request('import_scene',{data:scenePayload,anomaly:$('anomaly').value,keepGlb:true})
+        }
       }
       row.append(nm,meta,sel)
       box.append(row)
     }
     return
   }
+  if(!state)return
   $('importMeta').textContent=`${state.world.entities.length} entities`
   for(const e of state.world.entities){
     const row=document.createElement('div')
@@ -162,25 +302,107 @@ function renderInspector(){
   }
 }
 
+function renderComparisonPanel(){
+  const panel=$('compareAllPanel')
+  panel.replaceChildren()
+  if(!lastComparison||!state||lastComparison.bound_digest!==state.bound_digest){
+    panel.hidden=true
+    return
+  }
+  panel.hidden=false
+  const hdr=document.createElement('div')
+  hdr.className='cmp-head'
+  hdr.textContent=`3-Planner Verification (${lastComparison.anomaly} · ${lastComparison.observation_count} obs · ${lastComparison.unique_actions_replayed.length} unique action${lastComparison.unique_actions_replayed.length===1?'':'s'})`
+  panel.append(hdr)
+  if(lastComparison.verification_blocked){
+    const blk=document.createElement('div')
+    blk.className='cmp-sub'
+    blk.textContent='Verification blocked: '+(lastComparison.block_reasons||[]).join(' ')
+    panel.append(blk)
+  }
+  const labels={nominal:'Nominal Rapier',analytical:'Analytical spatial',neural_v6:'Neural v6 (0.47M)'}
+  for(const row of lastComparison.comparisons){
+    const isPass=row.verdict_summary==='PASS'||row.verdict_summary==='TIE_PASS'||row.verdict_summary==='ABSTAINED_PASS'
+    const isWarn=row.verdict_summary==='BLOCKED'||row.verdict_summary==='RATE_SENSITIVE'||row.abstained
+    const div=document.createElement('div')
+    div.className='cmp-row '+(isPass?'pass':isWarn?'warn':'fail')
+    const head=document.createElement('div')
+    head.className='cmp-head'
+    const left=document.createElement('span')
+    const tieTxt=row.tied_with?.length?` (tied w/ ${row.tied_with.join(', ')})`:''
+    left.textContent=`${labels[row.backend]||row.backend} · ${row.action_id}${tieTxt}`
+    const badge=document.createElement('span')
+    badge.className='cmp-badge '+(isPass?'pass':isWarn?'':'fail')
+    badge.textContent=row.verdict_summary.replace('_',' ')
+    head.append(left,badge)
+
+    const predLine=document.createElement('div')
+    predLine.className='cmp-sub'
+    predLine.textContent=`Predicted: ${dist(row.predicted.dist_m)} · ${row.predicted.pred_pass?'pred PASS':'pred FAIL'}${row.predicted.obstacle?' · obs':''}${row.predicted.hazard?' · haz':''}${row.predicted.floor_exit?' · floor exit':''}`
+    div.append(head,predLine)
+
+    if(row.measured){
+      const r120=row.measured.rates[0],r240=row.measured.rates[1]
+      const measLine=document.createElement('div')
+      measLine.className='cmp-sub'
+      const flags=[]
+      if(r120.obstacle||r240.obstacle)flags.push('OBSTACLE')
+      if(r120.hazard||r240.hazard)flags.push('HAZARD')
+      if(r120.floor_exit||r240.floor_exit)flags.push('FLOOR EXIT')
+      if(r120.overhang_m>0||r240.overhang_m>0)flags.push(`overhang ${dist(Math.max(r120.overhang_m,r240.overhang_m))}`)
+      measLine.textContent=`Measured Rapier: 120 Hz ${dist(r120.distance_m)} (${r120.passed?'PASS':'FAIL'}) · 240 Hz ${dist(r240.distance_m)} (${r240.passed?'PASS':'FAIL'})${flags.length?' · '+flags.join(', '):''}`
+      div.append(measLine)
+    }
+    if(row.abstained&&row.abstention_reason){
+      const absLine=document.createElement('div')
+      absLine.className='cmp-sub'
+      absLine.textContent=`Abstained: ${row.abstention_reason}`
+      div.append(absLine)
+    }
+    panel.append(div)
+  }
+}
+
 function render(){
-  const {world,routes,native_support:ns,support,backend_meta:bm,telemetry:tel,contenders,evidence_summary:ev,inference,observed,changes,evidence_cleared_notice:clr}=state
+  const {world,routes,goal,native_support:ns,support,backend_meta:bm,telemetry:tel,contenders,evidence_summary:ev,inference,observed,changes,evidence_cleared_notice:clr,simplifications}=state
   const act=actor()
+  $('actorSetupBox').hidden=true
   $('sceneTitle').textContent=world.title
   $('branchBadge').textContent=`${world.active_branch_id.toUpperCase()} · ${world.revision.slice(4,12).toUpperCase()}`
   $('kindBadge').textContent=importedGlb?`IMPORTED ${importedGlb.format.toUpperCase()}`:world.domain.toUpperCase().replace('_',' ')
   $('countBadge').textContent=`${routes.length} FUTURES`
 
+  const pred=goal?.predicate||'center_near'
+  $('predicateBadge').textContent=predicateShortLabel(pred)
+  $('predicateBadge').className=pred==='contain_in_vessel'?'warn':'ok'
+  $('predicateInfo').textContent=goal?.predicate_description||''
+  $('predicateInfo').className='predicate-bar'+(pred==='contain_in_vessel'?' warn':'')
+  if($('goalPredicate')&&pred!=='contain_in_vessel'){
+    $('goalPredicate').value=pred
+  }
+
   const nativeOk=ns?.supported!==false
-  $('nativeBadge').textContent=nativeOk?'NATIVE RAPIER READY':'PREVIEW ONLY (VERIFY BLOCKED)'
+  $('nativeBadge').textContent=nativeOk?'NATIVE RAPIER READY':(ns?.status==='blocked_unsupported_predicate'?'CONTAINMENT DECLINED':'PREVIEW ONLY (VERIFY BLOCKED)')
   $('nativeBadge').className=nativeOk?'ok':'warn'
-  $('supportBadge').textContent=support.supported?'v6 IN ENVELOPE':'v6 ABSTAINED'
-  $('supportBadge').className=support.supported?'ok':'warn'
+  $('supportBadge').textContent=(support.supported&&!bm?.abstained)?'v6 IN ENVELOPE':'v6 ABSTAINED'
+  $('supportBadge').className=(support.supported&&!bm?.abstained)?'ok':'warn'
+  $('compareAllBtn').disabled=false
 
   const nb=$('nativeBlockBox')
+  nb.replaceChildren()
   if(!nativeOk){
     nb.hidden=false
-    nb.textContent='Native verification blocked: '+(ns.reasons||[]).join(' ')+' '+(ns.preview_note||'')
-    $('verifyBtn').textContent='Verification blocked (unsupported physics)'
+    const msg=document.createElement('div')
+    msg.textContent='Native verification blocked: '+(ns.reasons||[]).join(' ')+' '+(ns.preview_note||'')
+    nb.append(msg)
+    if(ns.can_accept_proximity){
+      const acceptBtn=document.createElement('button')
+      acceptBtn.type='button';acceptBtn.id='acceptProximityBtn';acceptBtn.className='solid full'
+      acceptBtn.textContent=`Accept proximity objective instead (center within ${Number(goal.radius_m).toFixed(3)} m — NOT containment)`
+      acceptBtn.onclick=()=>request('edit',{edits:{accept_proximity_override:true,label:'Accept center proximity (not vessel containment)'}})
+      nb.append(acceptBtn)
+    }
+    $('verifyBtn').textContent=ns.can_accept_proximity?'Containment declined (accept proximity to verify)':'Verification blocked (unsupported physics)'
   }else{
     nb.hidden=true
     $('verifyBtn').textContent='Verify in native Rapier (120 & 240 Hz)'
@@ -221,6 +443,10 @@ function render(){
     sb.hidden=false
     sb.className='callout'
     sb.textContent='Neural v6 abstained (outside neural envelope): '+support.reasons.join(' ')+(nativeOk?' Native Rapier verification remains available.':'')
+  }else if(bm.backend==='neural_v6'&&bm.abstained&&bm.abstention_reason){
+    sb.hidden=false
+    sb.className='callout'
+    sb.textContent='Neural v6 abstained: '+bm.abstention_reason
   }else if(world.observations.length>0&&bm.backend==='neural_v6'&&bm.in_sample_obs_fit_ratio!=null){
     sb.hidden=false
     sb.className='callout info-note'
@@ -247,6 +473,7 @@ function render(){
       cb.append(b)
     }
   }
+  renderComparisonPanel()
 
   const eb=$('evidenceBox')
   const used=ev?.active_observations_used_for_inference||[]
@@ -277,9 +504,9 @@ function render(){
   }
 
   $('explain').textContent=inference?.surprise_detected
-    ?`Observed ${dist(inference.end_error_m)} discrepancy from nominal. ${changes?.newly_invalidated_ids?.length||0} routes invalidated, ${changes?.newly_rescued_ids?.length||0} rescued. Observations persist across target moves & scene edits.`
+    ?`Observed ${dist(inference.end_error_m)} discrepancy from nominal. ${changes?.newly_invalidated_ids?.length||0} routes invalidated, ${changes?.newly_rescued_ids?.length||0} rescued. Observations persist across target moves & prompts.`
     :used.length
-      ?'Using stored observations to revise all 128 futures. Move the target to rescore instantly with 0 simulator & 0 neural calls.'
+      ?'Using stored observations to revise all 128 futures. Move the target or re-prompt to rescore instantly with 0 simulator & 0 neural calls.'
       :'Drag in a .glb file or use a scene above, test an action in Rapier, then learn from discrepancies to revise all 128 futures.'
 
   const ck=bm.checkpoint_sha256&&bm.checkpoint_sha256!=='NONE'?` · ckpt ${bm.checkpoint_sha256.slice(0,8)}`:''
@@ -299,12 +526,13 @@ function render(){
   }
   if(obsList.some(o=>o.entity_id===prevSel))obsSel.value=prevSel
   syncObstacleInputs()
+  renderSimplifications(simplifications)
   renderInspector()
 
   $('strip').replaceChildren()
   $('pick').replaceChildren()
   for(const [i,r] of routes.entries()){
-    $('pick').append(new Option(`${r.id} · ${dist(r.dist_m)}${r.pred_pass?' ✓':r.obstacle?' ×':''}`,r.id))
+    $('pick').append(new Option(`${r.id} · ${dist(r.dist_m)}${r.pred_pass?' ✓':r.floor_exit?' ↓':r.obstacle?' ×':''}`,r.id))
     if(i<8){
       const b=document.createElement('button'),sm=document.createElement('small')
       b.dataset.id=r.id;b.textContent=r.id;sm.textContent=dist(r.dist_m)
@@ -349,16 +577,17 @@ async function request(op,extra={}){
   $('error').hidden=true
   const {keepGlb,...apiExtra}=extra
   try{
-    if((op==='start'||op==='import_scene')&&!keepGlb)importedGlb=null
+    if((op==='start'||op==='import_scene')&&!keepGlb){importedGlb=null;pendingGlb=null}
     const payload={
       op,
       backend:$('backend').value,
-      ...(op==='import_scene'&&apiExtra.anomaly===undefined?{}:{anomaly:apiExtra.anomaly??$('anomaly').value}),
+      ...((op==='import_scene'||op==='start')&&apiExtra.anomaly===undefined?{}:{anomaly:apiExtra.anomaly??$('anomaly').value}),
       ...(state&&op!=='start'&&op!=='import_scene'?{world:state.world}:{}),
       ...apiExtra,
     }
     const data=await callApi(payload)
     lastClickMs=performance.now()-tClick
+    invalidateComparison()
     if(state&&(op==='observe'||op==='edit'||op==='replan')){
       history.push(structuredClone(state))
       previous=state
@@ -394,12 +623,25 @@ async function importFiles(files){
     $('loading').textContent=`Unpacking ${list[0].name} & estimating physics…`
     $('loading').hidden=false
     $('error').hidden=true
+    $('promptStatus').hidden=true
+    $('promptResolveBox').hidden=true
+    $('promptInput').value=''
+    invalidateComparison()
     try{
       const imp=await extractGlbToWorkspaceImport(list)
+      if(imp.needsActorSelection){
+        pendingGlb=imp
+        importedGlb=imp
+        state=null
+        $('loading').hidden=true
+        $('loading').textContent='Simulating 128 futures…'
+        renderActorSetupMode(imp)
+        return
+      }
+      pendingGlb=null
       importedGlb=imp
       const scenePayload=buildSceneFromImportedGlb(imp,{anomaly:'none'})
       $('loading').textContent='Simulating 128 futures…'
-      $('promptStatus').hidden=true
       await request('import_scene',{data:scenePayload,anomaly:'none',keepGlb:true})
     }catch(err){
       $('loading').hidden=true
@@ -411,6 +653,7 @@ async function importFiles(files){
   try{
     const parsed=JSON.parse(await list[0].text())
     $('promptStatus').hidden=true
+    $('promptResolveBox').hidden=true
     await request('import_scene',{data:parsed})
   }catch(err){
     warn('Scene import failed: '+(err.message||String(err)))
@@ -455,7 +698,7 @@ async function verifySelected(){
     if(data.verification_blocked){
       v.className='fail'
       const title=document.createElement('strong')
-      title.textContent=`${selected.id} · VERIFICATION BLOCKED (unsupported physics)`
+      title.textContent=`${selected.id} · VERIFICATION BLOCKED (${data.status==='blocked_unsupported_predicate'?'containment declined':'unsupported physics'})`
       v.append(title)
       for(const reason of (data.reasons||[])){
         const line=document.createElement('div')
@@ -467,11 +710,12 @@ async function verifySelected(){
     lastVerifyByAction[selected.id]={dist:data.rates[0].distance_m,pass:data.verified_pass}
     v.className=data.verified_pass?'pass':'fail'
     const title=document.createElement('strong')
-    title.textContent=`${selected.id} · Rapier ${data.anomaly} · ${data.verified_pass?'VERIFIED PASS':data.rate_agreed?'VERIFIED FAIL':'RATE SENSITIVE'} (${clickMs} ms · ${data.telemetry?.sim_calls??2} checks)`
+    title.textContent=`${selected.id} · ${predicateShortLabel(data.goal_predicate)} · Rapier ${data.anomaly} · ${data.verified_pass?'VERIFIED PASS':data.rate_agreed?'VERIFIED FAIL':'RATE SENSITIVE'} (${clickMs} ms · ${data.telemetry?.sim_calls??2} checks)`
     v.append(title)
     for(const r of data.rates){
       const line=document.createElement('div')
-      line.textContent=`${r.hz} Hz · ${dist(r.distance_m)}${r.hazard?' · HAZARD HIT':''}${r.obstacle?' · OBSTACLE HIT':''}${r.wall_hit?' · wall rebound (permitted)':''}`
+      const ovTxt=r.predicate==='footprint_inside_box'&&r.overhang_m>0?` · OVERHANG ${dist(r.overhang_m)}`:''
+      line.textContent=`${r.hz} Hz · ${dist(r.distance_m)}${ovTxt}${r.floor_exit?' · FLOOR EXIT':''}${r.hazard?' · HAZARD HIT':''}${r.obstacle?' · OBSTACLE HIT':''}${r.wall_hit?' · wall rebound (permitted)':''}`
       v.append(line)
       for(const c of (r.contact_events||[])){
         const cl=document.createElement('div')
@@ -509,6 +753,31 @@ async function verifySelected(){
   }
 }
 
+async function compareAllPlanners(){
+  if(busy||!state)return
+  busy=true
+  $('loading').textContent='Replaying all 3 planners at 120 & 240 Hz…'
+  $('loading').hidden=false
+  $('error').hidden=true
+  try{
+    const data=await callApi({
+      op:'compare_planners',
+      world:state.world,
+      backend:state.backend,
+      anomaly:state.anomaly,
+      reference:true,
+    })
+    lastComparison=data
+    renderComparisonPanel()
+  }catch(err){
+    warn(err.message||String(err))
+  }finally{
+    busy=false
+    $('loading').hidden=true
+    $('loading').textContent='Simulating 128 futures…'
+  }
+}
+
 function downloadJson(obj,filename){
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}))
@@ -517,20 +786,46 @@ function downloadJson(obj,filename){
   setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 
-// Natural-language objective submission
+// State-preserving Natural-Language Objective Submission (NEVER resets learned observations!)
 $('promptForm').onsubmit=async e=>{
   e.preventDefault()
   if(!state||busy)return
+  const rb=$('promptResolveBox')
+  rb.hidden=true
+  rb.replaceChildren()
+
   const parsed=parseWorkspaceObjective($('promptInput').value,state.world,importedGlb)
-  if(!parsed.ok){warn(parsed.error);return}
-  $('promptStatus').hidden=false
-  $('promptStatus').textContent='Parsed objective: '+parsed.summary
-  if(importedGlb&&(parsed.actorId||parsed.goalPart)){
-    if(parsed.actorId){
-      for(const p of importedGlb.parts)if(p.role==='actor')p.role='obstacle'
-      const ap=importedGlb.parts.find(p=>p.id===parsed.actorId)
-      if(ap)ap.role='actor'
+  if(!parsed.ok){
+    rb.hidden=false
+    const hdr=document.createElement('strong')
+    hdr.textContent='Objective paused — unresolved or ambiguous reference'
+    const msg=document.createElement('div')
+    msg.textContent=parsed.error
+    rb.append(hdr,msg)
+    $('promptStatus').hidden=true
+    return
+  }
+
+  // Check whether actor actually changed relative to current active actor
+  const curActor=actor()
+  const glbCurActor=importedGlb?.parts?.find(p=>p.role==='actor')
+  const actorChanged=Boolean(
+    parsed.actorId &&
+    parsed.actorId!==curActor?.entity_id &&
+    parsed.actorId!==glbCurActor?.id &&
+    parsed.actorPart?.name?.toLowerCase()!==curActor?.name?.toLowerCase()
+  )
+
+  // Only rebuild scene via import_scene if user explicitly switched to a DIFFERENT dynamic actor!
+  if(importedGlb&&actorChanged){
+    const targetAct=importedGlb.parts.find(p=>p.id===parsed.actorId)
+    if(targetAct&&!isPartValidActorSize(targetAct)){
+      rb.hidden=false
+      rb.textContent=`Cannot switch actor to '${targetAct.name}': dimensions exceed 5.0 m simulator limit.`
+      return
     }
+    for(const p of importedGlb.parts)if(p.role==='actor')p.role='obstacle'
+    if(targetAct)targetAct.role='actor'
     if(parsed.goalPart){
       for(const p of importedGlb.parts)if(p.role==='goal')p.role='obstacle'
       const gp=importedGlb.parts.find(p=>p.id===parsed.goalPart.id)
@@ -540,22 +835,80 @@ $('promptForm').onsubmit=async e=>{
       const hp=importedGlb.parts.find(p=>p.id===aid)
       if(hp&&hp.role!=='actor'&&hp.role!=='goal')hp.role='hazard'
     }
+    $('promptStatus').hidden=false
+    $('promptStatus').textContent='Actor changed — rebuilt scene: '+parsed.summary
     const scenePayload=buildSceneFromImportedGlb(importedGlb,{
       goalXZ:parsed.goalXz||undefined,
+      goalRadiusM:parsed.goalRadiusM||undefined,
+      goalHalfExtentsXZ:parsed.goalHalfExtentsXZ||undefined,
+      goalPredicate:parsed.goalPredicate||undefined,
+      isVessel:parsed.isVesselTarget,
       goalLabel:parsed.goalPart?.name,
       anomaly:$('anomaly').value,
     })
     await request('import_scene',{data:scenePayload,anomaly:$('anomaly').value,keepGlb:true})
     return
   }
+
+  // Compute exact incremental edits against current live world (preserving observations, mass, friction, obstacles!)
   const edits={label:'Objective prompt'}
-  if(parsed.goalXz)edits.goal_xz=parsed.goalXz
-  if(parsed.goalPart)edits.goal_label=parsed.goalPart.name
-  if(parsed.avoidIds.length){
-    edits.set_entity_role=parsed.avoidIds
-      .filter(id=>state.world.entities.some(en=>en.entity_id===id&&!en.dynamic&&en.kind!=='goal_zone'))
-      .map(id=>({entity_id:id,role:'hazard'}))
+  const curGoal=state.goal
+  let goalChanged=false
+  let avoidChanged=false
+
+  if(parsed.goalXz){
+    const dx=Math.abs(parsed.goalXz[0]-curGoal.target_xz[0])
+    const dz=Math.abs(parsed.goalXz[1]-curGoal.target_xz[1])
+    if(dx>1e-4||dz>1e-4){edits.goal_xz=parsed.goalXz;goalChanged=true}
   }
+  if(parsed.goalRadiusM!=null&&Math.abs(parsed.goalRadiusM-curGoal.radius_m)>1e-4){
+    edits.goal_radius_m=parsed.goalRadiusM;goalChanged=true
+  }
+  if(parsed.goalHalfExtentsXZ&&curGoal.half_extents_xz){
+    if(Math.abs(parsed.goalHalfExtentsXZ[0]-curGoal.half_extents_xz[0])>1e-4||Math.abs(parsed.goalHalfExtentsXZ[1]-curGoal.half_extents_xz[1])>1e-4){
+      edits.goal_half_extents_xz=parsed.goalHalfExtentsXZ;goalChanged=true
+    }
+  }
+  if(parsed.goalPart&&parsed.goalPart.name!==curGoal.label){
+    edits.goal_label=parsed.goalPart.name;goalChanged=true
+  }
+  if(parsed.goalPart&&Boolean(parsed.isVesselTarget)!==Boolean(curGoal.is_vessel)){
+    edits.goal_is_vessel=Boolean(parsed.isVesselTarget);goalChanged=true
+  }
+  if(parsed.goalPredicate&&parsed.goalPredicate!==curGoal.predicate){
+    edits.goal_predicate=parsed.goalPredicate;goalChanged=true
+  }
+
+  // Keep importedGlb goal metadata in sync without resetting scene!
+  if(importedGlb&&parsed.goalPart){
+    for(const p of importedGlb.parts)if(p.role==='goal')p.role='obstacle'
+    const gp=importedGlb.parts.find(p=>p.id===parsed.goalPart.id)
+    if(gp)gp.role='goal'
+  }
+
+  const roleChanges=[]
+  for(const aid of parsed.avoidIds){
+    const ent=state.world.entities.find(en=>en.entity_id===aid&&!en.dynamic&&en.kind!=='goal_zone')
+    if(ent&&ent.kind!=='hazard_zone'){
+      roleChanges.push({entity_id:aid,role:'hazard'})
+      avoidChanged=true
+    }
+    if(importedGlb){
+      const hp=importedGlb.parts.find(p=>p.id===aid)
+      if(hp&&hp.role!=='actor'&&hp.role!=='goal')hp.role='hazard'
+    }
+  }
+  if(roleChanges.length)edits.set_entity_role=roleChanges
+
+  // Unchanged prompt -> EXACT NO-OP (0 server calls, 0 sims, 0 neural calls, all learned evidence retained!)
+  if(!goalChanged&&!avoidChanged){
+    $('promptStatus').hidden=false
+    $('promptStatus').textContent=`Unchanged objective (kept ${state.world.observations.length} obs, 0 sims, 0 neural calls): ${parsed.summary}`
+    return
+  }
+
+  $('promptStatus').hidden=false
+  $('promptStatus').textContent='Updated objective (preserved learned state): '+parsed.summary
   await request('edit',{edits})
 }
 
@@ -573,9 +926,23 @@ viewEl.addEventListener('drop',async e=>{
 function handleStarterChange(){
   const val=$('starter').value
   $('promptStatus').hidden=true
+  $('promptResolveBox').hidden=true
+  $('promptInput').value=''
   if(val==='glb_tabletop_room')return loadBundledGlb('/examples/Tabletop-room.glb','Tabletop-room.glb')
   if(val==='glb_tabletop_alt')return loadBundledGlb('/examples/Tabletop-room-alt.glb','Tabletop-room-alt.glb')
+  if(val==='rotated_workshop_cwneg')return request('start',{scene_id:'rotated_workshop',anomaly:'crosswind_neg'})
   return request('start',{scene_id:val})
+}
+
+$('addTestActorBtn').onclick=async()=>{
+  const glb=pendingGlb||importedGlb
+  if(!glb||busy)return
+  addStandardTestActor(glb)
+  pendingGlb=null
+  importedGlb=glb
+  $('actorSetupBox').hidden=true
+  const payload=buildSceneFromImportedGlb(glb,{anomaly:$('anomaly').value||'none'})
+  await request('import_scene',{data:payload,anomaly:$('anomaly').value||'none',keepGlb:true})
 }
 
 $('starter').onchange=handleStarterChange
@@ -583,6 +950,7 @@ $('reset').onclick=handleStarterChange
 $('backend').onchange=()=>request('replan')
 $('anomaly').onchange=()=>request('replan')
 $('verifyBtn').onclick=verifySelected
+$('compareAllBtn').onclick=compareAllPlanners
 $('probeBtn').onclick=()=>request('observe')
 $('compareProbeBtn').onclick=()=>select(selected,!probing)
 $('play').onclick=play
@@ -609,18 +977,24 @@ $('addObsBtn').onclick=()=>{
 }
 $('undoBtn').onclick=()=>{
   if(!history.length||busy)return
+  invalidateComparison()
   previous=state
   state=history.pop()
   render()
 }
 $('editor').onsubmit=e=>{
   e.preventDefault()
+  if(!state)return
   const act=actor()
   const curMass=act?.properties?.mass_kg?.value??1.0
   const curFric=state.world.global_properties?.floor_friction?.value??0.21
   const edits={
     goal_xz:[+$('gx').value,+$('gz').value],
     label:'Manual scene edit',
+  }
+  const selPred=$('goalPredicate').value
+  if(selPred&&selPred!==state.goal?.predicate&&state.goal?.predicate!=='contain_in_vessel'){
+    edits.goal_predicate=selPred
   }
   if(Math.abs(+$('mass').value-curMass)>1e-6){
     edits.mass_kg=+$('mass').value

@@ -25,6 +25,7 @@ from afterimage_core.workspace_engine import (
     REPO_ROOT,
     UnifiedWorkspaceService,
     V6DenseSmallRevisionBackend,
+    get_starter_scenes,
 )
 
 
@@ -62,15 +63,15 @@ class HardenedWorkspaceTests(unittest.TestCase):
             obs_evs = [c for c in rt["contact_events"] if c["category"] == "obstacle"]
             self.assertTrue(any(c["entity_id"] == "obs_01" and c["time_s"] > 0.0 for c in obs_evs), obs_evs)
 
-        # (b) Custom scene A053 Lab Pillar contact
+        # (b) Custom scene Lab Pillar contact (verify actual native obs_post hit at both rates!)
         custom_raw = json.loads(CUSTOM_SCENE_PATH.read_text(encoding="utf-8"))
         rc = self.svc.handle({"op": "import_scene", "session_id": sid, "data": custom_raw, "backend": "nominal", "anomaly": "none"})
-        a053 = next(r for r in rc["routes"] if r["id"] == "A053")
-        self.assertTrue(a053["obstacle"], "Custom A053 hits Lab Pillar and MUST be flagged obstacle=True")
+        hit_cand = next(r for r in rc["routes"] if any(c["entity_id"] == "obs_post" for c in r["contact_events"]))
+        self.assertTrue(hit_cand["obstacle"], f"Custom {hit_cand['id']} hits Lab Pillar and MUST be flagged obstacle=True")
         vc = self.svc.handle({
             "op": "verify", "session_id": sid, "world": rc["world"], "backend": "nominal", "anomaly": "none",
             "reference": True,
-            "ticket": {"action_id": "A053", "action": a053["action"], "bound_digest": rc["bound_digest"]},
+            "ticket": {"action_id": hit_cand["id"], "action": hit_cand["action"], "bound_digest": rc["bound_digest"]},
         })
         self.assertFalse(vc["verified_pass"])
         self.assertTrue(all(rt["obstacle"] and any(c["entity_id"] == "obs_post" for c in rt["contact_events"]) for rt in vc["rates"]))
@@ -378,8 +379,8 @@ class HardenedWorkspaceTests(unittest.TestCase):
                     }
                 details[f"{sc_name}__{anom}"] = case_rec
 
-        # Save dev regression artifact with full contact traces & paired comparisons
-        out_dir = REPO_ROOT / "outputs_workspace_v2"
+        # Save dev regression artifact under gitignored sandbox/test-output (never dirty tracked files!)
+        out_dir = REPO_ROOT / "sandbox" / "test-output" / "workspace-backend"
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "regression_20_cases.json").write_text(
             json.dumps({"counts": counts, "wall_policy": "allow_wall_rebound", "details": details}, indent=2),
@@ -395,6 +396,155 @@ class HardenedWorkspaceTests(unittest.TestCase):
         # Neural v6 must strictly beat both nominal and analytical on this dev regression panel
         self.assertGreater(counts["neural_v6"], counts["analytical"])
         self.assertGreater(counts["neural_v6"], counts["nominal"])
+
+    def test_6_predicates_equal_hazards_partial_clips_finite_floor_lossless_cache_compare(self) -> None:
+        """Covers all four 1873f0e reproducers, explicit goal predicates, and 3-planner comparison."""
+        # (a) Explicit goal predicates: vessel containment declined; A086 passes proximity, fails full footprint!
+        raw_box = copy.deepcopy(get_starter_scenes()["corridor_split"])
+        raw_box["goal"]["half_extents_xz"] = [0.46, 0.46]
+        raw_box["goal"]["radius_m"] = 0.598
+        raw_box["goal"]["predicate"] = "center_near"
+        rb0 = self.svc.handle({"op": "import_scene", "session_id": "t6_pred", "data": raw_box, "backend": "neural_v6", "anomaly": "rough_patch"})
+        top0 = rb0["routes"][0]
+        vb0 = self.svc.handle({
+            "op": "verify", "session_id": "t6_pred", "world": rb0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "ticket": {"action_id": top0["id"], "action": top0["action"], "bound_digest": rb0["bound_digest"]},
+        })
+        rb1 = self.svc.handle({
+            "op": "observe", "session_id": "t6_pred", "world": rb0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "observation": {"label": "Init", "action": top0["action"], "actor_path": vb0["actual_path"], "timestamps": vb0["actual_timestamps"], "source_kind": "simulator_probe"},
+        })
+        a086_near = next(r for r in rb1["routes"] if r["id"] == "A086")
+        v_near = self.svc.handle({
+            "op": "verify", "session_id": "t6_pred", "world": rb1["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "ticket": {"action_id": "A086", "action": a086_near["action"], "bound_digest": rb1["bound_digest"]},
+        })
+        self.assertTrue(v_near["verified_pass"], f"A086 should satisfy center_near: {v_near['rates']}")
+
+        # Switch ONLY predicate to footprint_inside_box -> 0 sims, 0 neural calls, A086 MUST FAIL (crate overhangs!)
+        rb_fp = self.svc.handle({
+            "op": "edit", "session_id": "t6_pred", "world": rb1["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "edits": {"goal_predicate": "footprint_inside_box"},
+        })
+        self.assertEqual(rb_fp["telemetry"]["sim_calls"], 0)
+        self.assertEqual(rb_fp["telemetry"]["neural_calls"], 0)
+        a086_fp = next(r for r in rb_fp["routes"] if r["id"] == "A086")
+        v_fp = self.svc.handle({
+            "op": "verify", "session_id": "t6_pred", "world": rb_fp["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "ticket": {"action_id": "A086", "action": a086_fp["action"], "bound_digest": rb_fp["bound_digest"]},
+        })
+        self.assertFalse(v_fp["verified_pass"], "A086 overhangs 0.92 m box at 120 Hz and MUST fail footprint_inside_box!")
+        self.assertGreater(v_fp["rates"][0]["overhang_m"], 0.1)
+
+        # Vessel containment MUST block verification until user explicitly accepts proximity!
+        rb_ves = self.svc.handle({
+            "op": "edit", "session_id": "t6_pred", "world": rb1["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "edits": {"goal_predicate": "contain_in_vessel", "goal_is_vessel": True},
+        })
+        self.assertFalse(rb_ves["native_support"]["supported"])
+        self.assertTrue(rb_ves["native_support"]["can_accept_proximity"])
+        self.assertFalse(any(r["pred_pass"] for r in rb_ves["routes"]))
+        v_ves = self.svc.handle({
+            "op": "verify", "session_id": "t6_pred", "world": rb_ves["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "ticket": {"action_id": "A086", "action": a086_near["action"], "bound_digest": rb_ves["bound_digest"]},
+        })
+        self.assertTrue(v_ves["verification_blocked"])
+        self.assertFalse(v_ves["verified_pass"])
+
+        # (b) Equal-resolution continuous hazard sweep: A124 crossing, swapped IDs, reversed order, near miss
+        raw_h = copy.deepcopy(get_starter_scenes()["corridor_split"])
+        raw_h.update(default_anomaly="none", seconds=1.5, obstacles=[], hazards=[])
+        raw_h["actor"].update(kind="Cylinder", pos=[0.0, 0.046, 0.0], size=[0.05, 0.09, 0.05], bounce=0.0)
+        raw_h["floor"].update(size_xz=[24.0, 12.0], center_xz=[5.0, 0.0])
+        rh0 = self.svc.handle({"op": "import_scene", "session_id": "t6_haz", "data": raw_h, "backend": "nominal"})
+        rt_a124 = next(r for r in rh0["routes"] if r["id"] == "A124")
+        cx = (rt_a124["path"][0][0] + rt_a124["path"][1][0]) * 0.5
+        cz = (rt_a124["path"][0][2] + rt_a124["path"][1][2]) * 0.5
+        raw_h["goal"]["target_xz"] = [rt_a124["end_pos"][0], rt_a124["end_pos"][2]]
+        raw_h["goal"]["radius_m"] = 1.0
+        times_seen = []
+        for swapped in (True, False):
+            hz_list = [
+                {"id": "b" if swapped else "a", "cx": cx, "cz": cz, "hx": 0.08, "hz": 0.08, "name": "On Path"},
+                {"id": "a" if swapped else "b", "cx": -2.0, "cz": -2.0, "hx": 0.08, "hz": 0.08, "name": "Off Path"},
+            ]
+            if not swapped:
+                hz_list = list(reversed(hz_list))
+            raw_h["hazards"] = hz_list
+            rr = self.svc.handle({"op": "import_scene", "session_id": "t6_haz", "data": raw_h, "backend": "nominal"})
+            r_sel = next(r for r in rr["routes"] if r["id"] == "A124")
+            vv = self.svc.handle({
+                "op": "verify", "session_id": "t6_haz", "world": rr["world"], "backend": "nominal",
+                "ticket": {"action_id": "A124", "action": r_sel["action"], "bound_digest": rr["bound_digest"]},
+            })
+            self.assertFalse(vv["verified_pass"])
+            self.assertTrue(all(rt["hazard"] for rt in vv["rates"]))
+            times_seen.append([rt["contact_events"][0]["time_s"] for rt in vv["rates"]])
+        self.assertEqual(times_seen[0], times_seen[1])
+
+        raw_h["hazards"] = [{"id": "nm", "cx": cx, "cz": cz + 0.25, "hx": 0.08, "hz": 0.08, "name": "Near Miss"}]
+        rr_nm = self.svc.handle({"op": "import_scene", "session_id": "t6_haz", "data": raw_h, "backend": "nominal"})
+        r_nm = next(r for r in rr_nm["routes"] if r["id"] == "A124")
+        vv_nm = self.svc.handle({
+            "op": "verify", "session_id": "t6_haz", "world": rr_nm["world"], "backend": "nominal",
+            "ticket": {"action_id": "A124", "action": r_nm["action"], "bound_digest": rr_nm["bound_digest"]},
+        })
+        self.assertTrue(vv_nm["verified_pass"])
+
+        # (c) Physical finite 2x2 m floor rejects A124 exit!
+        raw_h["hazards"] = []
+        raw_h["floor"].update(size_xz=[2.0, 2.0], center_xz=[0.0, 0.0])
+        rr_sf = self.svc.handle({"op": "import_scene", "session_id": "t6_floor", "data": raw_h, "backend": "nominal"})
+        r_sf = next(r for r in rr_sf["routes"] if r["id"] == "A124")
+        vv_sf = self.svc.handle({
+            "op": "verify", "session_id": "t6_floor", "world": rr_sf["world"], "backend": "nominal",
+            "ticket": {"action_id": "A124", "action": r_sf["action"], "bound_digest": rr_sf["bound_digest"]},
+        })
+        self.assertFalse(vv_sf["verified_pass"])
+        self.assertTrue(all(rt["floor_exit"] for rt in vv_sf["rates"]))
+
+        # (d) Partial recording clip: 0.4 s nominal prefix -> 0 error, no surprise pin; informative partial -> v6 abstains!
+        base_nom = self.svc.handle({"op": "start", "session_id": "t6_part", "anomaly": "none"})
+        t_nom = base_nom["routes"][0]
+        v_nom = self.svc.handle({
+            "op": "verify", "session_id": "t6_part", "world": base_nom["world"], "backend": "neural_v6", "anomaly": "none",
+            "ticket": {"action_id": t_nom["id"], "action": t_nom["action"], "bound_digest": base_nom["bound_digest"]},
+        })
+        q13 = self.svc.handle({
+            "op": "observe", "session_id": "t6_part", "world": base_nom["world"], "anomaly": "none",
+            "observation": {"label": "Partial nominal", "action": t_nom["action"], "actor_path": v_nom["actual_path"][:13], "timestamps": v_nom["actual_timestamps"][:13], "source_kind": "recorded_clip"},
+        })
+        self.assertFalse(q13["inference"]["surprise_detected"])
+        self.assertLess(q13["inference"]["end_error_m"], 0.01)
+        self.assertEqual(len(q13["world"]["physical_memory"]), 0)
+        self.assertEqual(q13["routes"][0]["id"], t_nom["id"])
+
+        # Reopened .aiworld with corrupted observation timestamps MUST be rejected!
+        bad_world = copy.deepcopy(q13["world"])
+        bad_world["observations"][0]["timestamps"][3] = bad_world["observations"][0]["timestamps"][2]
+        with self.assertRaises(ValueError):
+            self.svc.handle({"op": "import_scene", "session_id": "t6_bad_reopen", "data": bad_world})
+
+        # (e) Lossless cache keys (0.55001 vs 0.55049) match cold run identically!
+        raw_c = copy.deepcopy(get_starter_scenes()["corridor_split"])
+        raw_c["obstacles"][0]["bounce"] = 0.55001
+        self.svc.handle({"op": "import_scene", "session_id": "t6_round", "data": raw_c, "backend": "nominal"})
+        raw_c["obstacles"][0]["bounce"] = 0.55049
+        two = self.svc.handle({"op": "import_scene", "session_id": "t6_round", "data": raw_c, "backend": "nominal"})
+        cold = self.svc.handle({"op": "import_scene", "session_id": "t6_cold", "data": raw_c, "backend": "nominal"})
+        self.assertEqual(two["telemetry"]["sim_calls"], 128)
+        self.assertEqual(two["bound_digest"], cold["bound_digest"])
+        self.assertEqual(two["routes"], cold["routes"])
+
+        # (f) compare_planners deduplicates ties and replays unique actions at 120 & 240 Hz
+        rw = self.svc.handle({"op": "start", "session_id": "t6_cmp", "scene_id": "rotated_workshop", "anomaly": "crosswind_neg"})
+        rw_obs = self.svc.handle({"op": "observe", "session_id": "t6_cmp", "world": rw["world"], "anomaly": "crosswind_neg"})
+        cmp_res = self.svc.handle({"op": "compare_planners", "session_id": "t6_cmp", "world": rw_obs["world"], "anomaly": "crosswind_neg"})
+        self.assertFalse(cmp_res["verification_blocked"])
+        self.assertEqual(len(cmp_res["comparisons"]), 3)
+        by_bk = {c["backend"]: c for c in cmp_res["comparisons"]}
+        self.assertFalse(by_bk["nominal"]["measured"]["verified_pass"])
+        self.assertTrue(by_bk["neural_v6"]["measured"]["verified_pass"])
 
 
 if __name__ == "__main__":
