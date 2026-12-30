@@ -2,6 +2,8 @@ import {$,escape} from './ui.js'
 import {nativePackage,nativeRequest,portable} from './mujoco-package.js'
 import {NativeView} from './mujoco-view.js'
 import {ScenarioPanel} from './scenario-panel.js'
+import {MuJoCoFuturesCapabilities} from './futures-backend.js'
+import {FUTURES_SESSION_FORMAT,FUTURES_SESSION_VERSION,EPISTEMIC_LABELS} from './futures-store.js'
 
 const fixed=n=>Number(n.toFixed(4)).toString()
 function rows(el,names){
@@ -1388,8 +1390,42 @@ class NativePanel{
         kp:$('mjKp').valueAsNumber,kd:$('mjKd').valueAsNumber,
         ...($('mjMode').value==='learned'&&this.selectedLearnedPolicy()?{policy_id:this.selectedLearnedPolicy().policy_id}:{})}
       const data=portable(this.packet,this.info,origFrames[0],trace)
+      // Attach shared Futures metadata envelope alongside native MuJoCo provenance (keeps all native fields intact).
+      const parsed=JSON.parse(data)
+      parsed.world.context.extensions.futures={
+        format:FUTURES_SESSION_FORMAT,
+        version:FUTURES_SESSION_VERSION,
+        engine:'mujoco',
+        capabilities:MuJoCoFuturesCapabilities,
+        exportedAt:new Date().toISOString(),
+        controllerMode:$('mjMode').value,
+        reactivePolicy:Boolean(this.activeAudit?.controller_spec?.reactive||$('mjMode').value!=='direct'),
+        activeBranch:this.activeBranch||'original',
+        branches:[
+          {
+            id:'mj_original',
+            parentId:null,
+            label:'Original ('+$('mjMode').value+')',
+            engine:'mujoco',
+            epistemicLabel:origFrames.length>1?EPISTEMIC_LABELS.VERIFIED_IN_MODEL:EPISTEMIC_LABELS.SIMULATED,
+            timebase:{hz:Math.round(1/this.model.dt),displayHz:60},
+            steps:trace.ctrl?.length??0,
+            goalText:this.verifiedScenario?.prompt??'',
+          },
+          ...(this.activeAudit?['fixed_replay','reactive'].map(k=>({
+            id:'mj_'+k,
+            parentId:'mj_original',
+            label:k==='fixed_replay'?'Fixed command replay ('+this.activeAudit.intervention.scale.toFixed(2)+'×)':'Reactive closed-loop ('+this.activeAudit.intervention.scale.toFixed(2)+'×)',
+            engine:'mujoco',
+            editKind:k==='fixed_replay'?'fixed_command_replay':'reactive_policy_rerun',
+            epistemicLabel:EPISTEMIC_LABELS.VERIFIED_IN_MODEL,
+            regime:this.activeAudit.regime,
+            goalOk:this.activeAudit.runs[k]?.goal?.ok??null,
+          })):[]),
+        ],
+      }
       const a=document.createElement('a')
-      a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}))
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(parsed)],{type:'application/json'}))
       a.download=this.info.name.replace(/[^a-zA-Z0-9-_]+/g,'-')+'.aiworld'
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),30000)

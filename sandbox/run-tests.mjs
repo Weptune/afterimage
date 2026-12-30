@@ -14,8 +14,8 @@ import {python} from './test-env.mjs'
 
 const here=fileURLToPath(new URL('.',import.meta.url))
 const fast=['release','interchange','interchange.browser','physics','ramp-preflight','scene','systems','effects','scene-writers','claims',
-  'claims-honesty','claims-calibration','claims-requirements','structured-goals','scene-input','unfamiliar','benchmark-faithfulness','flip-search','mechanisms']
-const full=['test','explore','goal','builder','procedural-verify','scene-ir','goal-checks','ai-flow','showcase','find-one','plan-search','plan-view','plan-action','design-search','design-panel','first-visit','engine','mcp','solids','understand','opened','opened-tools','learn','film']
+  'claims-honesty','claims-calibration','claims-requirements','structured-goals','scene-input','unfamiliar','benchmark-faithfulness','flip-search','mechanisms','futures-core','futures-evidence','futures-discovery','futures-active-probe','futures-structure','futures-robust-fit','futures-causal-graph','futures-mcp']
+const full=['test','explore','goal','builder','procedural-verify','scene-ir','goal-checks','ai-flow','showcase','find-one','plan-search','plan-view','plan-action','design-search','design-panel','first-visit','engine','mcp','solids','understand','opened','opened-tools','learn','film','futures-integrity','futures-branch-trust','futures-lab','futures-e2e','futures-cross-env']
 const native={mujoco:['mujoco','gymnasium'],hidden:['mujoco','gymnasium','torch']}
 // Outside the folders that the README tells people to download.
 const outside={test:'docs/evidence/afterimage-world-search'}

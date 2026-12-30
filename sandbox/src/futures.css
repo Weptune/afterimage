@@ -1,0 +1,108 @@
+/* Afterimage Futures — restrained, viewport-first UI additions for 1366x768 & 1920x1080 */
+
+#futuresTabs{display:flex;gap:2px;padding:6px 10px 0;border-bottom:1px solid var(--border);background:#fafbfd;flex-shrink:0}
+#futuresTabs button{flex:1;height:28px;font-size:11.5px;font-weight:580;color:var(--muted);border-radius:6px 6px 0 0;border-bottom:2px solid transparent;padding:0 4px}
+#futuresTabs button:hover{color:var(--ink);background:#eef2f9}
+#futuresTabs button[aria-selected="true"]{color:var(--blue);border-bottom-color:var(--blue);background:white}
+
+.ftPane{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin;scrollbar-color:#d8dce5 transparent}
+#ftPaneClusters{flex:0 1 auto;max-height:46%;border-bottom:1px solid var(--border);background:#fafbfe}
+.ftEmpty{font-size:11.5px;color:var(--muted);line-height:1.45;padding:6px 2px}
+.ftSummaryBar{font-size:11.5px;color:#3d4659;background:#f4f6fb;border:1px solid #e3e8f4;border-radius:8px;padding:7px 9px;line-height:1.4}
+.ftSummaryBar b{color:var(--ink)}
+
+.ftCard{border:1px solid var(--border);border-radius:9px;padding:9px 10px;background:white;display:flex;flex-direction:column;gap:5px;transition:border-color .12s,background .12s}
+.ftCard:hover{border-color:#b8c7f8;background:#fbfcff}
+.ftCard.active{border-color:#f08844;background:#fff8f2}
+.ftCardHead{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.ftCardTitle{display:flex;align-items:center;gap:5px;min-width:0;font-size:11.5px;font-weight:640;flex-wrap:wrap}
+.ftCardTitle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftCardExplain{font-size:11px;color:#4a5366;line-height:1.42}
+.ftCardMeta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:10.5px;color:var(--muted)}
+.ftCardActions{display:flex;gap:5px;margin-top:2px;flex-wrap:wrap}
+.ftCardActions button{height:24px;padding:0 8px;font-size:11px;border:1px solid #d9dce5;background:white;border-radius:6px}
+.ftCardActions button.primary{background:var(--blue);color:white;border-color:transparent}
+.ftCardActions button.primary:hover{background:#204bd5}
+
+.ftBadge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:630;letter-spacing:.01em;white-space:nowrap}
+.ftBadge.pass,.ftBadge.verified_in_model{background:#e3f7f0;color:#08735b}
+.ftBadge.alt,.ftBadge.simulated{background:#eaf0ff;color:#284ed5}
+.ftBadge.warn,.ftBadge.inferred{background:#fff3db;color:#995400}
+.ftBadge.fail{background:#fdeceb;color:#b42318}
+.ftBadge.observed{background:#ddf5ea;color:#06684f;border:1px solid #96dbc0}
+.ftBadge.neutral{background:#eef0f5;color:#525c70}
+
+/* Compact Branch & Conversational Bar inside #player */
+#futuresBranchBar{display:flex;align-items:center;gap:6px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #eef0f5;flex-wrap:wrap}
+#futuresBranchPills{display:flex;align-items:center;gap:4px;flex:1;min-width:140px;overflow-x:auto;scrollbar-width:none}
+.ftBranchPill{height:24px;padding:0 8px;font-size:11px;border-radius:6px;border:1px solid #d5dbe8;background:#f7f9fc;color:#3d4659;gap:5px;flex-shrink:0}
+.ftBranchPill:hover{background:#edf2ff;border-color:#aec2fb}
+.ftBranchPill.active{background:#2e58e4;color:white;border-color:#2e58e4}
+.ftBranchPill.comparing{box-shadow:0 0 0 2px #8a38d4}
+.ftBranchTools{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.ftBranchTools button{height:24px;padding:0 8px;font-size:11px;border:1px solid #d5dbe8;background:white;border-radius:6px}
+.ftBranchTools button[aria-pressed="true"]{background:#f1e7ff;color:#6e24b8;border-color:#c9a6f5}
+
+#futuresFollowForm{display:flex;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid #eef0f5}
+#futuresInput{flex:1;height:30px;padding:4px 9px;font-size:12px;border:1px solid #c3d1f8;border-radius:8px;background:#f7f9ff}
+#futuresInput:focus{outline:2px solid #5c7cf6;background:white}
+#futuresAsk{height:30px;padding:0 11px;font-size:12px}
+#futuresChips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.ftChip{height:22px;padding:0 8px;font-size:10.5px;border-radius:999px;background:#eef3ff;color:#274bc7;border:1px solid #d4e0ff}
+.ftChip:hover{background:#dfe9ff}
+#futuresParse{margin-top:5px;font-size:11px;padding:5px 8px;border-radius:7px;background:#f4f7ff;color:#214599;border:1px solid #d6e2ff;line-height:1.4}
+#futuresParse.err{background:#fff4ec;color:#9a3e0a;border-color:#f6cfb3}
+
+#futuresEpistemicLegend{position:absolute;top:16px;right:100px;max-width:calc(100% - 310px);overflow:hidden;display:flex;gap:8px;align-items:center;background:#ffffffeb;padding:5px 10px;border-radius:8px;box-shadow:0 2px 6px #17213514;font-size:10.5px;color:#3d4659;z-index:5;flex-wrap:wrap}
+#openCf,#openDesign,#baseline{flex-shrink:0}
+#futuresEpistemicLegend span{display:inline-flex;align-items:center;gap:4px}
+#futuresEpistemicLegend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.ftDiffBanner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6efff;border:1px solid #dbc2fb;color:#4f1c86;border-radius:7px;padding:5px 8px;font-size:11px;margin-top:6px}
+.ftDiffBanner button{height:22px;padding:0 8px;font-size:10.5px;background:white;border:1px solid #c7a2f5;color:#5a1e9a}
+
+/* Evidence & Branch Tree details */
+.ftSection{border:1px solid var(--border);border-radius:8px;padding:8px 9px;background:#fafbfe;display:flex;flex-direction:column;gap:6px}
+.ftSection h4{margin:0;font-size:11.5px;font-weight:650;color:#2c3447;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ftRow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;padding:3px 0;border-bottom:1px solid #eef0f5}
+.ftRow:last-child{border-bottom:none}
+.ftBtnRow{display:flex;gap:5px;flex-wrap:wrap}
+.ftBtnRow button{height:26px;padding:0 9px;font-size:11px;border:1px solid #d5dbe8;background:white;border-radius:6px}
+.ftBtnRow button.primary{background:var(--blue);color:white;border-color:transparent}
+.ftBtnRow button.dark{background:var(--ink);color:white;border-color:transparent}
+.ftCode{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#475066}
+
+/* Interactive SVG Branch Tree DAG */
+.ftTreeWrap{flex-shrink:0;min-height:70px;border:1px solid var(--border);border-radius:8px;background:#ffffff;overflow-x:auto;padding:4px 2px;scrollbar-width:thin}
+.ftTreeSvg{display:block;min-width:100%}
+.ftTreeEdge{fill:none;stroke:#c4cde2;stroke-width:1.8}
+.ftTreeNode{cursor:pointer}
+.ftTreeNode rect{fill:#f7f9fc;stroke:#cbd3e6;stroke-width:1.3;transition:stroke .12s,fill .12s}
+.ftTreeNode.pass rect{fill:#eafaf4;stroke:#4eb897}
+.ftTreeNode.fail rect{fill:#fef1f0;stroke:#e37a73}
+.ftTreeNode.mismatch rect{fill:#fff5e0;stroke:#e09a2f}
+.ftTreeNode.active rect{stroke:#ff5a15;stroke-width:2.4}
+.ftTreeNode.cmp rect{stroke:#7c2ae8;stroke-width:2.2;stroke-dasharray:3 2}
+.ftTreeNode:hover rect{filter:brightness(.97)}
+.ftTreeTitle{font-size:9.5px;font-weight:650;fill:#1f2737;pointer-events:none}
+.ftTreeSub{font-size:8.5px;fill:#566076;pointer-events:none}
+
+/* Live What-If Parameter Scrubber & Stability Ribbon */
+.ftLabSlider{width:100%;accent-color:#00a3c4;margin:4px 0}
+.ftRibbon{display:flex;gap:2px;height:18px;border-radius:5px;overflow:hidden;border:1px solid #d5dbe8;background:#eef1f7}
+.ftRibbonCell{flex:1;border:none;padding:0;cursor:pointer;min-width:0;transition:opacity .12s}
+.ftRibbonCell.pass{background:#18a979}
+.ftRibbonCell.fail{background:#df4b42}
+.ftRibbonCell.open{background:#8b99b5}
+.ftRibbonCell:hover{opacity:.78}
+.ftIdentGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ftIdentChip{display:flex;align-items:center;justify-content:space-between;padding:3px 6px;border-radius:5px;background:white;border:1px solid #e2e6f0;font-size:10px}
+
+/* Responsive compact tweaks for 1366x768 laptops so 3D viewport stays large */
+@media(max-height:800px){
+  #player{padding:7px 12px}
+  #futuresBranchBar{padding-bottom:5px;margin-bottom:5px}
+  #futuresFollowForm{margin-top:5px;padding-top:5px}
+  #futuresChips{margin-top:4px}
+  .ftPane{padding:8px 9px;gap:7px}
+  .ftCard{padding:7px 8px}
+}

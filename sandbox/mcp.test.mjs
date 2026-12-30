@@ -54,7 +54,7 @@ assert.match(hello.instructions, /word for word/)
 s.raw('{"jsonrpc":"2.0","method":"notifications/initialized"}')
 assert.deepEqual((await s.rpc('ping')).result, {})
 const { tools } = (await s.rpc('tools/list')).result
-assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'open_model', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'learn_from_recording', 'learn_from_video', 'open_in_app'])
+assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'open_model', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'learn_from_recording', 'learn_from_video', 'open_in_app', 'diagnose_uncertainty_and_probe', 'explain_causal_chain'])
 for (const t of tools) assert(t.inputSchema.type === 'object' && t.description && t.call === undefined)
 const about = Object.fromEntries(tools.map(t => [t.name, t.description]))
 assert.match(about.build_world, /exact sentence/i)
@@ -252,7 +252,7 @@ assert.deepEqual(found2.supportedVersions, ['2026-07-28'])
 assert.equal(found2.resultType, 'complete')
 assert.equal(found2._meta['io.modelcontextprotocol/serverInfo'].name, 'afterimage')
 const list = (await s.rpc('tools/list', now)).result
-assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 12)
+assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 14)
 const old = (await s.rpc('tools/list', { _meta: meta('1900-01-01') })).error
 assert(old.code === -32022 && old.data.supported.includes('2026-07-28'))
 assert.equal((await s.rpc('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } })).error.code, -32602)

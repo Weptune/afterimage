@@ -1,6 +1,6 @@
 // What to say after a model has been read into things, and which goals to offer. Pure functions, no page.
 import { worldAABB } from './preflight.js'
-import { ROLL } from './solids.js'
+import { ROLL, isRound } from './solids.js'
 import { make } from './world.js'
 
 const name = o => 'the ' + o.name.toLowerCase()
@@ -8,7 +8,11 @@ const flat = (o, k, S) => o.size[k] > .5 * S[k]
 
 // Something to throw: a ball, if the scene has one.
 export function thrower(scene, assets) {
-  const round = o => o.kind === 'Ball' || !!assets.get(o.asset)?.round
+  const round = o => {
+    if (o.kind === 'Ball') return true
+    const a = assets?.get?.(o.asset)
+    return !!(a && (a.round ??= isRound(a)))
+  }
   return scene.items.filter(o => o.dynamic && o.mass <= 30 && Math.max(...o.size) <= .7 && round(o)).sort((a, b) => a.pos[1] - b.pos[1])[0] ?? null
 }
 

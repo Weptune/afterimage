@@ -19,6 +19,7 @@ import { setupDesignPanel } from './design-panel.js'
 import { compileScenario } from './scenario.js'
 import { describe as describeWorld } from './interchange.js'
 import { preflightRapier } from './preflight.js'
+import { FuturesController } from './futures-ui.js'
 
 const val=id=>Number($(id).value)
 const label=id=>id===0?'Original':'#'+String(id).padStart(3,'0')
@@ -75,6 +76,7 @@ export class Explorer {
     this.showCoverageBanner()
     this.connect()
     this.sourceChanged()
+    this.futures=new FuturesController(this)
     app.fit()
   }
   showCoverageBanner(){
@@ -621,6 +623,7 @@ export class Explorer {
     }
     this.cards()
     this.paths()
+    this.futures?.onSearchUpdated(this.rows)
   }
   paths(){
     if(this.plan)return this.trails.draw([],this.plan.row,'one',null,null)
@@ -727,6 +730,7 @@ export class Explorer {
     }
     this.pose(0)
     this.play(autoplay)
+    this.futures?.onCandidatePresented(row,result)
     if(this.awaitingReplay){
       this.awaitingReplay=false
       const ms=performance.now()-this.startTime
@@ -751,6 +755,7 @@ export class Explorer {
     this.app.dirty=true
     $('seek').value=k
     $('replayTime').textContent=(k/60).toFixed(2)+' s'
+    this.futures?.onPoseFrame(k)
   }
   toggle(){
     if(!this.preview)return
@@ -1482,6 +1487,8 @@ export class Explorer {
     this.cfStage3d?.setFrame(f)
   }
   free(){
+    this.futures?.free()
+    this.futures=null
     stopPlan()
     this.pushMarks?.free()
     this.pushMarks=this.plan=null

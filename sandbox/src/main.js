@@ -518,6 +518,10 @@ async function restore(file,files=[file],native=false,demo=false){
       ids.set(id,fresh);app.assets.set(fresh,a)
     }
     for(const item of loaded.scene.items)if(item.asset)item.asset=ids.get(item.asset)
+    const futRevs=loaded.scene.context?.extensions?.futures?.revisions
+    if(Array.isArray(futRevs)){
+      for(const rev of futRevs)for(const item of rev?.world?.items??[])if(item.asset&&ids.has(item.asset))item.asset=ids.get(item.asset)
+    }
     replace(loaded.scene)
     toast(loaded.report.warnings.length?'Opened '+world.name+' · Review import notes in World.':'Opened '+world.name)
     return true
@@ -667,8 +671,9 @@ function showFound(scene,found){
   dialog(scene.name,report(scene,found).map(t=>'<p>'+escape(t)+'</p>').join('')+
     (goals.length?'<h3>Try one</h3>'+goals.map((g,i)=>'<button class="outline" data-idea="'+i+'">'+escape(g)+'</button>').join('')+
       (spare?'<p class="note">Nothing here is easy to throw, so this adds a ball.</p>':''):'')+
+    '<form id="foundAskForm" style="display:flex;gap:6px;margin:10px 0 6px"><input id="foundAskInput" type="text" maxlength="320" placeholder="Or ask your own goal, or &quot;What could happen?&quot;" style="flex:1"><button type="submit" class="primary">Explore futures</button></form>'+
     guesses(scene)+
-    '<button class="primary" id="foundClose">Look around</button>')
+    '<button class="outline" id="foundClose">Look around in editor</button>')
   $('guessForm').onsubmit=e=>{
     e.preventDefault()
     const things={},long=Number($('guessLong').value),id=$('guessThing').value
@@ -698,6 +703,17 @@ function showFound(scene,found){
     $('goalText').value=goals[+b.dataset.idea]
     $('goalText').dispatchEvent(new Event('input'))
     if(!$('runBatch').disabled)$('experiment').requestSubmit()
+  }
+  if($('foundAskForm'))$('foundAskForm').onsubmit=e=>{
+    e.preventDefault()
+    const ask=$('foundAskInput').value.trim()||'What could happen?'
+    $('modal').close()
+    if(spare){addBall(spare);actor=spare}
+    if(actor){selected=actor.id;tab='object';refresh()}
+    $('editorGoal').value=ask
+    explore()
+    if(!explorer)return
+    explorer.futures?.handleFollowUp(ask)
   }
 }
 async function save(scene=world,portable=false){
@@ -816,6 +832,7 @@ function explore(){
   },save,(modWorld,goalText,opts={})=>{
     explorer.free()
     explorer=null
+    if(opts.openFilm){openFilm();return}
     replace(modWorld)
     if(opts.actorId&&world.items.some(i=>i.id===opts.actorId&&i.dynamic))selected=opts.actorId
     if(goalText!=null)$('editorGoal').value=goalText
@@ -894,6 +911,14 @@ function actions(){
     const text=$('editorGoal').value.trim()
     explore()
     if(!explorer)return
+    if(!text&&!run&&explorer.futures?.store?.branchOrder?.length)return
+    if(/^(?:what could happen|show me what could happen|explore(?: all)?(?: futures| outcomes| possibilities)?)\??$/i.test(text)){
+      $('goalText').value=''
+      $('goalText').dispatchEvent(new Event('input'))
+      $('amount').value='256'
+      if(run&&!$('runBatch').disabled)$('experiment').requestSubmit()
+      return
+    }
     $('goalText').value=text
     $('goalText').dispatchEvent(new Event('input'))
     if(run&&text&&!$('runBatch').disabled)$('experiment').requestSubmit()

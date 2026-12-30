@@ -10,6 +10,11 @@ import { reach as reachIt, sayReach } from '../src/film-aim.js'
 import { placeOn } from '../src/film-track.js'
 import { changeCourse, nameOf, orderOf, sayStory, sureFor, topOf } from '../src/film-course.js'
 import { readFilm } from './film.mjs'
+import { RapierFuturesBackend } from '../src/futures-backend.js'
+import { SimulationBudget } from '../src/futures-budget.js'
+import { validateObservationRecording } from '../src/futures-evidence.js'
+import { evaluateActiveObservationPlan } from '../src/futures-probe-engine.js'
+import { attributeCausalNecessity } from '../src/futures-causal-graph.js'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
 const n = (x, d = 2) => Number(Number(x).toFixed(d))
@@ -201,6 +206,103 @@ const ops = {
   },
 
   async file({ world, launch }) { return { text: await worldFile(await handleOf(world), launch) } },
+
+  async futures_probe({ world, observations = [], goal, seconds = 4, max_sims = 220, max_wall_ms = 2500 }) {
+    const h = await handleOf(world)
+    const goalText = goal || h.goal || ''
+    const obsList = (observations || []).map((o, idx) => validateObservationRecording({
+      sourceName: o.name || `Observation ${idx + 1}`,
+      sourceKind: 'mcp_observation',
+      launchVel: o.launch_velocity,
+      timestampsSec: o.times,
+      positions: o.positions,
+      noiseM: o.noise_m ?? 0.012,
+      launchUncertaintyMps: o.launch_uncertainty_mps ?? 0,
+    }))
+    const budget = new SimulationBudget({ maxSims: max_sims, maxWallMs: max_wall_ms })
+    const plan = await evaluateActiveObservationPlan({
+      world: h.world,
+      actorIndex: h.actor,
+      goalText,
+      observations: obsList,
+      seconds,
+      assets: h.assets || new Map(),
+      budget,
+    })
+    const bestWorld = plan.fitResult?.discovered ? plan.fitResult.bestWorld : h.world
+    let verification = null
+    if (plan.recommendedVel && goalText) {
+      const prep = RapierFuturesBackend.prepareWorld(bestWorld, h.actor, goalText, h.assets || new Map())
+      const seq = [{ type: 'launch', tick: 0, vel: plan.recommendedVel }]
+      const rep = RapierFuturesBackend.replayCandidate(prep, seq, seconds)
+      const ver = RapierFuturesBackend.verifyResult(prep, seq, rep, seconds)
+      verification = { pass_120hz: Boolean(rep.score?.pass), status: ver.status, rates: rates((ver.trials || []).map(t => t.pass)) }
+    }
+    return {
+      updatedWorld: plan.fitResult?.discovered ? bestWorld : null,
+      result: drop({
+        decision: plan.decision,
+        second_probe_needed: plan.secondProbeNeeded,
+        reason: plan.reason,
+        coverage_fraction_not_probability: n(plan.coverage?.coverageFraction ?? 0, 3),
+        coverage_explanation: plan.coverage?.plainExplanation,
+        untouched_contacts: (plan.coverage?.unobservedContacts || []).map(c => c.name),
+        discovered_model: plan.fitResult ? drop({
+          kind: plan.fitResult.modelKind,
+          discovered: plan.fitResult.discovered,
+          rms_cm: plan.fitResult.jointRmsM != null ? n(plan.fitResult.jointRmsM * 100, 2) : undefined,
+          summary: plan.fitResult.summary,
+          structure_caveat: plan.fitResult.discoveredStructure?.caveat,
+        }) : undefined,
+        recommended_launch: plan.recommendedVel,
+        verification,
+        recommended_probe: plan.recommendedProbe ? {
+          label: plan.recommendedProbe.label,
+          velocity: plan.recommendedProbe.vel,
+          duration_s: plan.recommendedProbe.probeSec,
+          mean_separation_cm: n((plan.recommendedProbe.meanSepM || 0) * 100, 1),
+        } : undefined,
+        budget: plan.budgetSnapshot,
+      }),
+    }
+  },
+
+  async causal_chain({ world, launch, goal, seconds = 4 }) {
+    const h = await handleOf(world)
+    const goalText = goal || h.goal || ''
+    const vel = Array.isArray(launch) ? launch : launch?.velocity
+    if (!Array.isArray(vel) || vel.length !== 3) throw Error('Launch velocity [x, y, z] is required.')
+    const seq = [{ type: 'launch', tick: 0, vel }]
+    const attr = attributeCausalNecessity(h.world, h.actor, seq, {
+      goalText,
+      seconds,
+      assets: h.assets || new Map(),
+      budget: new SimulationBudget({ maxSims: 12, maxWallMs: 1200 }),
+    })
+    return {
+      result: drop({
+        base_pass: attr.graph.baseOutcome.pass,
+        chain_summary: attr.graph.chainSummary,
+        necessary_parts: attr.necessaryItems,
+        blocking_parts: attr.blockerItems,
+        causal_links: attr.graph.causalEdges.map(e => ({
+          from: e.fromName,
+          to: e.toName,
+          at_seconds: n(e.timeSec, 3),
+          impact_speed_mps: e.impactSpeed,
+          kind: e.edgeKind,
+          pos_m: e.pos3D,
+        })),
+        attributions: attr.attributions.map(a => ({
+          name: a.name,
+          role: a.role,
+          necessity: a.necessity,
+          goal_flipped: a.goalFlipped,
+          max_shift_cm: n(a.maxActorShiftM * 100, 1),
+        })),
+      }),
+    }
+  },
 }
 
 process.on('message', async ({ job, op, args }) => {

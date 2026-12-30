@@ -320,6 +320,52 @@ const TOOLS = [
       return saveFiles(w, l, text)
     },
   },
+  {
+    name: 'diagnose_uncertainty_and_probe', title: 'Diagnose observation coverage, hidden physics/obstacles & 2nd probe', annotations: reads('Diagnose uncertainty and probe'),
+    description: 'Given a world and zero, one, or multiple observed trajectories, discovers continuous forces, localized spatial zones, per-surface friction/bounce, or unmodeled/shifted solid obstacles (with Huber outlier robustness and joint initial-velocity estimation), computes observation coverage (distinct from probability), decides whether a common robust action already works ("act_now") or a targeted 2nd probe is needed ("ask_second_probe"), and verifies the recommended action at 120, 240 and 480 Hz. Returns world_updated when a new model is inferred.',
+    inputSchema: obj({
+      world: WORLD,
+      goal: str('Optional goal text override', 400),
+      seconds: { type: 'number', minimum: 1, maximum: 10, description: 'Simulation horizon in seconds (default 4).' },
+      max_sims: { type: 'integer', minimum: 10, maximum: 400, description: 'Strict simulation budget cap (default 220).' },
+      max_wall_ms: { type: 'integer', minimum: 100, maximum: 10000, description: 'Strict wall-clock deadline in ms (default 2500).' },
+      observations: {
+        type: 'array', maxItems: 6, description: 'Observed actor trajectories in world metres',
+        items: obj({
+          name: str('Clip label', 120),
+          launch_velocity: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3 },
+          times: { type: 'array', items: { type: 'number' }, minItems: 4, maxItems: 1000 },
+          positions: { type: 'array', minItems: 4, maxItems: 1000, items: { type: ['array', 'null'], items: { type: 'number' }, minItems: 3, maxItems: 3 } },
+          noise_m: { type: 'number', minimum: 0.001, maximum: 0.5 },
+          launch_uncertainty_mps: { type: 'number', minimum: 0, maximum: 2 },
+        }, ['launch_velocity', 'times', 'positions']),
+      },
+    }, ['world']),
+    async call({ world: id, observations, goal, seconds, max_sims, max_wall_ms }, ctx) {
+      const w = world(id)
+      const { result, updatedWorld } = await run('futures_probe', { world: forEngine(w), observations, goal, seconds, max_sims, max_wall_ms }, ctx)
+      if (updatedWorld) {
+        const k = keep({ scene: w.scene, sentence: w.sentence, model: w.model, raw: { world: updatedWorld }, ready: w.ready, problems: w.problems, name: w.name })
+        return { world_updated: k.id, ...result }
+      }
+      return { world: id, ...result }
+    },
+  },
+  {
+    name: 'explain_causal_chain', title: 'Explain multi-body causal chain & necessity/blocker attribution', annotations: reads('Explain causal chain'),
+    description: 'Instruments all dynamic and static bodies in a Rapier replay for a given launch, extracts the chronological multi-body causal contact DAG (e.g. Ball -> Domino 1 -> Domino 2 -> Target), and runs controlled counterfactual ablations to classify each intermediate body and force field as necessary, blocker, modulating, or incidental.',
+    inputSchema: obj({
+      world: WORLD,
+      launch: LAUNCH,
+      goal: str('Optional goal text override', 400),
+      seconds: { type: 'number', minimum: 1, maximum: 10 },
+    }, ['world', 'launch']),
+    async call({ world: id, launch, goal, seconds }, ctx) {
+      const w = world(id)
+      const l = launchOf(w, launch)
+      return { world: id, launch, ...(await run('causal_chain', { world: forEngine(w), launch: l, goal, seconds }, ctx)).result }
+    },
+  },
 ]
 
 async function buildTool({ sentence, scene }, ctx, store) {
