@@ -1,5 +1,7 @@
 # Afterimage sandbox
 
+**[Workspace](WORKSPACE.md)** lets you test a shot, update 128 forecasts with the bundled v6 model and check the next choice in Rapier. For standalone offline examples see [Blindside](blindside/) and [Retry](retry/).
+
 **[Warehouse lab](WAREHOUSE.md)** lets you test a delivery, fit a conveyor from a recorded track, and compare revised routes in 3D. Open Labs → Warehouse with the local Python bridge running.
 
 Open a 3D scene in your browser and type what should happen. The sandbox simulates different actions until it finds one that does it, then replays that one from the start and checks every condition again before calling it solved. It all runs on your own computer.

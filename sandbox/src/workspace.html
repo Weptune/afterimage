@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'self'; img-src data: blob:">
+<title>Unified Workspace · Afterimage</title><link rel="icon" href="data:,">
+<!--style-->
+</head>
+<body>
+<header>
+<a href="/" aria-label="Afterimage home"><svg viewBox="0 0 42 30" width="29" fill="currentColor"><path d="M0 28 11 2h4L4 28zM7 28 18 2h7L14 28zM17 28 28 2h9L26 28zM30 28l6-14 6 14z"/></svg>Afterimage</a>
+<span class="slash">/</span><b>Workspace</b>
+<select id="starter" aria-label="Starter scene">
+  <option value="corridor_split">Corridor Tabletop</option>
+  <option value="rotated_workshop">Rotated Workshop (+32°)</option>
+  <option value="open_gallery">Open Multi-Obstacle Floor</option>
+  <option value="unsupported_slope">Unsupported Sloped Ramp</option>
+</select>
+<div class="spacer"></div>
+<button id="importScene">Import scene / .aiworld</button>
+<button id="exportScene">Export scene ↓</button>
+<button id="saveWorld" class="solid">Save .aiworld ↓</button>
+<button id="reset">Reset</button>
+<input type="file" id="fileInput" hidden accept=".json,.aiworld">
+</header>
+<main>
+<section id="work">
+  <div id="view">
+    <div class="ribbon">
+      <span id="kindBadge">RIGID TABLETOP</span>
+      <span id="countBadge">128 FUTURES</span>
+      <span id="supportBadge" class="ok">IN ENVELOPE</span>
+    </div>
+    <div id="views">
+      <button id="clickMode" aria-pressed="false">Click floor: Move target</button>
+      <button id="overhead">Top</button>
+      <button id="fit">Fit</button>
+    </div>
+    <div id="labels"></div>
+    <div class="legend">
+      <span class="l-sel">Selected</span>
+      <span id="prevLabel" class="l-prev" hidden>Prior</span>
+      <span id="obsLabel" class="l-obs" hidden>Observed</span>
+      <span id="verLabel" class="l-ver" hidden>Rapier replay</span>
+    </div>
+    <div id="loading" role="status">Simulating 128 futures…</div>
+  </div>
+  <section class="transport">
+    <div class="row">
+      <button id="play" class="solid">▶ Play</button>
+      <input aria-label="Elapsed time" type="range" min="0" max="2400" step="10" value="0" id="time">
+      <output id="clock">0.00 s</output>
+      <button id="fanBtn" aria-pressed="true">All paths</button>
+      <button id="memBtn" aria-pressed="true">Memory pins</button>
+    </div>
+  </section>
+  <section class="routes">
+    <div class="row">
+      <h2>Candidate futures</h2>
+      <span id="passCount"></span>
+      <div class="spacer"></div>
+      <select id="pick" aria-label="Inspect candidate"></select>
+    </div>
+    <div id="strip"></div>
+    <div class="row">
+      <span id="routeInfo"></span>
+      <div class="spacer"></div>
+      <button id="priorBtn" hidden>Prior choice</button>
+      <button id="bestBtn">Best forecast</button>
+    </div>
+  </section>
+</section>
+<aside>
+  <div class="section">
+    <div class="eyebrow" id="branchBadge">BASE · REV</div>
+    <h1 id="sceneTitle">Corridor Tabletop</h1>
+    <div id="selection"></div>
+    <button class="solid full" id="verifyBtn">Verify in native Rapier (120 &amp; 240 Hz)</button>
+    <div id="verdict" role="status"></div>
+  </div>
+
+  <div class="section">
+    <div class="row"><h2>World model &amp; memory</h2><div class="spacer"></div><small id="obsCount">0 observations</small></div>
+    <div class="row">
+      <label for="backend">Revision model</label>
+      <select id="backend" aria-label="Revision backend">
+        <option value="neural_v6">Neural v6 dense_small (0.47M)</option>
+        <option value="analytical">Analytical spatial fit</option>
+        <option value="nominal">Nominal Rapier only</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="anomaly">Hidden physics test</label>
+      <select id="anomaly" aria-label="Reference anomaly">
+        <option value="rough_patch">Rough surface patch</option>
+        <option value="crosswind_pos">Crosswind (+lane)</option>
+        <option value="crosswind_neg">Crosswind (-lane)</option>
+        <option value="unseen_bumper">Unseen extreme drag (OOD)</option>
+        <option value="none">None (ordinary physics)</option>
+      </select>
+    </div>
+    <div id="supportBox" class="callout" hidden></div>
+    <div id="contenders"></div>
+    <div id="memoryList"></div>
+    <p id="explain">Run an action in reference physics or launch a probe to observe how reality differs from nominal physics, then revise all 128 futures.</p>
+    <button class="full" id="probeBtn">Run reference probe &amp; revise</button>
+    <div class="row links">
+      <button id="importTrackBtn">Import track</button>
+      <button id="compareProbeBtn" hidden>Show probe</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="row"><h2>Edit scene &amp; replan</h2><div class="spacer"></div><button id="undoBtn">Undo</button></div>
+    <form id="editor">
+      <div class="row"><label>Goal X / Z</label><input id="gx" type="number" step="0.05" required><input id="gz" type="number" step="0.05" required></div>
+      <div class="row"><label>Mass (kg) / Fric</label><input id="mass" type="number" step="0.05" min="0.1" max="30" required><input id="fric" type="number" step="0.01" min="0.02" max="1.2" required></div>
+      <div class="row"><label for="obsSelect">Obstacle</label><select id="obsSelect" aria-label="Select obstacle"></select></div>
+      <div class="row"><label>Obstacle X / Z</label><input id="ox" type="number" step="0.05"><input id="oz" type="number" step="0.05"></div>
+      <div class="row">
+        <button type="button" id="addObsBtn">+ Add block</button>
+        <button type="submit" class="solid" id="applyBtn">Apply &amp; replan</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="section info">
+    <strong id="modelBadge">v6 dense_small (0.47M)</strong>
+    <p id="scopeNote">Authoritative native Rapier 3D physics + frozen v6 dense_small neural revision with canonical actor-frame transform, support-envelope checks, and persistent physical memory.</p>
+  </div>
+</aside>
+</main>
+<div id="error" role="alert" hidden></div>
+<!--script-->
+</body>
+</html>

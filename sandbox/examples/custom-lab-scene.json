@@ -1,0 +1,65 @@
+{
+  "schema_version": "afterimage_rigid_scene_v1",
+  "scene_id": "custom_lab_table",
+  "title": "Imported Custom Lab Table (+20 deg Offset)",
+  "domain": "rigid_tabletop",
+  "gravity": 9.81,
+  "seconds": 2.4,
+  "launch_yaw_deg": 20.0,
+  "floor": {
+    "friction": 0.21,
+    "bounce": 0.15,
+    "slope_deg": 0.0,
+    "size_xz": [11.0, 8.5],
+    "center_xz": [4.5, 1.0]
+  },
+  "actor": {
+    "name": "Lab Puck",
+    "kind": "Cylinder",
+    "pos": [1.8, 0.16, -0.4],
+    "size": [0.36, 0.30, 0.36],
+    "mass": 1.0,
+    "friction": 0.21,
+    "bounce": 0.38,
+    "drag": 0.04
+  },
+  "goal": {
+    "target_xz": [5.45, 2.42],
+    "radius_m": 0.58,
+    "label": "Collection Dish"
+  },
+  "obstacles": [
+    {
+      "id": "obs_post",
+      "name": "Lab Pillar",
+      "kind": "Box",
+      "role": "obstacle",
+      "pos": [3.75, 0.35, 0.35],
+      "size": [0.42, 0.70, 0.62],
+      "rot": [0.0, 20.0, 0.0],
+      "friction": 0.25,
+      "bounce": 0.55
+    },
+    {
+      "id": "wall_south",
+      "name": "Backstop Rail",
+      "kind": "Box",
+      "role": "wall",
+      "pos": [5.15, 0.40, -1.55],
+      "size": [5.2, 0.80, 0.25],
+      "rot": [0.0, 20.0, 0.0],
+      "friction": 0.22,
+      "bounce": 0.70
+    }
+  ],
+  "hazards": [
+    {
+      "id": "haz_beaker",
+      "name": "Glass Beaker",
+      "cx": 5.10,
+      "cz": -0.70,
+      "hx": 0.34,
+      "hz": 0.34
+    }
+  ]
+}

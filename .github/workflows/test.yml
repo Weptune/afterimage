@@ -21,8 +21,12 @@ env:
     docs/evidence/afterimage-world-search
     afterimage_core
     artifacts/revision
+    track_b
+    track_b_v2
+    track_b_v3
     track_b_v4
     track_b_v5
+    track_b_v6
 
 defaults:
   run:
