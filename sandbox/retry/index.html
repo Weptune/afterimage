@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>Afterimage · Learn from a miss</title>
+<style>
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,FONT_DATA)}
+*{box-sizing:border-box}body{font:500 1.23vw Inter;margin:0;color:#212320;letter-spacing:-.034em;background:#eeede8;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+button,input{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;outline-offset:.1vw}
+button{cursor:pointer}button:hover{color:#da4c1e}
+header,footer{position:absolute;left:0;width:100%;padding:0 3.8vw;pointer-events:none}
+header{top:0;background:linear-gradient(#f3f2edf8 0%,#f1f0eaab 60%,#efeee700);height:24vh}
+header>div,footer>div,nav,label,form,.select{display:flex;align-items:center}
+header>div,footer>div{justify-content:space-between}
+header>div{height:9.4vh;border-bottom:1px solid #2222}
+nav{position:absolute;left:50%;transform:translateX(-50%);gap:2.65vw}
+nav button{height:9.4vh;padding:0 .3vw;border-bottom:3px solid transparent;color:#54554e}
+nav button[aria-current=true]{border-color:#222;color:#111}
+nav span{font-size:.82em;margin-right:.65vw;color:#84847b}
+nav button[aria-current=true] span{color:#e64509}
+button,form,input{pointer-events:auto}
+label{font-weight:760;font-size:1.69vw;letter-spacing:-.065em}
+label svg{width:2.1vw;margin-right:.55vw}
+#tag{text-transform:uppercase;letter-spacing:.065em;font-size:.84vw;color:#53544e}
+form{margin-top:1.8vh;gap:1.7vw;height:6.4vh}
+form small{font-size:.85vw;letter-spacing:.1em;color:#716f65}
+input{flex:1;font-size:2.18vw;padding:0;font-weight:520;letter-spacing:-.055em;min-width:0}
+#action{color:white;background:#242522;font-weight:560;padding:.93vw 1.2vw;border-radius:.37vw;min-width:11.6vw;display:flex;justify-content:space-between;gap:1.65vw}
+#action:hover{background:#393b36}#action:disabled{opacity:.62}
+footer{bottom:0;padding-bottom:1.8vh;background:linear-gradient(#efeee700,#efeee7ee 36%,#efeee7 100%);padding-top:5.0vh}
+footer>div{height:7.4vh}
+footer>div+div{border-top:1px solid #393a3326;gap:1.1vw;padding-top:.85vh}
+#info{font-size:1.37vw;max-width:44vw}
+#speed,#rate{font-size:1.03vw;color:#60635d;font-variant-numeric:tabular-nums}
+.select{gap:.4vw;position:absolute;left:50%;transform:translateX(-50%)}
+.select button{font-size:1.14vw;padding:.61vw .93vw;border-radius:.32vw}
+.select button[aria-pressed=true]{background:#deddd6}
+.select i{display:inline-block;width:1.50vw;height:.2vw;vertical-align:middle;margin-right:.56vw}
+#play{width:3.1vw;height:3.1vw;border-radius:50%;background:#232521;color:white;display:grid;place-content:center}
+#play:disabled{background:#aaa9a0}#clock{font-variant-numeric:tabular-nums;width:5.1vw;text-align:center}
+#time{appearance:none;height:.24vw;background:#cccac3}
+#time::-webkit-slider-thumb{appearance:none;height:1.28vw;width:.25vw;background:#ed4914}
+#status{min-width:22.2vw;border-left:1px solid #27292333;padding-left:1.9vw;font-weight:620;font-size:1.31vw;line-height:1.35}
+#status small{color:#666961;display:block;font-size:1.02vw;font-weight:460;letter-spacing:-.018em}
+</style>
+<canvas></canvas>
+<header><div><label><svg viewBox="0 0 48 32"><path fill="#eb430a" d="M0 31L14 1H23L9 31ZM13 31L27 1H36L22 31ZM26 31L40 1H49L35 31Z"/></svg>Afterimage</label>
+<nav><button><span>01</span>Crosswind</button><button><span>02</span>Rough surface</button><button><span>03</span>Weak motor</button></nav>
+<div id="tag">World model &nbsp; / &nbsp; V6</div></div>
+<form><small>GOAL</small><input id="goal" aria-label="Choose a goal" autocomplete="off" list="presets"><datalist id="presets"></datalist>
+<button id="action"></button></form></header>
+<footer><div><div id="info"></div>
+<div class="select"><button id="first"><i style="background:#567588"></i>First try</button><button id="retry"><i style="background:#ef4810"></i>After learning</button></div>
+<span id="speed"></span></div>
+<div><button id="play">▶</button><span id="clock"></span><input type="range" id="time" min="0" max="1000" value="0"><span id="rate"></span><div id="status"></div></div></footer>
+<script>/*APP*/</script>

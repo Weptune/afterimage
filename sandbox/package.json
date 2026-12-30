@@ -9,6 +9,8 @@
   },
   "scripts": {
     "build": "node build.mjs",
+    "build:revision": "node blindside/build.mjs && node retry/build.mjs",
+    "test:revision": "npm run build:revision && node blindside/inference.test.mjs && node blindside/browser.test.mjs && node retry/browser.test.mjs",
     "start": "npm run build && node serve.mjs",
     "test:warehouse": "npm run build && node warehouse.test.mjs",
     "mcp": "node mcp/server.mjs",

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blindside · Afterimage</title>
+<style>
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,FONT_DATA)}
+*{box-sizing:border-box}
+:root{--mint:#70f1cc;--amber:#ffb177;--line:#293037;--dim:#9caab7;color-scheme:dark}
+body{background:#0c1014;color:#f1f4f6;margin:0;font:14px Inter,Arial,sans-serif}
+button,input{font:inherit;cursor:pointer;accent-color:var(--mint)}
+button{background:#1a2127;color:inherit;border:1px solid #38414a;border-radius:8px;padding:10px 14px;font-weight:550}
+button:hover:not(:disabled){filter:brightness(1.22)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid white}
+header,.brand,.row,.legend,.key{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:68px;padding:0 3vw;border-bottom:1px solid var(--line)}
+.brand{font-size:18px;letter-spacing:-.75px;font-weight:660}
+.brand svg{width:33px;fill:none;stroke:var(--mint);stroke-width:3}
+.brand span{font-weight:420;color:#b2bdc6;border-left:1px solid #37404a;padding-left:14px;margin-left:2px}
+small,.mono{font:11px/1.5 Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim)}
+#engine{color:var(--mint)}
+#engine:before{content:'● ';font-size:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,400px);max-width:1940px;margin:auto;min-height:calc(100dvh - 68px)}
+article{display:flex;flex-direction:column;padding:clamp(16px,2.25vw,44px);gap:16px;min-width:0}
+h1,h2,p{margin:0}
+h1{font-weight:530;font-size:clamp(24px,2.32vw,42px);letter-spacing:-.05em;line-height:1.14}
+p{font-size:14px;line-height:1.6;color:#aebbc6}
+article p{margin-top:8px}
+#stage{position:relative;flex:1;min-height:390px;overflow:hidden;border-radius:14px;border:1px solid #344049;background:#121c23}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.plate{position:absolute;top:18px;left:20px;pointer-events:none;font-size:11px;letter-spacing:1.2px;background:#0d131ac9;padding:7px 10px;border:1px solid #344049;border-radius:5px;color:#cad5dd}
+.legend{gap:20px;font-size:12px;color:#c5cdd4;flex-wrap:wrap}
+.key{gap:7px}
+.key i{display:inline-block;width:20px;border-top:2px dashed var(--amber)}
+.key:nth-child(2) i{border-top:2px solid var(--mint)}
+.key:nth-child(3) i{border:2px solid white;width:10px;height:10px;border-radius:50%}
+#paths{margin-left:auto}
+#reveal{font-size:12px;padding:7px 11px}
+#reveal[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+#auditInfo{position:absolute;top:54px;left:20px;max-width:calc(100% - 40px);padding:8px 10px;border:1px solid #3f505e;border-radius:7px;background:#101820f5;color:#cddae2;font-size:12px;pointer-events:none;line-height:1.5}
+aside{border-left:1px solid var(--line);background:#10151a;padding:clamp(20px,2vw,36px);display:flex;flex-direction:column;gap:20px}
+section+section{border-top:1px solid var(--line);padding-top:20px}
+h2{font-weight:580;font-size:18px;letter-spacing:-.6px;margin:0 0 7px}
+#windValue{font-variant-numeric:tabular-nums;color:#fff}
+input[type=range]{width:100%;height:14px;margin:15px 0 4px}
+.primary{width:100%;background:var(--mint);color:#072c25;font-weight:670;border:0;font-size:15px;padding:15px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+#step{color:var(--mint);display:block;margin-bottom:9px}
+#status{min-height:64px}
+#mode{display:flex;background:#090e12;padding:4px;gap:3px;margin-top:13px;border-radius:8px}
+#mode button{padding:8px 2px;background:none;color:#acb9c3;border-color:transparent;font-size:12px;flex:1}
+#mode [aria-pressed=true]{background:#273239;border-color:#45515a;color:white}
+#mode [aria-pressed=true][data-mode="4"]{color:var(--mint)}
+#alternate{font-size:12px;line-height:1.4;margin-top:10px}
+#rows{margin-top:10px}
+.score{padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.score+.score{border-top:1px solid #263038}
+.score strong{font-size:18px;letter-spacing:-.7px;font-weight:540;font-variant-numeric:tabular-nums}
+.score b{font-size:14px;font-weight:580}
+.score span{display:block;color:var(--dim);font-size:12px;margin-top:4px}
+.score div:last-child{text-align:right}
+#reset{background:none;border:none;color:#ccd5dc;padding:6px 0}
+details{margin-top:auto;color:#92a2b1;font-size:12px;line-height:1.6}
+summary{cursor:pointer;color:#b3c2ce}
+details p{font-size:12px;margin-top:10px}
+@media(max-width:850px){main{grid-template-columns:1fr}#stage{min-height:unset;height:clamp(285px,64vw,520px);flex:auto}aside{border:0;border-top:1px solid var(--line)}header{height:55px}.legend{gap:10px;font-size:11px}.brand{font-size:16px;gap:7px}.brand span{padding-left:8px}#engine{font-size:10px;letter-spacing:.5px}#auditInfo{top:6px;left:6px;max-width:calc(100% - 12px);font-size:10px;padding:4px}#stage:has(#auditInfo:not([hidden])) .plate{display:none}.plate{top:6px;left:6px;font-size:9px;padding:3px}article{gap:10px}.key i{width:11px}#paths{margin:0}#status{min-height:0}}
+@media(max-height:790px) and (min-width:851px){header{height:52px}main{min-height:calc(100dvh - 52px)}aside{gap:12px;padding:16px 22px}section+section{padding-top:12px}article{padding:20px;gap:12px}.primary{padding:12px;margin-top:10px}#status{min-height:0}p{font-size:13px}.score{padding:7px 0}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 36 28" aria-hidden="true"><path d="M2 24 14 4l12 20M10 24 22 4l12 20"/></svg>Afterimage<span>Blindside</span></div><small id="engine">Loading</small></header>
+<main>
+<article>
+<div><h1 id="headline">Can one slide change 128 forecasts?</h1><p id="lead">A hidden crosswind bends the puck’s path. Only the simulator knows its strength.</p></div>
+<div id="stage"><canvas aria-label="Drag to move the target or use arrow keys. The goal is to finish within 45 cm of its centre." tabindex="0"></canvas><span class="mono plate" id="plate">128 possible shots</span><div id="auditInfo" hidden></div></div>
+<div class="legend"><span class="key"><i></i>Plain physics</span><span class="key"><i></i>World model</span><span class="key"><i></i>Simulation</span><label id="paths"><input type="checkbox" id="fan" checked> All paths</label><button id="reveal" aria-pressed="false" disabled>Reveal all 128</button></div>
+</article>
+<aside>
+<section>
+<div class="row"><h2>Hidden crosswind</h2><span id="windValue"></span></div>
+<p>Set the force the model can’t see.</p>
+<input type="range" min="-3.1" max="3.1" step=".05" value="-2.55" aria-label="Hidden acceleration" id="wind">
+<div class="row"><small>↓ Down</small><small>Off</small><small>Up ↑</small></div>
+</section>
+<section aria-live="polite">
+<small id="step">01 / Observe</small>
+<h2 id="title">Send a probe through the wind</h2>
+<p id="status">Three earlier slides missed the windy patch. Watch what happens when the fourth crosses it.</p>
+<button id="go" class="primary" disabled><span>Run probe</span><span>→</span></button>
+<div id="mode" role="group" aria-label="Visible forecasts"><button data-mode="0" aria-pressed="true">Physics</button><button data-mode="3" aria-pressed="false">3 slides</button><button data-mode="4" aria-pressed="false" disabled>4 slides</button></div>
+<p id="alternate"></p>
+</section>
+<section id="targetSection">
+<div class="row"><h2>Target · 45 cm radius</h2><button id="reset">↺ Reset</button></div>
+<p>Drag the ring to choose a new destination.</p>
+<div id="rows"></div>
+</section>
+<section hidden id="readout"><h2>Endpoint error</h2><div id="comparison"></div></section>
+<details><summary>How this works</summary><p>128 launches share a cached Rapier simulation of a still table. Afterimage v6 uses the observed positions to revise each 24-point trajectory locally. The network receives no wind value or target. Switching to 3 slides withholds the revealing observation.</p><p>Each method selects the predicted endpoint nearest the ring. The test runs both choices in the hidden simulation at 120 and 240 Hz. The animation shows 120 Hz. The larger of the two final misses is reported at 2.4 seconds. Disagreement about success is flagged.</p><p>This illustrated board uses a familiar simulated effect. Results can fail. No online training or real-world validation.</p><p id="version"></p></details>
+</aside>
+</main>
+<script>/*APP*/</script></body></html>
