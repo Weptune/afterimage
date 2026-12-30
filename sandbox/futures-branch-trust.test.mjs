@@ -113,8 +113,8 @@ assert.equal(fakeBudget.withinDeadline(), false, 'Late completion past deadline 
 assert.equal(fakeBudget.canRun(1), false, 'Budget must refuse any further rollouts once deadline exceeded!')
 
 console.log('5. Regression (Browser): Merge-blocker Bowl Z=0.32m preservation across branch switch + explicit assumption transfer...')
-// Build a clean 3-branch Bowl +30 cm fixture (or reuse outputs_futures_v2/Bowl-30cm-UI.aiworld if present)
-const fixturePath = resolve(here, '..', 'outputs_futures_v2', 'Bowl-30cm-UI.aiworld')
+// Use the three-branch snapshot saved by the editor.
+const fixturePath = resolve(here, 'fixtures', 'Bowl-30cm-UI.aiworld')
 assert.ok(existsSync(fixturePath), 'Expected Bowl-30cm-UI.aiworld fixture for merge-blocker browser regression')
 
 const browser = await openBrowser()

@@ -1,0 +1,61 @@
+{
+  "schema_version": "track_b_v3_canonical_v1",
+  "confirmation_partition_status": "UNGENERATED (reserved seeds >= 79000)",
+  "reserved_panels_untouched": [
+    [
+      0,
+      999
+    ],
+    [
+      2001,
+      2060
+    ],
+    [
+      2101,
+      2160
+    ],
+    [
+      9001,
+      9060
+    ]
+  ],
+  "code_sha256": {
+    "track_b/arm_sim.py": "c8518eb8e54f672fffe2898a99161373b66c9659f97da5b621e13c14654d74eb",
+    "track_b/rapier_worker.mjs": "a10a3ea6e6b1162aeca9939505537dc3e95f60f2f2923d4c1566d96eeedaeb05",
+    "track_b/evaluator.py": "1317bde7eafbfb08bfb4bb0f8712f1c90c516fb958e83b20e322a918f42daafa",
+    "track_b/rivals.py": "2c1ab70c78fd396da2988798546b6e2108a27b2ce294607c0e746a229efde0b4",
+    "track_b_v2/evaluator.py": "db3418ea00c948f7e5b40299abbfe715abb30481d39bcb5ee5dbbd1edcbd2877",
+    "track_b_v2/rivals.py": "b991ba127698c1dfd5b925d407865ed6498eb5b2181f26d7ddc5d9ce9523e26a",
+    "track_b_v3/predictors.py": "65e80ebc2a6a99fab11bb562dff28c201097f24b969c117ba9c3da25b47aeb0f",
+    "track_b_v3/v3_arm_sim.py": "374a54980f13e2fe5fb5dad7364f91a1eaeff6bf5dafffa0128af760338425fc",
+    "track_b_v3/v3_generator.py": "90c05ae6fa9ab80a5ce0635fe91756fe5d2c48345700610965c61c16fbf4e840",
+    "track_b_v3/run_v3.py": "715e5d6eaf22012a5790d4519d91b31cbe46db3085bda441f17c69023d7ce003"
+  },
+  "dependencies": {
+    "python": "3.10.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "mujoco": "3.17.0"
+  },
+  "n_pairs": 36,
+  "n_worlds": 72,
+  "full_canonical_sha256": "8549fce11fe130173cc13255d081315297dee4dcff1fb3cc2927874594270b67",
+  "shortcut_audit": {
+    "tabletop_in_family_crossed_counts": {
+      "Box:rough_patch": 2,
+      "Box:crosswind_pos": 2,
+      "Box:crosswind_neg": 2,
+      "Cylinder:rough_patch": 2,
+      "Cylinder:crosswind_pos": 2,
+      "Cylinder:crosswind_neg": 2
+    },
+    "shape_mechanism_perfectly_orthogonal": true,
+    "arm_distinct_geometries": 6,
+    "arm_distinct_informative_mechanisms": [
+      "common_motor_limit",
+      "high_torque_cross_coupling_compliance",
+      "load_dependent_latency_drag",
+      "per_joint_asymmetric_limits"
+    ]
+  }
+}

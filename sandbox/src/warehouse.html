@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'self'; img-src data: blob:">
+<title>Warehouse · Afterimage</title><link rel="icon" href="data:,">
+<!--style-->
+</head>
+<body>
+<header>
+<a href="/" aria-label="Afterimage home"><svg viewBox="0 0 42 30" width="31" fill="currentColor"><path d="M0 28 11 2h4L4 28zM7 28 18 2h7L14 28zM17 28 28 2h9L26 28zM30 28l6-14 6 14z"/></svg>Afterimage</a>
+<span class="slash">/</span><b>Warehouse</b><div class="spacer"></div>
+<button id="start">Reset</button><button id="open">Open world</button><button id="save">Save world ↓</button>
+<input type="file" id="file" hidden accept=".json,.aiworld">
+</header>
+<main>
+<section id="work">
+<div id="view">
+<div class="ribbon"><span id="kind">LOCAL SIMULATION</span><span id="count"></span></div>
+<div id="views"><button id="overhead">Top view</button><button id="fit">Fit</button></div>
+<div id="labels"></div>
+<div class="legend"><span>Selected</span><span id="prevLabel" hidden>Prior</span><span id="observedLabel" hidden>Observed</span><span id="verifiedLabel" hidden>Replay</span></div>
+<div id="loading" role="status">Simulating 256 routes…</div>
+</div>
+<section class="transport">
+<div class="row"><button id="play" class="solid">▶ Play</button><input aria-label="Elapsed time" type="range" min="0" max="2000" step="10" value="0" id="time"><output id="clock">0.00 s</output><button id="fan" aria-pressed="true">All paths</button></div>
+</section>
+<section class="routes">
+<div class="row"><h2>Candidate routes</h2><span id="passCount"></span><div class="spacer"></div><select id="pick" aria-label="Inspect a candidate"></select></div>
+<div id="strip"></div>
+<div class="row"><span id="routeInfo"></span><div class="spacer"></div><button id="prior" hidden>Previous choice</button><button id="best">Best forecast</button></div>
+</section>
+</section>
+<aside>
+<div class="section">
+<div class="eyebrow" id="branch">BASE WORLD</div>
+<h1>Deliver the parcel</h1>
+<p>Finish inside the loading bay in 2 seconds. Avoid the glass crate and the barrier.</p>
+<div id="selection"></div>
+<button class="solid full" id="verify">Test in reference simulation</button>
+<div id="verdict" role="status"></div>
+</div>
+<div class="section">
+<div class="row"><h2>Conveyor response</h2><div class="spacer"></div><small id="obsCount"></small></div>
+<div class="row"><label for="backend">Model</label><select id="backend" aria-label="Revision model"><option value="analytical">Analytical fit</option><option value="neural">Neural 5M revision</option></select></div>
+<div class="row"><label for="scenario">Belt test</label><select id="scenario" aria-label="Reference belt"><option value="standard">Standard belt</option><option value="nonlinear_belt">Nonlinear skewed belt</option></select></div>
+<div id="contenders" hidden></div>
+<div id="params"></div>
+<p id="explain">Compare one test launch with the prediction, then update the routes.</p>
+<button class="full" id="probe">Run simulated probe</button>
+<div class="row links"><button id="import">Import track</button><button id="export">Save track ↓</button><button id="compare" hidden>Show probe</button></div>
+</div>
+<div class="section">
+<div class="row"><h2>Edit a branch</h2><div class="spacer"></div><button id="undo">Undo</button></div>
+<form id="editor">
+<div class="row"><label for="mass">Parcel mass · kg</label><input id="mass" type="number" min="0.5" max="10" step="any" required></div>
+<div class="row"><label>Barrier · X / Z</label><input aria-label="Barrier X" id="bx" type="number" step="any" min=".5" max="8.5" required><input aria-label="Barrier Z" id="bz" type="number" step="any" min="-3.5" max="3.5" required></div>
+<div class="row"><label>Bay · X / Z</label><input aria-label="Bay X" id="gx" type="number" step="any" min=".5" max="8.5" required><input aria-label="Bay Z" id="gz" type="number" step="any" min="-3.5" max="3.5" required></div>
+<div class="row"><button type="button" id="heavy">2× mass + shift</button><button class="solid" id="apply">Replan</button></div>
+</form>
+</div>
+<div class="section info"><strong id="modeBadge">Local · analytical model</strong><p id="scope"></p><p>Drag to orbit, scroll to zoom. Click the floor to move the bay and replan.</p></div>
+</aside>
+</main>
+<div id="error" role="alert" hidden></div>
+<!--script-->
+</body></html>

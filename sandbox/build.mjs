@@ -57,7 +57,13 @@ const save = (name,text) => {
   catch{writeFileSync(path,text);rmSync(draft,{force:true})}
 }
 save('Afterimage.html',standalone)
+const warehouse=await build({entryPoints:['src/warehouse.js'],bundle:true,write:false,minify:true,target:'es2022',format:'iife'})
+save('Warehouse.html',read('src/warehouse.html')
+  .replace('<!--style-->',()=>'<style>'+read('src/warehouse.css').replace('LOCAL_FONT',font)+'</style>')
+  .replace('<!--script-->',()=>'<script>'+literalScript(warehouse.outputFiles[0].text)+'</script>')+
+  '\n<!--\n'+notices.replaceAll('--','- -')+'\n-->')
+function literalScript(text){return text.replaceAll('</','<\\/')}
 save('Build-a-world.html',standalone.replace('<body>','<body data-start="build">'))
 save('High-arc.html',standalone.replace('<body>','<body data-start="showcase">'))
 save('Afterimage-Studies.html',standalone.replace('<body>','<body data-start="studies">'))
-console.log('Built dist/Afterimage.html, dist/Build-a-world.html, dist/Afterimage-Studies.html and dist/High-arc.html')
+console.log('Built dist/Afterimage.html, dist/Warehouse.html, dist/Build-a-world.html, dist/Afterimage-Studies.html and dist/High-arc.html')

@@ -1,0 +1,21 @@
+{
+  "schema_version": "track_b_v6_frozen_manifest_v1",
+  "git_head_at_freeze": "270e460b5640660954545613ae312b3bb453d007",
+  "source_dirty_at_freeze": false,
+  "seed_range": [
+    78601,
+    78680
+  ],
+  "n_units": 80,
+  "n_worlds": 144,
+  "dependencies": {
+    "python": "3.10.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "mujoco": "3.17.0",
+    "torch": "2.6.0+cu124",
+    "node": "v24.5.0"
+  },
+  "specs_sha256": "7f15253ac9121325ed171dde376bf8a57338eea2d789e10b31ac013f1ad8afe0",
+  "canonical_freeze_sha256": "4d5d39956c2512ee27970800832dfe2a624ea0c94e7d63bc7cf71d8bab7fa479"
+}

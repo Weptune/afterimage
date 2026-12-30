@@ -1,0 +1,97 @@
+{
+  "schema_version": "track_b_v5_frozen_manifest_v1",
+  "evaluation_role": "exploratory_go_nogo_dev_split_unscored_until_approval",
+  "primary_group_definition": "unseen_union: all informative pairs where setup_tier=='unseen_setup' OR mech_tier=='unseen_mech' (identical denominator for effect size & pair-cluster CI)",
+  "secondary_intersection_definition": "unseen_intersection: all informative pairs where setup_tier=='unseen_setup' AND mech_tier=='unseen_mech' (16 independent pairs = 32 worlds)",
+  "ordinary_control_definition": "16 genuinely independent single-world ordinary units (8 tabletop + 8 arm); report gross regressions & gross gains separately without cancellation",
+  "training_allowed_mechanisms": {
+    "tabletop": [
+      "ordinary",
+      "rough_patch",
+      "crosswind_pos",
+      "crosswind_neg"
+    ],
+    "arm": [
+      "ordinary",
+      "common_motor_limit",
+      "per_joint_asymmetric_limits"
+    ]
+  },
+  "heldout_unseen_mechanisms": {
+    "tabletop": [
+      "hidden_lane_bumper"
+    ],
+    "arm": [
+      "high_torque_cross_coupling_compliance",
+      "load_dependent_latency_drag"
+    ]
+  },
+  "git_head_at_freeze": "9624643822999f0b8f0ed40474ae7afd5fcce63f",
+  "source_dirty_at_freeze": false,
+  "confirmation_partition_status": "UNGENERATED (reserved seeds >= 79000)",
+  "seed_range": [
+    78001,
+    78080
+  ],
+  "n_independent_units": 80,
+  "n_twin_pairs": 64,
+  "n_independent_ordinary_worlds": 16,
+  "n_total_worlds": 144,
+  "tier_counts": {
+    "arm:in_family_setup:in_family_mech": 8,
+    "arm:in_family_setup:ordinary_independent": 4,
+    "arm:in_family_setup:silent_control": 1,
+    "arm:in_family_setup:unseen_mech": 8,
+    "arm:unseen_setup:in_family_mech": 8,
+    "arm:unseen_setup:ordinary_independent": 4,
+    "arm:unseen_setup:silent_control": 1,
+    "arm:unseen_setup:unseen_mech": 8,
+    "tabletop:in_family_setup:in_family_mech": 8,
+    "tabletop:in_family_setup:ordinary_independent": 4,
+    "tabletop:in_family_setup:silent_control": 1,
+    "tabletop:in_family_setup:unseen_mech": 4,
+    "tabletop:unseen_setup:in_family_mech": 8,
+    "tabletop:unseen_setup:ordinary_independent": 4,
+    "tabletop:unseen_setup:silent_control": 1,
+    "tabletop:unseen_setup:unseen_mech": 8
+  },
+  "code_sha256": {
+    "track_b/manifest.py": "f4a495da8a0857396da4f7ffa305d7b9c71f2fd1f7841b0a5ebf8c3add4fec1e",
+    "track_b/arm_sim.py": "c8518eb8e54f672fffe2898a99161373b66c9659f97da5b621e13c14654d74eb",
+    "track_b/rapier_client.py": "bf975e49372adaf04f2be3057233a0561259555f3cbe85a8135b5a1c527851a2",
+    "track_b/rapier_worker.mjs": "a10a3ea6e6b1162aeca9939505537dc3e95f60f2f2923d4c1566d96eeedaeb05",
+    "track_b/evaluator.py": "1317bde7eafbfb08bfb4bb0f8712f1c90c516fb958e83b20e322a918f42daafa",
+    "track_b/rivals.py": "2c1ab70c78fd396da2988798546b6e2108a27b2ce294607c0e746a229efde0b4",
+    "track_b_v2/generator.py": "a7f505e64003a10fbc55628c3d462207617c2b24bf4f6e9da8f3cbdb4f148cf2",
+    "track_b_v2/evaluator.py": "db3418ea00c948f7e5b40299abbfe715abb30481d39bcb5ee5dbbd1edcbd2877",
+    "track_b_v2/rivals.py": "b991ba127698c1dfd5b925d407865ed6498eb5b2181f26d7ddc5d9ce9523e26a",
+    "track_b_v3/predictors.py": "65e80ebc2a6a99fab11bb562dff28c201097f24b969c117ba9c3da25b47aeb0f",
+    "track_b_v3/v3_arm_sim.py": "374a54980f13e2fe5fb5dad7364f91a1eaeff6bf5dafffa0128af760338425fc",
+    "track_b_v4/harness.py": "0135d6ac120866b20276c7127d48aa936ba1ac8e2227eaf0011f5ae8122c80b3",
+    "track_b_v4/model_v4.py": "076b2296ad2e040f6cc87ccf53df0d930afd59f9310697f63d5a763e831ece88",
+    "track_b_v5/model_v5.py": "b56f4e4a126f42bca779423e915f9ef23c24323103964c166d787bb547a4294a",
+    "track_b_v5/harness_v5.py": "0cade4e4708f5af60c85fbd9f5afd4395abddbb41784ce360ba0e6b82e021f1e",
+    "track_b_v5/freeze_v5.py": "2c195625a1d9d60445378798f5219316fbfe66e902835ad74bbcb8bf867e5067",
+    "track_b_v5/scorer_v5.py": "74b91dc6969553928e1d971a161b79f5c89c1797b5769a1d3e2e034dce46c63a"
+  },
+  "dependencies": {
+    "python": "3.10.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "mujoco": "3.17.0",
+    "torch": "2.6.0+cu124",
+    "node": "v24.5.0"
+  },
+  "specs_sha256": "b8911e9b88a8c1e89427669f60f4e358e6a61b62084977a46307f6d185210d55",
+  "canonical_freeze_sha256": "f9bc60ac56590cf2e5320ef5657182a4c945d7112787700a899abe3e77aff314",
+  "design_validation": {
+    "valid": true,
+    "n_units": 80,
+    "n_worlds": 144,
+    "unseen_union_pairs": 44,
+    "unseen_intersection_pairs": 16,
+    "independent_ordinary_worlds": 16,
+    "arm_geoms_full_4x4_crossed": true,
+    "tabletop_corridor_decoupled_all_tiers": true
+  }
+}

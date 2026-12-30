@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Afterimage · Live Revision Studio (v2 Simulated Twin Pairs)</title>
+<style>
+  :root { --bg:#090d14; --panel:#111824; --card:#162030; --border:#243247; --text:#e6edf3; --muted:#8da0b8; --blue:#58a6ff; --green:#3fb950; --red:#f85149; --amber:#d29922; --purple:#bc8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 24px; background:#0d131d; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  header h1 { margin:0; font-size:18px; letter-spacing:0.2px; }
+  .pill { font-size:11px; padding:4px 10px; border-radius:999px; border:1px solid var(--border); background:#182334; color:var(--amber); font-weight:600; }
+  main { max-width:1440px; margin:0 auto; padding:18px 20px 56px; display:grid; gap:16px; }
+  .toolbar { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  select, button { font-family:inherit; font-size:13px; }
+  select { background:#0d1420; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; min-width:340px; }
+  button { background:#1d2a3d; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:600; }
+  button.primary { background:var(--blue); color:#06101c; border-color:var(--blue); }
+  button.green { background:#1b4328; color:#9be9a8; border-color:#2f6f42; }
+  button:disabled { opacity:0.45; cursor:not-allowed; }
+  .subtitle { font-size:13px; color:var(--muted); margin-top:4px; }
+  .twins { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:1000px) { .twins { grid-template-columns:1fr; } }
+  .twin-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:grid; gap:10px; }
+  canvas { width:100%; height:350px; background:#070b10; border:1px solid var(--border); border-radius:10px; display:block; cursor:crosshair; }
+  .epistemic-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; font-size:12px; }
+  .ebox { background:#0d141f; border:1px solid var(--border); border-radius:8px; padding:9px 10px; }
+  .ebox .tag { font-size:10px; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); font-weight:700; }
+  .ebox .val { margin-top:4px; font-size:12.5px; }
+  .pass { color:var(--green); font-weight:700; }
+  .fail { color:var(--red); font-weight:700; }
+  .warn { color:var(--amber); font-weight:600; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted); padding:0 4px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .verify-box { background:#0b131d; border:1px dashed #2e425d; border-radius:8px; padding:10px 12px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Afterimage · Live Revision Studio (v2 Simulated Twin Pairs)</h1>
+    <div style="font-size:12px;color:var(--muted);">Live Rapier 3D &amp; MuJoCo 3.17.0 · Isolated Per-Tab Session · Click canvas to move target goal live</div>
+  </div>
+  <span class="pill" id="statusPill">INITIALIZING SESSION...</span>
+</header>
+<main>
+  <section class="toolbar">
+    <select id="scenarioSelect"></select>
+    <button class="primary" id="btnLoad">1. Load Identical Twin Pair</button>
+    <button class="primary" id="btnExp" disabled>2. Run Shared Test Action &amp; Revise 64 Futures</button>
+    <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+      Authoritative Candidate:
+      <select id="candSelect" style="min-width:150px;"></select>
+    </label>
+    <div id="scenarioDesc" class="subtitle" style="width:100%;"></div>
+  </section>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#55667a"></i>64 Cached/Unchanged futures</span>
+    <span><i class="dot" style="background:#d29922"></i>Shared Test 4 (observed)</span>
+    <span><i class="dot" style="background:#f85149"></i>Old forecast (3-demo nominal)</span>
+    <span><i class="dot" style="background:#58a6ff"></i>Revised forecast (after Test 4)</span>
+    <span><i class="dot" style="background:#bc8cff"></i>Simulated hidden-world 2x grade (click Verify)</span>
+    <span><i class="dot" style="background:#3fb950"></i>Target goal (click canvas to move!)</span>
+  </div>
+
+  <section class="twins">
+    <div class="twin-card" id="cardA">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b id="headA">Scene A</b>
+        <button class="green" id="btnVerA" disabled>Verify Selection (Simulated 2x Grade)</button>
+      </div>
+      <canvas id="cvA" width="640" height="350"></canvas>
+      <div class="epistemic-grid" id="gridA"></div>
+      <div class="verify-box" id="verA">Not verified for current selection/goal.</div>
+    </div>
+    <div class="twin-card" id="cardB">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b id="headB">Scene B</b>
+        <button class="green" id="btnVerB" disabled>Verify Selection (Simulated 2x Grade)</button>
+      </div>
+      <canvas id="cvB" width="640" height="350"></canvas>
+      <div class="epistemic-grid" id="gridB"></div>
+      <div class="verify-box" id="verB">Not verified for current selection/goal.</div>
+    </div>
+  </section>
+</main>
+<script>
+let SESSION_ID = null;
+let STATE = null;
+let VERIFIED = { twin_a: null, twin_b: null };
+let LAST_BOUNDS = null;
+let STATE_EPOCH = 0; // Increments on every state-mutating request; drops stale async responses!
+
+function clearVerifications(reason) {
+  VERIFIED = { twin_a: null, twin_b: null };
+  const msg = reason || "Verification cleared after state change — click Verify to check current selection/goal.";
+  document.getElementById("verA").textContent = msg;
+  document.getElementById("verB").textContent = msg;
+  if (STATE && LAST_BOUNDS) {
+    drawScene("cvA", "twin_a", STATE, LAST_BOUNDS);
+    drawScene("cvB", "twin_b", STATE, LAST_BOUNDS);
+  }
+}
+
+async function api(path, body) {
+  const pill = document.getElementById("statusPill");
+  pill.textContent = "SIMULATING LIVE...";
+  const headers = { "Content-Type": "application/json" };
+  if (SESSION_ID) headers["X-Session-Id"] = SESSION_ID;
+  const payload = body !== undefined ? Object.assign({}, body, SESSION_ID ? { session_id: SESSION_ID } : {}) : undefined;
+  const opts = payload !== undefined ? { method:"POST", headers, body:JSON.stringify(payload) } : { method:"GET", headers };
+  const r = await fetch(path, opts);
+  const data = await r.json();
+  if (!r.ok) {
+    pill.textContent = r.status === 409 ? "STALE REQUEST DROPPED" : "ERROR";
+    const err = new Error(data.error || "Request failed");
+    err.status = r.status;
+    throw err;
+  }
+  pill.textContent = `LIVE SESSION ${SESSION_ID ? SESSION_ID.slice(0, 10) : ""}`;
+  return data;
+}
+
+function authoritativeActionFor(slot) {
+  if (!STATE) return null;
+  // Single authoritative source of truth: explicit selected_action_id if set, else slot's recommended choice!
+  return STATE.selected_action_id || STATE.twins[slot].cached_score_changes.new_choice_id;
+}
+
+function computeBounds(st) {
+  const pts = [];
+  const proj = p => [p[0], p[2]];
+  ["twin_a","twin_b"].forEach(slot => {
+    const t = st.twins[slot];
+    t.futures_64.forEach(f => { pts.push(proj(f.old_end)); pts.push(proj(f.rev_end)); });
+    if (t.observations.attempt4_path) t.observations.attempt4_path.forEach(p => pts.push(proj(p)));
+    t.focused_candidate.old_path.forEach(p => pts.push(proj(p)));
+    t.focused_candidate.revised_path.forEach(p => pts.push(proj(p)));
+  });
+  const g = st.current_goal;
+  const tgt = st.domain === "tabletop" ? g.target_xz : [g.target_xyz[0], g.target_xyz[2]];
+  pts.push(tgt);
+  const padM = st.domain === "tabletop" ? 0.65 : 0.14;
+  return {
+    minX: Math.min(...pts.map(q=>q[0])) - padM, maxX: Math.max(...pts.map(q=>q[0])) + padM,
+    minY: Math.min(...pts.map(q=>q[1])) - padM, maxY: Math.max(...pts.map(q=>q[1])) + padM,
+  };
+}
+
+function drawScene(cvId, slot, st, bounds) {
+  const cv = document.getElementById(cvId);
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const pad = 32;
+  const sx = x => pad + (x - bounds.minX) / Math.max(1e-4, bounds.maxX - bounds.minX) * (cv.width - 2*pad);
+  const sy = y => cv.height - pad - (y - bounds.minY) / Math.max(1e-4, bounds.maxY - bounds.minY) * (cv.height - 2*pad);
+  const proj = p => [p[0], p[2]];
+  const t = st.twins[slot];
+
+  ctx.strokeStyle = "#162030"; ctx.lineWidth = 1;
+  for (let i=0;i<=5;i++) {
+    const gx = pad + i*(cv.width-2*pad)/5, gy = pad + i*(cv.height-2*pad)/5;
+    ctx.beginPath(); ctx.moveTo(gx,pad); ctx.lineTo(gx,cv.height-pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad,gy); ctx.lineTo(cv.width-pad,gy); ctx.stroke();
+  }
+
+  if (st.domain === "tabletop" && st.nominal_geometry.forbidden_zone) {
+    const fz = st.nominal_geometry.forbidden_zone;
+    const x1 = sx(fz.cx - fz.hx), x2 = sx(fz.cx + fz.hx);
+    const y1 = sy(fz.cz + fz.hz), y2 = sy(fz.cz - fz.hz);
+    ctx.fillStyle = "rgba(248,81,73,0.16)"; ctx.strokeStyle = "#f85149"; ctx.lineWidth = 1.2;
+    ctx.fillRect(x1, y1, x2 - x1, y2 - y1); ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+  }
+
+  t.futures_64.forEach(f => {
+    const [ox, oy] = proj(f.old_end);
+    const [rx, ry] = proj(f.rev_end);
+    if (f.changed) {
+      ctx.strokeStyle = "rgba(88,166,255,0.35)"; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(sx(ox), sy(oy)); ctx.lineTo(sx(rx), sy(ry)); ctx.stroke();
+      ctx.fillStyle = "#58a6ff"; ctx.beginPath(); ctx.arc(sx(rx), sy(ry), 3.0, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = "#48586e"; ctx.beginPath(); ctx.arc(sx(ox), sy(oy), 2.2, 0, Math.PI*2); ctx.fill();
+    }
+  });
+
+  const g = st.current_goal;
+  const tgt = st.domain === "tabletop" ? g.target_xz : [g.target_xyz[0], g.target_xyz[2]];
+  const radX = g.radius_m / Math.max(1e-4, bounds.maxX - bounds.minX) * (cv.width - 2*pad);
+  const radY = g.radius_m / Math.max(1e-4, bounds.maxY - bounds.minY) * (cv.height - 2*pad);
+  ctx.strokeStyle = "#3fb950"; ctx.fillStyle = "rgba(63,185,80,0.15)"; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.ellipse(sx(tgt[0]), sy(tgt[1]), Math.max(7, radX), Math.max(7, radY), 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+  const drawPath = (path, col, dash, w) => {
+    if (!path || !path.length) return;
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash);
+    ctx.beginPath();
+    path.forEach((p, idx) => { const [px, py] = proj(p); if (idx===0) ctx.moveTo(sx(px), sy(py)); else ctx.lineTo(sx(px), sy(py)); });
+    ctx.stroke();
+    const last = proj(path[path.length-1]);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(sx(last[0]), sy(last[1]), 4.8, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  };
+
+  drawPath(t.observations.attempt4_path, "#d29922", [5,4], 2.2);
+  drawPath(t.focused_candidate.old_path, "#f85149", [4,3], 2.4);
+  drawPath(t.focused_candidate.revised_path, "#58a6ff", [], 2.8);
+  const v = VERIFIED[slot];
+  if (v && v.state_version === st.state_version && v.action_id === authoritativeActionFor(slot)) {
+    drawPath(v.true_path, "#bc8cff", [], 3.0);
+  }
+}
+
+function renderGrid(gridId, slot, st) {
+  const t = st.twins[slot];
+  const inf = t.inferred_parameters;
+  const rev = t.revision_summary;
+  const sc = t.cached_score_changes;
+  const fc = t.focused_candidate;
+  const authId = authoritativeActionFor(slot);
+  document.getElementById(gridId).innerHTML = `
+    <div class="ebox">
+      <div class="tag">1. Observations &amp; 3-Demo Nominal</div>
+      <div class="val">3-demo fit RMSE: <b>${(t.nominal_3demo_forecast.fit3_rmse_m*100).toFixed(2)} cm</b><br>Old 1st choice: <code>${sc.old_choice_id}</code></div>
+    </div>
+    <div class="ebox">
+      <div class="tag">2. Inferred From Test 4</div>
+      <div class="val">${inf ? (inf.effect_detected ? `<span class="warn">${inf.status_message}</span>` : `<span style="color:var(--muted)">${inf.status_message}</span>`) : 'Run Test 4 to infer hidden response.'}</div>
+    </div>
+    <div class="ebox">
+      <div class="tag">3. Forecast Revision Cost &amp; Scope</div>
+      <div class="val">${rev ? `Changed: <b>${rev.changed_indices.length}/64</b> (Reused ${rev.reused_count}, Resim ${rev.resimulated_count})<br>Revision time: <b>${rev.revision_ms} ms</b>` : 'Not revised yet.'}</div>
+    </div>
+    <div class="ebox">
+      <div class="tag">4. Authoritative Focus &amp; Contact Status</div>
+      <div class="val">${sc.why_changed}<br>Focused <code>${fc.action_id}</code> (bound: <code>${authId}</code>, v${st.state_version}) · contacts: <b>${fc.contacts_uncertain ? '<span class="warn">Uncertain post-correction</span>' : fc.contact_prediction_status}</b></div>
+    </div>`;
+}
+
+function renderAll() {
+  if (!STATE) return;
+  LAST_BOUNDS = computeBounds(STATE);
+  document.getElementById("candSelect").value = STATE.selected_action_id || "";
+  document.getElementById("headA").textContent = `${STATE.twins.twin_a.public_label} (${STATE.twins.twin_a.world_id})`;
+  document.getElementById("headB").textContent = `${STATE.twins.twin_b.public_label} (${STATE.twins.twin_b.world_id})`;
+  drawScene("cvA", "twin_a", STATE, LAST_BOUNDS);
+  drawScene("cvB", "twin_b", STATE, LAST_BOUNDS);
+  renderGrid("gridA", "twin_a", STATE);
+  renderGrid("gridB", "twin_b", STATE);
+  document.getElementById("btnExp").disabled = false;
+  document.getElementById("btnVerA").disabled = false;
+  document.getElementById("btnVerB").disabled = false;
+}
+
+function attachCanvasClick(cvId) {
+  document.getElementById(cvId).addEventListener("click", async (ev) => {
+    if (!STATE || !LAST_BOUNDS) return;
+    const cv = ev.target;
+    const rect = cv.getBoundingClientRect();
+    const px = (ev.clientX - rect.left) * (cv.width / rect.width);
+    const py = (ev.clientY - rect.top) * (cv.height / rect.height);
+    const pad = 32;
+    const wx = LAST_BOUNDS.minX + (px - pad) / (cv.width - 2*pad) * (LAST_BOUNDS.maxX - LAST_BOUNDS.minX);
+    const wy = LAST_BOUNDS.minY + (cv.height - pad - py) / (cv.height - 2*pad) * (LAST_BOUNDS.maxY - LAST_BOUNDS.minY);
+    const coords = STATE.domain === "tabletop" ? [wx, wy] : [wx, STATE.current_goal.target_xyz[1], wy];
+    const myEpoch = ++STATE_EPOCH;
+    clearVerifications("Target moved — previous verification cleared. Click Verify for updated goal.");
+    const selVal = document.getElementById("candSelect").value || null;
+    const nextState = await api("/api/retarget", { target_coords: coords, selected_action_id: selVal });
+    if (myEpoch !== STATE_EPOCH) return; // Drop stale async response!
+    STATE = nextState;
+    renderAll();
+  });
+}
+
+async function verifySlot(slot, boxId) {
+  if (!STATE) return;
+  const snapEpoch = STATE_EPOCH;
+  const snapVersion = STATE.state_version;
+  const snapPair = STATE.pair_id;
+  const snapGoalHash = STATE.goal_hash;
+  const snapExp = STATE.experiment_run;
+  const authId = authoritativeActionFor(slot);
+  document.getElementById(boxId).textContent = `Running simulated 2x verification for ${authId}...`;
+  try {
+    const v = await api("/api/verify", {
+      twin_slot: slot,
+      action_id: authId,
+      state_version: snapVersion,
+      pair_id: snapPair,
+      goal_hash: snapGoalHash,
+      experiment_run: snapExp,
+    });
+    // Strict binding check: drop delayed verify if ANY state changed while in flight!
+    if (
+      snapEpoch !== STATE_EPOCH ||
+      !STATE ||
+      v.session_id !== SESSION_ID ||
+      v.state_version !== STATE.state_version ||
+      v.pair_id !== STATE.pair_id ||
+      v.goal_hash !== STATE.goal_hash ||
+      v.experiment_run !== STATE.experiment_run ||
+      v.action_id !== authoritativeActionFor(slot)
+    ) {
+      return;
+    }
+    VERIFIED[slot] = v;
+    document.getElementById(boxId).innerHTML =
+      `<b>Simulated Hidden-World 2x Grade</b> (<code>${v.action_id}</code>, v${v.state_version}, ${v.cold_verify_ms} ms): ` +
+      `<span class="${v.pass_verified?'pass':'fail'}">${v.pass_verified?'PASS (2x verified)':'FAIL'}</span> · ` +
+      `True dist: <b>${(v.endpoint_dist_m*100).toFixed(1)} cm</b> · Rate agreed: ${v.rate_agreed ? 'Yes' : 'No'}<br>` +
+      `<span style="color:var(--muted)">${v.disclaimer}</span>`;
+    renderAll();
+  } catch (err) {
+    if (err && err.status === 409) return; // Safely ignored stale verify!
+    document.getElementById(boxId).textContent = `Verification error: ${err.message}`;
+  }
+}
+
+async function init() {
+  const sessResp = await api("/api/new_session", {});
+  SESSION_ID = sessResp.session_id;
+  const { scenarios } = await api("/api/scenarios");
+  const sel = document.getElementById("scenarioSelect");
+  scenarios.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s.key; opt.textContent = s.title; opt.dataset.sub = s.subtitle;
+    sel.appendChild(opt);
+  });
+  const updateDesc = () => {
+    const opt = sel.options[sel.selectedIndex];
+    document.getElementById("scenarioDesc").textContent = opt ? opt.dataset.sub : "";
+  };
+  sel.onchange = updateDesc; updateDesc();
+
+  document.getElementById("btnLoad").onclick = async () => {
+    const myEpoch = ++STATE_EPOCH;
+    clearVerifications("Not verified for newly loaded pair.");
+    const nextState = await api("/api/load_pair", { scenario_key: sel.value });
+    if (myEpoch !== STATE_EPOCH) return;
+    STATE = nextState;
+    const csel = document.getElementById("candSelect");
+    csel.innerHTML = `<option value="">Auto (Revised 1st)</option>` + STATE.action_ids.map(id => `<option value="${id}">${id}</option>`).join("");
+    renderAll();
+  };
+  document.getElementById("btnExp").onclick = async () => {
+    const myEpoch = ++STATE_EPOCH;
+    clearVerifications("Test 4 executed — previous verification cleared. Click Verify for revised forecast.");
+    const nextState = await api("/api/run_experiment", {});
+    if (myEpoch !== STATE_EPOCH) return;
+    STATE = nextState;
+    renderAll();
+  };
+  document.getElementById("candSelect").onchange = async () => {
+    if (!STATE) return;
+    const myEpoch = ++STATE_EPOCH;
+    clearVerifications("Candidate changed — previous verification cleared. Click Verify for new selection.");
+    const val = document.getElementById("candSelect").value || null;
+    const nextState = await api("/api/retarget", { selected_action_id: val });
+    if (myEpoch !== STATE_EPOCH) return;
+    STATE = nextState;
+    renderAll();
+  };
+  document.getElementById("btnVerA").onclick = () => verifySlot("twin_a", "verA");
+  document.getElementById("btnVerB").onclick = () => verifySlot("twin_b", "verB");
+  attachCanvasClick("cvA"); attachCanvasClick("cvB");
+  document.getElementById("btnLoad").click();
+}
+init();
+</script>
+</body>
+</html>

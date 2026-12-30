@@ -3,3 +3,4 @@
 *.md text eol=lf
 *.tex text eol=lf
 sandbox/examples/half_cheetah_sac/half_cheetah.xml text eol=lf
+track_b/rapier_worker.mjs text eol=lf

@@ -11,3 +11,9 @@ website/media/
 MUJOCO_LOG.TXT
 /outputs/
 sandbox/mujoco_native/hidden/_build/
+
+# Local study outputs. The selected reports already under version control remain tracked.
+/outputs_track_b*/
+/outputs_afterimage_core/
+/outputs_warehouse*/
+/outputs_futures*/

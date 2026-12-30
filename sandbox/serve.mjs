@@ -4,12 +4,20 @@ import { serveModel } from './v2-server.mjs'
 import { serveScreen } from './screen-server.mjs'
 import { serveMuJoCo } from './mujoco-server.mjs'
 import { serveHidden } from './hidden-server.mjs'
+import { serveWarehouse } from './warehouse-server.mjs'
 const file=new URL('dist/Afterimage.html',import.meta.url)
 const port=Number(process.env.PORT || 4176)
 const stop=message=>{console.error(message);process.exit(1)}
 if(!Number.isInteger(port)||port<0||port>65535)stop('PORT must be a whole number from 0 to 65535. You set '+process.env.PORT+'.')
 if(!existsSync(file))stop('dist/Afterimage.html is missing. Start with "npm start", which builds it first.')
 const server=createServer((req,res)=>{
+  if(req.url==='/api/warehouse')return serveWarehouse(req,res)
+  if(req.url==='/warehouse'){
+    try{
+      const page=readFileSync(new URL('dist/Warehouse.html',import.meta.url))
+      return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(page)
+    }catch{return res.writeHead(503).end('Rebuild the sandbox with npm run build.')}
+  }
   if(req.url==='/api/mujoco')return serveMuJoCo(req,res)
   if(req.url==='/api/screen')return serveScreen(req,res)
   if(req.url==='/api/v2')return serveModel(req,res)

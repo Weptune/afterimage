@@ -1,0 +1,93 @@
+{
+  "schema_version": "track_b_v4_frozen_manifest_v1",
+  "git_head_at_freeze": "fb0bca55ea0c5f69fb24018bef437e1c1073eece",
+  "source_dirty_at_freeze": false,
+  "confirmation_partition_status": "UNGENERATED (reserved seeds >= 79000)",
+  "reserved_panels_untouched": [
+    [
+      0,
+      999
+    ],
+    [
+      2001,
+      2060
+    ],
+    [
+      2101,
+      2160
+    ],
+    [
+      9001,
+      9060
+    ]
+  ],
+  "historical_dev_ranges_disjoint": [
+    [
+      71001,
+      72999
+    ],
+    [
+      74001,
+      74999
+    ],
+    [
+      75001,
+      75999
+    ],
+    [
+      76001,
+      76999
+    ]
+  ],
+  "seed_range": [
+    77001,
+    77048
+  ],
+  "primary_objective_policy": "Exactly one predeclared primary goal (goal_new) per independent twin pair; pair-clustered inference.",
+  "n_pairs": 48,
+  "n_worlds": 96,
+  "counts_by_tier": {
+    "tabletop:in_family_setup:in_family_mech": 6,
+    "tabletop:in_family_setup:unseen_mech": 2,
+    "tabletop:in_family_setup:ordinary_control": 3,
+    "tabletop:in_family_setup:silent_control": 1,
+    "tabletop:unseen_setup:in_family_mech": 6,
+    "tabletop:unseen_setup:unseen_mech": 2,
+    "tabletop:unseen_setup:ordinary_control": 3,
+    "tabletop:unseen_setup:silent_control": 1,
+    "arm:in_family_setup:in_family_mech": 4,
+    "arm:in_family_setup:unseen_mech": 4,
+    "arm:in_family_setup:ordinary_control": 2,
+    "arm:in_family_setup:silent_control": 1,
+    "arm:unseen_setup:in_family_mech": 4,
+    "arm:unseen_setup:unseen_mech": 4,
+    "arm:unseen_setup:ordinary_control": 4,
+    "arm:unseen_setup:silent_control": 1
+  },
+  "code_sha256": {
+    "track_b/manifest.py": "f4a495da8a0857396da4f7ffa305d7b9c71f2fd1f7841b0a5ebf8c3add4fec1e",
+    "track_b/arm_sim.py": "c8518eb8e54f672fffe2898a99161373b66c9659f97da5b621e13c14654d74eb",
+    "track_b/rapier_client.py": "bf975e49372adaf04f2be3057233a0561259555f3cbe85a8135b5a1c527851a2",
+    "track_b/rapier_worker.mjs": "a10a3ea6e6b1162aeca9939505537dc3e95f60f2f2923d4c1566d96eeedaeb05",
+    "track_b/evaluator.py": "1317bde7eafbfb08bfb4bb0f8712f1c90c516fb958e83b20e322a918f42daafa",
+    "track_b/rivals.py": "2c1ab70c78fd396da2988798546b6e2108a27b2ce294607c0e746a229efde0b4",
+    "track_b_v2/generator.py": "a7f505e64003a10fbc55628c3d462207617c2b24bf4f6e9da8f3cbdb4f148cf2",
+    "track_b_v2/evaluator.py": "db3418ea00c948f7e5b40299abbfe715abb30481d39bcb5ee5dbbd1edcbd2877",
+    "track_b_v2/rivals.py": "b991ba127698c1dfd5b925d407865ed6498eb5b2181f26d7ddc5d9ce9523e26a",
+    "track_b_v3/predictors.py": "65e80ebc2a6a99fab11bb562dff28c201097f24b969c117ba9c3da25b47aeb0f",
+    "track_b_v3/v3_arm_sim.py": "374a54980f13e2fe5fb5dad7364f91a1eaeff6bf5dafffa0128af760338425fc",
+    "track_b_v4/harness.py": "0135d6ac120866b20276c7127d48aa936ba1ac8e2227eaf0011f5ae8122c80b3",
+    "track_b_v4/freeze_v4.py": "6457b28e9a85af24e021da91a33cbb464fef5fb2a060f0c94b33fa2fe882d207",
+    "track_b_v4/scorer_v4.py": "e08a3fc283103e3b522e8b397adc57ecf1db19d11c312da69d14beee2396eb45"
+  },
+  "dependencies": {
+    "python": "3.10.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "mujoco": "3.17.0",
+    "torch": "2.6.0+cu124",
+    "node": "v24.5.0"
+  },
+  "specs_sha256": "cae9dcf8fc282d298613349af8de8070db25eeb25d28528df4fdefea55ed2664",
+  "canonical_freeze_sha256": "371dbfa2a7b9da07cae3c016c5af9626b104f2882ff563d061512624d3cda7d3"
+}

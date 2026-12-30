@@ -19,6 +19,10 @@ env:
   FOLDERS: |
     sandbox
     docs/evidence/afterimage-world-search
+    afterimage_core
+    artifacts/revision
+    track_b_v4
+    track_b_v5
 
 defaults:
   run:
