@@ -1,20 +1,37 @@
-"""End-to-end backend tests for Unified Interactive Rigid-Body Workspace + Frozen v6 dense_small."""
+"""Comprehensive regression tests for the hardened Unified Interactive Rigid-Body Workspace.
+
+Covers every item in outputs/workspace-review/NEXT_FOR_NEON.md:
+  1. Entity-ID native contact adapter (A019 Center Pillar, custom A053 Lab Pillar, wall rebound,
+     duplicate user names, clean corridor A086).
+  2. Separate native simulation vs. neural support gates (retargeted 18-deg slope blocked;
+     flat heavy-mass scene abstains ML while preserving native Rapier verification).
+  3. Exact canonical bound command (1e-9), mode-bound receipts, strict observation clock validation,
+     uneven-timestamp resampling, anomaly carryover guard, and non-default anomaly save/reopen.
+  4. Bounded session cache: 0 sims / 0 neural calls on goal move, [1, 1] checks on warm verify,
+     invalidation on mass/obstacle/evidence/checkpoint changes, session isolation, cold/warm parity.
+  5. 20-case development regression matrix (4 scenes x 5 anomalies) with contact traces & paired diffs.
+"""
 from __future__ import annotations
 
 import copy
 import json
+import math
 import time
 import unittest
+from pathlib import Path
 
 from afterimage_core.workspace_engine import (
     DEFAULT_V6_CHECKPOINT,
+    REPO_ROOT,
     UnifiedWorkspaceService,
-    check_v6_neural_support,
-    scene_dict_to_world,
+    V6DenseSmallRevisionBackend,
 )
 
 
-class UnifiedWorkspaceTests(unittest.TestCase):
+CUSTOM_SCENE_PATH = REPO_ROOT / "sandbox" / "examples" / "custom-lab-scene.json"
+
+
+class HardenedWorkspaceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.svc = UnifiedWorkspaceService()
@@ -23,139 +40,361 @@ class UnifiedWorkspaceTests(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.svc.close()
 
-    def test_1_corridor_observe_revise_edit_replan_and_save_reopen_roundtrip(self) -> None:
-        # 1. Start corridor scene (rough_patch hidden in reference only)
-        r0 = self.svc.handle({"op": "start", "scene_id": "corridor_split", "backend": "neural_v6", "anomaly": "rough_patch"})
-        self.assertEqual(len(r0["routes"]), 128)
-        self.assertTrue(r0["support"]["supported"])
-        top0 = r0["routes"][0]
-        self.assertTrue(top0["pred_pass"])
-
-        # 2. Verify initial nominal choice in reference physics -> fails due to unseen rough patch!
-        v0 = self.svc.handle({
-            "op": "verify", "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
-            "reference": True,
-            "ticket": {"action_id": top0["id"], "action": top0["action"], "bound_digest": r0["bound_digest"]},
+    def test_1_contact_adapter_pillar_wall_duplicate_names_and_clean_a086(self) -> None:
+        sid = "t1_contacts"
+        # (a) A019 Center Pillar reproducer (exact Codex coordinates!)
+        r0 = self.svc.handle({"op": "start", "session_id": sid, "scene_id": "corridor_split", "backend": "nominal", "anomaly": "none"})
+        r_a019 = self.svc.handle({
+            "op": "edit", "session_id": sid, "world": r0["world"], "backend": "nominal", "anomaly": "none",
+            "edits": {"goal_xz": [1.6158, -0.2548], "goal_radius_m": 0.55},
         })
-        self.assertFalse(v0["verified_pass"], "Initial nominal top choice should fail on rough patch")
+        a019 = next(r for r in r_a019["routes"] if r["id"] == "A019")
+        self.assertTrue(a019["obstacle"], "Nominal A019 must flag Center Pillar obstacle contact")
+        self.assertFalse(a019["pred_pass"])
+        v_a019 = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": r_a019["world"], "backend": "nominal", "anomaly": "none",
+            "reference": True,
+            "ticket": {"action_id": "A019", "action": a019["action"], "bound_digest": r_a019["bound_digest"]},
+        })
+        self.assertFalse(v_a019["verified_pass"], "A019 hits Center Pillar and MUST fail verification")
+        for rt in v_a019["rates"]:
+            self.assertTrue(rt["obstacle"], f"Expected obstacle=True at {rt['hz']} Hz: {rt}")
+            obs_evs = [c for c in rt["contact_events"] if c["category"] == "obstacle"]
+            self.assertTrue(any(c["entity_id"] == "obs_01" and c["time_s"] > 0.0 for c in obs_evs), obs_evs)
 
-        # 3. Feed that exact failed run as an observation -> neural_v6 revises all 64 futures!
-        r1 = self.svc.handle({
-            "op": "observe", "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+        # (b) Custom scene A053 Lab Pillar contact
+        custom_raw = json.loads(CUSTOM_SCENE_PATH.read_text(encoding="utf-8"))
+        rc = self.svc.handle({"op": "import_scene", "session_id": sid, "data": custom_raw, "backend": "nominal", "anomaly": "none"})
+        a053 = next(r for r in rc["routes"] if r["id"] == "A053")
+        self.assertTrue(a053["obstacle"], "Custom A053 hits Lab Pillar and MUST be flagged obstacle=True")
+        vc = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": rc["world"], "backend": "nominal", "anomaly": "none",
+            "reference": True,
+            "ticket": {"action_id": "A053", "action": a053["action"], "bound_digest": rc["bound_digest"]},
+        })
+        self.assertFalse(vc["verified_pass"])
+        self.assertTrue(all(rt["obstacle"] and any(c["entity_id"] == "obs_post" for c in rt["contact_events"]) for rt in vc["rates"]))
+
+        # (c) Wall rebound policy: permitted under allow_wall_rebound, forbidden under forbid_walls!
+        rw = self.svc.handle({"op": "start", "session_id": sid, "scene_id": "corridor_split", "backend": "nominal", "anomaly": "crosswind_pos"})
+        a054_w = next(r for r in rw["routes"] if r["id"] == "A054")
+        vw_allow = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": rw["world"], "backend": "nominal", "anomaly": "crosswind_pos",
+            "wall_policy": "allow_wall_rebound", "reference": True,
+            "ticket": {"action_id": "A054", "action": a054_w["action"], "bound_digest": rw["bound_digest"]},
+        })
+        self.assertTrue(vw_allow["rates"][0]["wall_hit"], "Expected North Bank Wall rebound")
+        self.assertTrue(any(c["entity_id"] == "wall_02" and c["category"] == "rebound_wall" for c in vw_allow["rates"][0]["contact_events"]))
+        self.assertFalse(vw_allow["rates"][0]["obstacle"], "Permitted wall rebound must not set obstacle=True")
+
+        rw_forbid = self.svc.handle({
+            "op": "replan", "session_id": sid, "world": rw["world"], "backend": "nominal",
+            "anomaly": "crosswind_pos", "wall_policy": "forbid_walls",
+        })
+        a054_f = next(r for r in rw_forbid["routes"] if r["id"] == "A054")
+        vw_forbid = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": rw_forbid["world"], "backend": "nominal",
+            "anomaly": "crosswind_pos", "wall_policy": "forbid_walls", "reference": True,
+            "ticket": {"action_id": "A054", "action": a054_f["action"], "bound_digest": rw_forbid["bound_digest"]},
+        })
+        self.assertTrue(vw_forbid["rates"][0]["obstacle"], "forbid_walls policy must reject wall rebound")
+        self.assertFalse(vw_forbid["verified_pass"])
+
+        # (d) Duplicate display names ("Pillar" x 2) attributed by distinct entity_id!
+        dup_scene = {
+            "schema_version": "afterimage_rigid_scene_v1",
+            "scene_id": "dup_names_test",
+            "title": "Duplicate Pillar Names",
+            "domain": "rigid_tabletop",
+            "gravity": 9.81, "seconds": 2.4, "launch_yaw_deg": 0.0,
+            "floor": {"friction": 0.21, "bounce": 0.15, "slope_deg": 0.0, "size_xz": [10.0, 6.8], "center_xz": [3.0, 0.0]},
+            "actor": {"name": "Pillar", "kind": "Box", "pos": [0.0, 0.16, 0.0], "size": [0.36, 0.30, 0.36], "mass": 1.0},
+            "goal": {"target_xz": [1.6158, -0.2548], "radius_m": 0.55, "label": "Pad"},
+            "obstacles": [
+                {"id": "dup_center", "name": "Pillar", "kind": "Box", "role": "obstacle", "pos": [2.10, 0.35, 0.05], "size": [0.42, 0.70, 0.64]},
+                {"id": "dup_far", "name": "Pillar", "kind": "Box", "role": "obstacle", "pos": [5.50, 0.35, -1.80], "size": [0.42, 0.70, 0.64]},
+            ],
+            "hazards": [],
+        }
+        rd = self.svc.handle({"op": "import_scene", "session_id": sid, "data": dup_scene, "backend": "nominal", "anomaly": "none"})
+        hit_routes = [r for r in rd["routes"] if any(c["entity_id"] == "dup_center" for c in r["contact_events"])]
+        self.assertGreater(len(hit_routes), 0, "Duplicate-name collision must attribute specifically to entity_id='dup_center'")
+        self.assertTrue(all(r["obstacle"] for r in hit_routes))
+
+        # (e) Clean corridor A086 after observing rough_patch -> VERIFIED PASS with zero contacts!
+        rc0 = self.svc.handle({"op": "start", "session_id": sid, "scene_id": "corridor_split", "backend": "neural_v6", "anomaly": "rough_patch"})
+        top0 = rc0["routes"][0]
+        vc0 = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": rc0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "reference": True, "ticket": {"action_id": top0["id"], "action": top0["action"], "bound_digest": rc0["bound_digest"]},
+        })
+        self.assertFalse(vc0["verified_pass"])
+        rc1 = self.svc.handle({
+            "op": "observe", "session_id": sid, "world": rc0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
             "observation": {
-                "label": f"Failed run {top0['id']}",
-                "action": top0["action"],
-                "actor_path": v0["actual_path"],
-                "timestamps": v0["actual_timestamps"],
+                "label": f"Failed {top0['id']}", "action": top0["action"],
+                "actor_path": vc0["actual_path"], "timestamps": vc0["actual_timestamps"], "source_kind": "simulator_probe",
+            },
+        })
+        top1 = rc1["routes"][0]
+        self.assertEqual(top1["id"], "A086")
+        vc1 = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": rc1["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "reference": True, "ticket": {"action_id": top1["id"], "action": top1["action"], "bound_digest": rc1["bound_digest"]},
+        })
+        self.assertTrue(vc1["verified_pass"], f"Clean A086 must pass both rates: {vc1['rates']}")
+        self.assertEqual(vc1["rates"][0]["contact_events"], [])
+        self.assertEqual(vc1["rates"][1]["contact_events"], [])
+
+    def test_2_separate_native_and_neural_support_gates(self) -> None:
+        sid = "t2_gates"
+        # (a) Retargeted 18-deg sloped starter MUST block native verification!
+        rs0 = self.svc.handle({"op": "start", "session_id": sid, "scene_id": "unsupported_slope", "backend": "neural_v6", "anomaly": "none"})
+        self.assertFalse(rs0["native_support"]["supported"])
+        self.assertFalse(rs0["support"]["supported"])
+        self.assertTrue(rs0["backend_meta"]["abstained"])
+        end0 = rs0["routes"][0]["end_pos"]
+        rs1 = self.svc.handle({
+            "op": "edit", "session_id": sid, "world": rs0["world"], "backend": "neural_v6", "anomaly": "none",
+            "edits": {"goal_xz": [end0[0], end0[2]]},
+        })
+        vs = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": rs1["world"], "backend": "neural_v6", "anomaly": "none",
+            "reference": True,
+            "ticket": {"action_id": rs1["routes"][0]["id"], "action": rs1["routes"][0]["action"], "bound_digest": rs1["bound_digest"]},
+        })
+        self.assertTrue(vs["verification_blocked"], "Unsupported 18-deg slope MUST block verification claims!")
+        self.assertFalse(vs["verified_pass"])
+        self.assertEqual(vs["rates"], [])
+
+        # (b) Flat heavy-actor scene (mass=8 kg): neural abstains, native Rapier verification STILL WORKS!
+        r_base = self.svc.handle({"op": "start", "session_id": sid, "scene_id": "corridor_split", "backend": "neural_v6", "anomaly": "none"})
+        r_heavy = self.svc.handle({
+            "op": "edit", "session_id": sid, "world": r_base["world"], "backend": "neural_v6", "anomaly": "none",
+            "edits": {"mass_kg": 8.0},
+        })
+        self.assertTrue(r_heavy["native_support"]["supported"], "Flat 8 kg rigid body IS supported by native Rapier!")
+        self.assertFalse(r_heavy["support"]["supported"], "8 kg is outside v6 neural envelope [0.25, 5.0] kg")
+        self.assertTrue(r_heavy["backend_meta"]["abstained"])
+        vh = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": r_heavy["world"], "backend": "neural_v6", "anomaly": "none",
+            "reference": True,
+            "ticket": {"action_id": r_heavy["routes"][0]["id"], "action": r_heavy["routes"][0]["action"], "bound_digest": r_heavy["bound_digest"]},
+        })
+        self.assertFalse(vh["verification_blocked"])
+        self.assertEqual(len(vh["rates"]), 2)
+
+    def test_3_command_binding_receipts_clocks_uneven_resampling_and_carryover(self) -> None:
+        sid = "t3_provenance"
+        r0 = self.svc.handle({"op": "start", "session_id": sid, "scene_id": "corridor_split", "backend": "neural_v6", "anomaly": "rough_patch"})
+        top0 = r0["routes"][0]
+
+        # (a) Reject +0.0009 tampered bound command!
+        bad_act = [top0["action"][0] + 0.0009, top0["action"][1], top0["action"][2]]
+        with self.assertRaises(ValueError):
+            self.svc.handle({
+                "op": "verify", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+                "reference": True, "ticket": {"action_id": top0["id"], "action": bad_act, "bound_digest": r0["bound_digest"]},
+            })
+
+        # (b) Execution mode bound into verification receipt!
+        v_ref = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "reference": True, "ticket": {"action_id": top0["id"], "action": top0["action"], "bound_digest": r0["bound_digest"]},
+        })
+        v_nom = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "reference": False, "ticket": {"action_id": top0["id"], "action": top0["action"], "bound_digest": r0["bound_digest"]},
+        })
+        self.assertEqual(v_ref["ticket"]["execution_mode"], "reference_simulation")
+        self.assertEqual(v_nom["ticket"]["execution_mode"], "nominal_simulation")
+        self.assertNotEqual(v_ref["ticket"]["receipt_sha256"], v_nom["ticket"]["receipt_sha256"])
+
+        # (c) Reject malformed observation clocks (duplicate timestamps & mismatched lengths)!
+        with self.assertRaises(ValueError):
+            self.svc.handle({
+                "op": "observe", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+                "observation": {"label": "Bad dup clock", "action": top0["action"], "actor_path": v_ref["actual_path"], "timestamps": [0.0, 0.0]},
+            })
+        bad_ts = list(v_ref["actual_timestamps"])
+        bad_ts[5] = bad_ts[4]  # duplicate timestamp
+        with self.assertRaises(ValueError):
+            self.svc.handle({
+                "op": "observe", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+                "observation": {"label": "Non-increasing clock", "action": top0["action"], "actor_path": v_ref["actual_path"], "timestamps": bad_ts},
+            })
+
+        # (d) Legitimate uneven timestamps align closely with uniform sampling!
+        pts = v_ref["actual_path"]
+        ts = v_ref["actual_timestamps"]
+        # Subsample unevenly (dense early, sparse mid, dense late)
+        uneven_idx = sorted(set(list(range(0, 12)) + list(range(12, len(pts) - 8, 4)) + list(range(len(pts) - 8, len(pts)))))
+        r_unif = self.svc.handle({
+            "op": "observe", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "observation": {"label": "Uniform", "action": top0["action"], "actor_path": pts, "timestamps": ts, "source_kind": "simulator_probe"},
+        })
+        r_unev = self.svc.handle({
+            "op": "observe", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "observation": {
+                "label": "Uneven", "action": top0["action"],
+                "actor_path": [pts[i] for i in uneven_idx],
+                "timestamps": [ts[i] for i in uneven_idx],
                 "source_kind": "simulator_probe",
             },
         })
-        self.assertTrue(r1["inference"]["surprise_detected"])
-        self.assertGreater(len(r1["world"]["physical_memory"]), 0)
-        if DEFAULT_V6_CHECKPOINT.exists():
-            self.assertEqual(r1["backend_meta"]["status"], "trained_v6_dense_small")
-            self.assertFalse(r1["backend_meta"]["abstained"])
-        top1 = r1["routes"][0]
+        self.assertEqual(r_unif["routes"][0]["id"], r_unev["routes"][0]["id"])
 
-        # 4. Verify revised neural_v6 recommendation in authoritative dual-rate Rapier (120 & 240 Hz)!
-        v1 = self.svc.handle({
-            "op": "verify", "world": r1["world"], "backend": "neural_v6", "anomaly": "rough_patch",
-            "reference": True,
-            "ticket": {"action_id": top1["id"], "action": top1["action"], "bound_digest": r1["bound_digest"]},
+        # (e) Switching anomaly clears incompatible synthetic probe observations instead of silent carryover!
+        r_switched = self.svc.handle({
+            "op": "replan", "session_id": sid, "world": r_unif["world"], "backend": "neural_v6", "anomaly": "none",
         })
-        print(
-            f"[corridor] before={top0['id']} ({v0['rates'][0]['distance_m']}m PASS={v0['verified_pass']}) -> "
-            f"after={top1['id']} ({v1['rates'][0]['distance_m']}m PASS={v1['verified_pass']}) | "
-            f"rev_ms={r1['backend_meta']['revision_ms']} obs_fit={r1['backend_meta'].get('obs_self_fit_ratio')}"
-        )
-        self.assertTrue(v1["verified_pass"], f"Neural v6 revised choice should pass in dual-rate Rapier: {v1['rates']}")
+        self.assertEqual(len(r_switched["world"]["observations"]), 0)
+        self.assertIsNotNone(r_switched["evidence_cleared_notice"])
+        self.assertEqual(r_switched["routes"][0]["id"], top0["id"])
 
-        # 5. Stale bound ticket after goal edit MUST be strictly rejected!
-        r2 = self.svc.handle({
-            "op": "edit", "world": r1["world"], "backend": "neural_v6", "anomaly": "rough_patch",
-            "edits": {"goal_xz": [3.85, 1.75], "label": "Move target closer"},
-        })
-        self.assertEqual(len(r2["world"]["observations"]), 1, "Observations must persist across edits")
-        self.assertGreater(len(r2["world"]["physical_memory"]), 0, "Physical memory must persist across edits")
-        with self.assertRaises(ValueError):
-            self.svc.handle({
-                "op": "verify", "world": r2["world"], "backend": "neural_v6", "anomaly": "rough_patch",
-                "reference": True,
-                "ticket": {"action_id": top1["id"], "action": top1["action"], "bound_digest": r1["bound_digest"]},
-            })
+        # (f) Save & reopen preserves non-default reference anomaly (crosswind_neg)!
+        rcn = self.svc.handle({"op": "start", "session_id": sid, "scene_id": "corridor_split", "backend": "neural_v6", "anomaly": "crosswind_neg"})
+        rcn_obs = self.svc.handle({"op": "observe", "session_id": sid, "world": rcn["world"], "backend": "neural_v6", "anomaly": "crosswind_neg"})
+        saved_json = json.dumps(rcn_obs["world"])
+        reopened = self.svc.handle({"op": "import_scene", "session_id": "fresh_reopen_tab", "data": saved_json, "backend": "neural_v6"})
+        self.assertEqual(reopened["anomaly"], "crosswind_neg")
+        self.assertEqual(len(reopened["world"]["observations"]), 1)
+        self.assertEqual(reopened["routes"][0]["id"], rcn_obs["routes"][0]["id"])
 
-        # 6. Save .aiworld JSON and reopen in a clean import -> memory & observations survive!
-        saved_json = json.dumps(r2["world"])
-        r3 = self.svc.handle({"op": "import_scene", "data": saved_json, "backend": "neural_v6", "anomaly": "rough_patch"})
-        self.assertEqual(len(r3["world"]["observations"]), 1)
-        self.assertEqual(len(r3["world"]["physical_memory"]), len(r2["world"]["physical_memory"]))
-        self.assertEqual(r3["routes"][0]["id"], r2["routes"][0]["id"])
+    def test_4_session_cache_zero_sim_goal_move_warm_verify_invalidation_and_parity(self) -> None:
+        sid = "t4_cache"
+        r0 = self.svc.handle({"op": "start", "session_id": sid, "scene_id": "corridor_split", "backend": "neural_v6", "anomaly": "rough_patch"})
+        self.assertEqual(r0["telemetry"]["sim_batch_sizes"], [128])
+        r1 = self.svc.handle({"op": "observe", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": "rough_patch"})
+        self.assertEqual(r1["telemetry"]["neural_calls"], 1)
 
-    def test_2_arbitrary_custom_rotated_offset_imported_scene(self) -> None:
-        """Import a brand-new user scene at offset origin (-4.5, 3.2) and rotated -28 deg yaw!"""
-        custom_scene = {
-            "schema_version": "afterimage_rigid_scene_v1",
-            "scene_id": "user_lab_custom",
-            "title": "User Custom Lab Table (-28 deg)",
-            "domain": "rigid_tabletop",
-            "gravity": 9.81,
-            "seconds": 2.4,
-            "launch_yaw_deg": -28.0,
-            "floor": {"friction": 0.21, "bounce": 0.15, "slope_deg": 0.0, "size_xz": [11.0, 9.0], "center_xz": [-2.0, 1.8]},
-            "actor": {"name": "Lab Puck", "kind": "Cylinder", "pos": [-4.5, 0.16, 3.2], "size": [0.36, 0.30, 0.36], "mass": 1.0, "friction": 0.21, "bounce": 0.38, "drag": 0.04},
-            "goal": {"target_xz": [-0.35, 2.55], "radius_m": 0.58, "label": "Target Cup"},
-            "obstacles": [
-                {"id": "pillar_a", "name": "Center Post", "kind": "Box", "role": "obstacle", "pos": [-2.65, 0.35, 2.22], "size": [0.40, 0.70, 0.62], "rot": [0.0, -28.0, 0.0]},
-            ],
-            "hazards": [
-                {"id": "glass_a", "name": "Beaker Zone", "cx": [-2.55, 0.0][0], "cz": 0.55, "hx": 0.34, "hz": 0.34},
-            ],
-        }
-        r0 = self.svc.handle({"op": "import_scene", "data": custom_scene, "backend": "neural_v6", "anomaly": "crosswind_pos"})
-        self.assertTrue(r0["support"]["supported"])
-        self.assertEqual(len(r0["routes"]), 128)
-
-        # Observe probe in rotated frame -> canonical adapter must handle SE(2) transform cleanly!
+        # (a) Pure goal move -> EXACTLY 0 simulator calls and 0 neural passes!
         t0 = time.perf_counter()
-        r1 = self.svc.handle({"op": "observe", "world": r0["world"], "backend": "neural_v6", "anomaly": "crosswind_pos"})
-        elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        self.assertTrue(r1["inference"]["surprise_detected"])
-        self.assertAlmostEqual(r1["backend_meta"].get("canonical_yaw_deg", 0.0), -28.0, places=1)
-
-        # Verify revised choice on the rotated custom scene
-        top1 = r1["routes"][0]
-        v1 = self.svc.handle({
-            "op": "verify", "world": r1["world"], "backend": "neural_v6", "anomaly": "crosswind_pos",
-            "reference": True,
-            "ticket": {"action_id": top1["id"], "action": top1["action"], "bound_digest": r1["bound_digest"]},
+        r_goal = self.svc.handle({
+            "op": "edit", "session_id": sid, "world": r1["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "edits": {"goal_xz": [3.95, 1.65]},
         })
-        print(
-            f"[custom rotated -28 deg] obs_err={r1['inference']['end_error_m']}m -> "
-            f"top={top1['id']} dist={v1['rates'][0]['distance_m']}m PASS={v1['verified_pass']} | "
-            f"warm_total={elapsed_ms:.1f}ms neural_rev={r1['backend_meta']['revision_ms']}ms"
+        goal_ms = (time.perf_counter() - t0) * 1000.0
+        self.assertEqual(r_goal["telemetry"]["sim_calls"], 0, f"Pure goal move ran sims: {r_goal['telemetry']}")
+        self.assertEqual(r_goal["telemetry"]["neural_calls"], 0, f"Pure goal move ran neural pass: {r_goal['telemetry']}")
+        self.assertTrue(r_goal["telemetry"]["nominal_cache_hit"])
+        self.assertTrue(r_goal["telemetry"]["revision_cache_hit"])
+
+        # (b) Warm verify -> ONLY the two independent checks [1, 1] and 0 neural passes!
+        top_g = r_goal["routes"][0]
+        v_warm = self.svc.handle({
+            "op": "verify", "session_id": sid, "world": r_goal["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "reference": True, "ticket": {"action_id": top_g["id"], "action": top_g["action"], "bound_digest": r_goal["bound_digest"]},
+        })
+        self.assertEqual(v_warm["telemetry"]["sim_batch_sizes"], [1, 1], f"Warm verify did extra sims: {v_warm['telemetry']}")
+        self.assertTrue(v_warm["telemetry"]["verify_cache_hit"])
+
+        # (c) Mass edit & obstacle edit MUST invalidate nominal + revision caches!
+        r_mass = self.svc.handle({
+            "op": "edit", "session_id": sid, "world": r_goal["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "edits": {"mass_kg": 1.6},
+        })
+        self.assertFalse(r_mass["telemetry"]["nominal_cache_hit"])
+        self.assertEqual(r_mass["telemetry"]["sim_batch_sizes"], [128])
+        self.assertEqual(r_mass["telemetry"]["neural_calls"], 1)
+
+        r_obs_move = self.svc.handle({
+            "op": "edit", "session_id": sid, "world": r_mass["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "edits": {"move_obstacle": {"entity_id": "obs_01", "pos_xz": [2.25, -0.15]}},
+        })
+        self.assertFalse(r_obs_move["telemetry"]["nominal_cache_hit"])
+        self.assertEqual(r_obs_move["telemetry"]["sim_batch_sizes"], [128])
+
+        # (d) Cold vs Warm exact parity + isolated session cold verify rebuild!
+        cold_svc = UnifiedWorkspaceService(rollout_backend=self.svc.rollout, neural_backend=self.svc.neural)
+        cold_goal = cold_svc.handle({
+            "op": "replan", "session_id": "cold_isolated_tab", "world": r_goal["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+        })
+        self.assertEqual(cold_goal["bound_digest"], r_goal["bound_digest"])
+        self.assertEqual(cold_goal["forecast_digest"], r_goal["forecast_digest"])
+        self.assertEqual(cold_goal["routes"][0]["id"], r_goal["routes"][0]["id"])
+
+        # Verify on a brand-new cold session rebuilds safely and matches warm verify!
+        cold_svc2 = UnifiedWorkspaceService(rollout_backend=self.svc.rollout, neural_backend=self.svc.neural)
+        v_cold = cold_svc2.handle({
+            "op": "verify", "session_id": "cold_verify_tab", "world": r_goal["world"], "backend": "neural_v6", "anomaly": "rough_patch",
+            "reference": True, "ticket": {"action_id": top_g["id"], "action": top_g["action"], "bound_digest": r_goal["bound_digest"]},
+        })
+        self.assertFalse(v_cold["telemetry"]["verify_cache_hit"])
+        self.assertEqual(v_cold["verified_pass"], v_warm["verified_pass"])
+        self.assertEqual(v_cold["ticket"]["receipt_sha256"], v_warm["ticket"]["receipt_sha256"])
+        print(f"[cache] pure goal move={goal_ms:.1f}ms (0 sims, 0 neural), warm verify={v_warm['telemetry']['sim_batch_sizes']}")
+
+    def test_5_twenty_case_development_regression_matrix(self) -> None:
+        """Development regression across the 4 example scenes x 5 reference conditions with contact traces."""
+        custom_raw = json.loads(CUSTOM_SCENE_PATH.read_text(encoding="utf-8"))
+        scenes = [
+            ("corridor_split", None),
+            ("rotated_workshop", None),
+            ("open_gallery", None),
+            ("custom_lab_table", custom_raw),
+        ]
+        anomalies = ("rough_patch", "crosswind_pos", "crosswind_neg", "unseen_bumper", "none")
+        counts = {"nominal": 0, "analytical": 0, "neural_v6": 0}
+        details = {}
+
+        for sc_name, sc_raw in scenes:
+            for anom in anomalies:
+                sid = f"reg_{sc_name}_{anom}"
+                if sc_raw is None:
+                    r0 = self.svc.handle({"op": "start", "session_id": sid, "scene_id": sc_name, "backend": "nominal", "anomaly": anom})
+                else:
+                    r0 = self.svc.handle({"op": "import_scene", "session_id": sid, "data": sc_raw, "backend": "nominal", "anomaly": anom})
+                top0 = r0["routes"][0]
+                v0 = self.svc.handle({
+                    "op": "verify", "session_id": sid, "world": r0["world"], "backend": "nominal", "anomaly": anom,
+                    "reference": True, "ticket": {"action_id": top0["id"], "action": top0["action"], "bound_digest": r0["bound_digest"]},
+                })
+                r_obs = self.svc.handle({
+                    "op": "observe", "session_id": sid, "world": r0["world"], "backend": "neural_v6", "anomaly": anom,
+                    "observation": {
+                        "label": f"Init {top0['id']}", "action": top0["action"],
+                        "actor_path": v0["actual_path"], "timestamps": v0["actual_timestamps"], "source_kind": "simulator_probe",
+                    },
+                })
+                case_rec = {}
+                for bk in ("nominal", "analytical", "neural_v6"):
+                    rb = self.svc.handle({"op": "replan", "session_id": sid, "world": r_obs["world"], "backend": bk, "anomaly": anom})
+                    t_bk = rb["routes"][0]
+                    vb = self.svc.handle({
+                        "op": "verify", "session_id": sid, "world": rb["world"], "backend": bk, "anomaly": anom,
+                        "reference": True, "ticket": {"action_id": t_bk["id"], "action": t_bk["action"], "bound_digest": rb["bound_digest"]},
+                    })
+                    if vb["verified_pass"]:
+                        counts[bk] += 1
+                    case_rec[bk] = {
+                        "action_id": t_bk["id"],
+                        "verified_pass": vb["verified_pass"],
+                        "rates_dist_m": [rt["distance_m"] for rt in vb["rates"]],
+                        "rates_obstacle": [rt["obstacle"] for rt in vb["rates"]],
+                        "rates_wall_hit": [rt["wall_hit"] for rt in vb["rates"]],
+                        "contacts_120hz": vb["rates"][0]["contact_events"],
+                        "contacts_240hz": vb["rates"][1]["contact_events"],
+                    }
+                details[f"{sc_name}__{anom}"] = case_rec
+
+        # Save dev regression artifact with full contact traces & paired comparisons
+        out_dir = REPO_ROOT / "outputs_workspace_v2"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "regression_20_cases.json").write_text(
+            json.dumps({"counts": counts, "wall_policy": "allow_wall_rebound", "details": details}, indent=2),
+            encoding="utf-8",
         )
-        # Ensure flat portable obs_layout never nests prior observations!
-        r2 = self.svc.handle({"op": "observe", "world": r1["world"], "backend": "neural_v6", "anomaly": "crosswind_pos"})
-        for obs in r2["world"]["observations"]:
-            self.assertNotIn("observations", obs["obs_layout"], "obs_layout must be a flat portable scene snapshot!")
-            self.assertEqual(obs["obs_layout"]["schema_version"], "afterimage_rigid_scene_v1")
-
-    def test_3_unsupported_scene_honestly_abstains_and_add_obstacle_works(self) -> None:
-        r_unsup = self.svc.handle({"op": "start", "scene_id": "unsupported_slope", "backend": "neural_v6", "anomaly": "none"})
-        self.assertFalse(r_unsup["support"]["supported"])
-        self.assertTrue(r_unsup["backend_meta"]["abstained"])
-        self.assertEqual(r_unsup["backend_meta"]["status"], "abstained_out_of_envelope")
-        self.assertGreaterEqual(len(r_unsup["support"]["reasons"]), 2)
-
-        # Adding a new obstacle dynamically on a supported scene works and increments entity count
-        r_base = self.svc.handle({"op": "start", "scene_id": "open_gallery", "backend": "neural_v6", "anomaly": "none"})
-        n_before = len(r_base["world"]["entities"])
-        r_add = self.svc.handle({
-            "op": "edit", "world": r_base["world"], "backend": "neural_v6", "anomaly": "none",
-            "edits": {"add_obstacle": {"name": "Extra Wall", "pos_xz": [2.8, 0.9], "size": [0.45, 0.70, 0.55]}},
-        })
-        self.assertEqual(len(r_add["world"]["entities"]), n_before + 1)
-        self.assertNotEqual(r_add["world"]["revision"], r_base["world"]["revision"])
+        print("[20-case dev regression (strict entity-ID contacts, allow_wall_rebound)]:", counts)
+        # Honest invariant checks:
+        self.assertTrue(details["corridor_split__rough_patch"]["neural_v6"]["verified_pass"])
+        self.assertFalse(details["corridor_split__rough_patch"]["nominal"]["verified_pass"])
+        # All 4 extreme-drag (unseen_bumper) cases fail honestly without pretending OOD detection
+        for sc_name, _ in scenes:
+            self.assertFalse(details[f"{sc_name}__unseen_bumper"]["neural_v6"]["verified_pass"])
+        # Neural v6 must strictly beat both nominal and analytical on this dev regression panel
+        self.assertGreater(counts["neural_v6"], counts["analytical"])
+        self.assertGreater(counts["neural_v6"], counts["nominal"])
 
 
 if __name__ == "__main__":

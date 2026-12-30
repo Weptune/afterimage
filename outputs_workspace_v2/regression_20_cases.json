@@ -1,0 +1,1210 @@
+{
+  "counts": {
+    "nominal": 3,
+    "analytical": 6,
+    "neural_v6": 10
+  },
+  "wall_policy": "allow_wall_rebound",
+  "details": {
+    "corridor_split__rough_patch": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.9857,
+          1.9333
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A086",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.4984,
+          0.4035
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A086",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.4984,
+          0.4035
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "corridor_split__crosswind_pos": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.3268,
+          0.3017
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          true,
+          true
+        ],
+        "contacts_120hz": [
+          {
+            "entity_id": "wall_02",
+            "label": "North Bank Wall",
+            "category": "rebound_wall",
+            "time_s": 1.1083,
+            "tick": 133,
+            "speed_mps": 3.483,
+            "source": "native_rapier_event"
+          }
+        ],
+        "contacts_240hz": [
+          {
+            "entity_id": "wall_02",
+            "label": "North Bank Wall",
+            "category": "rebound_wall",
+            "time_s": 1.0958,
+            "tick": 263,
+            "speed_mps": 3.536,
+            "source": "native_rapier_event"
+          }
+        ]
+      },
+      "analytical": {
+        "action_id": "A054",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.3268,
+          0.3017
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          true,
+          true
+        ],
+        "contacts_120hz": [
+          {
+            "entity_id": "wall_02",
+            "label": "North Bank Wall",
+            "category": "rebound_wall",
+            "time_s": 1.1083,
+            "tick": 133,
+            "speed_mps": 3.483,
+            "source": "native_rapier_event"
+          }
+        ],
+        "contacts_240hz": [
+          {
+            "entity_id": "wall_02",
+            "label": "North Bank Wall",
+            "category": "rebound_wall",
+            "time_s": 1.0958,
+            "tick": 263,
+            "speed_mps": 3.536,
+            "source": "native_rapier_event"
+          }
+        ]
+      },
+      "neural_v6": {
+        "action_id": "A055",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.383,
+          0.4766
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          true,
+          true
+        ],
+        "contacts_120hz": [
+          {
+            "entity_id": "wall_02",
+            "label": "North Bank Wall",
+            "category": "rebound_wall",
+            "time_s": 0.8833,
+            "tick": 106,
+            "speed_mps": 4.025,
+            "source": "native_rapier_event"
+          }
+        ],
+        "contacts_240hz": [
+          {
+            "entity_id": "wall_02",
+            "label": "North Bank Wall",
+            "category": "rebound_wall",
+            "time_s": 0.8708,
+            "tick": 209,
+            "speed_mps": 4.085,
+            "source": "native_rapier_event"
+          }
+        ]
+      }
+    },
+    "corridor_split__crosswind_neg": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.1329,
+          1.0637
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A071",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.1752,
+          1.2963
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A055",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.243,
+          0.159
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "corridor_split__unseen_bumper": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.9648,
+          2.9393
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A102",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.0739,
+          2.0609
+        ],
+        "rates_obstacle": [
+          true,
+          true
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [
+          {
+            "entity_id": "obs_01",
+            "label": "Center Pillar",
+            "category": "obstacle",
+            "time_s": 0.3083,
+            "tick": 37,
+            "speed_mps": 4.831,
+            "source": "native_rapier_event"
+          }
+        ],
+        "contacts_240hz": [
+          {
+            "entity_id": "obs_01",
+            "label": "Center Pillar",
+            "category": "obstacle",
+            "time_s": 0.3042,
+            "tick": 73,
+            "speed_mps": 4.899,
+            "source": "native_rapier_event"
+          }
+        ]
+      },
+      "neural_v6": {
+        "action_id": "A086",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.4068,
+          2.4131
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "corridor_split__none": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.5195,
+          0.5776
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.5195,
+          0.5776
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.5195,
+          0.5776
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "rotated_workshop__rough_patch": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.6882,
+          1.5977
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A078",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.8446,
+          0.6598
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A086",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.2336,
+          0.2961
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "rotated_workshop__crosswind_pos": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.6386,
+          1.7222
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A029",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.0347,
+          1.9353
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A061",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.2063,
+          1.2538
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "rotated_workshop__crosswind_neg": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.0385,
+          0.9514
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A047",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.6286,
+          0.4418
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A055",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.0531,
+          0.0521
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "rotated_workshop__unseen_bumper": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.3532,
+          2.3195
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A086",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.0059,
+          1.9998
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A086",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.0059,
+          1.9998
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "rotated_workshop__none": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.3149,
+          0.1579
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A053",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.3149,
+          0.1579
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A053",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.3149,
+          0.1579
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "open_gallery__rough_patch": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.7618,
+          1.7151
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A078",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.9832,
+          0.9029
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A077",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.5769,
+          0.4795
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "open_gallery__crosswind_pos": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.6106,
+          1.6479
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A029",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.4283,
+          2.4279
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A061",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.6675,
+          1.735
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "open_gallery__crosswind_neg": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.3096,
+          1.3339
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A055",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.1279,
+          0.2088
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A055",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.1279,
+          0.2088
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "open_gallery__unseen_bumper": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.5338,
+          2.5146
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A086",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.433,
+          2.4217
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A077",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.0522,
+          2.033
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "open_gallery__none": {
+      "nominal": {
+        "action_id": "A053",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.1452,
+          0.1835
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A053",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.1452,
+          0.1835
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A053",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.1452,
+          0.1835
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "custom_lab_table__rough_patch": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.7743,
+          1.6974
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A086",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.3109,
+          0.4748
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A086",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.3109,
+          0.4748
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "custom_lab_table__crosswind_pos": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.7383,
+          2.815
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A029",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.134,
+          2.0833
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A045",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.7689,
+          1.6366
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "custom_lab_table__crosswind_neg": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.694,
+          0.6119
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A063",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.5153,
+          0.9755
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A055",
+        "verified_pass": true,
+        "rates_dist_m": [
+          0.0858,
+          0.1799
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "custom_lab_table__unseen_bumper": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.654,
+          2.6181
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A094",
+        "verified_pass": false,
+        "rates_dist_m": [
+          1.9857,
+          1.9604
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A086",
+        "verified_pass": false,
+        "rates_dist_m": [
+          2.1111,
+          2.0926
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    },
+    "custom_lab_table__none": {
+      "nominal": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.5973,
+          0.6956
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "analytical": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.5973,
+          0.6956
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      },
+      "neural_v6": {
+        "action_id": "A054",
+        "verified_pass": false,
+        "rates_dist_m": [
+          0.5973,
+          0.6956
+        ],
+        "rates_obstacle": [
+          false,
+          false
+        ],
+        "rates_wall_hit": [
+          false,
+          false
+        ],
+        "contacts_120hz": [],
+        "contacts_240hz": []
+      }
+    }
+  }
+}

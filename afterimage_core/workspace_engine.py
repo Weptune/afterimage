@@ -1,16 +1,33 @@
 """Unified Interactive Rigid-Body Workspace Engine (.aiworld v2 + Frozen v6 dense_small).
 
-Connects arbitrary compatible imported 3D rigid-body tabletop scenes to:
-  - Authoritative native Rapier 3D simulation & dual-rate (120 / 240 Hz) verification
-  - Pluggable FutureRolloutBackend & RevisionBackend interfaces (ready for state-indexed memory & CUDA branching)
-  - Canonical actor-frame adapter + honest support-envelope & OOD abstention guardrail for frozen v6 dense_small
-  - Persistent PhysicalMemoryStore that retains observed evidence across scene edits, goal changes, and save/reopen
-  - Strict composite digest binding (world_revision + observations + backend + checkpoint + anomaly + goal + forecast)
-
-Zero hardcoded solutions, zero canned replays, zero silent fallbacks on unsupported scenes.
+Hardened per outputs/workspace-review/NEXT_FOR_NEON.md:
+  1. Trustworthy native verification:
+     - Workspace-specific native contact adapter attributing collisions by stable entity_id
+       (independent of user display labels and duplicate names), distinguishing obstacle,
+       permitted rebound_wall (explicit wall_policy), hazard, and floor.
+     - Actual native Rapier collision events always outrank approximate sampled clearance.
+     - Separate native simulation support gate vs. neural support gate: blocks verification
+       claims when native Rapier cannot simulate a declared feature (e.g., 18-deg slope),
+       while preserving valid native verification when only ML abstains.
+     - Strict canonical bound command verification (exact 1e-9 match), execution-mode-bound
+       verification receipts, strict finite strictly-increasing observation clock validation
+       with time-aligned resampling for uneven inputs, and reference-anomaly persistence
+       with explicit carryover protection.
+  2. Instant objective changes & minimal verification work:
+     - Bounded, session-isolated LRU cache keyed separately by physics-without-goal,
+       observation nominal replay, backend revision, and bound forecast digest.
+     - Pure goal move: 0 simulator calls, 0 neural forward passes.
+     - Warm verification: executes only the 2 independent 120/240 Hz Rapier checks.
+     - Safe automatic rebuild on cold start with exact cold/warm parity.
+  3. Honest diagnostics:
+     - Explicitly separates active inference evidence (up to 4 latest observations) from
+       stored visualization pins (physical_memory).
+     - Labels observation fit honestly as an in-sample diagnostic only (never claims to
+       certify untried actions or detect OOD mechanisms).
 """
 from __future__ import annotations
 
+import collections
 import copy
 import hashlib
 import json
@@ -44,6 +61,9 @@ DEFAULT_V6_CHECKPOINT = REPO_ROOT / "artifacts" / "revision" / "dense_small_seed
 
 SUPPORTED_ACTOR_KINDS = ("Box", "Cylinder", "Ball")
 SUPPORTED_BACKENDS = ("nominal", "analytical", "neural_v6")
+SUPPORTED_WALL_POLICIES = ("allow_wall_rebound", "forbid_walls")
+DEFAULT_WALL_POLICY = "allow_wall_rebound"
+ENTITY_TOKEN_PREFIX = "__ent__"
 
 
 def _canon_hash(obj: Any) -> str:
@@ -65,6 +85,19 @@ def _vec(v: Any, n: int, lo: float = -1e4, hi: float = 1e4, name: str = "vector"
     if not isinstance(v, list) or len(v) != n:
         raise ValueError(f"Expected {name} of length {n}")
     return [_num(t, lo, hi, f"{name}[{i}]") for i, t in enumerate(v)]
+
+
+def _to_float_tree(obj: Any) -> Any:
+    """Normalize JS-parsed integer JSON numbers (1, 0) back to float (1.0, 0.0) for revision parity."""
+    if isinstance(obj, bool):
+        return obj
+    if isinstance(obj, int):
+        return float(obj)
+    if isinstance(obj, list):
+        return [_to_float_tree(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _to_float_tree(v) for k, v in obj.items()}
+    return obj
 
 
 # ---------------------------------------------------------------------------
@@ -94,6 +127,8 @@ class RevisionBackend(Protocol):
         nominal_rows: list[dict[str, Any]],
         obs_dicts: list[dict[str, Any]],
         obs_nominal_rows: list[dict[str, Any]],
+        *,
+        wall_policy: str = DEFAULT_WALL_POLICY,
     ) -> dict[str, Any]: ...
 
 
@@ -136,7 +171,67 @@ class RapierRolloutBackend:
 
 
 # ---------------------------------------------------------------------------
-# Canonical Actor-Frame Adapter & Honest Support-Envelope Checker
+# Observation Clock Validation & Time-Aligned Resampling
+# ---------------------------------------------------------------------------
+
+def validate_observation_clock(
+    actor_path: list[list[float]],
+    timestamps: Any,
+    *,
+    horizon_seconds: float,
+) -> tuple[list[list[float]], list[float]]:
+    """Strictly require matched, finite, strictly-increasing timestamps for recorded tracks."""
+    if not isinstance(actor_path, list) or not (5 <= len(actor_path) <= 601):
+        raise ValueError("Observation actor_path must contain 5..601 3D points.")
+    clean_path = [_vec(p, 3, -100.0, 100.0, f"actor_path[{i}]") for i, p in enumerate(actor_path)]
+
+    if not isinstance(timestamps, list) or len(timestamps) != len(clean_path):
+        raise ValueError(
+            f"Observation timestamps must be a list matching actor_path length ({len(clean_path)})."
+        )
+    clean_ts: list[float] = []
+    for i, t in enumerate(timestamps):
+        tv = _num(t, 0.0, horizon_seconds + 1.0, f"timestamps[{i}]")
+        if i > 0 and tv <= clean_ts[-1]:
+            raise ValueError(
+                f"Observation timestamps must be strictly increasing (t[{i - 1}]={clean_ts[-1]} >= t[{i}]={tv})."
+            )
+        clean_ts.append(tv)
+    if clean_ts[0] > 0.15:
+        raise ValueError(f"Observation must start near t=0 s (got t[0]={clean_ts[0]} s).")
+    if clean_ts[-1] - clean_ts[0] < 0.25:
+        raise ValueError(f"Observation duration {clean_ts[-1] - clean_ts[0]:.3f} s is too short (minimum 0.25 s).")
+    return clean_path, clean_ts
+
+
+def resample_path_time_aligned(
+    path: list[list[float]],
+    timestamps: list[float] | None,
+    *,
+    horizon: int = HORIZON,
+    duration_s: float | None = None,
+) -> np.ndarray:
+    """Resample a [L, 3] path onto a uniform time grid using actual timestamps (handles uneven clocks)."""
+    arr = np.asarray(path, dtype=np.float32)
+    if len(arr) == 0:
+        return np.zeros((horizon, 3), dtype=np.float32)
+    if len(arr) == 1:
+        return np.repeat(arr, horizon, axis=0)
+    if timestamps is None or len(timestamps) != len(arr):
+        return resample_path(path, horizon)
+    ts = np.asarray(timestamps, dtype=np.float64)
+    if len(ts) < 2 or not np.all(np.isfinite(ts)) or np.any(np.diff(ts) <= 0.0):
+        return resample_path(path, horizon)
+    t_end = float(duration_s) if (duration_s is not None and duration_s > ts[0]) else float(ts[-1])
+    dst_t = np.linspace(float(ts[0]), t_end, horizon, dtype=np.float64)
+    out = np.empty((horizon, 3), dtype=np.float32)
+    for j in range(3):
+        out[:, j] = np.interp(dst_t, ts, arr[:, j]).astype(np.float32)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Canonical Actor-Frame Adapter & SEPARATE Native vs. Neural Support Gates
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -145,7 +240,7 @@ class CanonicalTabletopFrame:
 
     origin_x: float
     origin_z: float
-    yaw_rad: float  # world launch axis angle relative to +X
+    yaw_rad: float
 
     def to_local_pt(self, p: list[float]) -> list[float]:
         dx = float(p[0]) - self.origin_x
@@ -172,7 +267,6 @@ class CanonicalTabletopFrame:
         return [self.to_local_pt(p) for p in path]
 
     def to_world_delta_array(self, delta_local: np.ndarray) -> np.ndarray:
-        """Rotate [N, T, 3] or [T, 3] residual vectors from canonical frame back to world frame."""
         c, s = math.cos(self.yaw_rad), math.sin(self.yaw_rad)
         out = delta_local.copy()
         lx = delta_local[..., 0]
@@ -210,32 +304,68 @@ def compute_canonical_frame(world: WorldRepresentation) -> CanonicalTabletopFram
     )
 
 
-def check_v6_neural_support(world: WorldRepresentation) -> dict[str, Any]:
-    """Explicit, honest support-envelope audit for the frozen v6 dense_small tabletop checkpoint."""
-    reasons: list[str] = []
-    warnings: list[str] = []
+def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
+    """Gate native Rapier verification independently of neural support.
 
+    Blocks verification whenever the scene declares physics the native flat-floor worker
+    cannot genuinely simulate (such as a sloped floor or unsupported physical feature).
+    """
+    reasons: list[str] = []
     if world.domain != "rigid_tabletop":
-        reasons.append(f"Unsupported domain '{world.domain}'; frozen v6 checkpoint supports rigid_tabletop only.")
+        reasons.append(f"Native tabletop Rapier worker does not simulate domain '{world.domain}'.")
 
     unsupported_feats = world.global_properties.get("unsupported_features")
     if unsupported_feats and unsupported_feats.value:
         feats = unsupported_feats.value if isinstance(unsupported_feats.value, list) else [str(unsupported_feats.value)]
-        reasons.append("Unsupported physical features declared: " + ", ".join(str(f) for f in feats))
+        if feats:
+            reasons.append("Declared feature(s) not simulated by native tabletop engine: " + ", ".join(str(f) for f in feats) + ".")
+
+    slope = world.global_properties.get("floor_slope_deg")
+    if slope is not None and abs(float(slope.value)) > 0.05:
+        reasons.append(
+            f"Floor slope ({float(slope.value):.1f} deg) is not modeled by the flat-floor native Rapier worker."
+        )
 
     dynamic_entities = [e for e in world.entities.values() if e.dynamic]
     if len(dynamic_entities) != 1:
-        reasons.append(f"Frozen v6 tabletop checkpoint expects 1 primary dynamic actor, found {len(dynamic_entities)}.")
-
-    if dynamic_entities:
-        actor = get_actor_entity(world)
+        reasons.append(f"Native workspace expects 1 dynamic actor, found {len(dynamic_entities)}.")
+    else:
+        actor = dynamic_entities[0]
         if actor.kind not in SUPPORTED_ACTOR_KINDS:
-            reasons.append(f"Unsupported actor shape '{actor.kind}'; supported: {', '.join(SUPPORTED_ACTOR_KINDS)}.")
+            reasons.append(f"Unsupported actor shape '{actor.kind}' for native Rapier worker.")
+        if abs(actor.pose[0]) > 27.0 or abs(actor.pose[2]) > 27.0:
+            reasons.append("Actor start lies outside the native Rapier 60x60 m floor slab.")
+
+    for e in world.entities.values():
+        if not e.dynamic and e.kind not in ("goal_zone", "hazard_zone") and e.kind not in SUPPORTED_ACTOR_KINDS:
+            reasons.append(f"Obstacle '{e.entity_id}' uses unsupported collider kind '{e.kind}'.")
+
+    supported = len(reasons) == 0
+    return {
+        "supported": supported,
+        "status": "supported_native_rapier" if supported else "blocked_unsupported_physics",
+        "reasons": reasons,
+        "preview_note": None if supported else "Displayed paths are a flat-floor surrogate preview only; native verification is blocked.",
+    }
+
+
+def check_v6_neural_support(world: WorldRepresentation) -> dict[str, Any]:
+    """Explicit support-envelope audit for the frozen v6 dense_small tabletop checkpoint."""
+    reasons: list[str] = []
+    warnings: list[str] = []
+
+    native = check_native_sim_support(world)
+    if not native["supported"]:
+        reasons.extend(native["reasons"])
+
+    dynamic_entities = [e for e in world.entities.values() if e.dynamic]
+    if len(dynamic_entities) == 1:
+        actor = dynamic_entities[0]
         if actor.kind == "Ball":
-            warnings.append("Ball actor was not in v6 tabletop training (trained on Box/Cylinder); check Rapier verification.")
+            warnings.append("Ball actor was not in v6 tabletop training (trained on Box/Cylinder); verify in Rapier.")
         mass = float(actor.properties.get("mass_kg", EpistemicValue(1.0)).value)
         if not (0.25 <= mass <= 5.0):
-            reasons.append(f"Actor mass {mass:.2f} kg outside v6 support envelope [0.25, 5.0] kg.")
+            reasons.append(f"Actor mass {mass:.2f} kg outside v6 neural envelope [0.25, 5.0] kg.")
         sy = float(actor.size[1])
         if abs(float(actor.pose[1]) - sy * 0.5) > 0.22:
             reasons.append(f"Actor start height y={actor.pose[1]:.2f} m is not resting on horizontal tabletop floor.")
@@ -244,27 +374,22 @@ def check_v6_neural_support(world: WorldRepresentation) -> dict[str, Any]:
 
     grav = float(world.global_properties.get("gravity", EpistemicValue(9.81)).value)
     if not (6.5 <= grav <= 13.5):
-        reasons.append(f"Gravity {grav:.2f} m/s^2 outside v6 support envelope [6.5, 13.5].")
+        reasons.append(f"Gravity {grav:.2f} m/s^2 outside v6 neural envelope [6.5, 13.5].")
 
     secs = float(world.global_properties.get("seconds", EpistemicValue(2.4)).value)
     if not (1.5 <= secs <= 3.4):
-        reasons.append(f"Rollout horizon {secs:.2f} s outside v6 support envelope [1.5, 3.4] s.")
+        reasons.append(f"Rollout horizon {secs:.2f} s outside v6 neural envelope [1.5, 3.4] s.")
 
     fric = float(world.global_properties.get("floor_friction", EpistemicValue(0.22)).value)
     if not (0.04 <= fric <= 0.65):
-        reasons.append(f"Floor friction {fric:.2f} outside v6 support envelope [0.04, 0.65].")
+        reasons.append(f"Floor friction {fric:.2f} outside v6 neural envelope [0.04, 0.65].")
 
-    slope = world.global_properties.get("floor_slope_deg")
-    if slope is not None and abs(float(slope.value)) > 1.0:
-        reasons.append(f"Sloped floor ({slope.value} deg) is outside v6 horizontal-tabletop support envelope.")
-
-    # Check workspace extent around actor
     if dynamic_entities:
         actor = get_actor_entity(world)
         goal = get_goal_entity(world)
         d_goal = math.hypot(goal.pose[0] - actor.pose[0], goal.pose[2] - actor.pose[2])
         if d_goal > 12.0:
-            reasons.append(f"Goal distance {d_goal:.1f} m exceeds v6 tabletop reach envelope (12 m).")
+            reasons.append(f"Goal distance {d_goal:.1f} m exceeds v6 neural reach envelope (12 m).")
 
     supported = len(reasons) == 0
     return {
@@ -276,29 +401,224 @@ def check_v6_neural_support(world: WorldRepresentation) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Portable Rigid-Body Scene Import / Validation / WorldRepresentation Bridge
+# Workspace-Specific Native Contact Adapter (Entity-ID Attributed!)
 # ---------------------------------------------------------------------------
 
-def _to_float_tree(obj: Any) -> Any:
-    """Normalize JS-parsed integer JSON numbers (e.g. 1, 0) back to float (1.0, 0.0) for canonical revision parity."""
-    if isinstance(obj, bool):
-        return obj
-    if isinstance(obj, int):
-        return float(obj)
-    if isinstance(obj, list):
-        return [_to_float_tree(x) for x in obj]
-    if isinstance(obj, dict):
-        return {k: _to_float_tree(v) for k, v in obj.items()}
-    return obj
+def _entity_token(entity_id: str) -> str:
+    return f"{ENTITY_TOKEN_PREFIX}{entity_id}"
 
+
+def _decode_entity_token(token: str) -> str | None:
+    if isinstance(token, str) and token.startswith(ENTITY_TOKEN_PREFIX):
+        return token[len(ENTITY_TOKEN_PREFIX):]
+    return None
+
+
+def _entity_contact_category(entity: EntityState) -> str:
+    if entity.kind == "hazard_zone":
+        return "hazard"
+    if "wall" in (entity.tags or []):
+        return "rebound_wall"
+    return "obstacle"
+
+
+def _dist_point_to_obb_xz(px: float, pz: float, cx: float, cz: float, hx: float, hz: float, yaw_deg: float) -> float:
+    """Exact 2D distance from point (px, pz) to an oriented box (matching Rapier Y-Euler rotation)."""
+    dx = px - cx
+    dz = pz - cz
+    if abs(yaw_deg) > 1e-4:
+        # Rapier eulerDegToQuat([0, ry, 0]): local->world is x' = x*c + z*s, z' = -x*s + z*c
+        # Inverse (world->local): lx = dx*c - dz*s, lz = dx*s + dz*c
+        rad = math.radians(yaw_deg)
+        c, s = math.cos(rad), math.sin(rad)
+        lx = dx * c - dz * s
+        lz = dx * s + dz * c
+    else:
+        lx, lz = dx, dz
+    ox = max(0.0, abs(lx) - hx)
+    oz = max(0.0, abs(lz) - hz)
+    return math.hypot(ox, oz)
+
+
+def _sweep_hazard_events(world: WorldRepresentation, path: list[list[float]], timestamps: list[float] | None) -> tuple[list[dict[str, Any]], float]:
+    actor = get_actor_entity(world)
+    actor_r = max(float(actor.size[0]), float(actor.size[2])) * 0.5
+    hazards = [e for e in world.entities.values() if e.kind == "hazard_zone"]
+    if not hazards or not path:
+        return [], 99.0
+    secs = float(world.global_properties.get("seconds", EpistemicValue(2.4)).value)
+    min_cl = 99.0
+    first_hit: dict[str, dict[str, Any]] = {}
+    n_pts = len(path)
+    for idx, p in enumerate(path):
+        px, pz = float(p[0]), float(p[2])
+        t_s = float(timestamps[idx]) if (timestamps and idx < len(timestamps)) else (secs * idx / max(1, n_pts - 1))
+        for hz in hazards:
+            cl = _dist_point_to_obb_xz(px, pz, float(hz.pose[0]), float(hz.pose[2]), float(hz.size[0]) * 0.5, float(hz.size[2]) * 0.5, 0.0) - actor_r
+            if cl < min_cl:
+                min_cl = cl
+            if cl <= 0.0 and hz.entity_id not in first_hit:
+                first_hit[hz.entity_id] = {
+                    "entity_id": hz.entity_id,
+                    "label": hz.name,
+                    "category": "hazard",
+                    "time_s": round(t_s, 4),
+                    "tick": None,
+                    "speed_mps": None,
+                    "source": "hazard_zone_sweep",
+                }
+    events = sorted(first_hit.values(), key=lambda ev: (ev["time_s"], ev["entity_id"]))
+    return events, round(min_cl, 4)
+
+
+def classify_native_contacts(
+    world: WorldRepresentation,
+    row: dict[str, Any],
+    *,
+    wall_policy: str = DEFAULT_WALL_POLICY,
+) -> dict[str, Any]:
+    """Translate raw Rapier contact events into entity-ID-attributed, category-typed contact diagnostics.
+
+    Actual native Rapier contact events ALWAYS outrank approximate sampled clearances!
+    """
+    actor = get_actor_entity(world)
+    actor_tok = _entity_token(actor.entity_id)
+    events: list[dict[str, Any]] = []
+
+    for raw in row.get("contacts", []):
+        a_tok, b_tok = raw.get("a", ""), raw.get("b", "")
+        if a_tok == "Floor" or b_tok == "Floor":
+            continue
+        other_tok = b_tok if a_tok == actor_tok else (a_tok if b_tok == actor_tok else b_tok)
+        other_eid = _decode_entity_token(other_tok)
+        ent = world.entities.get(other_eid) if other_eid is not None else None
+        if ent is not None:
+            cat = _entity_contact_category(ent)
+            label = ent.name
+            eid_out = ent.entity_id
+        else:
+            cat = "obstacle"
+            label = str(other_tok)
+            eid_out = str(other_tok)
+        events.append({
+            "entity_id": eid_out,
+            "label": label,
+            "category": cat,
+            "time_s": round(float(raw.get("time_s", 0.0)), 4),
+            "tick": int(raw["tick"]) if "tick" in raw and raw["tick"] is not None else None,
+            "speed_mps": round(float(raw.get("speed", 0.0)), 3),
+            "source": "native_rapier_event",
+        })
+
+    haz_events, min_haz_cl = _sweep_hazard_events(world, row.get("actor_path", []), row.get("timestamps"))
+    events.extend(haz_events)
+    events.sort(key=lambda ev: (ev["time_s"], ev["entity_id"]))
+
+    obs_events = [c for c in events if c["category"] == "obstacle"]
+    wall_events = [c for c in events if c["category"] == "rebound_wall"]
+    haz_only = [c for c in events if c["category"] == "hazard"]
+
+    wall_hit = len(wall_events) > 0
+    obstacle_hit = len(obs_events) > 0 or (wall_policy == "forbid_walls" and wall_hit)
+    forbidden_hit = bool(row.get("forbidden_hit", False)) or len(haz_only) > 0
+
+    row["contact_events"] = events
+    row["obstacle_hit"] = obstacle_hit
+    row["wall_hit"] = wall_hit
+    row["forbidden_hit"] = forbidden_hit
+    row["min_forbidden_clearance_m"] = min(float(row.get("min_forbidden_clearance_m", 99.0)), min_haz_cl)
+    row["contact_check_source"] = "native_rapier_event"
+    return row
+
+
+def classify_revised_contacts(
+    world: WorldRepresentation,
+    row: dict[str, Any],
+    orig_nom_row: dict[str, Any],
+    *,
+    wall_policy: str = DEFAULT_WALL_POLICY,
+) -> dict[str, Any]:
+    """Apply identical entity-ID contact semantics to revised trajectories.
+
+    Preserves native Rapier events bit-for-bit when the path is unshifted; otherwise uses
+    swept oriented-box (OBB) clearance and explicitly marks source as 'approx_shifted_obb'.
+    """
+    p_rev = np.asarray(row.get("actor_path", []), dtype=np.float64)
+    p_nom = resample_path(orig_nom_row.get("actor_path", []), len(p_rev)) if len(p_rev) > 0 else np.zeros((0, 3))
+    max_shift = float(np.max(np.linalg.norm(p_rev - p_nom, axis=1))) if len(p_rev) > 0 else 0.0
+
+    if max_shift < 1e-6:
+        row["contact_events"] = copy.deepcopy(orig_nom_row.get("contact_events", []))
+        row["obstacle_hit"] = bool(orig_nom_row.get("obstacle_hit", False))
+        row["wall_hit"] = bool(orig_nom_row.get("wall_hit", False))
+        row["forbidden_hit"] = bool(orig_nom_row.get("forbidden_hit", False))
+        row["min_forbidden_clearance_m"] = float(orig_nom_row.get("min_forbidden_clearance_m", 99.0))
+        row["contact_check_source"] = orig_nom_row.get("contact_check_source", "native_rapier_event")
+        return row
+
+    actor = get_actor_entity(world)
+    actor_r = max(float(actor.size[0]), float(actor.size[2])) * 0.5
+    secs = float(world.global_properties.get("seconds", EpistemicValue(2.4)).value)
+    statics = [e for e in world.entities.values() if not e.dynamic and e.kind not in ("goal_zone", "hazard_zone")]
+
+    first_hit: dict[str, dict[str, Any]] = {}
+    n_pts = len(p_rev)
+    for idx in range(n_pts):
+        px, pz = float(p_rev[idx, 0]), float(p_rev[idx, 2])
+        t_s = secs * idx / max(1, n_pts - 1)
+        for st in statics:
+            if st.entity_id in first_hit:
+                continue
+            cl = _dist_point_to_obb_xz(
+                px, pz,
+                float(st.pose[0]), float(st.pose[2]),
+                float(st.size[0]) * 0.5, float(st.size[2]) * 0.5,
+                float(st.pose[4]),
+            ) - actor_r
+            if cl <= 0.0:
+                first_hit[st.entity_id] = {
+                    "entity_id": st.entity_id,
+                    "label": st.name,
+                    "category": _entity_contact_category(st),
+                    "time_s": round(t_s, 4),
+                    "tick": None,
+                    "speed_mps": None,
+                    "source": "approx_shifted_obb",
+                }
+
+    events = sorted(first_hit.values(), key=lambda ev: (ev["time_s"], ev["entity_id"]))
+    haz_events, min_haz_cl = _sweep_hazard_events(world, row.get("actor_path", []), None)
+    events.extend(haz_events)
+    events.sort(key=lambda ev: (ev["time_s"], ev["entity_id"]))
+
+    obs_events = [c for c in events if c["category"] == "obstacle"]
+    wall_events = [c for c in events if c["category"] == "rebound_wall"]
+    haz_only = [c for c in events if c["category"] == "hazard"]
+
+    wall_hit = len(wall_events) > 0
+    obstacle_hit = len(obs_events) > 0 or (wall_policy == "forbid_walls" and wall_hit)
+    forbidden_hit = len(haz_only) > 0
+
+    row["contact_events"] = events
+    row["obstacle_hit"] = obstacle_hit
+    row["wall_hit"] = wall_hit
+    row["forbidden_hit"] = forbidden_hit
+    row["min_forbidden_clearance_m"] = min_haz_cl
+    row["contact_check_source"] = "approx_shifted_obb"
+    return row
+
+
+# ---------------------------------------------------------------------------
+# Portable Rigid-Body Scene Import / Validation / WorldRepresentation Bridge
+# ---------------------------------------------------------------------------
 
 def _normalize_aiworld_from_js(data: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(data)
     for e in out.get("entities", []):
-        for k, ev in e.get("properties", {}).items():
+        for _, ev in e.get("properties", {}).items():
             ev["value"] = _to_float_tree(ev.get("value"))
             ev["uncertainty"] = float(ev.get("uncertainty", 0.0))
-    for k, ev in out.get("global_properties", {}).items():
+    for _, ev in out.get("global_properties", {}).items():
         ev["value"] = _to_float_tree(ev.get("value"))
         ev["uncertainty"] = float(ev.get("uncertainty", 0.0))
     for m in out.get("physical_memory", []):
@@ -323,7 +643,6 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
     schema = data.get("schema_version")
     if schema == WorldRepresentation.SCHEMA_VERSION:
         w = WorldRepresentation.from_dict(_normalize_aiworld_from_js(data))
-        # Validate essential invariants on reopened .aiworld v2
         get_actor_entity(w)
         get_goal_entity(w)
         for b in w.branches.values():
@@ -366,7 +685,6 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
     g_rad = _num(goal_raw.get("radius_m", 0.55), 0.12, 3.0, "goal.radius_m")
     g_label = str(goal_raw.get("label", "Target Zone"))[:64]
 
-    # Canonical launch axis yaw: explicit if supplied, else inferred once from initial actor->goal direction at import time
     if "launch_yaw_deg" in data:
         yaw_rad = math.radians(_num(data["launch_yaw_deg"], -180.0, 180.0, "launch_yaw_deg"))
     else:
@@ -404,12 +722,16 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
     obstacles = data.get("obstacles", [])
     if not isinstance(obstacles, list) or len(obstacles) > 24:
         raise ValueError("obstacles must be a list of at most 24 static bodies.")
+    seen_ids = {"actor_01", "goal_01"}
     for idx, obs in enumerate(obstacles):
         o_pos = _vec(obs["pos"], 3, -50.0, 50.0, f"obstacles[{idx}].pos")
         o_size = _vec(obs["size"], 3, 0.04, 20.0, f"obstacles[{idx}].size")
         o_rot = _vec(obs.get("rot", [0.0, 0.0, 0.0]), 3, -180.0, 180.0, f"obstacles[{idx}].rot")
         role = str(obs.get("role", "obstacle"))
         eid = str(obs.get("id", f"obs_{idx + 1:02d}"))[:32]
+        if eid in seen_ids:
+            raise ValueError(f"Duplicate entity id '{eid}' in imported scene.")
+        seen_ids.add(eid)
         entities.append(
             EntityState(
                 entity_id=eid,
@@ -435,6 +757,9 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
         hx = _num(hz.get("hx", 0.34), 0.08, 4.0, f"hazards[{idx}].hx")
         hz_dim = _num(hz.get("hz", 0.34), 0.08, 4.0, f"hazards[{idx}].hz")
         eid = str(hz.get("id", f"haz_{idx + 1:02d}"))[:32]
+        if eid in seen_ids:
+            raise ValueError(f"Duplicate entity id '{eid}' in imported scene.")
+        seen_ids.add(eid)
         entities.append(
             EntityState(
                 entity_id=eid,
@@ -449,6 +774,7 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
         )
 
     unsupported = data.get("unsupported_features", [])
+    ref_anom = str(data.get("reference_anomaly", data.get("default_anomaly", "none")))
     global_props = {
         "gravity": EpistemicValue(gravity, "known", 0.0, "imported_scene"),
         "seconds": EpistemicValue(seconds, "known", 0.0, "imported_scene"),
@@ -459,25 +785,26 @@ def scene_dict_to_world(data: dict[str, Any]) -> WorldRepresentation:
         "floor_center_xz": EpistemicValue(floor_center, "known", 0.0, "imported_scene"),
         "canonical_yaw_rad": EpistemicValue(round(yaw_rad, 6), "known", 0.0, "canonical_frame"),
         "unsupported_features": EpistemicValue(list(unsupported), "known", 0.0, "imported_scene"),
+        "reference_anomaly": EpistemicValue(ref_anom, "known", 0.0, "reference_harness"),
     }
 
-    w = WorldRepresentation(
+    return WorldRepresentation(
         world_id=str(data.get("scene_id", f"scene_{uuid4().hex[:8]}")),
         title=title,
         domain=domain,
         entities=entities,
         global_properties=global_props,
     )
-    return w
 
 
-def world_to_portable_scene(world: WorldRepresentation) -> dict[str, Any]:
+def world_to_portable_scene(world: WorldRepresentation, *, include_goal: bool = True) -> dict[str, Any]:
     """Export clean portable rigid-body scene JSON (strips observations/memory/private state)."""
     actor = get_actor_entity(world)
     goal = get_goal_entity(world)
     obstacles = []
     hazards = []
-    for e in world.entities.values():
+    for eid in sorted(world.entities):
+        e = world.entities[eid]
         if e.dynamic or e.kind == "goal_zone":
             continue
         if e.kind == "hazard_zone":
@@ -503,7 +830,8 @@ def world_to_portable_scene(world: WorldRepresentation) -> dict[str, Any]:
                 "bounce": round(float(e.properties.get("bounce", EpistemicValue(0.60)).value), 3),
             })
     yaw_rad = float(world.global_properties.get("canonical_yaw_rad", EpistemicValue(0.0)).value)
-    return {
+    ref_anom = str(world.global_properties.get("reference_anomaly", EpistemicValue("none")).value)
+    out: dict[str, Any] = {
         "schema_version": "afterimage_rigid_scene_v1",
         "scene_id": world.world_id,
         "title": world.title,
@@ -528,14 +856,18 @@ def world_to_portable_scene(world: WorldRepresentation) -> dict[str, Any]:
             "bounce": float(actor.properties["bounce"].value),
             "drag": float(actor.properties["drag"].value),
         },
-        "goal": {
+        "obstacles": obstacles,
+        "hazards": hazards,
+        "unsupported_features": list(world.global_properties.get("unsupported_features", EpistemicValue([])).value),
+        "reference_anomaly": ref_anom,
+    }
+    if include_goal:
+        out["goal"] = {
             "target_xz": [round(float(goal.pose[0]), 4), round(float(goal.pose[2]), 4)],
             "radius_m": float(goal.properties["radius_m"].value),
             "label": goal.name,
-        },
-        "obstacles": obstacles,
-        "hazards": hazards,
-    }
+        }
+    return out
 
 
 def world_to_rapier_spec(
@@ -543,11 +875,11 @@ def world_to_rapier_spec(
     *,
     hidden_mechanism: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build native Rapier tabletop specification from WorldRepresentation (in WORLD coordinates)."""
+    """Build native Rapier spec using stable entity_id tokens (immune to labels & duplicate names)."""
     actor = get_actor_entity(world)
     items: list[dict[str, Any]] = [
         {
-            "name": actor.name,
+            "name": _entity_token(actor.entity_id),
             "kind": actor.kind if actor.kind in SUPPORTED_ACTOR_KINDS else "Box",
             "pos": [float(x) for x in actor.pose[:3]],
             "size": [float(x) for x in actor.size],
@@ -560,7 +892,8 @@ def world_to_rapier_spec(
         }
     ]
     hazards: list[dict[str, float]] = []
-    for e in world.entities.values():
+    for eid in sorted(world.entities):
+        e = world.entities[eid]
         if e.entity_id == actor.entity_id or e.kind == "goal_zone":
             continue
         if e.kind == "hazard_zone":
@@ -572,7 +905,7 @@ def world_to_rapier_spec(
             })
         else:
             items.append({
-                "name": e.name,
+                "name": _entity_token(e.entity_id),
                 "kind": e.kind if e.kind in SUPPORTED_ACTOR_KINDS else "Box",
                 "pos": [float(x) for x in e.pose[:3]],
                 "size": [float(x) for x in e.size],
@@ -582,7 +915,6 @@ def world_to_rapier_spec(
                 "bounce": float(e.properties.get("bounce", EpistemicValue(0.60)).value),
             })
     spec: dict[str, Any] = {
-        "revision": world.revision,
         "domain": "tabletop",
         "gravity": float(world.global_properties["gravity"].value),
         "floor_friction": float(world.global_properties["floor_friction"].value),
@@ -619,11 +951,11 @@ def world_to_canonical_public_spec(world: WorldRepresentation, frame: CanonicalT
             "drag": float(actor.properties.get("drag", EpistemicValue(0.04)).value),
         }
     ]
-    # Order non-wall obstacles first (closest to actor), then walls, matching v6 extract_public_geometry expectations
     obs_list = []
     wall_list = []
     haz_list = []
-    for e in world.entities.values():
+    for eid in sorted(world.entities):
+        e = world.entities[eid]
         if e.entity_id == actor.entity_id or e.kind == "goal_zone":
             continue
         if e.kind == "hazard_zone":
@@ -648,7 +980,6 @@ def world_to_canonical_public_spec(world: WorldRepresentation, frame: CanonicalT
     items.extend(obs_list)
     items.extend(wall_list)
     return {
-        "revision": world.revision,
         "domain": "tabletop",
         "gravity": float(world.global_properties["gravity"].value),
         "floor_friction": float(world.global_properties["floor_friction"].value),
@@ -661,9 +992,8 @@ def world_to_canonical_public_spec(world: WorldRepresentation, frame: CanonicalT
 
 
 def generate_workspace_candidates(world: WorldRepresentation, n: int = 128) -> tuple[list[str], list[list[float]]]:
-    """Generate 128 diverse horizontal launch commands in WORLD frame without peeking at hidden truth."""
+    """Generate 128 diverse horizontal launch commands in WORLD frame without peeking at goal/truth."""
     frame = compute_canonical_frame(world)
-    # Deterministic dense speed/angle fan spanning left, center, and right corridors (public geometry only!)
     seed = int(_canon_hash({"id": world.world_id, "yaw": round(frame.yaw_rad, 3)})[:8], 16)
     rng = np.random.default_rng(seed)
     local_cmds: list[list[float]] = []
@@ -685,7 +1015,6 @@ def generate_workspace_candidates(world: WorldRepresentation, n: int = 128) -> t
 # ---------------------------------------------------------------------------
 
 def get_starter_scenes() -> dict[str, dict[str, Any]]:
-    """Three diverse compatible rigid-body scenes — including a rotated, offset-origin workshop!"""
     return {
         "corridor_split": {
             "schema_version": "afterimage_rigid_scene_v1",
@@ -771,10 +1100,7 @@ def get_starter_scenes() -> dict[str, dict[str, Any]]:
 
 
 def build_hidden_reference_mechanism(world: WorldRepresentation, anomaly_kind: str) -> dict[str, Any] | None:
-    """Construct optional synthetic hidden physics anomaly in WORLD coordinates for testing the learning loop.
-
-    NEVER passed to any planner or neural model! Only used inside authoritative reference simulation.
-    """
+    """Construct optional synthetic hidden physics anomaly in WORLD coordinates for testing the learning loop."""
     if not anomaly_kind or anomaly_kind == "none":
         return None
     frame = compute_canonical_frame(world)
@@ -786,7 +1112,6 @@ def build_hidden_reference_mechanism(world: WorldRepresentation, anomaly_kind: s
             round(frame.origin_z + 2.50, 3),
         ]
     else:
-        # Center a compact world-axis patch inside the rotated upper lane so it doesn't spill into the lower lane!
         center_w = frame.to_world_pt([2.25, 0.0, 1.45])
         box = [
             round(center_w[0] - 1.15, 3),
@@ -802,8 +1127,8 @@ def build_hidden_reference_mechanism(world: WorldRepresentation, anomaly_kind: s
     if anomaly_kind == "crosswind_neg":
         acc_w = frame.to_world_vec([0.0, 0.0, -2.65])
         return {"kind": "localized_crosswind_zone", "box": box, "accel": [round(a, 3) for a in acc_w]}
-    if anomaly_kind == "unseen_bumper":
-        # Genuine unseen OOD extreme drag/barrier inside the upper lane (to test honest OOD warning!)
+    if anomaly_kind in ("unseen_bumper", "extreme_drag"):
+        # High-magnitude drag strip (OOD failure test; does NOT pretend to be a discrete obstacle!)
         return {"kind": "localized_rough_strip", "box": box, "extra_decel": 14.0}
     raise ValueError(f"Unknown anomaly_kind '{anomaly_kind}'")
 
@@ -813,7 +1138,7 @@ def build_hidden_reference_mechanism(world: WorldRepresentation, anomaly_kind: s
 # ---------------------------------------------------------------------------
 
 class V6DenseSmallRevisionBackend:
-    """Frozen v6 dense_small (0.47M) neural revision backend with canonical frame adapter & OOD guard."""
+    """Frozen v6 dense_small (0.47M) neural revision backend with canonical frame adapter."""
 
     backend_id = "neural_v6"
 
@@ -823,6 +1148,14 @@ class V6DenseSmallRevisionBackend:
         self._device_name = "cpu"
         self._checkpoint_sha256 = "MISSING"
         self._status = "unloaded"
+        self.forward_calls = 0
+
+    def checkpoint_sha256(self) -> str:
+        if self._model is not None:
+            return self._checkpoint_sha256
+        if not self.checkpoint_path.exists():
+            return "MISSING"
+        return hashlib.sha256(self.checkpoint_path.read_bytes()).hexdigest()[:16]
 
     def inspect(self) -> dict[str, Any]:
         if self._model is not None:
@@ -844,7 +1177,7 @@ class V6DenseSmallRevisionBackend:
         return {
             "status": "ready_on_disk",
             "device": "pending",
-            "checkpoint_sha256": hashlib.sha256(self.checkpoint_path.read_bytes()).hexdigest()[:16],
+            "checkpoint_sha256": self.checkpoint_sha256(),
             "checkpoint_name": self.checkpoint_path.name,
             "arch": "CrossedRevisionModelV6(dense_small, 0.47M, domain_norm=True)",
         }
@@ -877,6 +1210,8 @@ class V6DenseSmallRevisionBackend:
         nominal_rows: list[dict[str, Any]],
         obs_dicts: list[dict[str, Any]],
         obs_nominal_rows: list[dict[str, Any]],
+        *,
+        wall_policy: str = DEFAULT_WALL_POLICY,
     ) -> dict[str, Any]:
         t0 = time.perf_counter()
         support = check_v6_neural_support(world)
@@ -888,6 +1223,7 @@ class V6DenseSmallRevisionBackend:
                 "abstained": True,
                 "abstention_reason": "; ".join(support["reasons"]),
                 "support": support,
+                "neural_calls": 0,
                 "neural_meta": {
                     **self.inspect(),
                     "status": "abstained_out_of_envelope",
@@ -904,17 +1240,18 @@ class V6DenseSmallRevisionBackend:
                 "abstained": True,
                 "abstention_reason": f"Frozen v6 checkpoint missing at {self.checkpoint_path}",
                 "support": support,
+                "neural_calls": 0,
                 "neural_meta": {
                     **self.inspect(),
                     "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                 },
             }
 
-        # Zero observations or zero observed discrepancy -> preserve exact nominal trajectories!
+        secs = float(world.global_properties["seconds"].value)
         max_obs_err = 0.0
         for o, onom in zip(obs_dicts, obs_nominal_rows):
-            po = resample_path(o["actor_path"], HORIZON)
-            pn = resample_path(onom["actor_path"], HORIZON)
+            po = resample_path_time_aligned(o["actor_path"], o.get("timestamps"), horizon=HORIZON, duration_s=secs)
+            pn = resample_path_time_aligned(onom["actor_path"], onom.get("timestamps"), horizon=HORIZON, duration_s=secs)
             max_obs_err = max(max_obs_err, float(np.linalg.norm(po[-1] - pn[-1])))
 
         if not obs_dicts or max_obs_err < 0.035:
@@ -925,12 +1262,14 @@ class V6DenseSmallRevisionBackend:
                 "abstained": False,
                 "abstention_reason": None,
                 "support": support,
-                "obs_self_fit_ratio": 0.0,
-                "ood_warning": None,
+                "neural_calls": 0,
+                "in_sample_obs_fit_ratio": None,
                 "neural_meta": {
                     **self.inspect(),
                     "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                     "zero_evidence_passthrough": True,
+                    "in_sample_obs_fit_ratio": None,
+                    "in_sample_obs_fit_note": None,
                 },
             }
 
@@ -939,7 +1278,6 @@ class V6DenseSmallRevisionBackend:
         frame = compute_canonical_frame(world)
         canon_nom_world = world_to_canonical_public_spec(world, frame)
 
-        # Transform candidates and nominal rows into canonical actor frame
         local_actions = [frame.to_local_vec(a) for a in actions]
         local_nom_rows = []
         for r in nominal_rows:
@@ -948,31 +1286,30 @@ class V6DenseSmallRevisionBackend:
             lr["end_pos"] = lr["actor_path"][-1]
             local_nom_rows.append(lr)
 
-        # Transform up to 4 most recent observations into canonical frame
         recent_obs = obs_dicts[-4:]
         recent_obs_nom = obs_nominal_rows[-4:]
         local_obs = []
         local_obs_nom = []
         for o, onom in zip(recent_obs, recent_obs_nom):
+            # Time-align uneven observation timestamps onto uniform HORIZON grid BEFORE canonical tokenizing!
+            po_aligned = resample_path_time_aligned(o["actor_path"], o.get("timestamps"), horizon=HORIZON, duration_s=secs).tolist()
+            pn_aligned = resample_path_time_aligned(onom["actor_path"], onom.get("timestamps"), horizon=HORIZON, duration_s=secs).tolist()
             local_obs.append({
                 "action": frame.to_local_vec(o["action"]),
-                "actor_path": frame.to_local_path(o["actor_path"]),
+                "actor_path": frame.to_local_path(po_aligned),
             })
             local_obs_nom.append({
-                "actor_path": frame.to_local_path(onom["actor_path"]),
+                "actor_path": frame.to_local_path(pn_aligned),
                 "min_obstacle_clearance_m": onom.get("min_obstacle_clearance_m", 1.0),
                 "min_forbidden_clearance_m": onom.get("min_forbidden_clearance_m", 1.0),
                 "obstacle_hit": onom.get("obstacle_hit", False),
                 "forbidden_hit": onom.get("forbidden_hit", False),
             })
 
-        # Keep real observations separate for self-fit check; pad remaining slots (< 4) with
-        # strictly public zero-residual nominal priors so FlattenedHistoryEncoder's 4-slot mean+max
-        # pooling stays inside its trained distribution when the user supplies 1-3 clips!
         real_local_obs = list(local_obs)
         real_local_obs_nom = list(local_obs_nom)
+        padded_prior_slots = 0
         if len(local_obs) < 4:
-            # Pick public nominal candidates from the opposite-z half-plane (zero residual, zero truth)
             prior_cands = [
                 (la, lr) for la, lr in zip(local_actions, local_nom_rows)
                 if la[2] < -0.8 and not lr.get("obstacle_hit") and not lr.get("forbidden_hit")
@@ -982,6 +1319,7 @@ class V6DenseSmallRevisionBackend:
             while len(local_obs) < 4:
                 la, lr = prior_cands[(p_idx * step) % len(prior_cands)]
                 p_idx += 1
+                padded_prior_slots += 1
                 local_obs.append({"action": list(la), "actor_path": lr["actor_path"]})
                 local_obs_nom.append({
                     "actor_path": lr["actor_path"],
@@ -1001,7 +1339,7 @@ class V6DenseSmallRevisionBackend:
             sigma = out["sigma_m"].detach().cpu().numpy()
             inv_p = out["invalid_prob"].detach().cpu().numpy()
 
-            # OOD self-consistency check on REAL observed actions only!
+            # In-sample diagnostic on observed actions only (explicitly labeled as in-sample, NOT an OOD guarantee!)
             ct_obs, pn_obs = extract_candidate_tokens(
                 canon_nom_world, [o["action"] for o in real_local_obs], real_local_obs_nom
             )
@@ -1015,7 +1353,8 @@ class V6DenseSmallRevisionBackend:
             if dev.type == "cuda":
                 torch.cuda.synchronize(dev)
 
-        # Measure how well neural revision explained the REAL observed trajectories (catches OOD mechanisms!)
+        self.forward_calls += 1
+
         nom_errs = []
         post_errs = []
         for idx_o, o in enumerate(real_local_obs):
@@ -1023,26 +1362,15 @@ class V6DenseSmallRevisionBackend:
             nom_errs.append(float(np.linalg.norm(true_p[-1] - pn_obs[idx_o, -1])))
             post_errs.append(float(np.linalg.norm(true_p[-1] - pred_obs_paths[idx_o, -1])))
         sum_nom = sum(nom_errs)
-        obs_fit_ratio = round(sum(post_errs) / max(1e-6, sum_nom), 3) if sum_nom > 0.04 else 0.0
-        ood_warning = None
-        if obs_fit_ratio > 0.70:
-            ood_warning = (
-                f"Observation appears out-of-distribution for v6 tabletop model "
-                f"(residual reduced only {max(0.0, (1.0 - obs_fit_ratio) * 100.0):.0f}%); "
-                f"damping neural revisions to prevent harmful over-correction."
-            )
-            # Conservative damping when self-consistency fails (prevents 4/5 -> 0/5 unseen-bumper regressions!)
-            damp = max(0.0, min(1.0, (1.0 - obs_fit_ratio) / 0.30))
-            d_local = d_local * damp
-            sigma = np.maximum(sigma, 0.45)
+        in_sample_fit_ratio = round(sum(post_errs) / max(1e-6, sum_nom), 3) if sum_nom > 0.04 else 0.0
 
-        # Rotate predicted residuals back into WORLD coordinates and apply strict v5 forecast contract
         d_world = frame.to_world_delta_array(d_local)
         rev_rows, unc_list, inv_list, _ = apply_revision_and_eval_v5(
             "tabletop", rapier_world, nominal_rows, d_world, sigma, inv_p
         )
-        # Re-check all hazard zones cleanly in world coordinates
-        _apply_all_hazards_clearance(rev_rows, world)
+        for rev_r, nom_r in zip(rev_rows, nominal_rows):
+            classify_revised_contacts(world, rev_r, nom_r, wall_policy=wall_policy)
+
         rev_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         return {
             "rows": rev_rows,
@@ -1051,40 +1379,21 @@ class V6DenseSmallRevisionBackend:
             "abstained": False,
             "abstention_reason": None,
             "support": support,
-            "obs_self_fit_ratio": obs_fit_ratio,
-            "ood_warning": ood_warning,
+            "neural_calls": 1,
+            "in_sample_obs_fit_ratio": in_sample_fit_ratio,
             "neural_meta": {
                 **self.inspect(),
                 "revision_ms": rev_ms,
                 "canonical_yaw_deg": round(math.degrees(frame.yaw_rad), 1),
-                "obs_self_fit_ratio": obs_fit_ratio,
-                "ood_warning": ood_warning,
+                "in_sample_obs_fit_ratio": in_sample_fit_ratio,
+                "obs_self_fit_ratio": in_sample_fit_ratio,
+                "in_sample_obs_fit_note": (
+                    "In-sample diagnostic on observed clip(s) only; does not detect out-of-distribution physics or certify untried actions."
+                ),
+                "real_observations_used": len(real_local_obs),
+                "padded_nominal_prior_slots": padded_prior_slots,
             },
         }
-
-
-def _apply_all_hazards_clearance(rows: list[dict[str, Any]], world: WorldRepresentation) -> None:
-    actor = get_actor_entity(world)
-    actor_r = max(float(actor.size[0]), float(actor.size[2])) * 0.5
-    hazards = [e for e in world.entities.values() if e.kind == "hazard_zone"]
-    if not hazards:
-        return
-    for r in rows:
-        path = r["actor_path"]
-        min_cl = float(r.get("min_forbidden_clearance_m", 99.0))
-        hit = bool(r.get("forbidden_hit", False))
-        for p in path:
-            px, pz = float(p[0]), float(p[2])
-            for hz in hazards:
-                dx = max(0.0, abs(px - float(hz.pose[0])) - float(hz.size[0] * 0.5))
-                dz = max(0.0, abs(pz - float(hz.pose[2])) - float(hz.size[2] * 0.5))
-                cl = math.hypot(dx, dz) - actor_r
-                if cl < min_cl:
-                    min_cl = cl
-                if cl <= 0.0:
-                    hit = True
-        r["min_forbidden_clearance_m"] = round(min_cl, 4)
-        r["forbidden_hit"] = hit
 
 
 def score_and_rank_routes(
@@ -1094,43 +1403,107 @@ def score_and_rank_routes(
     rows: list[dict[str, Any]],
     uncertainties: list[float],
     invalid_probs: list[float],
+    *,
+    include_paths: bool = True,
 ) -> list[dict[str, Any]]:
-    """Score & rank all candidate futures on the current user goal (goal never leaked into revision!)."""
+    """Score & rank all candidate futures on the current user goal (zero physics/neural work)."""
     goal_e = get_goal_entity(world)
     gx, gz = float(goal_e.pose[0]), float(goal_e.pose[2])
     grad = float(goal_e.properties["radius_m"].value)
     scored: list[dict[str, Any]] = []
     for aid, act, row, unc, inv in zip(action_ids, actions, rows, uncertainties, invalid_probs):
-        end = row["end_pos"]
-        dist = math.hypot(float(end[0]) - gx, float(end[2]) - gz)
+        end = row.get("_end_r")
+        if end is None:
+            end = [round(float(c), 4) for c in row["end_pos"]]
+            row["_end_r"] = end
+        dist = math.hypot(end[0] - gx, end[2] - gz)
         haz = bool(row.get("forbidden_hit", False))
         obs = bool(row.get("obstacle_hit", False))
+        wall_hit = bool(row.get("wall_hit", False))
         pred_pass = (dist <= grad) and (not haz) and (not obs)
-        # Conservative risk-aware ranking score (lower is better)
         cost = dist + (0.35 * float(unc)) + (0.25 * float(inv)) + (5.0 if haz else 0.0) + (3.5 if obs else 0.0)
-        scored.append({
+        path_r = None
+        if include_paths:
+            path_r = row.get("_path_r")
+            if path_r is None:
+                path_r = [[round(float(c), 4) for c in p] for p in row["actor_path"]]
+                row["_path_r"] = path_r
+        rec = {
             "id": aid,
             "action": [round(float(x), 3) for x in act],
-            "path": [[round(float(c), 4) for c in p] for p in row["actor_path"]],
-            "end_pos": [round(float(c), 4) for c in end],
+            "end_pos": end,
             "dist_m": round(dist, 4),
             "pred_pass": pred_pass,
             "hazard": haz,
             "obstacle": obs,
+            "wall_hit": wall_hit,
+            "contact_events": row.get("contact_events", []),
+            "contact_check_source": row.get("contact_check_source", "native_rapier_event"),
             "uncertainty_m": round(float(unc), 4),
             "invalid_prob": round(float(inv), 4),
             "rank_cost": round(cost, 4),
-        })
+        }
+        if include_paths:
+            rec["path"] = path_r
+        scored.append(rec)
     scored.sort(key=lambda r: (0 if r["pred_pass"] else 1, r["rank_cost"], r["id"]))
     return scored
 
 
 # ---------------------------------------------------------------------------
-# Stateful-Per-Request Unified Workspace Orchestrator
+# Bounded Session-Isolated Cache (Separate Physics / Obs / Revision / Bound Keys)
+# ---------------------------------------------------------------------------
+
+class _BoundedLRU:
+    def __init__(self, max_items: int) -> None:
+        self._max = max_items
+        self._d: collections.OrderedDict[str, Any] = collections.OrderedDict()
+
+    def get(self, key: str) -> Any | None:
+        if key not in self._d:
+            return None
+        self._d.move_to_end(key)
+        return self._d[key]
+
+    def put(self, key: str, value: Any) -> None:
+        self._d[key] = value
+        self._d.move_to_end(key)
+        while len(self._d) > self._max:
+            self._d.popitem(last=False)
+
+    def clear(self) -> None:
+        self._d.clear()
+
+
+class _SessionBucket:
+    def __init__(self) -> None:
+        self.nominal_banks = _BoundedLRU(16)
+        self.obs_nominals = _BoundedLRU(32)
+        self.revised_banks = _BoundedLRU(48)
+        self.bound_banks = _BoundedLRU(48)
+
+
+class WorkspaceSessionCache:
+    """Bounded per-session cache isolating validated server artifacts between browser tabs/sessions."""
+
+    def __init__(self, max_sessions: int = 32) -> None:
+        self._sessions = _BoundedLRU(max_sessions)
+
+    def bucket(self, session_id: str) -> _SessionBucket:
+        sid = str(session_id or "default")[:64]
+        b = self._sessions.get(sid)
+        if b is None:
+            b = _SessionBucket()
+            self._sessions.put(sid, b)
+        return b
+
+
+# ---------------------------------------------------------------------------
+# Unified Workspace Orchestrator
 # ---------------------------------------------------------------------------
 
 class UnifiedWorkspaceService:
-    """Stateless-per-request service owning persistent warm Rapier + v6 dense_small backends."""
+    """Workspace service owning warm Rapier + v6 dense_small backends and bounded session caches."""
 
     def __init__(
         self,
@@ -1140,42 +1513,206 @@ class UnifiedWorkspaceService:
     ) -> None:
         self.rollout = rollout_backend or RapierRolloutBackend()
         self.neural = neural_backend or V6DenseSmallRevisionBackend()
+        self.cache = WorkspaceSessionCache(max_sessions=32)
 
     def close(self) -> None:
         self.rollout.close()
 
-    def _replay_observations_nominal(
+    def _physics_key(self, world: WorldRepresentation, actions: list[list[float]], wall_policy: str) -> str:
+        # Excludes goal_zone pose/radius & reference_anomaly so pure goal edits hit nominal cache 100%!
+        scene_no_goal = world_to_portable_scene(world, include_goal=False)
+        scene_no_goal.pop("reference_anomaly", None)
+        return _canon_hash({"scene": scene_no_goal, "actions": actions, "wall_policy": wall_policy})
+
+    def _obs_digest_no_goal(self, world: WorldRepresentation) -> str:
+        compact = []
+        for o in world.observations:
+            lay = copy.deepcopy(o.obs_layout) if isinstance(o.obs_layout, dict) else None
+            if isinstance(lay, dict):
+                lay.pop("goal", None)
+                lay.pop("reference_anomaly", None)
+            compact.append({
+                "obs_id": o.obs_id,
+                "action": o.action,
+                "timestamps": o.timestamps,
+                "actor_path": o.actor_path,
+                "obs_layout": lay,
+            })
+        return _canon_hash(compact)
+
+    def _get_nominal_bank(
         self,
+        bucket: _SessionBucket,
         world: WorldRepresentation,
+        rapier_spec: dict[str, Any],
+        actions: list[list[float]],
+        wall_policy: str,
+        sim_log: list[int],
+    ) -> tuple[list[dict[str, Any]], float, bool, str]:
+        nkey = self._physics_key(world, actions, wall_policy)
+        cached = bucket.nominal_banks.get(nkey)
+        if cached is not None:
+            return cached["rows"], 0.0, True, nkey
+        sim_log.append(len(actions))
+        nom_rows, rollout_ms = self.rollout.simulate_batch(rapier_spec, actions, rate_hz=120)
+        for r in nom_rows:
+            classify_native_contacts(world, r, wall_policy=wall_policy)
+        bucket.nominal_banks.put(nkey, {"rows": nom_rows, "rollout_ms": rollout_ms})
+        return nom_rows, rollout_ms, False, nkey
+
+    def _get_obs_nominals(
+        self,
+        bucket: _SessionBucket,
+        world: WorldRepresentation,
+        wall_policy: str,
+        sim_log: list[int],
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-        """Replay each stored observation under its observation-time nominal scene layout."""
         obs_dicts: list[dict[str, Any]] = []
         obs_nom_rows: list[dict[str, Any]] = []
         for o in world.observations:
-            if o.obs_layout is not None:
-                w_snap = scene_dict_to_world(o.obs_layout)
-            else:
-                w_snap = world
-            spec = world_to_rapier_spec(w_snap, hidden_mechanism=None)
-            nom_row = self.rollout.simulate_one(spec, o.action, rate_hz=120)
-            obs_dicts.append({"obs_id": o.obs_id, "label": o.label, "action": list(o.action), "actor_path": o.actor_path, "end_pos": o.end_pos})
+            lay = copy.deepcopy(o.obs_layout) if isinstance(o.obs_layout, dict) else None
+            lay_key = copy.deepcopy(lay) if isinstance(lay, dict) else None
+            if isinstance(lay_key, dict):
+                lay_key.pop("goal", None)
+                lay_key.pop("reference_anomaly", None)
+            okey = _canon_hash({"obs_id": o.obs_id, "action": o.action, "lay": lay_key, "wall_policy": wall_policy})
+            nom_row = bucket.obs_nominals.get(okey)
+            if nom_row is None:
+                w_snap = scene_dict_to_world(o.obs_layout) if o.obs_layout is not None else world
+                spec = world_to_rapier_spec(w_snap, hidden_mechanism=None)
+                sim_log.append(1)
+                nom_row = self.rollout.simulate_one(spec, o.action, rate_hz=120)
+                classify_native_contacts(w_snap, nom_row, wall_policy=wall_policy)
+                bucket.obs_nominals.put(okey, nom_row)
+            obs_dicts.append({
+                "obs_id": o.obs_id,
+                "label": o.label,
+                "action": list(o.action),
+                "timestamps": list(o.timestamps),
+                "actor_path": o.actor_path,
+                "end_pos": o.end_pos,
+                "source_kind": o.source_kind,
+            })
             obs_nom_rows.append(nom_row)
         return obs_dicts, obs_nom_rows
 
-    def _update_physical_memory(
+    def _get_revised_bank(
+        self,
+        bucket: _SessionBucket,
+        world: WorldRepresentation,
+        backend: str,
+        actions: list[list[float]],
+        rapier_spec: dict[str, Any],
+        nom_rows: list[dict[str, Any]],
+        obs_dicts: list[dict[str, Any]],
+        obs_nom_rows: list[dict[str, Any]],
+        *,
+        nominal_key: str,
+        obs_digest: str,
+        wall_policy: str,
+    ) -> tuple[dict[str, Any], bool, int]:
+        ckpt_sha = self.neural.checkpoint_sha256() if backend == "neural_v6" else "NONE"
+        # Include neural_support status in key so edits crossing neural envelope never hit stale entry!
+        nsup_key = check_v6_neural_support(world)["status"] if backend == "neural_v6" else "na"
+        rkey = _canon_hash({
+            "nominal_key": nominal_key,
+            "obs_digest": obs_digest,
+            "backend": backend,
+            "checkpoint_sha256": ckpt_sha,
+            "wall_policy": wall_policy,
+            "nsup_key": nsup_key,
+        })
+        cached = bucket.revised_banks.get(rkey)
+        if cached is not None:
+            return cached, True, 0
+
+        t0 = time.perf_counter()
+        neural_calls = 0
+        if backend == "nominal":
+            rev_rows = copy.deepcopy(nom_rows)
+            unc = [0.06] * len(actions)
+            inv = [0.0] * len(actions)
+            meta = {
+                "backend": "nominal",
+                "checkpoint_sha256": "NONE",
+                "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "status": "native_rapier_nominal",
+                "abstained": False,
+            }
+        elif backend == "analytical":
+            if obs_dicts:
+                secs = float(world.global_properties["seconds"].value)
+                aligned_obs = [
+                    {
+                        **o,
+                        "actor_path": resample_path_time_aligned(
+                            o["actor_path"], o.get("timestamps"), horizon=HORIZON, duration_s=secs
+                        ).tolist(),
+                    }
+                    for o in obs_dicts
+                ]
+                aligned_nom = [
+                    {
+                        **onom,
+                        "actor_path": resample_path_time_aligned(
+                            onom["actor_path"], onom.get("timestamps"), horizon=HORIZON, duration_s=secs
+                        ).tolist(),
+                    }
+                    for onom in obs_nom_rows
+                ]
+                bg = apply_tabletop_spatial_correction_v5_fast(rapier_spec, nom_rows, actions, aligned_obs, aligned_nom)
+                rev_rows = bg["rows"]
+                unc = bg["uncertainties"]
+                inv = [0.0] * len(actions)
+                for rr, nr in zip(rev_rows, nom_rows):
+                    classify_revised_contacts(world, rr, nr, wall_policy=wall_policy)
+            else:
+                rev_rows = copy.deepcopy(nom_rows)
+                unc = [0.06] * len(actions)
+                inv = [0.0] * len(actions)
+            meta = {
+                "backend": "analytical",
+                "checkpoint_sha256": "NONE",
+                "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "status": "spatial_residual_analytical",
+                "abstained": False,
+            }
+        elif backend == "neural_v6":
+            res = self.neural.revise_pool(
+                world, rapier_spec, actions, nom_rows, obs_dicts, obs_nom_rows, wall_policy=wall_policy
+            )
+            rev_rows = res["rows"]
+            unc = res["uncertainties"]
+            inv = res["invalid_probs"]
+            neural_calls = int(res.get("neural_calls", 0))
+            meta = {
+                "backend": "neural_v6",
+                **res["neural_meta"],
+                "abstained": res["abstained"],
+                "abstention_reason": res["abstention_reason"],
+                "support": res["support"],
+            }
+        else:
+            raise ValueError(f"Unknown backend '{backend}'; expected one of {SUPPORTED_BACKENDS}")
+
+        entry = {"rows": rev_rows, "unc": unc, "inv": inv, "meta": meta}
+        bucket.revised_banks.put(rkey, entry)
+        return entry, False, neural_calls
+
+    def _update_visualization_pin(
         self,
         world: WorldRepresentation,
         obs: ObservationRecord,
         nom_row: dict[str, Any],
     ) -> dict[str, Any]:
-        p_obs = resample_path(obs.actor_path, HORIZON)
-        p_nom = resample_path(nom_row["actor_path"], HORIZON)
+        secs = float(world.global_properties["seconds"].value)
+        p_obs = resample_path_time_aligned(obs.actor_path, obs.timestamps, horizon=HORIZON, duration_s=secs)
+        p_nom = resample_path_time_aligned(nom_row["actor_path"], nom_row.get("timestamps"), horizon=HORIZON, duration_s=secs)
         diffs = p_obs - p_nom
         norms = np.linalg.norm(diffs, axis=1)
         max_idx = int(np.argmax(norms))
         max_err = float(norms[max_idx])
         end_err = float(norms[-1])
-        # Find earliest step where discrepancy exceeds 3 cm (localized trigger region!)
         trig_indices = np.where(norms > 0.03)[0]
         trig_idx = int(trig_indices[0]) if len(trig_indices) else max_idx
         trig_pos = [round(float(x), 3) for x in p_nom[trig_idx]]
@@ -1184,14 +1721,14 @@ class UnifiedWorkspaceService:
         actor = get_actor_entity(world)
         surprise = end_err > 0.05 or max_err > 0.06
         if surprise:
-            mem_id = f"mem_obs_{obs.obs_id[:8]}"
+            mem_id = f"pin_obs_{obs.obs_id[:8]}"
             world.physical_memory.upsert(
                 PhysicalMemoryEntry(
                     memory_id=mem_id,
                     entity_id=actor.entity_id,
                     entity_kind=actor.kind,
-                    tags=["workspace_discrepancy", world.domain],
-                    mechanism_signature="observed_trajectory_discrepancy_v1",
+                    tags=["visualization_pin", "workspace_discrepancy", world.domain],
+                    mechanism_signature="observed_discrepancy_pin_v2",
                     inferred_params={
                         "end_error_m": round(end_err, 4),
                         "max_error_m": round(max_err, 4),
@@ -1205,7 +1742,7 @@ class UnifiedWorkspaceService:
                     confidence=round(min(0.95, max(0.35, end_err / (end_err + 0.15))), 3),
                     evidence_obs_ids=[obs.obs_id],
                     learned_at_revision=world.revision,
-                    epistemic_label="observed_physical_discrepancy",
+                    epistemic_label="visualization_pin_only_not_model_input",
                 )
             )
         return {
@@ -1216,78 +1753,80 @@ class UnifiedWorkspaceService:
             "mean_residual_xz": [mean_res[0], mean_res[2]],
         }
 
-    def _plan_for_backend(
-        self,
-        world: WorldRepresentation,
-        backend: str,
-        action_ids: list[str],
-        actions: list[list[float]],
-        rapier_spec: dict[str, Any],
-        nom_rows: list[dict[str, Any]],
-        obs_dicts: list[dict[str, Any]],
-        obs_nom_rows: list[dict[str, Any]],
-    ) -> dict[str, Any]:
-        t0 = time.perf_counter()
-        if backend == "nominal":
-            rev_rows = copy.deepcopy(nom_rows)
-            _apply_all_hazards_clearance(rev_rows, world)
-            unc = [0.06] * len(actions)
-            inv = [0.0] * len(actions)
-            meta = {"backend": "nominal", "checkpoint_sha256": "NONE", "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2), "status": "native_rapier_nominal"}
-        elif backend == "analytical":
-            if obs_dicts:
-                bg = apply_tabletop_spatial_correction_v5_fast(rapier_spec, nom_rows, actions, obs_dicts, obs_nom_rows)
-                rev_rows = bg["rows"]
-                unc = bg["uncertainties"]
-                inv = [0.0] * len(actions)
-                _apply_all_hazards_clearance(rev_rows, world)
-            else:
-                rev_rows = copy.deepcopy(nom_rows)
-                _apply_all_hazards_clearance(rev_rows, world)
-                unc = [0.06] * len(actions)
-                inv = [0.0] * len(actions)
-            meta = {"backend": "analytical", "checkpoint_sha256": "NONE", "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2), "status": "spatial_residual_analytical"}
-        elif backend == "neural_v6":
-            res = self.neural.revise_pool(world, rapier_spec, actions, nom_rows, obs_dicts, obs_nom_rows)
-            rev_rows = res["rows"]
-            unc = res["uncertainties"]
-            inv = res["invalid_probs"]
-            meta = {
-                "backend": "neural_v6",
-                **res["neural_meta"],
-                "abstained": res["abstained"],
-                "abstention_reason": res["abstention_reason"],
-                "support": res["support"],
-            }
-        else:
-            raise ValueError(f"Unknown backend '{backend}'; expected one of {SUPPORTED_BACKENDS}")
+    def _reconcile_reference_anomaly(self, world: WorldRepresentation, requested_anomaly: str) -> str | None:
+        """Prevent silent carryover of synthetic probe observations across incompatible reference anomalies."""
+        cur_prop = world.global_properties.get("reference_anomaly")
+        prev_anomaly = str(cur_prop.value) if cur_prop is not None else "none"
+        if prev_anomaly == requested_anomaly:
+            return None
 
-        routes = score_and_rank_routes(world, action_ids, actions, rev_rows, unc, inv)
-        forecast_digest = _canon_hash([{"id": r["id"], "end": r["end_pos"], "pass": r["pred_pass"]} for r in routes])
-        return {"routes": routes, "forecast_digest": forecast_digest, "meta": meta}
+        # Clear ONLY synthetic simulator_probe observations from the prior incompatible reference mechanism!
+        kept_obs = [o for o in world.observations if o.source_kind != "simulator_probe"]
+        cleared_ids = {o.obs_id for o in world.observations if o.source_kind == "simulator_probe"}
+        notice = None
+        if cleared_ids:
+            world.observations = kept_obs
+            for mid in list(world.physical_memory.entries.keys()):
+                entry = world.physical_memory.entries[mid]
+                if any(oid in cleared_ids for oid in entry.evidence_obs_ids):
+                    del world.physical_memory.entries[mid]
+            notice = (
+                f"Reference anomaly changed ({prev_anomaly} -> {requested_anomaly}); "
+                f"cleared {len(cleared_ids)} probe observation(s) from the previous reference mechanism."
+            )
+        world.global_properties["reference_anomaly"] = EpistemicValue(
+            requested_anomaly, "known", 0.0, "reference_harness"
+        )
+        world.refresh_revision()
+        return notice
 
     def _build_response(
         self,
         world: WorldRepresentation,
         *,
+        session_id: str,
         backend: str,
         anomaly: str,
+        wall_policy: str,
+        t_req_start: float,
+        sim_log: list[int],
         inference: dict[str, Any] | None = None,
         observed: dict[str, Any] | None = None,
         probe_prior: list[list[float]] | None = None,
         prior_routes: list[dict[str, Any]] | None = None,
+        evidence_cleared_notice: str | None = None,
     ) -> dict[str, Any]:
+        bucket = self.cache.bucket(session_id)
         action_ids, actions = generate_workspace_candidates(world, n=128)
         rapier_spec = world_to_rapier_spec(world, hidden_mechanism=None)
-        nom_rows, rollout_ms = self.rollout.simulate_batch(rapier_spec, actions, rate_hz=120)
-        obs_dicts, obs_nom_rows = self._replay_observations_nominal(world)
+        nom_rows, rollout_ms, nom_hit, nominal_key = self._get_nominal_bank(
+            bucket, world, rapier_spec, actions, wall_policy, sim_log
+        )
+        obs_dicts, obs_nom_rows = self._get_obs_nominals(bucket, world, wall_policy, sim_log)
+        obs_digest = self._obs_digest_no_goal(world)
 
-        # Compute active backend AND lightweight contender comparison on the exact same evidence!
         plans: dict[str, dict[str, Any]] = {}
+        total_neural_calls = 0
+        rev_hits: dict[str, bool] = {}
         for bk in SUPPORTED_BACKENDS:
-            plans[bk] = self._plan_for_backend(
-                world, bk, action_ids, actions, rapier_spec, nom_rows, obs_dicts, obs_nom_rows
+            rev_entry, r_hit, n_calls = self._get_revised_bank(
+                bucket, world, bk, actions, rapier_spec, nom_rows, obs_dicts, obs_nom_rows,
+                nominal_key=nominal_key, obs_digest=obs_digest, wall_policy=wall_policy,
             )
+            rev_hits[bk] = r_hit
+            total_neural_calls += n_calls
+            routes = score_and_rank_routes(
+                world, action_ids, actions, rev_entry["rows"], rev_entry["unc"], rev_entry["inv"],
+                include_paths=(bk == backend),
+            )
+            f_digest = _canon_hash([
+                {"id": r["id"], "end": r["end_pos"], "pass": r["pred_pass"], "obs": r["obstacle"], "haz": r["hazard"]}
+                for r in routes
+            ])
+            meta_copy = dict(rev_entry["meta"])
+            meta_copy["revision_cache_hit"] = r_hit
+            meta_copy["revision_ms_this_request"] = 0.0 if r_hit else meta_copy["revision_ms"]
+            plans[bk] = {"routes": routes, "forecast_digest": f_digest, "meta": meta_copy}
 
         active = plans[backend]
         goal_e = get_goal_entity(world)
@@ -1303,11 +1842,21 @@ class UnifiedWorkspaceService:
             "backend": backend,
             "checkpoint_sha256": ckpt_sha,
             "anomaly": anomaly,
+            "wall_policy": wall_policy,
             "goal": goal_obj,
             "forecast_digest": active["forecast_digest"],
         })
 
-        # Track route changes if prior_routes supplied
+        # Store session-isolated validated forecast bank for instant warm verification!
+        bucket.bound_banks.put(bound_digest, {
+            "world_revision": world.revision,
+            "backend": backend,
+            "anomaly": anomaly,
+            "wall_policy": wall_policy,
+            "goal": goal_obj,
+            "routes_by_id": {r["id"]: r for r in active["routes"]},
+        })
+
         changes = None
         if prior_routes is not None:
             old_pass = {r["id"] for r in prior_routes if r["pred_pass"]}
@@ -1316,6 +1865,8 @@ class UnifiedWorkspaceService:
                 "newly_invalidated_ids": sorted(old_pass - new_pass),
                 "newly_rescued_ids": sorted(new_pass - old_pass),
                 "top_changed": (prior_routes[0]["id"] != active["routes"][0]["id"]) if (prior_routes and active["routes"]) else False,
+                "prior_top_id": prior_routes[0]["id"] if prior_routes else None,
+                "new_top_id": active["routes"][0]["id"] if active["routes"] else None,
             }
 
         contenders = {}
@@ -1325,11 +1876,33 @@ class UnifiedWorkspaceService:
                 "id": top["id"],
                 "dist_m": top["dist_m"],
                 "pred_pass": top["pred_pass"],
+                "obstacle": top["obstacle"],
+                "wall_hit": top["wall_hit"],
                 "pass_count": sum(1 for r in plans[bk]["routes"] if r["pred_pass"]),
-                "ms": plans[bk]["meta"]["revision_ms"],
+                "ms": plans[bk]["meta"]["revision_ms_this_request"],
+                "cold_revision_ms": plans[bk]["meta"]["revision_ms"],
                 "status": plans[bk]["meta"].get("status", bk),
                 "abstained": bool(plans[bk]["meta"].get("abstained", False)),
             }
+
+        native_support = check_native_sim_support(world)
+        neural_support = check_v6_neural_support(world)
+        server_total_ms = round((time.perf_counter() - t_req_start) * 1000.0, 2)
+
+        active_obs_used = [
+            {"obs_id": o.obs_id, "label": o.label, "source_kind": o.source_kind, "action": o.action}
+            for o in world.observations[-4:]
+        ]
+        evidence_summary = {
+            "active_observations_used_for_inference": active_obs_used,
+            "total_observations_stored": len(world.observations),
+            "stored_visualization_pins_count": len(world.physical_memory.entries),
+            "pins_role": "visualization_only_not_model_input",
+            "model_inference_note": (
+                "Analytical and Neural v6 consume up to the 4 latest raw observations directly; "
+                "stored 3D pins visualize where trajectories diverged and are not read by the model."
+            ),
+        }
 
         return {
             "world": world.to_dict(),
@@ -1337,8 +1910,27 @@ class UnifiedWorkspaceService:
             "goal": goal_obj,
             "backend": backend,
             "anomaly": anomaly,
-            "support": check_v6_neural_support(world),
-            "backend_meta": {**active["meta"], "nominal_rollout_ms": round(rollout_ms, 2)},
+            "wall_policy": wall_policy,
+            "native_support": native_support,
+            "support": neural_support,
+            "backend_meta": {
+                **active["meta"],
+                "nominal_rollout_ms": round(rollout_ms, 2),
+                "server_total_ms": server_total_ms,
+            },
+            "telemetry": {
+                "server_total_ms": server_total_ms,
+                "rollout_ms": round(rollout_ms, 2),
+                "active_revision_ms": active["meta"]["revision_ms_this_request"],
+                "sim_batch_sizes": list(sim_log),
+                "sim_calls": int(sum(sim_log)),
+                "neural_calls": total_neural_calls,
+                "nominal_cache_hit": nom_hit,
+                "revision_cache_hit": rev_hits[backend],
+                "all_revision_cache_hits": rev_hits,
+            },
+            "evidence_summary": evidence_summary,
+            "evidence_cleared_notice": evidence_cleared_notice,
             "contenders": contenders,
             "routes": active["routes"],
             "forecast_digest": active["forecast_digest"],
@@ -1354,11 +1946,16 @@ class UnifiedWorkspaceService:
         }
 
     def handle(self, req: dict[str, Any]) -> dict[str, Any]:
-        op = req.get("op", "start")
+        t_req_start = time.perf_counter()
+        sim_log: list[int] = []
+        session_id = str(req.get("session_id", "default"))[:64]
+        op = str(req.get("op", "start"))
         backend = str(req.get("backend", "neural_v6"))
         if backend not in SUPPORTED_BACKENDS:
             raise ValueError(f"Unsupported backend '{backend}'")
-        anomaly = str(req.get("anomaly", "rough_patch"))
+        wall_policy = str(req.get("wall_policy", DEFAULT_WALL_POLICY))
+        if wall_policy not in SUPPORTED_WALL_POLICIES:
+            raise ValueError(f"Unsupported wall_policy '{wall_policy}'")
 
         if op == "start":
             starters = get_starter_scenes()
@@ -1367,25 +1964,49 @@ class UnifiedWorkspaceService:
                 raise ValueError(f"Unknown starter scene '{scene_id}'")
             scene_raw = copy.deepcopy(starters[scene_id])
             anomaly = str(req.get("anomaly", scene_raw.get("default_anomaly", "rough_patch")))
+            scene_raw["reference_anomaly"] = anomaly
             world = scene_dict_to_world(scene_raw)
-            return self._build_response(world, backend=backend, anomaly=anomaly)
+            return self._build_response(
+                world, session_id=session_id, backend=backend, anomaly=anomaly,
+                wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+            )
 
         if op == "import_scene":
             raw = req.get("data")
             if isinstance(raw, str):
                 raw = json.loads(raw)
             world = scene_dict_to_world(raw)
-            return self._build_response(world, backend=backend, anomaly=anomaly)
+            saved_anom = str(world.global_properties.get("reference_anomaly", EpistemicValue("none")).value)
+            # Preserve saved nondefault reference selection unless caller explicitly forces a different anomaly
+            anomaly = str(req["anomaly"]) if ("anomaly" in req and req["anomaly"] is not None) else saved_anom
+            notice = self._reconcile_reference_anomaly(world, anomaly)
+            return self._build_response(
+                world, session_id=session_id, backend=backend, anomaly=anomaly,
+                wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+                evidence_cleared_notice=notice,
+            )
 
-        # All other operations require a valid world snapshot
         world = scene_dict_to_world(req["world"])
+        saved_anom = str(world.global_properties.get("reference_anomaly", EpistemicValue("none")).value)
+        anomaly = str(req.get("anomaly", saved_anom))
 
         if op == "replan":
-            return self._build_response(world, backend=backend, anomaly=anomaly)
+            notice = self._reconcile_reference_anomaly(world, anomaly)
+            return self._build_response(
+                world, session_id=session_id, backend=backend, anomaly=anomaly,
+                wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+                evidence_cleared_notice=notice,
+            )
 
         if op == "edit":
+            notice = self._reconcile_reference_anomaly(world, anomaly)
             edits = req.get("edits", {})
-            before_plan = self._build_response(world, backend=backend, anomaly=anomaly)
+            # Use warm session cache for prior_routes if available (never force extra rollout on goal-only edit!)
+            bucket = self.cache.bucket(session_id)
+            before_plan = self._build_response(
+                world, session_id=session_id, backend=backend, anomaly=anomaly,
+                wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+            )
             entity_edits: list[dict[str, Any]] = []
             actor = get_actor_entity(world)
             goal_e = get_goal_entity(world)
@@ -1448,121 +2069,213 @@ class UnifiedWorkspaceService:
             )
             world.active_branch_id = br_id
             return self._build_response(
-                world, backend=backend, anomaly=anomaly, prior_routes=before_plan["routes"]
+                world, session_id=session_id, backend=backend, anomaly=anomaly,
+                wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+                prior_routes=before_plan["routes"], evidence_cleared_notice=notice,
             )
 
         if op == "verify":
+            # Gate native simulation support FIRST: block verification if native engine cannot simulate the scene!
+            native_sup = check_native_sim_support(world)
             ticket = req.get("ticket", {})
             action_id = str(ticket.get("action_id", ""))
-            action = _vec(ticket.get("action"), 3, -25.0, 25.0, "ticket.action")
+            action_req = _vec(ticket.get("action"), 3, -25.0, 25.0, "ticket.action")
             expected_bound = str(ticket.get("bound_digest", ""))
-            # Re-verify current bound digest strictly before grading!
-            current = self._build_response(world, backend=backend, anomaly=anomaly)
-            if current["bound_digest"] != expected_bound:
-                raise ValueError("Stale or mismatched verification ticket (world, evidence, goal, backend, or anomaly changed).")
-            matched_route = next((r for r in current["routes"] if r["id"] == action_id), None)
+            use_ref = bool(req.get("reference", True))
+            execution_mode = "reference_simulation" if use_ref else "nominal_simulation"
+            anomaly_executed = anomaly if use_ref else "none"
+
+            if not native_sup["supported"]:
+                return {
+                    "verification_blocked": True,
+                    "status": "blocked_unsupported_physics",
+                    "verified_pass": False,
+                    "rate_agreed": False,
+                    "reasons": native_sup["reasons"],
+                    "preview_note": native_sup["preview_note"],
+                    "rates": [],
+                    "ticket": {
+                        "action_id": action_id,
+                        "action": action_req,
+                        "world_revision": world.revision,
+                        "bound_digest": expected_bound,
+                        "backend": backend,
+                        "execution_mode": execution_mode,
+                        "anomaly_executed": anomaly_executed,
+                        "wall_policy": wall_policy,
+                    },
+                    "telemetry": {
+                        "server_total_ms": round((time.perf_counter() - t_req_start) * 1000.0, 2),
+                        "sim_batch_sizes": [],
+                        "sim_calls": 0,
+                        "neural_calls": 0,
+                        "verify_cache_hit": False,
+                    },
+                }
+
+            # Check session-isolated bound cache first -> warm verify runs ONLY the 2 native checks!
+            bucket = self.cache.bucket(session_id)
+            cached_bound = bucket.bound_banks.get(expected_bound)
+            verify_cache_hit = False
+            matched_route = None
+            goal_e = get_goal_entity(world)
+            cur_goal = {
+                "target_xz": [round(float(goal_e.pose[0]), 4), round(float(goal_e.pose[2]), 4)],
+                "radius_m": float(goal_e.properties["radius_m"].value),
+                "label": goal_e.name,
+            }
+            if (
+                cached_bound is not None
+                and cached_bound["world_revision"] == world.revision
+                and cached_bound["backend"] == backend
+                and cached_bound["anomaly"] == anomaly
+                and cached_bound["wall_policy"] == wall_policy
+                and cached_bound["goal"] == cur_goal
+            ):
+                verify_cache_hit = True
+                matched_route = cached_bound["routes_by_id"].get(action_id)
+            else:
+                # Cold start / cache miss: rebuild safely and verify exact bound_digest!
+                current = self._build_response(
+                    world, session_id=session_id, backend=backend, anomaly=anomaly,
+                    wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+                )
+                if current["bound_digest"] != expected_bound:
+                    raise ValueError(
+                        "Stale or mismatched verification ticket (world, evidence, goal, backend, wall policy, or anomaly changed)."
+                    )
+                matched_route = next((r for r in current["routes"] if r["id"] == action_id), None)
+
             if matched_route is None:
                 raise ValueError(f"Action '{action_id}' not found in current bound forecast bank.")
-            if any(abs(a - b) > 1e-3 for a, b in zip(matched_route["action"], action)):
-                raise ValueError("Ticket action vector does not match bound forecast bank.")
+            canonical_action = [float(x) for x in matched_route["action"]]
+            # Strict exact canonical command check (1e-9, rejects +0.0009 tampering!)
+            if any(abs(a - b) > 1e-9 for a, b in zip(canonical_action, action_req)):
+                raise ValueError(
+                    f"Ticket action {action_req} does not match canonical bound command {canonical_action}."
+                )
 
-            use_ref = bool(req.get("reference", True))
             hidden = build_hidden_reference_mechanism(world, anomaly) if use_ref else None
             spec = world_to_rapier_spec(world, hidden_mechanism=hidden)
-            goal_e = get_goal_entity(world)
             gx, gz = float(goal_e.pose[0]), float(goal_e.pose[2])
             grad = float(goal_e.properties["radius_m"].value)
 
             rates_out = []
             sim_120 = None
             for hz in (120, 240):
-                row = self.rollout.simulate_one(spec, action, rate_hz=hz)
-                _apply_all_hazards_clearance([row], world)
+                sim_log.append(1)
+                row = self.rollout.simulate_one(spec, canonical_action, rate_hz=hz)
+                classify_native_contacts(world, row, wall_policy=wall_policy)
                 if hz == 120:
                     sim_120 = row
                 dist = math.hypot(float(row["end_pos"][0]) - gx, float(row["end_pos"][2]) - gz)
-                haz = bool(row.get("forbidden_hit", False))
-                obs = bool(row.get("obstacle_hit", False))
+                haz = bool(row["forbidden_hit"])
+                obs = bool(row["obstacle_hit"])
+                wall_hit = bool(row["wall_hit"])
                 passed = (dist <= grad) and (not haz) and (not obs)
                 rates_out.append({
                     "hz": hz,
                     "distance_m": round(dist, 4),
                     "hazard": haz,
                     "obstacle": obs,
+                    "wall_hit": wall_hit,
+                    "contact_events": row["contact_events"],
                     "passed": passed,
                 })
             verified_pass = all(r["passed"] for r in rates_out)
             rate_agreed = rates_out[0]["passed"] == rates_out[1]["passed"]
+            receipt_body = {
+                "action_id": action_id,
+                "action": canonical_action,
+                "world_revision": world.revision,
+                "bound_digest": expected_bound,
+                "backend": backend,
+                "execution_mode": execution_mode,
+                "anomaly_executed": anomaly_executed,
+                "wall_policy": wall_policy,
+            }
+            receipt_body["receipt_sha256"] = _canon_hash(receipt_body)
             return {
-                "ticket": {
-                    "action_id": action_id,
-                    "action": action,
-                    "world_revision": world.revision,
-                    "bound_digest": expected_bound,
-                    "backend": backend,
-                },
+                "verification_blocked": False,
+                "status": "verified_pass" if verified_pass else ("rate_sensitive" if not rate_agreed else "verified_fail"),
+                "ticket": receipt_body,
                 "reference": use_ref,
-                "anomaly": anomaly if use_ref else "nominal",
+                "execution_mode": execution_mode,
+                "anomaly": anomaly_executed,
+                "wall_policy": wall_policy,
                 "predicted_pass_before_verify": matched_route["pred_pass"],
                 "verified_pass": verified_pass,
                 "rate_agreed": rate_agreed,
                 "rates": rates_out,
                 "actual_path": [[round(float(c), 4) for c in p] for p in sim_120["actor_path"]],
-                "actual_timestamps": sim_120["timestamps"],
+                "actual_timestamps": [float(t) for t in sim_120["timestamps"]],
                 "actual_end_pos": [round(float(c), 4) for c in sim_120["end_pos"]],
+                "telemetry": {
+                    "server_total_ms": round((time.perf_counter() - t_req_start) * 1000.0, 2),
+                    "sim_batch_sizes": list(sim_log),
+                    "sim_calls": int(sum(sim_log)),
+                    "neural_calls": 0,
+                    "verify_cache_hit": verify_cache_hit,
+                },
             }
 
         if op == "observe":
-            before_plan = self._build_response(world, backend=backend, anomaly=anomaly)
+            notice = self._reconcile_reference_anomaly(world, anomaly)
+            before_plan = self._build_response(
+                world, session_id=session_id, backend=backend, anomaly=anomaly,
+                wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+            )
             raw_obs = req.get("observation")
+            secs = float(world.global_properties["seconds"].value)
             if raw_obs is None:
-                # Run a canonical upper-lane probe in reference simulation
                 frame = compute_canonical_frame(world)
                 probe_act = [round(c, 3) for c in frame.to_world_vec([5.15, 0.0, 1.85])]
                 label = f"Reference probe ({anomaly})"
                 spec_ref = world_to_rapier_spec(world, hidden_mechanism=build_hidden_reference_mechanism(world, anomaly))
+                sim_log.append(1)
                 sim_ref = self.rollout.simulate_one(spec_ref, probe_act, rate_hz=120)
-                obs_path = sim_ref["actor_path"]
-                obs_ts = sim_ref["timestamps"]
+                obs_path = [[float(c) for c in p] for p in sim_ref["actor_path"]]
+                obs_ts = [float(t) for t in sim_ref["timestamps"]]
                 source_kind = "simulator_probe"
             else:
-                probe_act = _vec(raw_obs["action"], 3, -25.0, 25.0, "observation.action")
-                obs_path = [_vec(p, 3, -100.0, 100.0, "observation.path_pt") for p in raw_obs["actor_path"]]
-                if len(obs_path) < 5 or len(obs_path) > 601:
-                    raise ValueError("Observation track must contain 5..601 3D points.")
-                obs_ts = raw_obs.get("timestamps") or [round(i * 0.0333, 4) for i in range(len(obs_path))]
+                probe_act = _vec(raw_obs.get("action"), 3, -25.0, 25.0, "observation.action")
+                obs_path, obs_ts = validate_observation_clock(
+                    raw_obs.get("actor_path"), raw_obs.get("timestamps"), horizon_seconds=secs
+                )
                 label = str(raw_obs.get("label", "Recorded observation"))[:64]
                 source_kind = str(raw_obs.get("source_kind", "recorded_clip"))
 
-            # Nominal replay of this exact observation under current layout
             spec_nom = world_to_rapier_spec(world, hidden_mechanism=None)
+            sim_log.append(1)
             nom_row = self.rollout.simulate_one(spec_nom, probe_act, rate_hz=120)
+            classify_native_contacts(world, nom_row, wall_policy=wall_policy)
 
-            # Store portable scene geometry snapshot at observation time (flat, non-recursive, always reloadable!)
-            obs_ts_f = [float(t) for t in obs_ts]
-            obs_path_f = [[float(c) for c in p] for p in obs_path]
+            obs_layout_snap = _to_float_tree(world_to_portable_scene(world))
             obs_rec = ObservationRecord(
                 obs_id=uuid4().hex[:12],
                 label=label,
                 action=[float(x) for x in probe_act],
-                timestamps=obs_ts_f,
-                actor_path=obs_path_f,
-                end_pos=list(obs_path_f[-1]),
+                timestamps=obs_ts,
+                actor_path=obs_path,
+                end_pos=list(obs_path[-1]),
                 source_kind=source_kind,
                 world_revision_when_observed=world.revision,
-                obs_layout=_to_float_tree(world_to_portable_scene(world)),
+                obs_layout=obs_layout_snap,
             )
+            # Pre-populate obs nominal cache so _build_response avoids re-simulating this observation!
+            lay_key = copy.deepcopy(obs_layout_snap)
+            lay_key.pop("goal", None)
+            lay_key.pop("reference_anomaly", None)
+            okey = _canon_hash({"obs_id": obs_rec.obs_id, "action": obs_rec.action, "lay": lay_key, "wall_policy": wall_policy})
+            self.cache.bucket(session_id).obs_nominals.put(okey, nom_row)
             world.observations.append(obs_rec)
-            inf = self._update_physical_memory(world, obs_rec, nom_row)
+            inf = self._update_visualization_pin(world, obs_rec, nom_row)
             world.refresh_revision()
             return self._build_response(
-                world,
-                backend=backend,
-                anomaly=anomaly,
-                inference=inf,
-                observed=obs_rec.to_dict(),
-                probe_prior=nom_row["actor_path"],
-                prior_routes=before_plan["routes"],
+                world, session_id=session_id, backend=backend, anomaly=anomaly,
+                wall_policy=wall_policy, t_req_start=t_req_start, sim_log=sim_log,
+                inference=inf, observed=obs_rec.to_dict(), probe_prior=nom_row["actor_path"],
+                prior_routes=before_plan["routes"], evidence_cleared_notice=notice,
             )
 
         raise ValueError(f"Unsupported workspace operation '{op}'")

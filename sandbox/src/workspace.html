@@ -29,7 +29,8 @@
     <div class="ribbon">
       <span id="kindBadge">RIGID TABLETOP</span>
       <span id="countBadge">128 FUTURES</span>
-      <span id="supportBadge" class="ok">IN ENVELOPE</span>
+      <span id="nativeBadge" class="ok">NATIVE RAPIER READY</span>
+      <span id="supportBadge" class="ok">v6 IN ENVELOPE</span>
     </div>
     <div id="views">
       <button id="clickMode" aria-pressed="false">Click floor: Move target</button>
@@ -51,13 +52,14 @@
       <input aria-label="Elapsed time" type="range" min="0" max="2400" step="10" value="0" id="time">
       <output id="clock">0.00 s</output>
       <button id="fanBtn" aria-pressed="true">All paths</button>
-      <button id="memBtn" aria-pressed="true">Memory pins</button>
+      <button id="memBtn" aria-pressed="true">Visual pins</button>
     </div>
   </section>
   <section class="routes">
     <div class="row">
       <h2>Candidate futures</h2>
       <span id="passCount"></span>
+      <span id="timingBadge" class="pill"></span>
       <div class="spacer"></div>
       <select id="pick" aria-label="Inspect candidate"></select>
     </div>
@@ -74,13 +76,15 @@
   <div class="section">
     <div class="eyebrow" id="branchBadge">BASE · REV</div>
     <h1 id="sceneTitle">Corridor Tabletop</h1>
+    <div id="comparisonCard" class="compare-card" hidden></div>
     <div id="selection"></div>
+    <div id="nativeBlockBox" class="callout" hidden></div>
     <button class="solid full" id="verifyBtn">Verify in native Rapier (120 &amp; 240 Hz)</button>
     <div id="verdict" role="status"></div>
   </div>
 
   <div class="section">
-    <div class="row"><h2>World model &amp; memory</h2><div class="spacer"></div><small id="obsCount">0 observations</small></div>
+    <div class="row"><h2>World model &amp; evidence</h2><div class="spacer"></div><small id="obsCount">0 observations</small></div>
     <div class="row">
       <label for="backend">Revision model</label>
       <select id="backend" aria-label="Revision backend">
@@ -90,17 +94,19 @@
       </select>
     </div>
     <div class="row">
-      <label for="anomaly">Hidden physics test</label>
+      <label for="anomaly">Reference test</label>
       <select id="anomaly" aria-label="Reference anomaly">
         <option value="rough_patch">Rough surface patch</option>
         <option value="crosswind_pos">Crosswind (+lane)</option>
         <option value="crosswind_neg">Crosswind (-lane)</option>
-        <option value="unseen_bumper">Unseen extreme drag (OOD)</option>
+        <option value="unseen_bumper">Extreme drag strip (OOD failure test)</option>
         <option value="none">None (ordinary physics)</option>
       </select>
     </div>
+    <div id="clearedNotice" class="callout" hidden></div>
     <div id="supportBox" class="callout" hidden></div>
     <div id="contenders"></div>
+    <div id="evidenceBox" class="evidence-box"></div>
     <div id="memoryList"></div>
     <p id="explain">Run an action in reference physics or launch a probe to observe how reality differs from nominal physics, then revise all 128 futures.</p>
     <button class="full" id="probeBtn">Run reference probe &amp; revise</button>
@@ -126,7 +132,7 @@
 
   <div class="section info">
     <strong id="modelBadge">v6 dense_small (0.47M)</strong>
-    <p id="scopeNote">Authoritative native Rapier 3D physics + frozen v6 dense_small neural revision with canonical actor-frame transform, support-envelope checks, and persistent physical memory.</p>
+    <p id="scopeNote">Wall policy: bank walls allow rebound; obstacle pillars &amp; hazards fail verification. Pure goal moves rescore cached paths with 0 simulator &amp; 0 neural calls.</p>
   </div>
 </aside>
 </main>

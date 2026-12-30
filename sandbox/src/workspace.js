@@ -1,8 +1,9 @@
 import {workspaceView} from './workspace-view.js'
 
 const $=id=>document.getElementById(id)
+const sessionId='tab_'+(crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12))
 const history=[]
-let state=null,selected=null,previous=null,busy=false,raf=null,probing=false,fileMode='scene',addBlockMode=false
+let state=null,selected=null,previous=null,lastVerifyByAction={},busy=false,raf=null,probing=false,fileMode='scene',addBlockMode=false,lastClickMs=null
 
 const view=workspaceView(xz=>{
   if(busy||!state)return
@@ -49,6 +50,11 @@ function play(){
   raf=requestAnimationFrame(tick)
 }
 
+function formatContactsShort(events){
+  if(!events||!events.length)return ''
+  return events.map(c=>`${c.label} (${c.entity_id}) @ ${Number(c.time_s).toFixed(2)}s [${c.category}]`).join('; ')
+}
+
 function select(r,probe=false,force=false){
   if((busy&&!force)||!r)return
   stop()
@@ -57,14 +63,18 @@ function select(r,probe=false,force=false){
   $('verdict').className=''
   $('verLabel').hidden=true
   $('obsLabel').hidden=!probe
-  $('verifyBtn').disabled=probe
+  const nativeOk=state?.native_support?.supported!==false
+  $('verifyBtn').disabled=probe||!nativeOk
   $('compareProbeBtn').textContent=probe?'Show routes':'Show probe'
 
-  const prior=previous?.routes?.find(p=>p.id===r.id)
-  const oldPath=probe?state.probe_prior:prior?.path
+  // Show prior choice path side-by-side when available!
+  const priorTop=previous?.routes?.[0]
+  const priorSame=previous?.routes?.find(p=>p.id===r.id)
+  const oldPath=probe?state.probe_prior:(priorTop&&priorTop.id!==r.id?priorTop.path:priorSame?.path)
   const curPath=probe?state.observed?.actor_path:r.path
   const diff=oldPath&&curPath&&JSON.stringify(oldPath)!==JSON.stringify(curPath)
   $('prevLabel').hidden=!diff
+  $('prevLabel').textContent=probe?'Nominal prior':(priorTop&&priorTop.id!==r.id?`Prior (${priorTop.id})`:'Prior')
 
   view.show([
     [curPath,probe?0x8b3fa8:0x007566,.032],
@@ -72,46 +82,90 @@ function select(r,probe=false,force=false){
   ])
   seek(0)
   $('pick').value=r.id
+  const cNote=r.contact_events?.length?(' · '+formatContactsShort(r.contact_events)):''
   $('selection').textContent=probe
     ?'Observed probe trajectory'
-    :`${r.id} · ${r.hazard?'Hazard hit':r.obstacle?'Obstacle hit':r.pred_pass?'Predicted PASS':'Outside target'} · ${dist(r.dist_m)} from target`
+    :`${r.id} · ${r.hazard?'Hazard hit':r.obstacle?'Obstacle hit':r.pred_pass?'Predicted PASS':'Outside target'} · ${dist(r.dist_m)} from target${r.wall_hit?' · wall rebound (permitted)':''}`
   $('selection').className=probe?'':r.pred_pass?'pass':'fail'
   $('routeInfo').textContent=probe
     ?`Recorded observation · ${(horizonMs()/1000).toFixed(1)} s`
-    :`Launch vx/vz: ${r.action[0]} / ${r.action[2]} m/s · unc ±${Number(r.uncertainty_m||0).toFixed(2)} m · Δ-nom ${Math.round((r.invalid_prob||0)*100)}%`
+    :`Launch vx/vz: ${r.action[0]} / ${r.action[2]} m/s · unc ±${Number(r.uncertainty_m||0).toFixed(2)} m · src: ${r.contact_check_source||'native'}${cNote}`
   $('strip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!probe&&b.dataset.id===r.id)))
 }
 
 function render(){
-  const {world,routes,support,backend_meta:bm,contenders,inference,observed,changes}=state
+  const {world,routes,native_support:ns,support,backend_meta:bm,telemetry:tel,contenders,evidence_summary:ev,inference,observed,changes,evidence_cleared_notice:clr}=state
   const act=actor()
   $('sceneTitle').textContent=world.title
   $('branchBadge').textContent=`${world.active_branch_id.toUpperCase()} · ${world.revision.slice(4,12).toUpperCase()}`
   $('kindBadge').textContent=world.domain.toUpperCase().replace('_',' ')
   $('countBadge').textContent=`${routes.length} FUTURES`
-  $('supportBadge').textContent=support.supported?'v6 IN ENVELOPE':'OUT OF ENVELOPE'
+
+  // Separate Native Simulation vs Neural Support badges!
+  const nativeOk=ns?.supported!==false
+  $('nativeBadge').textContent=nativeOk?'NATIVE RAPIER READY':'PREVIEW ONLY (VERIFY BLOCKED)'
+  $('nativeBadge').className=nativeOk?'ok':'warn'
+  $('supportBadge').textContent=support.supported?'v6 IN ENVELOPE':'v6 ABSTAINED'
   $('supportBadge').className=support.supported?'ok':'warn'
+
+  const nb=$('nativeBlockBox')
+  if(!nativeOk){
+    nb.hidden=false
+    nb.textContent='Native verification blocked: '+(ns.reasons||[]).join(' ')+' '+(ns.preview_note||'')
+    $('verifyBtn').textContent='Verification blocked (unsupported physics)'
+  }else{
+    nb.hidden=true
+    $('verifyBtn').textContent='Verify in native Rapier (120 & 240 Hz)'
+  }
+
   $('passCount').textContent=`${routes.filter(r=>r.pred_pass).length} predicted passes`
+  const clickTxt=lastClickMs!=null?`Click→UI ${Math.round(lastClickMs)} ms`:''
+  const cacheTxt=tel?` · Server ${tel.server_total_ms} ms · Model ${tel.active_revision_ms} ms · ${tel.sim_calls} sims${tel.nominal_cache_hit&&tel.revision_cache_hit?' (cached)':''}`:''
+  $('timingBadge').textContent=(clickTxt+cacheTxt).replace(/^ · /,'')
+
   $('obsCount').textContent=`${world.observations.length} ${world.observations.length===1?'observation':'observations'}`
   $('undoBtn').disabled=!history.length
   $('compareProbeBtn').hidden=!observed
   $('priorBtn').hidden=!previous
 
-  // Support / OOD diagnostics callout
+  // Previous vs Revised choice comparison card!
+  const cc=$('comparisonCard')
+  if(previous&&previous.routes?.length&&routes.length){
+    const pTop=previous.routes[0],cTop=routes[0]
+    const pVer=lastVerifyByAction[pTop.id]
+    cc.hidden=false
+    cc.replaceChildren()
+    const c1=document.createElement('div')
+    c1.className='compare-col prior'
+    c1.innerHTML=`<strong>Prior choice (${previous.backend})</strong>${pTop.id} · pred ${dist(pTop.dist_m)}${pVer?` · Rapier ${dist(pVer.dist)} (${pVer.pass?'PASS':'FAIL'})`:''}`
+    const c2=document.createElement('div')
+    c2.className='compare-col current'
+    c2.innerHTML=`<strong>Current choice (${state.backend})</strong>${cTop.id} · pred ${dist(cTop.dist_m)} · ${cTop.pred_pass?'PRED PASS':'PRED FAIL'}`
+    cc.append(c1,c2)
+  }else{
+    cc.hidden=true
+  }
+
+  // Reference anomaly carryover cleared notice
+  const cn=$('clearedNotice')
+  if(clr){
+    cn.hidden=false
+    cn.textContent=clr
+  }else{
+    cn.hidden=true
+  }
+
+  // Support / Honest In-Sample Diagnostic Box
   const sb=$('supportBox')
   if(!support.supported){
     sb.hidden=false
     sb.className='callout'
-    sb.textContent='Neural v6 abstained (outside support envelope): '+support.reasons.join(' ')
-  }else if(bm.ood_warning){
+    sb.textContent='Neural v6 abstained (outside neural envelope): '+support.reasons.join(' ')+(nativeOk?' Native Rapier verification remains available.':'')
+  }else if(world.observations.length>0&&bm.backend==='neural_v6'&&bm.in_sample_obs_fit_ratio!=null){
     sb.hidden=false
-    sb.className='callout'
-    sb.textContent='OOD Guardrail: '+bm.ood_warning
-  }else if(world.observations.length>0&&bm.backend==='neural_v6'&&bm.obs_self_fit_ratio!=null){
-    sb.hidden=false
-    sb.className='callout ok'
-    const pct=Math.max(0,Math.round((1-bm.obs_self_fit_ratio)*100))
-    sb.textContent=`Neural v6 explains ${pct}% of observed discrepancy (canonical yaw ${bm.canonical_yaw_deg??0}°, warm ${bm.revision_ms} ms on ${bm.device}).`
+    sb.className='callout info-note'
+    const pct=Math.max(0,Math.round((1-bm.in_sample_obs_fit_ratio)*100))
+    sb.textContent=`In-sample observation fit: ${pct}% (diagnostic on observed clip only — does not detect OOD physics or certify untried actions; canonical yaw ${bm.canonical_yaw_deg??0}°, model ${bm.revision_ms} ms on ${bm.device}).`
   }else{
     sb.hidden=true
   }
@@ -138,27 +192,46 @@ function render(){
     }
   }
 
-  // Persistent Physical Memory display
+  // Explicit separation: Active observations used by model vs stored visual pins!
+  const eb=$('evidenceBox')
+  const used=ev?.active_observations_used_for_inference||[]
+  eb.replaceChildren()
+  const hdr=document.createElement('strong')
+  hdr.textContent=`Evidence used for inference (${used.length} of ${world.observations.length} obs)`
+  eb.append(hdr)
+  if(used.length){
+    for(const u of used){
+      const row=document.createElement('div')
+      row.textContent=`• ${u.label} [${u.source_kind}] vx=${u.action[0]} vz=${u.action[2]}`
+      eb.append(row)
+    }
+  }else{
+    const row=document.createElement('div')
+    row.textContent='None yet — all models currently use nominal Rapier trajectories.'
+    eb.append(row)
+  }
+
   const ml=$('memoryList')
   ml.replaceChildren()
   for(const m of (world.physical_memory||[])){
     const ip=m.inferred_params||{}
     const d=document.createElement('div')
     d.className='mem-item'
-    d.textContent=`Memory ${m.memory_id}: Δend=${dist(ip.end_error_m||0)} at (${Number(ip.trigger_x||0).toFixed(2)}, ${Number(ip.trigger_z||0).toFixed(2)}) · conf ${Math.round((m.confidence||0)*100)}%`
+    d.textContent=`Visual pin ${m.memory_id} (display only): Δend=${dist(ip.end_error_m||0)} at (${Number(ip.trigger_x||0).toFixed(2)}, ${Number(ip.trigger_z||0).toFixed(2)})`
     ml.append(d)
   }
 
   $('explain').textContent=inference?.surprise_detected
-    ?`Observed ${dist(inference.end_error_m)} discrepancy from nominal. ${changes?.newly_invalidated_ids?.length||0} routes invalidated, ${changes?.newly_rescued_ids?.length||0} rescued. Memory persists across edits and save/reopen.`
-    :world.physical_memory.length
-      ?'Persistent physical memory active — revising all 128 futures on edits and goal changes.'
+    ?`Observed ${dist(inference.end_error_m)} discrepancy from nominal. ${changes?.newly_invalidated_ids?.length||0} routes invalidated, ${changes?.newly_rescued_ids?.length||0} rescued. Observations persist across target moves & scene edits.`
+    :used.length
+      ?'Using stored observations to revise all 128 futures. Move the target to rescore instantly with 0 simulator & 0 neural calls.'
       :'Test the recommended route in Rapier or run a probe to observe unexpected physics and revise all 128 futures.'
 
   const ck=bm.checkpoint_sha256&&bm.checkpoint_sha256!=='NONE'?` · ckpt ${bm.checkpoint_sha256.slice(0,8)}`:''
-  $('modelBadge').textContent=`${bm.backend} (${bm.status||'ready'}${ck} · ${bm.revision_ms} ms)`
+  $('modelBadge').textContent=`${bm.backend} (${bm.status||'ready'}${ck} · model ${bm.revision_ms_this_request??bm.revision_ms} ms)`
 
-  // Populate editor form
+  // Sync dropdowns & editor form
+  if(state.anomaly&&$('anomaly').value!==state.anomaly)$('anomaly').value=state.anomaly
   $('gx').value=state.goal.target_xz[0]
   $('gz').value=state.goal.target_xz[1]
   $('mass').value=act?.properties?.mass_kg?.value??1.0
@@ -173,11 +246,10 @@ function render(){
   if(obsList.some(o=>o.entity_id===prevSel))obsSel.value=prevSel
   syncObstacleInputs()
 
-  // Candidate strip & dropdown
   $('strip').replaceChildren()
   $('pick').replaceChildren()
   for(const [i,r] of routes.entries()){
-    $('pick').append(new Option(`${r.id} · ${dist(r.dist_m)}${r.pred_pass?' ✓':''}`,r.id))
+    $('pick').append(new Option(`${r.id} · ${dist(r.dist_m)}${r.pred_pass?' ✓':r.obstacle?' ×':''}`,r.id))
     if(i<8){
       const b=document.createElement('button'),sm=document.createElement('small')
       b.dataset.id=r.id;b.textContent=r.id;sm.textContent=dist(r.dist_m)
@@ -207,7 +279,7 @@ async function callApi(payload){
   const res=await fetch('/api/workspace',{
     method:'POST',
     headers:{'Content-Type':'application/json','x-afterimage':'workspace'},
-    body:JSON.stringify(payload),
+    body:JSON.stringify({session_id:sessionId,...payload}),
   })
   const data=await res.json().catch(()=>({error:'Invalid JSON response from workspace server.'}))
   if(!res.ok||data.error)throw Error(data.error||'Workspace request failed.')
@@ -217,23 +289,26 @@ async function callApi(payload){
 async function request(op,extra={}){
   if(busy)return
   busy=true
+  const tClick=performance.now()
   $('loading').hidden=false
   $('error').hidden=true
   try{
     const payload={
       op,
       backend:$('backend').value,
-      anomaly:$('anomaly').value,
+      ...(op==='import_scene'?{}:{anomaly:$('anomaly').value}),
       ...(state&&op!=='start'&&op!=='import_scene'?{world:state.world}:{}),
       ...extra,
     }
     const data=await callApi(payload)
+    lastClickMs=performance.now()-tClick
     if(state&&(op==='observe'||op==='edit'||op==='replan')){
       history.push(structuredClone(state))
       previous=state
     }else if(op==='start'||op==='import_scene'){
       history.length=0
       previous=null
+      lastVerifyByAction={}
       if(data.anomaly&&$('anomaly'))$('anomaly').value=data.anomaly
     }
     state=data
@@ -249,6 +324,7 @@ async function request(op,extra={}){
 async function verifySelected(){
   if(busy||!state||!selected||probing)return
   busy=true
+  const tClick=performance.now()
   $('loading').hidden=false
   $('error').hidden=true
   try{
@@ -264,16 +340,36 @@ async function verifySelected(){
         bound_digest:state.bound_digest,
       },
     })
+    const clickMs=Math.round(performance.now()-tClick)
     const v=$('verdict')
-    v.className=data.verified_pass?'pass':'fail'
     v.replaceChildren()
+    if(data.verification_blocked){
+      v.className='fail'
+      const title=document.createElement('strong')
+      title.textContent=`${selected.id} · VERIFICATION BLOCKED (unsupported physics)`
+      v.append(title)
+      for(const reason of (data.reasons||[])){
+        const line=document.createElement('div')
+        line.textContent=reason
+        v.append(line)
+      }
+      return
+    }
+    lastVerifyByAction[selected.id]={dist:data.rates[0].distance_m,pass:data.verified_pass}
+    v.className=data.verified_pass?'pass':'fail'
     const title=document.createElement('strong')
-    title.textContent=`${selected.id} · Rapier ${data.anomaly} · ${data.verified_pass?'VERIFIED PASS':data.rate_agreed?'VERIFIED FAIL':'RATE SENSITIVE'}`
+    title.textContent=`${selected.id} · Rapier ${data.anomaly} · ${data.verified_pass?'VERIFIED PASS':data.rate_agreed?'VERIFIED FAIL':'RATE SENSITIVE'} (${clickMs} ms · ${data.telemetry?.sim_calls??2} checks)`
     v.append(title)
     for(const r of data.rates){
       const line=document.createElement('div')
-      line.textContent=`${r.hz} Hz · ${dist(r.distance_m)}${r.hazard?' · hazard hit':''}${r.obstacle?' · obstacle hit':''}`
+      line.textContent=`${r.hz} Hz · ${dist(r.distance_m)}${r.hazard?' · HAZARD HIT':''}${r.obstacle?' · OBSTACLE HIT':''}${r.wall_hit?' · wall rebound (permitted)':''}`
       v.append(line)
+      for(const c of (r.contact_events||[])){
+        const cl=document.createElement('div')
+        cl.className='contact-line'+(c.category==='rebound_wall'?' wall':'')
+        cl.textContent=`↳ ${c.category}: ${c.label} (${c.entity_id}) at ${Number(c.time_s).toFixed(3)} s`
+        v.append(cl)
+      }
     }
     const learnBtn=document.createElement('button')
     learnBtn.className='solid full'
@@ -312,7 +408,6 @@ function downloadJson(obj,filename){
   setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 
-// Wire controls
 $('starter').onchange=()=>request('start',{scene_id:$('starter').value})
 $('reset').onclick=()=>request('start',{scene_id:$('starter').value})
 $('backend').onchange=()=>request('replan')
@@ -349,15 +444,22 @@ $('undoBtn').onclick=()=>{
 }
 $('editor').onsubmit=e=>{
   e.preventDefault()
+  const act=actor()
+  const curMass=act?.properties?.mass_kg?.value??1.0
+  const curFric=state.world.global_properties?.floor_friction?.value??0.21
   const edits={
     goal_xz:[+$('gx').value,+$('gz').value],
-    mass_kg:+$('mass').value,
-    floor_friction:+$('fric').value,
     label:'Manual scene edit',
   }
+  // Only include physics edits when actually changed, so pure goal edits hit 0-sim cache!
+  if(Math.abs(+$('mass').value-curMass)>1e-6)edits.mass_kg=+$('mass').value
+  if(Math.abs(+$('fric').value-curFric)>1e-6)edits.floor_friction=+$('fric').value
   const oid=$('obsSelect').value
-  if(oid&&$('ox').value!==''&&$('oz').value!==''){
-    edits.move_obstacle={entity_id:oid,pos_xz:[+$('ox').value,+$('oz').value]}
+  const obsObj=obstacles().find(x=>x.entity_id===oid)
+  if(obsObj&&$('ox').value!==''&&$('oz').value!==''){
+    if(Math.abs(+$('ox').value-obsObj.pose[0])>1e-3||Math.abs(+$('oz').value-obsObj.pose[2])>1e-3){
+      edits.move_obstacle={entity_id:oid,pos_xz:[+$('ox').value,+$('oz').value]}
+    }
   }
   request('edit',{edits})
 }
@@ -381,5 +483,4 @@ $('fileInput').onchange=async e=>{
   }
 }
 
-// Boot initial scene
 request('start',{scene_id:'corridor_split',anomaly:'rough_patch'})

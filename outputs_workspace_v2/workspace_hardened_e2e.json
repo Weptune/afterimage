@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "corridor_a086_verified_pass": true,
+  "warm_verify_sim_calls": 2,
+  "obs_click_to_ui_ms": 624,
+  "obs_model_ms": 341.24,
+  "goal_move_click_to_ui_ms": 122,
+  "goal_move_server_ms": 14.22,
+  "goal_move_sim_calls": 0,
+  "goal_move_neural_calls": 0,
+  "verify_click_to_ui_ms": 51,
+  "reopened_nondefault_anomaly": "crosswind_neg",
+  "extreme_drag_verified_pass": false,
+  "slope_verify_disabled": true
+}
