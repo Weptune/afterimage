@@ -22,6 +22,7 @@ import {
 import {
   analyzeVideoAutomatic,
   trackAutoPrefixBlind,
+  trackSequenceWithTemplate,
   parseVideoQuestion,
   drawAutoVideoOverlay,
 } from './workspace-auto-video.js'
@@ -2764,8 +2765,12 @@ async function autoCheckClip2(file){
       :(alreadySeen?(priorRec.reason||'seen_earlier_in_session'):null)
     const attemptKind=isSameAsClip1?'evidence_reconstruction':(alreadySeen?'exploratory_rerun':'blind_first_attempt')
 
-    // Strictly causal forward-only prefix scan: reads ONLY frames 0 .. cutoffIdx (NEVER touches cutoffIdx+1!)
-    const pref2=await trackAutoPrefixBlind(dec2,an.plane,an.bg)
+    // Strictly causal forward-only prefix scan using Clip 1's appearance template + frame-0 camera alignment!
+    const pref2=await trackAutoPrefixBlind(dec2,an.plane,an.bg,{
+      template:an.template||null,
+      clip1StartPx:an.clip1StartPx||null,
+      excludeBox:an.excludeBox||null,
+    })
 
     // Freeze matched-launch forecasts BEFORE revealing or tracking Clip 2 suffix!
     const predResp=await callApi({
@@ -2787,19 +2792,35 @@ async function autoCheckClip2(file){
     // Mark clip exposed in unified session registry BEFORE revealing suffix!
     vidMarkClipExposed(sha2,isSameAsClip1?'rechecked_as_clip2_same_as_clip1':'revealed_in_auto_clip2_check')
 
-    // Track full Clip 2 trajectory AFTER matched-launch forecasts are frozen
+    // Track full Clip 2 trajectory AFTER matched-launch forecasts are frozen using Clip 1's appearance template!
     const fullFrames=dec2.frames.slice(pref2.releaseIdx)
     const fullTsAbs=dec2.timestamps.slice(pref2.releaseIdx)
-    const got2=await watch(async i=>fullFrames[i],fullFrames.length,dec2.W,dec2.H,{empty:an.bg,tell:()=>{}})
+    let rawPoints2=null,trackMeanConf2=1.0,trackMinConf2=1.0,trackedFrac2=1.0
+    if(an.template&&an.template.norm>=80&&pref2.releaseRawPt){
+      const t2=trackSequenceWithTemplate(fullFrames,dec2.W,dec2.H,an.template,0,pref2.releaseRawPt.x,pref2.releaseRawPt.y)
+      rawPoints2=t2.points
+      trackMeanConf2=t2.meanConf
+      trackMinConf2=t2.minConf
+      trackedFrac2=t2.trackedFrac
+    }else{
+      const got2=await watch(async i=>fullFrames[i],fullFrames.length,dec2.W,dec2.H,{empty:an.bg,tell:()=>{}})
+      rawPoints2=got2.points
+    }
+    const trackingLost=Boolean(trackMeanConf2<0.52||trackedFrac2<0.45)
+
+    const alignedDx=pref2.camShift?.applied?pref2.camShift.dx:0
+    const alignedDy=pref2.camShift?.applied?pref2.camShift.dy:0
     const measXZ=[],measTs=[],measPx=[]
-    for(let i=0;i<got2.points.length;i++){
-      const p=got2.points[i]
+    for(let i=0;i<rawPoints2.length;i++){
+      const p=rawPoints2[i]
       if(!p)continue
-      const wp=applyHomography(an.plane.H_px_to_plane,[p.x,p.y])
+      const ax=p.x-alignedDx
+      const ay=p.y-alignedDy
+      const wp=applyHomography(an.plane.H_px_to_plane,[ax,ay])
       if(!wp||!Number.isFinite(wp[0])||!Number.isFinite(wp[1]))continue
       measXZ.push(wp)
       measTs.push(Number((fullTsAbs[i]-pref2.tRelease).toFixed(4)))
-      measPx.push([p.x,p.y])
+      measPx.push([ax,ay])
     }
 
     // Determine observed Clip 2 terminal state SEPARATELY from last common sample error!
@@ -2820,17 +2841,19 @@ async function autoCheckClip2(file){
       else obsTerminalState='still_moving'
     }
 
-    // Score ONLY evidence-compatible explanations on ONE exact shared post-prefix time mask!
+    // Score ONLY evidence-compatible explanations on ONE exact shared post-prefix time mask (withheld if object lost!)
     const exps=(predResp.all_explanations||[]).filter(e=>e.evidence_compatible===true)
     const tCommonHi=exps.length?Math.min(obsEndT,...exps.map(e=>e.timestamps.at(-1)||0)):0
     const maskIdx=[]
     for(let i=0;i<measTs.length;i++){
       if(measTs[i]>pref2.prefixCutoffS+1e-6&&measTs[i]<=tCommonHi+1e-6)maskIdx.push(i)
     }
-    const scorable=maskIdx.length>0&&exps.length>0
-    const unscorableReason=!exps.length
-      ?'No flat-surface model fit Clip 1 closely enough to score Clip 2 as a compatible forecast.'
-      :`No common post-prefix time window after t = ${pref2.prefixCutoffS.toFixed(2)} s.`
+    const scorable=!trackingLost&&maskIdx.length>0&&exps.length>0
+    const unscorableReason=trackingLost
+      ?`Lost visual lock on the object during Clip 2 (template confidence ${(trackMeanConf2*100).toFixed(0)}%, tracked ${(trackedFrac2*100).toFixed(0)}%) — score withheld.`
+      :(!exps.length
+        ?'No flat-surface model fit Clip 1 closely enough to score Clip 2 as a compatible forecast.'
+        :`No common post-prefix time window after t = ${pref2.prefixCutoffS.toFixed(2)} s.`)
     const commonEndT=scorable?measTs[maskIdx.at(-1)]:null
     const truncatedBeforeClipEnd=Boolean(scorable&&commonEndT!=null&&obsEndT-commonEndT>0.05)
 
@@ -2879,11 +2902,21 @@ async function autoCheckClip2(file){
         :`Original speed premise not met: asked for ${fmtPct(askedPct)} (×${askedSpeedScale.toFixed(2)}), but Clip 2 launched at ${fmtPct(actPct)} (×${actualSpeedRatio.toFixed(2)}). Matched-launch score below uses Clip 2's actual launch.`
     }
 
-    // Separate check: observed stop vs preselected predicted stop (when both genuinely came to rest!)
+    // Separate check: observed stop vs preselected predicted stop AND repeat-Clip-1-displacement baseline!
     let observedVsPredictedStopFrac=null
-    if(obsTerminalState==='rest'&&preselectedObj?.terminal_state==='rest'&&measXZ.length&&preselectedObj.end_xz){
+    if(!trackingLost&&obsTerminalState==='rest'&&preselectedObj?.terminal_state==='rest'&&measXZ.length&&preselectedObj.end_xz){
       const dStop=Math.hypot(measXZ.at(-1)[0]-preselectedObj.end_xz[0],measXZ.at(-1)[1]-preselectedObj.end_xz[1])
       observedVsPredictedStopFrac=Number((dStop/Math.max(1e-4,an.plane.widthUnits)).toFixed(4))
+    }
+    let repeatDispStopFrac=null,repeatDispEndXZ=null
+    if(!trackingLost&&an.trackedPlaneXZ.length>=2&&measXZ.length>=2){
+      const c1Start=an.trackedPlaneXZ[0],c1End=an.trackedPlaneXZ.at(-1)
+      repeatDispEndXZ=[
+        Number((pref2.startPlaneXZ[0]+(c1End[0]-c1Start[0])).toFixed(5)),
+        Number((pref2.startPlaneXZ[1]+(c1End[1]-c1Start[1])).toFixed(5)),
+      ]
+      const dRep=Math.hypot(measXZ.at(-1)[0]-repeatDispEndXZ[0],measXZ.at(-1)[1]-repeatDispEndXZ[1])
+      repeatDispStopFrac=Number((dRep/Math.max(1e-4,an.plane.widthUnits)).toFixed(4))
     }
 
     // NEVER overwrite autoState.originalQuestionResult / autoState.lastResult!
@@ -2893,6 +2926,11 @@ async function autoCheckClip2(file){
       attempt_kind:attemptKind,
       exposure_reason:exposureReason,
       scorable,
+      tracking_lost:trackingLost,
+      track_mean_conf:trackMeanConf2,
+      track_min_conf:trackMinConf2,
+      tracked_frac:trackedFrac2,
+      cam_shift:pref2.camShift,
       shared_samples:maskIdx.length,
       release_idx:pref2.releaseIdx,
       cutoff_idx:pref2.cutoffIdx,
@@ -2906,6 +2944,8 @@ async function autoCheckClip2(file){
       speed_premise_met:speedPremiseMet,
       premise_summary:premiseSummary,
       observed_vs_predicted_stop_frac:observedVsPredictedStopFrac,
+      repeat_displacement_stop_frac:repeatDispStopFrac,
+      repeat_displacement_end_xz:repeatDispEndXZ,
       common_end_s:commonEndT,
       observed_end_s:Number(obsEndT.toFixed(3)),
       truncated_before_clip_end:truncatedBeforeClipEnd,
@@ -2939,12 +2979,16 @@ async function autoCheckClip2(file){
         :'BLIND 2ND-CLIP CHECK (strictly causal prefix-only scan)')
     out.append(tag)
 
+    const camAlignTxt=pref2.camShift?.applied
+      ?` Camera aligned by (${pref2.camShift.dx.toFixed(1)}, ${pref2.camShift.dy.toFixed(1)}) px from frame 0.`
+      :''
     const scopeNote=document.createElement('div')
     scopeNote.className='vid-meta'
     scopeNote.textContent=
       `Matched-launch check: re-forecasted from Clip 2's ${pref2.prefixCutoffS.toFixed(2)} s release prefix ` +
       `(separate from your original "${autoState.lastQuestion?.rawQuestion||'what-if'}" forecast).` +
-      (pref2.delayedReleaseUsed?` Delayed release detected at frame #${pref2.releaseIdx+1}; scoring excludes frames <= #${pref2.cutoffIdx+1}.`:'')
+      (pref2.delayedReleaseUsed?` Delayed release detected at frame #${pref2.releaseIdx+1}; scoring excludes frames <= #${pref2.cutoffIdx+1}.`:'') +
+      camAlignTxt
     out.append(scopeNote)
 
     const toggleRow=document.createElement('div')
@@ -3015,6 +3059,12 @@ async function autoCheckClip2(file){
         const bTxt=s.is_preselected&&i===0?'PRESELECTED · CLOSEST':(s.is_preselected?'PRESELECTED':(i===0?'CLOSEST AFTER REVEAL':'EVALUATED'))
         r.innerHTML=`<div class="cmp-head"><span>${s.title} (${s.terminal_state})</span><span class="cmp-badge ${i===0?'pass':''}">${bTxt}</span></div><div class="cmp-sub">Last common sample diff: ${(s.end_frac*100).toFixed(1)}% of width · Mean: ${(s.mean_frac*100).toFixed(1)}% (${s.samples} shared pts)</div>`
         out.append(r)
+      }
+      if(repeatDispStopFrac!=null){
+        const br=document.createElement('div')
+        br.className='cmp-row baseline'
+        br.innerHTML=`<div class="cmp-head"><span>Repeat Clip 1 displacement</span><span class="cmp-badge">BASELINE (0 physics)</span></div><div class="cmp-sub">Final stop diff: ${(repeatDispStopFrac*100).toFixed(1)}% of width (translates Clip 1's observed travel to Clip 2's start)</div>`
+        out.append(br)
       }
     }
   }catch(err){

@@ -2882,9 +2882,14 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
     else:
         max_sim_s = 12.0
 
-    # Uniform time resampling + light 3-point smoothing for clean velocity/deceleration estimation
-    n_grid = max(24, min(64, int(round(dur_obs / 0.035)) + 1))
-    g_t = np.linspace(float(ts[0]), float(ts[-1]), n_grid)
+    # Uniform time resampling over the ACTIVE motion span (so 5-12 s clips with long stationary tails
+    # keep crisp ~30 Hz temporal resolution during the actual slide!)
+    dist_to_end = np.hypot(pts[:, 0] - pts[-1, 0], pts[:, 1] - pts[-1, 1])
+    active_tail_idx = np.where(dist_to_end > 0.005 * width_u)[0]
+    t_active_end = float(min(dur_obs, ts[int(active_tail_idx[-1])] + 0.25)) if len(active_tail_idx) else dur_obs
+    t_active_end = max(min(dur_obs, 0.4), t_active_end)
+    n_grid = max(24, min(96, int(round(t_active_end / 0.033)) + 1))
+    g_t = np.linspace(0.0, t_active_end, n_grid)
     gx = np.interp(g_t, ts, pts[:, 0])
     gz = np.interp(g_t, ts, pts[:, 1])
     if n_grid >= 5:

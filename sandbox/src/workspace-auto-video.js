@@ -32,14 +32,16 @@ export function computeMedianBackground(frames, W, H) {
   if (!n) return new Uint8ClampedArray(W * H * 4)
   if (n === 1) return new Uint8ClampedArray(frames[0])
 
-  // Compute coarse frame-to-frame motion arc length so stationary tails never dominate the median!
+  // Compute noise-deadzoned frame-to-frame motion arc length so camera flicker / compression noise
+  // across long stationary tails (e.g. 135 resting frames) NEVER dominates the median background!
   const cum = new Float64Array(n)
-  const stride = Math.max(16, Math.floor((W * H) / 600)) * 4
+  const stride = Math.max(8, Math.floor((W * H) / 900)) * 4
   for (let i = 1; i < n; i++) {
     const a = frames[i - 1], b = frames[i]
     let d = 0
     for (let o = 0; o < a.length; o += stride) {
-      d += Math.abs(a[o] - b[o]) + Math.abs(a[o + 1] - b[o + 1]) + Math.abs(a[o + 2] - b[o + 2])
+      const pd = Math.abs(a[o] - b[o]) + Math.abs(a[o + 1] - b[o + 1]) + Math.abs(a[o + 2] - b[o + 2])
+      if (pd > 42) d += pd - 42
     }
     cum[i] = cum[i - 1] + d
   }
@@ -49,7 +51,7 @@ export function computeMedianBackground(frames, W, H) {
   const usedIdx = new Set()
   for (let i = 0; i < k; i++) {
     let idx
-    if (totalMotion > 100) {
+    if (totalMotion > 60) {
       const target = (i * totalMotion) / Math.max(1, k - 1)
       idx = 0
       while (idx < n - 1 && cum[idx] < target) idx++
@@ -84,8 +86,18 @@ export function computeMedianBackground(frames, W, H) {
   return out
 }
 
+function isShadowLikePixel(frame, bg, o, diffSum) {
+  if (diffSum >= 125) return false
+  const p = (frame[o] + 4) / (bg[o] + 4)
+  const q = (frame[o + 1] + 4) / (bg[o + 1] + 4)
+  const r = (frame[o + 2] + 4) / (bg[o + 2] + 4)
+  const m = (p + q + r) / 3
+  return m > 0.45 && m < 1.04 && (Math.max(p, q, r) - Math.min(p, q, r)) < 0.11
+}
+
 /**
- * Extract moving foreground blobs on a 2x-downsampled grid for fast multi-object detection.
+ * Extract moving foreground blobs on a 2x-downsampled grid with shadow suppression and
+ * close-fragment merging (so split labels/edges on one physical block stay ONE object).
  */
 function extractBlobsFromFrame(frame, bg, W, H, diffThresh = 58) {
   const s = 2
@@ -96,13 +108,13 @@ function extractBlobsFromFrame(frame, bg, W, H, diffThresh = 58) {
     for (let x = 0; x < w; x++) {
       const o = (fy * W + x * s) * 4
       const d = Math.abs(frame[o] - bg[o]) + Math.abs(frame[o + 1] - bg[o + 1]) + Math.abs(frame[o + 2] - bg[o + 2])
-      if (d > diffThresh) mask[y * w + x] = 1
+      if (d > diffThresh && !isShadowLikePixel(frame, bg, o, d)) mask[y * w + x] = 1
     }
   }
   const vis = new Uint8Array(w * h)
   const qx = new Int32Array(w * h)
   const qy = new Int32Array(w * h)
-  const blobs = []
+  const rawBlobs = []
   const minArea = 5
   const maxArea = Math.floor(w * h * 0.14)
 
@@ -135,7 +147,7 @@ function extractBlobsFromFrame(frame, bg, W, H, diffThresh = 58) {
         }
       }
       if (cnt >= minArea && cnt <= maxArea) {
-        blobs.push({
+        rawBlobs.push({
           cx: (sumX / cnt) * s,
           cy: (sumY / cnt) * s,
           r: Math.max(5, Math.sqrt((cnt * s * s) / Math.PI)),
@@ -146,8 +158,325 @@ function extractBlobsFromFrame(frame, bg, W, H, diffThresh = 58) {
       }
     }
   }
-  blobs.sort((a, b) => b.areaPx - a.areaPx)
-  return blobs.slice(0, 8)
+
+  // Merge closely adjacent fragments (within 10 px bbox gap) belonging to the same physical object!
+  const merged = []
+  const used = new Uint8Array(rawBlobs.length)
+  const pad = 10
+  for (let i = 0; i < rawBlobs.length; i++) {
+    if (used[i]) continue
+    used[i] = 1
+    let grp = [rawBlobs[i]]
+    let changed = true
+    while (changed) {
+      changed = false
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+      for (const b of grp) {
+        if (b.bbox[0] < x0) x0 = b.bbox[0]
+        if (b.bbox[1] < y0) y0 = b.bbox[1]
+        if (b.bbox[2] > x1) x1 = b.bbox[2]
+        if (b.bbox[3] > y1) y1 = b.bbox[3]
+      }
+      for (let j = 0; j < rawBlobs.length; j++) {
+        if (used[j]) continue
+        const o = rawBlobs[j]
+        if (o.bbox[0] <= x1 + pad && o.bbox[2] >= x0 - pad && o.bbox[1] <= y1 + pad && o.bbox[3] >= y0 - pad) {
+          used[j] = 1
+          grp.push(o)
+          changed = true
+        }
+      }
+    }
+    let totA = 0, sx = 0, sy = 0, sr = 0, sg = 0, sb = 0
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+    for (const b of grp) {
+      totA += b.areaPx
+      sx += b.cx * b.areaPx; sy += b.cy * b.areaPx
+      sr += b.rgb[0] * b.areaPx; sg += b.rgb[1] * b.areaPx; sb += b.rgb[2] * b.areaPx
+      if (b.bbox[0] < x0) x0 = b.bbox[0]; if (b.bbox[1] < y0) y0 = b.bbox[1]
+      if (b.bbox[2] > x1) x1 = b.bbox[2]; if (b.bbox[3] > y1) y1 = b.bbox[3]
+    }
+    if (totA <= maxArea * s * s) {
+      merged.push({
+        cx: sx / totA,
+        cy: sy / totA,
+        r: Math.max(5, Math.sqrt(totA / Math.PI)),
+        areaPx: totA,
+        bbox: [x0, y0, x1, y1],
+        rgb: [sr / totA, sg / totA, sb / totA],
+      })
+    }
+  }
+  merged.sort((a, b) => b.areaPx - a.areaPx)
+  return merged.slice(0, 8)
+}
+
+/**
+ * Extract an RGB Zero-Mean Normalized Cross-Correlation (ZNCC) appearance template around (cx, cy).
+ */
+export function extractAppearanceTemplate(frame, W, H, cx, cy, halfW = 18, halfH = 14) {
+  const hw = Math.max(9, Math.min(34, Math.round(halfW)))
+  const hh = Math.max(8, Math.min(22, Math.round(halfH)))
+  const ix = Math.max(hw + 1, Math.min(W - hw - 2, Math.round(cx)))
+  const iy = Math.max(hh + 1, Math.min(H - hh - 2, Math.round(cy)))
+  const tw = hw * 2 + 1
+  const th = hh * 2 + 1
+  const nPix = tw * th
+  const vals = new Float32Array(nPix * 3)
+  let mr = 0, mg = 0, mb = 0
+  let p = 0
+  for (let dy = -hh; dy <= hh; dy++) {
+    const rowOff = (iy + dy) * W
+    for (let dx = -hw; dx <= hw; dx++) {
+      const o = (rowOff + ix + dx) * 4
+      const r = frame[o], g = frame[o + 1], b = frame[o + 2]
+      vals[p] = r; vals[p + 1] = g; vals[p + 2] = b
+      mr += r; mg += g; mb += b
+      p += 3
+    }
+  }
+  mr /= nPix; mg /= nPix; mb /= nPix
+  let normSq = 0
+  for (let k = 0; k < vals.length; k += 3) {
+    vals[k] -= mr; vals[k + 1] -= mg; vals[k + 2] -= mb
+    normSq += vals[k] * vals[k] + vals[k + 1] * vals[k + 1] + vals[k + 2] * vals[k + 2]
+  }
+  const norm = Math.sqrt(normSq)
+  // Subsampled (stride 2) copy for ultra-fast coarse search!
+  const cCoords = []
+  const cVals = []
+  let cmr = 0, cmg = 0, cmb = 0
+  for (let dy = -hh; dy <= hh; dy += 2) {
+    const rowOff = (iy + dy) * W
+    for (let dx = -hw; dx <= hw; dx += 2) {
+      const o = (rowOff + ix + dx) * 4
+      cCoords.push(dx, dy)
+      cVals.push(frame[o], frame[o + 1], frame[o + 2])
+      cmr += frame[o]; cmg += frame[o + 1]; cmb += frame[o + 2]
+    }
+  }
+  const cn = cVals.length / 3
+  cmr /= cn; cmg /= cn; cmb /= cn
+  let cNormSq = 0
+  const cArr = new Float32Array(cVals.length)
+  for (let k = 0; k < cVals.length; k += 3) {
+    const dr = cVals[k] - cmr, dg = cVals[k + 1] - cmg, db = cVals[k + 2] - cmb
+    cArr[k] = dr; cArr[k + 1] = dg; cArr[k + 2] = db
+    cNormSq += dr * dr + dg * dg + db * db
+  }
+  return {
+    hw, hh, tw, th,
+    cx: ix, cy: iy,
+    vals, norm,
+    cCoords: new Int16Array(cCoords),
+    cVals: cArr,
+    cNorm: Math.sqrt(cNormSq),
+  }
+}
+
+function evalZNCCFull(frame, W, tpl, cx, cy) {
+  const { hw, hh, vals, norm } = tpl
+  if (norm < 1e-3) return 0
+  const nPix = tpl.tw * tpl.th
+  let sr = 0, sg = 0, sb = 0
+  for (let dy = -hh; dy <= hh; dy++) {
+    const rowOff = (cy + dy) * W
+    for (let dx = -hw; dx <= hw; dx++) {
+      const o = (rowOff + cx + dx) * 4
+      sr += frame[o]; sg += frame[o + 1]; sb += frame[o + 2]
+    }
+  }
+  const mr = sr / nPix, mg = sg / nPix, mb = sb / nPix
+  let dot = 0, fnSq = 0, p = 0
+  for (let dy = -hh; dy <= hh; dy++) {
+    const rowOff = (cy + dy) * W
+    for (let dx = -hw; dx <= hw; dx++) {
+      const o = (rowOff + cx + dx) * 4
+      const dr = frame[o] - mr, dg = frame[o + 1] - mg, db = frame[o + 2] - mb
+      dot += dr * vals[p] + dg * vals[p + 1] + db * vals[p + 2]
+      fnSq += dr * dr + dg * dg + db * db
+      p += 3
+    }
+  }
+  if (fnSq < 1e-3) return 0
+  return dot / (norm * Math.sqrt(fnSq))
+}
+
+function evalZNCCCoarse(frame, W, tpl, cx, cy) {
+  const { cCoords, cVals, cNorm } = tpl
+  if (cNorm < 1e-3) return 0
+  const n = cCoords.length >> 1
+  let sr = 0, sg = 0, sb = 0
+  for (let k = 0; k < n; k++) {
+    const o = ((cy + cCoords[k * 2 + 1]) * W + (cx + cCoords[k * 2])) * 4
+    sr += frame[o]; sg += frame[o + 1]; sb += frame[o + 2]
+  }
+  const mr = sr / n, mg = sg / n, mb = sb / n
+  let dot = 0, fnSq = 0
+  for (let k = 0; k < n; k++) {
+    const o = ((cy + cCoords[k * 2 + 1]) * W + (cx + cCoords[k * 2])) * 4
+    const dr = frame[o] - mr, dg = frame[o + 1] - mg, db = frame[o + 2] - mb
+    const p = k * 3
+    dot += dr * cVals[p] + dg * cVals[p + 1] + db * cVals[p + 2]
+    fnSq += dr * dr + dg * dg + db * db
+  }
+  if (fnSq < 1e-3) return 0
+  return dot / (cNorm * Math.sqrt(fnSq))
+}
+
+/**
+ * Coarse-to-fine ZNCC template match with parabolic subpixel refinement.
+ */
+export function matchTemplateZNCC(frame, W, H, tpl, cxHint, cyHint, radiusX = 24, radiusY = 20, coarseStep = 2) {
+  const xMin = Math.max(tpl.hw + 1, Math.round(cxHint - radiusX))
+  const xMax = Math.min(W - tpl.hw - 2, Math.round(cxHint + radiusX))
+  const yMin = Math.max(tpl.hh + 1, Math.round(cyHint - radiusY))
+  const yMax = Math.min(H - tpl.hh - 2, Math.round(cyHint + radiusY))
+  if (xMin > xMax || yMin > yMax) return { x: cxHint, y: cyHint, ncc: 0 }
+
+  let bestX = Math.max(xMin, Math.min(xMax, Math.round(cxHint)))
+  let bestY = Math.max(yMin, Math.min(yMax, Math.round(cyHint)))
+  let bestScore = -2
+  const st = Math.max(1, coarseStep)
+  for (let y = yMin; y <= yMax; y += st) {
+    for (let x = xMin; x <= xMax; x += st) {
+      const sc = st > 1 ? evalZNCCCoarse(frame, W, tpl, x, y) : evalZNCCFull(frame, W, tpl, x, y)
+      if (sc > bestScore) { bestScore = sc; bestX = x; bestY = y }
+    }
+  }
+
+  // Fine 1-pixel refinement in ±2 px neighborhood around coarse peak
+  const fx0 = Math.max(tpl.hw + 1, bestX - 2), fx1 = Math.min(W - tpl.hw - 2, bestX + 2)
+  const fy0 = Math.max(tpl.hh + 1, bestY - 2), fy1 = Math.min(H - tpl.hh - 2, bestY + 2)
+  let peakX = bestX, peakY = bestY, peakScore = -2
+  for (let y = fy0; y <= fy1; y++) {
+    for (let x = fx0; x <= fx1; x++) {
+      const sc = evalZNCCFull(frame, W, tpl, x, y)
+      if (sc > peakScore) { peakScore = sc; peakX = x; peakY = y }
+    }
+  }
+
+  // Parabolic subpixel refinement
+  let subX = peakX, subY = peakY
+  if (peakX > tpl.hw + 1 && peakX < W - tpl.hw - 2) {
+    const sl = evalZNCCFull(frame, W, tpl, peakX - 1, peakY)
+    const sr = evalZNCCFull(frame, W, tpl, peakX + 1, peakY)
+    const den = 2 * (sl - 2 * peakScore + sr)
+    if (Math.abs(den) > 1e-6) subX += Math.max(-0.5, Math.min(0.5, (sl - sr) / den))
+  }
+  if (peakY > tpl.hh + 1 && peakY < H - tpl.hh - 2) {
+    const su = evalZNCCFull(frame, W, tpl, peakX, peakY - 1)
+    const sd = evalZNCCFull(frame, W, tpl, peakX, peakY + 1)
+    const den = 2 * (su - 2 * peakScore + sd)
+    if (Math.abs(den) > 1e-6) subY += Math.max(-0.5, Math.min(0.5, (su - sd) / den))
+  }
+
+  return { x: Number(subX.toFixed(2)), y: Number(subY.toFixed(2)), ncc: Number(peakScore.toFixed(4)) }
+}
+
+/**
+ * Strictly causal cross-clip camera shift estimator (compares Clip 1 static background `bg1`
+ * against Clip 2 opening frame `frame2_0` ONLY — ZERO suffix reads!).
+ */
+export function estimateCameraShiftCausal(bg1, frame2_0, W, H, excludeBox = null) {
+  if (!bg1 || !frame2_0) return { dx: 0, dy: 0, confidence: 1, applied: false, inliers: 0 }
+  const cols = 4, rows = 3
+  const hw = 18, hh = 14
+  const shifts = []
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cx = Math.round(((c + 0.5) / cols) * (W - 60) + 30)
+      const cy = Math.round(((r + 0.5) / rows) * (H - 50) + 25)
+      if (excludeBox && cx >= excludeBox[0] - 24 && cx <= excludeBox[2] + 24 && cy >= excludeBox[1] - 24 && cy <= excludeBox[3] + 24) {
+        continue
+      }
+      const tile = extractAppearanceTemplate(bg1, W, H, cx, cy, hw, hh)
+      if (tile.norm < 180) continue // skip flat untextured tiles
+      const m = matchTemplateZNCC(frame2_0, W, H, tile, cx, cy, 26, 20, 2)
+      if (m.ncc >= 0.70) {
+        shifts.push({ dx: m.x - cx, dy: m.y - cy, ncc: m.ncc })
+      }
+    }
+  }
+  if (shifts.length < 2) {
+    return { dx: 0, dy: 0, confidence: 0, applied: false, inliers: shifts.length }
+  }
+  const dxs = shifts.map(s => s.dx).sort((a, b) => a - b)
+  const dys = shifts.map(s => s.dy).sort((a, b) => a - b)
+  const medDx = dxs[dxs.length >> 1]
+  const medDy = dys[dys.length >> 1]
+  const inliers = shifts.filter(s => Math.hypot(s.dx - medDx, s.dy - medDy) <= 3.5)
+  if (inliers.length < 2) {
+    return { dx: 0, dy: 0, confidence: 0, applied: false, inliers: inliers.length }
+  }
+  const avgDx = inliers.reduce((a, s) => a + s.dx, 0) / inliers.length
+  const avgDy = inliers.reduce((a, s) => a + s.dy, 0) / inliers.length
+  const avgConf = inliers.reduce((a, s) => a + s.ncc, 0) / inliers.length
+  const applied = Math.hypot(avgDx, avgDy) >= 0.6
+  return {
+    dx: Number(avgDx.toFixed(2)),
+    dy: Number(avgDy.toFixed(2)),
+    confidence: Number(avgConf.toFixed(3)),
+    applied,
+    inliers: inliers.length,
+  }
+}
+
+/**
+ * Track an appearance template across a sequence of frames using ZNCC with velocity prediction
+ * and explicit lost-track confidence reporting.
+ */
+export function trackSequenceWithTemplate(frames, W, H, tpl, startIdx, startX, startY) {
+  const n = frames.length
+  const points = new Array(n).fill(null)
+  const confs = new Array(n).fill(0)
+  const s0 = Math.max(0, Math.min(n - 1, startIdx))
+  const m0 = matchTemplateZNCC(frames[s0], W, H, tpl, startX, startY, 14, 14, 1)
+  points[s0] = { x: m0.x, y: m0.y }
+  confs[s0] = m0.ncc
+
+  const runDir = (dir) => {
+    let lx = m0.x, ly = m0.y, vx = 0, vy = 0
+    let lostStreak = 0
+    for (let i = s0 + dir; i >= 0 && i < n; i += dir) {
+      const predX = lx + vx * 0.7
+      const predY = ly + vy * 0.7
+      let m = matchTemplateZNCC(frames[i], W, H, tpl, predX, predY, 22, 18, 2)
+      if (m.ncc < 0.62) {
+        const wider = matchTemplateZNCC(frames[i], W, H, tpl, lx, ly, 44, 34, 2)
+        if (wider.ncc > m.ncc) m = wider
+      }
+      confs[i] = m.ncc
+      if (m.ncc >= 0.48) {
+        const stepD = Math.hypot(m.x - lx, m.y - ly)
+        if (stepD <= Math.max(50, 0.25 * W)) {
+          vx = m.x - lx
+          vy = m.y - ly
+          lx = m.x
+          ly = m.y
+          points[i] = { x: lx, y: ly }
+          lostStreak = 0
+          continue
+        }
+      }
+      lostStreak += 1
+      vx *= 0.3; vy *= 0.3
+      if (lostStreak >= 6) break
+    }
+  }
+  runDir(1)
+  runDir(-1)
+
+  const validConfs = confs.filter((c, i) => points[i] !== null)
+  const meanConf = validConfs.length ? validConfs.reduce((a, b) => a + b, 0) / validConfs.length : 0
+  const minConf = validConfs.length ? Math.min(...validConfs) : 0
+  return {
+    points,
+    confs,
+    meanConf: Number(meanConf.toFixed(4)),
+    minConf: Number(minConf.toFixed(4)),
+    trackedFrac: Number((validConfs.length / Math.max(1, n)).toFixed(4)),
+  }
 }
 
 /**
@@ -193,7 +522,7 @@ export function detectMovingCandidates(decoded, emptyBg = null) {
     }
   }
 
-  const minTravelPx = Math.max(18, 0.045 * W)
+  const minTravelPx = Math.max(18, 0.042 * W)
   const valid = []
   for (const tr of tracks) {
     if (tr.obs.length < 4) continue
@@ -202,43 +531,166 @@ export function detectMovingCandidates(decoded, emptyBg = null) {
       pathLen += Math.hypot(tr.obs[k].cx - tr.obs[k - 1].cx, tr.obs[k].cy - tr.obs[k - 1].cy)
     }
     const netDisp = Math.hypot(tr.obs.at(-1).cx - tr.obs[0].cx, tr.obs.at(-1).cy - tr.obs[0].cy)
-    if (netDisp < minTravelPx && pathLen < minTravelPx * 1.4) continue
+    const straightness = netDisp / Math.max(1, pathLen)
+    const areas = tr.obs.map(o => o.areaPx).sort((a, b) => a - b)
+    const medAreaPx = areas[areas.length >> 1]
+    if (netDisp < minTravelPx || straightness < 0.45 || medAreaPx < 48) continue
     const first = tr.obs[0]
     const medR = tr.obs.reduce((a, o) => a + o.r, 0) / tr.obs.length
+    const medW = tr.obs.reduce((a, o) => a + (o.bbox[2] - o.bbox[0]), 0) / tr.obs.length
+    const medH = tr.obs.reduce((a, o) => a + (o.bbox[3] - o.bbox[1]), 0) / tr.obs.length
     valid.push({
       id: valid.length + 1,
-      seed: { i: first.i, x: first.cx, y: first.cy },
+      seed: {
+        i: first.i,
+        x: first.cx,
+        y: first.cy,
+        halfW: Math.max(10, Math.min(26, Math.round(medW * 0.6))),
+        halfH: Math.max(9, Math.min(22, Math.round(medH * 0.6))),
+      },
       firstFrameIdx: first.i,
       cx: first.cx,
       cy: first.cy,
       radiusPx: Number(medR.toFixed(1)),
+      medAreaPx: Math.round(medAreaPx),
+      straightness: Number(straightness.toFixed(3)),
       netDispPx: Number(netDisp.toFixed(1)),
       pathLenPx: Number(pathLen.toFixed(1)),
+      rankScore: netDisp * Math.sqrt(Math.min(medAreaPx, 2000)) * straightness,
       obs: tr.obs,
     })
   }
-  valid.sort((a, b) => b.netDispPx - a.netDispPx)
+  valid.sort((a, b) => b.rankScore - a.rankScore)
 
   if (!valid.length) {
+    // Fallback for short/self-overlapping slides (e.g. a wide box that slides less than its own width,
+    // so the median background keeps the object's middle): find the peak temporal-difference frame
+    // `|frames[t] - frames[t - dtStep]|` which is centered right on the moving object and zero on static clips!
+    const dtStep = Math.min(6, Math.max(2, Math.floor(n / 12)))
+    let bestFrame = -1, bestScore = 0
+    const s2 = 2, w2 = Math.floor(W / s2), h2 = Math.floor(H / s2)
+    for (let i = dtStep; i < n; i += 2) {
+      const a = frames[i - dtStep], b = frames[i]
+      let cnt = 0
+      for (let y = 2; y < h2 - 2; y += 2) {
+        const fy = y * s2
+        for (let x = 2; x < w2 - 2; x += 2) {
+          const o = (fy * W + x * s2) * 4
+          const pd = Math.abs(a[o] - b[o]) + Math.abs(a[o + 1] - b[o + 1]) + Math.abs(a[o + 2] - b[o + 2])
+          if (pd > 48) cnt++
+        }
+      }
+      if (cnt > bestScore) { bestScore = cnt; bestFrame = i }
+    }
+    if (bestFrame >= dtStep && bestScore >= 14) {
+      // Extract foreground motion blobs between frames[bestFrame] and frames[bestFrame - dtStep]
+      // (lower threshold without aggressive shadow removal so low-contrast silver/white objects still lock!)
+      const a = frames[bestFrame - dtStep], b = frames[bestFrame]
+      const mask = new Uint8Array(w2 * h2)
+      for (let y = 1; y < h2 - 1; y++) {
+        const fy = y * s2
+        for (let x = 1; x < w2 - 1; x++) {
+          const o = (fy * W + x * s2) * 4
+          const d = Math.abs(a[o] - b[o]) + Math.abs(a[o + 1] - b[o + 1]) + Math.abs(a[o + 2] - b[o + 2])
+          if (d > 48) mask[y * w2 + x] = 1
+        }
+      }
+      // Compute bounding box of the main dense motion cluster around peak frame
+      const vis = new Uint8Array(w2 * h2)
+      const qx = new Int32Array(w2 * h2), qy = new Int32Array(w2 * h2)
+      const mBlobs = []
+      for (let y = 1; y < h2 - 1; y++) {
+        for (let x = 1; x < w2 - 1; x++) {
+          const idx = y * w2 + x
+          if (!mask[idx] || vis[idx]) continue
+          let head = 0, tail = 0
+          qx[tail] = x; qy[tail] = y; tail++; vis[idx] = 1
+          let sx = 0, sy = 0, cnt = 0, x0 = x, x1 = x, y0 = y, y1 = y
+          while (head < tail) {
+            const cx = qx[head], cy = qy[head]; head++
+            cnt++; sx += cx; sy += cy
+            if (cx < x0) x0 = cx; if (cx > x1) x1 = cx
+            if (cy < y0) y0 = cy; if (cy > y1) y1 = cy
+            for (const [nx, ny] of [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]]) {
+              if (nx <= 0 || ny <= 0 || nx >= w2 - 1 || ny >= h2 - 1) continue
+              const ni = ny * w2 + nx
+              if (mask[ni] && !vis[ni]) { vis[ni] = 1; qx[tail] = nx; qy[tail] = ny; tail++ }
+            }
+          }
+          if (cnt >= 10 && cnt <= w2 * h2 * 0.25) {
+            mBlobs.push({ cx: (sx / cnt) * s2, cy: (sy / cnt) * s2, areaPx: cnt * s2 * s2, bbox: [x0 * s2, y0 * s2, (x1 + 1) * s2, (y1 + 1) * s2] })
+          }
+        }
+      }
+      if (mBlobs.length) {
+        // Merge leading & trailing motion rims within 115 px horizontally (same vertical lane ±28 px)
+        // so wide objects (e.g. 100 px pencil box) center on the WHOLE object instead of one rim!
+        mBlobs.sort((u, v) => v.areaPx - u.areaPx)
+        const main = mBlobs[0]
+        let ux0 = main.bbox[0], uy0 = main.bbox[1], ux1 = main.bbox[2], uy1 = main.bbox[3]
+        let totA = main.areaPx
+        for (let j = 1; j < mBlobs.length; j++) {
+          const o = mBlobs[j]
+          if (o.bbox[0] <= ux1 + 115 && o.bbox[2] >= ux0 - 115 && o.bbox[1] <= uy1 + 28 && o.bbox[3] >= uy0 - 28) {
+            if (o.bbox[0] < ux0) ux0 = o.bbox[0]; if (o.bbox[1] < uy0) uy0 = o.bbox[1]
+            if (o.bbox[2] > ux1) ux1 = o.bbox[2]; if (o.bbox[3] > uy1) uy1 = o.bbox[3]
+            totA += o.areaPx
+          }
+        }
+        const mcx = 0.5 * (ux0 + ux1)
+        const mcy = 0.5 * (uy0 + uy1)
+        const hw = Math.max(12, Math.min(34, Math.round((ux1 - ux0) * 0.44)))
+        const hh = Math.max(10, Math.min(22, Math.round((uy1 - uy0) * 0.52)))
+        // Verify with quick ZNCC that this patch actually slides >= 18 px across the clip (rejects static flicker!)
+        const testTpl = extractAppearanceTemplate(frames[bestFrame], W, H, mcx, mcy, hw, hh)
+        if (testTpl.norm >= 80) {
+          const quick = trackSequenceWithTemplate(frames, W, H, testTpl, bestFrame, mcx, mcy)
+          const validPts = quick.points.filter(Boolean)
+          if (validPts.length >= 8 && quick.meanConf >= 0.58) {
+            const netDisp = Math.hypot(validPts.at(-1).x - validPts[0].x, validPts.at(-1).y - validPts[0].y)
+            if (netDisp >= Math.max(18, 0.04 * W)) {
+              const cand = {
+                id: 1,
+                seed: { i: bestFrame, x: mcx, y: mcy, halfW: hw, halfH: hh },
+                firstFrameIdx: bestFrame,
+                cx: mcx,
+                cy: mcy,
+                radiusPx: Number(Math.max(8, Math.sqrt(totA / Math.PI)).toFixed(1)),
+                medAreaPx: Math.round(totA),
+                straightness: 0.9,
+                netDispPx: Number(netDisp.toFixed(1)),
+                pathLenPx: Number(netDisp.toFixed(1)),
+                rankScore: netDisp * Math.sqrt(Math.min(totA, 2000)),
+                obs: [],
+              }
+              return { status: 'ok', bg, selected: cand, candidates: [cand] }
+            }
+          }
+        }
+      }
+    }
     return { status: 'no_object', bg, candidates: [] }
   }
 
-  // Filter genuinely distinct secondary candidates (spatial separation >= max(24 px, 2.2 * (r0 + r1)))
+  // Filter genuinely distinct secondary sliding objects (ignores shadow/edge fragments on the same object!)
   const primary = valid[0]
   const distinct = [primary]
   for (let k = 1; k < valid.length; k++) {
     const c = valid[k]
-    if (c.netDispPx < 0.28 * primary.netDispPx) continue
+    if (c.netDispPx < Math.max(28, 0.42 * primary.netDispPx)) continue
+    if (c.straightness < 0.55) continue
+    if (c.medAreaPx < Math.max(64, 0.25 * primary.medAreaPx)) continue
     let sepSum = 0, sepCnt = 0
     for (const o1 of c.obs) {
-      const match = primary.obs.find(o0 => Math.abs(o0.i - o1.i) <= step)
+      const match = primary.obs.find(o0 => Math.abs(o0.i - o1.i) <= step * 2)
       if (match) {
         sepSum += Math.hypot(o1.cx - match.cx, o1.cy - match.cy)
         sepCnt++
       }
     }
-    const avgSep = sepCnt > 0 ? sepSum / sepCnt : Math.hypot(c.cx - primary.cx, c.cy - primary.cy)
-    if (avgSep >= Math.max(24, 2.2 * (primary.radiusPx + c.radiusPx))) {
+    if (sepCnt < 3) continue
+    const avgSep = sepSum / sepCnt
+    if (avgSep >= Math.max(36, 2.3 * (primary.radiusPx + c.radiusPx))) {
       distinct.push({ ...c, id: distinct.length + 1 })
     }
   }
@@ -278,13 +730,13 @@ export function detectReleaseIndexForward(points, timestamps) {
   }
   // If already moving briskly right at the start (frames 1 & 2), release is frame 0!
   const firstValid = points.findIndex(Boolean)
-  if (firstValid < 0) return 0
-  if (firstValid + 2 < n && speeds[firstValid + 1] > 40 && speeds[firstValid + 2] > 40) {
+  if (firstValid < 0) return -1
+  if (firstValid + 2 < n && speeds[firstValid + 1] > 28 && speeds[firstValid + 2] > 28) {
     return firstValid
   }
-  // Otherwise scan forward for first sustained motion onset (2 consecutive frames > 40 px/s)
+  // Otherwise scan forward for first sustained motion onset (2 consecutive frames > 28 px/s)
   for (let i = Math.max(1, firstValid + 1); i < n - 1; i++) {
-    if (speeds[i] > 40 && speeds[i + 1] > 40) {
+    if (speeds[i] > 28 && speeds[i + 1] > 28) {
       return Math.max(firstValid, i - 1)
     }
   }
@@ -513,8 +965,16 @@ export function detectSupportPlaneQuad(bgRgba, W, H, trackPx) {
 
   const qArea = polyArea(quad)
   const fillRatio = surfAreaPx / Math.max(1, qArea)
-  if (fillRatio < 0.72 || qArea < 0.06 * imgArea) {
-    return imageFallback('Detected surface shape is not a clean rectangle; using relative image-space preview.')
+  if (fillRatio < 0.74 || qArea < 0.14 * imgArea) {
+    return imageFallback('Detected surface shape is partial or narrow; using relative image-space preview without edge-exit checks.')
+  }
+
+  // Require ALL FOUR outer table corners to lie strictly inside the camera frame (margin >= 10 px):
+  // if the surface runs off the image border, outer table edges are NOT visible!
+  const borderMargin = 10
+  const allCornersInside = quad.every(([x, y]) => x >= borderMargin && x <= W - borderMargin && y >= borderMargin && y <= H - borderMargin)
+  if (!allCornersInside) {
+    return imageFallback('Surface extends to the camera frame border (outer table edges not fully visible); using image-space preview without edge-exit checks.')
   }
 
   // Verify >= 90% of tracked points lie inside the detected quad
@@ -531,10 +991,11 @@ export function detectSupportPlaneQuad(bgRgba, W, H, trackPx) {
   const rightH = Math.hypot(quad[2][0] - quad[1][0], quad[2][1] - quad[1][1])
   const avgW = Math.max(10, 0.5 * (topW + botW))
   const avgH = Math.max(10, 0.5 * (leftH + rightH))
-  // Perspective foreshortening correction factor: when top edge is narrower than bottom edge,
-  // depth is foreshortened relative to width, so compensate mildly without claiming metric calibration!
   const perspBoost = Math.max(1.0, Math.min(1.85, botW / Math.max(10, topW)))
-  const aspectEst = Number(Math.max(0.4, Math.min(1.6, (avgH / avgW) * Math.sqrt(perspBoost))).toFixed(4))
+  const aspectEst = Number(Math.max(0.25, Math.min(1.6, (avgH / avgW) * Math.sqrt(perspBoost))).toFixed(4))
+  if (aspectEst < 0.36) {
+    return imageFallback('Detected surface looks like a narrow strip on a larger table rather than a full tabletop with drop-off edges; using image-space preview.')
+  }
 
   const dstPlane = [[0, 0], [1.0, 0], [1.0, aspectEst], [0, aspectEst]]
   const H_px_to_plane = solveHomography(quad, dstPlane)
@@ -581,16 +1042,45 @@ export async function analyzeVideoAutomatic(decoded, { selectedSeed = null, expl
   }
 
   const seedObj = selectedSeed || candRes.selected.seed
-  const got = await watch(async i => frames[i], frames.length, W, H, {
-    at: { i: seedObj.i ?? 0, x: seedObj.x, y: seedObj.y },
-    empty: candRes.bg,
-    tell: () => {},
-  })
-  if (!got || !Array.isArray(got.points)) {
-    throw Error('Could not track the selected object cleanly across the video.')
+  const seedFrameIdx = Math.max(0, Math.min(frames.length - 1, seedObj.i ?? 0))
+  let halfW = seedObj.halfW || 18
+  let halfH = seedObj.halfH || 14
+  if (!seedObj.halfW || !seedObj.halfH) {
+    // Estimate object size near user tap from foreground blob if available
+    const nearBlobs = extractBlobsFromFrame(frames[seedFrameIdx], candRes.bg, W, H, 50)
+    const hit = nearBlobs.find(b => Math.hypot(b.cx - seedObj.x, b.cy - seedObj.y) <= 36)
+    if (hit) {
+      halfW = Math.max(10, Math.min(26, Math.round((hit.bbox[2] - hit.bbox[0]) * 0.6)))
+      halfH = Math.max(9, Math.min(22, Math.round((hit.bbox[3] - hit.bbox[1]) * 0.6)))
+    }
   }
 
-  const releaseIdx = detectReleaseIndexForward(got.points, timestamps)
+  // Extract appearance template and track Clip 1 with ZNCC (falls back to watch() only if template lacks texture!)
+  const tpl = extractAppearanceTemplate(frames[seedFrameIdx], W, H, seedObj.x, seedObj.y, halfW, halfH)
+  let points = null
+  let trackingMeanConf = 1.0
+  let trackerKind = 'zncc_appearance'
+  if (tpl.norm >= 80) {
+    const tRes = trackSequenceWithTemplate(frames, W, H, tpl, seedFrameIdx, seedObj.x, seedObj.y)
+    if (tRes.meanConf >= 0.55 && tRes.trackedFrac >= 0.45) {
+      points = tRes.points
+      trackingMeanConf = tRes.meanConf
+    }
+  }
+  if (!points) {
+    trackerKind = 'bg_watch_fallback'
+    const got = await watch(async i => frames[i], frames.length, W, H, {
+      at: { i: seedFrameIdx, x: seedObj.x, y: seedObj.y },
+      empty: candRes.bg,
+      tell: () => {},
+    })
+    if (!got || !Array.isArray(got.points)) {
+      throw Error('Could not track the selected object cleanly across the video.')
+    }
+    points = got.points
+  }
+
+  const releaseIdx = detectReleaseIndexForward(points, timestamps)
   if (releaseIdx < 0) {
     throw Error('Could not measure a sliding launch in this video — the object never began sustained motion.')
   }
@@ -612,8 +1102,8 @@ export async function analyzeVideoAutomatic(decoded, { selectedSeed = null, expl
   // Extract valid tracked pixel points from releaseIdx onward
   const trackedPx = []
   const trackedTs = []
-  for (let i = releaseIdx; i < got.points.length; i++) {
-    const p = got.points[i]
+  for (let i = releaseIdx; i < points.length; i++) {
+    const p = points[i]
     if (!p) continue
     trackedPx.push([p.x, p.y])
     trackedTs.push(Number((Number(timestamps[i]) - tRelease).toFixed(4)))
@@ -688,9 +1178,21 @@ export async function analyzeVideoAutomatic(decoded, { selectedSeed = null, expl
   const z0 = meanZ - rawVz * meanT
   const prefixCutoffS = validTs[pIdx.at(-1)]
 
+  // Compute Clip 1 object bounding box in pixels so Clip 2 camera alignment ignores the moving object zone!
+  const xs1 = validPx.map(p => p[0]), ys1 = validPx.map(p => p[1])
+  const excludeBox = [Math.min(...xs1) - halfW, Math.min(...ys1) - halfH, Math.max(...xs1) + halfW, Math.max(...ys1) + halfH]
+  // Refresh clean appearance template right at releaseIdx (sharp pre-blur view of the object!)
+  const relPt = points[releaseIdx] || { x: validPx[0][0], y: validPx[0][1] }
+  const cleanTemplate = extractAppearanceTemplate(frames[releaseIdx], W, H, relPt.x, relPt.y, halfW, halfH)
+
   return {
     status: 'ok',
     bg: candRes.bg,
+    template: cleanTemplate.norm >= 80 ? cleanTemplate : tpl,
+    excludeBox,
+    clip1StartPx: validPx[0],
+    trackerKind,
+    trackingMeanConf,
     candidates: candRes.candidates,
     selectedSeed: seedObj,
     releaseIdx,
@@ -712,31 +1214,42 @@ export async function analyzeVideoAutomatic(decoded, { selectedSeed = null, expl
 /**
  * Strictly CAUSAL forward-only blind prefix tracker for an optional 2nd video.
  *
+ * Uses Clip 1's appearance template + causal frame-0 camera alignment when provided (completely
+ * immune to background/lighting/camera shifts between takes!), falling back cleanly to blob
+ * tracking when invoked standalone without a template.
+ *
  * CAUSAL ACCESS INVARIANT:
  *   - Reads `frames[i]` strictly ONE frame at a time starting from i = 0.
  *   - Once release onset is detected, computes `cutoffIdx` (releaseIdx + 0.25 s) and STOPS
  *     immediately at `i === cutoffIdx`.
- *   - Physically NEVER accesses `frames[j]` for any `j > cutoffIdx` (enforced by instrumented
- *     throwing-reader tests!).
+ *   - Physically NEVER accesses `frames[j]` for any `j > cutoffIdx`.
  */
-export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedSeed = null } = {}) {
+export async function trackAutoPrefixBlind(
+  decoded2,
+  plane,
+  emptyBg,
+  { selectedSeed = null, template = null, clip1StartPx = null, excludeBox = null } = {},
+) {
   const { frames, timestamps, W, H } = decoded2
   if (!frames || !timestamps || frames.length < MIN_PREFIX_FRAMES) {
     throw Error(`Clip 2 has fewer than ${MIN_PREFIX_FRAMES} frames.`)
   }
   const missingPtsSet = new Set(Array.isArray(decoded2.missingSourcePtsIndices) ? decoded2.missingSourcePtsIndices : [])
+  const useTemplate = Boolean(template && template.norm >= 80)
 
   let releaseIdx = null
   let cutoffIdx = null
   let maxFrameIndexRead = -1
+  let camShift = { dx: 0, dy: 0, confidence: 1, applied: false, inliers: 0 }
+  let initNcc = null
 
   const causalFrames = []
-  const causalPoints = [] // pixel centroids detected causally frame-by-frame
+  const causalPoints = []
+  const causalConfs = []
   let lastPt = selectedSeed ? { x: selectedSeed.x, y: selectedSeed.y } : null
   const maxStepPx = Math.max(45, 0.22 * Math.hypot(W, H))
+  const speedThresh = useTemplate ? 28 : 40
 
-  // Strictly causal single-frame scan: advances through any stationary lead-in until 2 consecutive
-  // moving steps (> 40 px/s) are observed, then reads ONLY through cutoffIdx and stops immediately!
   for (let i = 0; i < frames.length; i++) {
     if (cutoffIdx !== null && i > cutoffIdx) break
 
@@ -745,7 +1258,40 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
     causalFrames.push(fr)
 
     let pt = null
-    if (emptyBg) {
+    let conf = 1.0
+    if (useTemplate) {
+      if (i === 0) {
+        // Strictly causal camera alignment from bg1 vs Clip 2 frame 0 ONLY!
+        camShift = estimateCameraShiftCausal(emptyBg, fr, W, H, excludeBox)
+        const hintX = clip1StartPx ? (clip1StartPx[0] + camShift.dx) : (template.cx + camShift.dx)
+        const hintY = clip1StartPx ? (clip1StartPx[1] + camShift.dy) : (template.cy + camShift.dy)
+        let m = matchTemplateZNCC(fr, W, H, template, hintX, hintY, 68, 52, 2)
+        if (m.ncc < 0.72) {
+          const full = matchTemplateZNCC(fr, W, H, template, W * 0.5, H * 0.5, Math.floor(W * 0.48), Math.floor(H * 0.48), 3)
+          if (full.ncc > m.ncc) m = full
+        }
+        initNcc = m.ncc
+        if (m.ncc >= 0.50) {
+          pt = { x: m.x, y: m.y }
+          conf = m.ncc
+        }
+      } else if (lastPt) {
+        let m = matchTemplateZNCC(fr, W, H, template, lastPt.x, lastPt.y, 24, 20, 2)
+        if (m.ncc < 0.60) {
+          const wider = matchTemplateZNCC(fr, W, H, template, lastPt.x, lastPt.y, 44, 34, 2)
+          if (wider.ncc > m.ncc) m = wider
+        }
+        conf = m.ncc
+        if (m.ncc >= 0.48 && Math.hypot(m.x - lastPt.x, m.y - lastPt.y) <= maxStepPx) {
+          pt = { x: m.x, y: m.y }
+        }
+      } else {
+        // Object hadn't entered yet on frame 0; try locating template in current frame
+        const m = matchTemplateZNCC(fr, W, H, template, W * 0.5, H * 0.5, Math.floor(W * 0.48), Math.floor(H * 0.48), 3)
+        conf = m.ncc
+        if (m.ncc >= 0.55) pt = { x: m.x, y: m.y }
+      }
+    } else if (emptyBg) {
       const blobs = extractBlobsFromFrame(fr, emptyBg, W, H, 50)
       if (blobs.length) {
         if (lastPt) {
@@ -762,8 +1308,9 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
     }
     if (pt) lastPt = pt
     causalPoints.push(pt)
+    causalConfs.push(conf)
 
-    // Causally decide release onset as soon as 2 consecutive moving steps (> 40 px/s) are observed!
+    // Causally decide release onset as soon as 2 consecutive moving steps exceed threshold!
     if (releaseIdx === null && i >= 2) {
       const p0 = causalPoints[i - 2], p1 = causalPoints[i - 1], p2 = causalPoints[i]
       const dt1 = Number(timestamps[i - 1]) - Number(timestamps[i - 2])
@@ -771,25 +1318,20 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
       if (p0 && p1 && p2 && dt1 > 1e-4 && dt2 > 1e-4) {
         const s1 = Math.hypot(p1.x - p0.x, p1.y - p0.y) / dt1
         const s2 = Math.hypot(p2.x - p1.x, p2.y - p1.y) / dt2
-        if (s1 > 40 && s2 > 40) {
+        if (s1 > speedThresh && s2 > speedThresh) {
           releaseIdx = (i === 2) ? 0 : (i - 2)
           cutoffIdx = computePrefixSliceBounds(timestamps, releaseIdx, FIXED_PREFIX_WINDOW_S).cutoffIdx
-          // Ensure cutoffIdx is never behind frames already read!
           if (cutoffIdx < i) cutoffIdx = i
         }
       }
     }
   }
 
-  // Never freeze a bogus zero-speed forecast at frame 0 when the object never launched!
   if (releaseIdx === null) {
     throw Error('Launch could not be measured in this recording — the object never began sliding.')
   }
-
-  // Cutoff declared strictly >= maxFrameIndexRead so EVERY accessed frame is excluded from suffix scoring!
   if (cutoffIdx < maxFrameIndexRead) cutoffIdx = maxFrameIndexRead
 
-  // Enforce verified source timestamps across the ENTIRE consumed prefix (including delayed releases!)
   if (missingPtsSet.size > 0) {
     for (let k = Math.max(0, releaseIdx - 1); k <= cutoffIdx; k++) {
       if (missingPtsSet.has(k)) {
@@ -812,26 +1354,34 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
   }
 
   // Refine centroids strictly on the already-read prefix frames ONLY (zero additional frame reads!)
-  const seedRel = causalPoints[releaseIdx]
-    ? { i: 0, x: causalPoints[releaseIdx].x, y: causalPoints[releaseIdx].y }
-    : (selectedSeed ? { i: 0, x: selectedSeed.x, y: selectedSeed.y } : null)
-  const gotPref = await watch(async j => prefFrames[j], prefFrames.length, W, H, {
-    at: seedRel,
-    empty: emptyBg || null,
-    tell: () => {},
-  })
+  let prefPts = causalPoints.slice(releaseIdx, cutoffIdx + 1)
+  if (!useTemplate) {
+    const seedRel = causalPoints[releaseIdx]
+      ? { i: 0, x: causalPoints[releaseIdx].x, y: causalPoints[releaseIdx].y }
+      : (selectedSeed ? { i: 0, x: selectedSeed.x, y: selectedSeed.y } : null)
+    const gotPref = await watch(async j => prefFrames[j], prefFrames.length, W, H, {
+      at: seedRel,
+      empty: emptyBg || null,
+      tell: () => {},
+    })
+    prefPts = gotPref.points.map((p, idx) => p || causalPoints[releaseIdx + idx])
+  }
 
   const planePtsXZ = []
   const trackedTs = []
   const prefixPx = []
-  for (let i = 0; i < gotPref.points.length; i++) {
-    const p = gotPref.points[i] || causalPoints[releaseIdx + i]
+  const alignedDx = camShift.applied ? camShift.dx : 0
+  const alignedDy = camShift.applied ? camShift.dy : 0
+  for (let i = 0; i < prefPts.length; i++) {
+    const p = prefPts[i]
     if (!p) continue
-    const wp = applyHomography(plane.H_px_to_plane, [p.x, p.y])
+    const ax = p.x - alignedDx
+    const ay = p.y - alignedDy
+    const wp = applyHomography(plane.H_px_to_plane, [ax, ay])
     if (!wp || !Number.isFinite(wp[0]) || !Number.isFinite(wp[1])) continue
     planePtsXZ.push([Number(wp[0].toFixed(5)), Number(wp[1].toFixed(5))])
     trackedTs.push(Number((Number(prefTsAbs[i]) - tRelease).toFixed(4)))
-    prefixPx.push([p.x, p.y])
+    prefixPx.push([ax, ay])
   }
   if (planePtsXZ.length < MIN_PREFIX_FRAMES) {
     throw Error(`Launch could not be measured: only ${planePtsXZ.length} tracked detections inside the 0.25 s release window.`)
@@ -852,11 +1402,19 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
   const x0 = meanX - rawVx * meanT
   const z0 = meanZ - rawVz * meanT
 
+  const prefConfs = causalConfs.slice(releaseIdx, cutoffIdx + 1)
+  const prefixMeanNcc = prefConfs.length ? Number((prefConfs.reduce((a, b) => a + b, 0) / prefConfs.length).toFixed(4)) : 1.0
+  const releaseRawPt = causalPoints[releaseIdx] || prefPts[0]
+
   return {
     releaseIdx,
     cutoffIdx,
     maxFrameIndexRead,
     delayedReleaseUsed: releaseIdx > 0,
+    camShift,
+    initNcc,
+    prefixMeanNcc,
+    releaseRawPt,
     tRelease,
     prefixCutoffS: Number((Number(timestamps[cutoffIdx]) - tRelease).toFixed(4)),
     startPlaneXZ: [Number(x0.toFixed(5)), Number(z0.toFixed(5))],
