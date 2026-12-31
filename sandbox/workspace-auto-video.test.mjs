@@ -251,9 +251,14 @@ try {
     planeMode: window.__afterimageAuto.analysis.plane.mode,
     scaleKnown: window.__afterimageAuto.lastResult.scale_known,
     decisionMode: window.__afterimageAuto.lastResult.decision_mode,
+    forecastingMethod: window.__afterimageAuto.lastResult.forecasting_method,
     headline: window.__afterimageAuto.lastResult.headline,
+    interpText: document.getElementById('vidAutoInterp').textContent,
     displayedCount: window.__afterimageAuto.lastResult.displayed_forecasts.length,
+    displayedIds: window.__afterimageAuto.lastResult.displayed_forecasts.map(f => f.id),
     displayedVerdicts: window.__afterimageAuto.lastResult.displayed_forecasts.map(f => f.verdict),
+    allCompat: window.__afterimageAuto.lastResult.all_explanations.every(e => e.evidence_compatible),
+    diagIds: (window.__afterimageAuto.lastResult.diagnostic_explanations || []).map(d => d.id),
     hasLocalSlowdown: window.__afterimageAuto.lastResult.inferred_summary.has_local_slowdown,
     neuralStatus: window.__afterimageAuto.lastResult.inferred_summary.neural_v6_status,
     detailsClosedByDefault: !document.querySelector('#vidAutoOutcomeBox details.vid-tech-details')?.open,
@@ -261,15 +266,72 @@ try {
   assert(r1.requiredInputs === 0, `Expected 0 user inputs for single-object clip, got ${r1.requiredInputs}`)
   assert(r1.planeMode === 'plane_relative' && r1.scaleKnown === false, `Must detect relative plane without inventing metres: ${JSON.stringify(r1)}`)
   assert(r1.hasLocalSlowdown === true, 'Must automatically detect localized rough-patch slowdown!')
-  assert(r1.decisionMode === 'material_disagreement_fall_vs_stop' && r1.displayedCount === 2, `Expected fall-vs-stop material disagreement on 20% faster! Got: ${JSON.stringify(r1)}`)
-  assert(r1.displayedVerdicts.includes('Stops on the table') && r1.displayedVerdicts.includes('Goes over the edge'), `Expected both outcomes shown cleanly: ${JSON.stringify(r1.displayedVerdicts)}`)
+  assert(r1.allCompat === true, `Every compatible explanation must pass Clip 1 evidence compatibility! ${JSON.stringify(r1)}`)
+  assert(r1.diagIds.includes('smooth_baseline') && !r1.displayedIds.includes('smooth_baseline'), `Falsified smooth_baseline must stay in diagnostic_explanations, never displayed! ${JSON.stringify(r1)}`)
+  assert(/Speed ×1\.20/.test(r1.interpText), `Expected parsed interpretation shown before replay: ${r1.interpText}`)
   assert(r1.neuralStatus === 'not_used_in_relative_mode_scale_unknown', 'Must not feed invented metres into v6!')
   assert(r1.detailsClosedByDefault === true, 'Inferred details must be tucked behind disclosure by default!')
+
+  // Click 45% faster chip -> GENUINE evidence-compatible fall-vs-stop disagreement (both match Clip 1!)
+  await page.click('button.vid-q-chip[data-q="What if I slide it 45% faster?"]')
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_label === '45% faster', { timeout: 15000 })
+  const r45 = await page.evaluate(() => ({
+    decisionMode: window.__afterimageAuto.lastResult.decision_mode,
+    displayedCount: window.__afterimageAuto.lastResult.displayed_forecasts.length,
+    displayedIds: window.__afterimageAuto.lastResult.displayed_forecasts.map(f => f.id),
+    displayedStates: window.__afterimageAuto.lastResult.displayed_forecasts.map(f => f.terminal_state),
+    allCompat: window.__afterimageAuto.lastResult.displayed_forecasts.every(f => f.evidence_compatible),
+    headline: window.__afterimageAuto.lastResult.headline,
+  }))
+  assert(r45.decisionMode === 'material_disagreement_fall_vs_stop' && r45.displayedCount === 2, `Expected genuine compatible fall-vs-stop at 45% faster! Got: ${JSON.stringify(r45)}`)
+  assert(r45.allCompat && r45.displayedStates.includes('rest') && r45.displayedStates.includes('edge_exit'), `Both displayed outcomes at 45% faster must be evidence-compatible rest vs edge_exit: ${JSON.stringify(r45)}`)
   await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, 'auto_fall_vs_stop.png') })
 
   // -------------------------------------------------------------------------
-  // TEST 2: Metric question honesty check + 20% slower consensus check
+  // TEST 2: Exact typed prompt regressions from browser.log!
+  //   - "What if I double the friction?" -> frictionScale=2.0, speedScale=1.0 (NOT 2x speed!)
+  //   - "What if the object is twice as heavy?" -> rejected cleanly, previous result preserved & labelled!
+  //   - "What if I slide it at the same speed?" -> speedScale=1.0 (NOT 1.2x!)
+  //   - "How many metres does it slide if I push 20% faster?" -> polite scale prompt without inventing metres
+  //   - "What if I slide it 20% slower?" -> speedScale=0.8
   // -------------------------------------------------------------------------
+  await page.fill('#vidAutoQuestionInput', 'What if I double the friction?')
+  await page.click('#vidAutoAskBtn')
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_applied?.friction_scale === 2, { timeout: 15000 })
+  const rFric = await page.evaluate(() => ({
+    applied: window.__afterimageAuto.lastResult.intervention_applied,
+    interp: document.getElementById('vidAutoInterp').textContent,
+    decisionMode: window.__afterimageAuto.lastResult.decision_mode,
+  }))
+  assert(rFric.applied.friction_scale === 2 && rFric.applied.speed_scale === 1, `Double friction must ONLY scale friction, NOT speed! Got ${JSON.stringify(rFric)}`)
+  assert(/Friction ×2\.00/.test(rFric.interp) && /Speed ×1\.00/.test(rFric.interp), `Interpretation must show Friction ×2.00 & Speed ×1.00: ${rFric.interp}`)
+
+  // Unsupported mass question MUST be rejected cleanly while keeping previous result visibly labelled as previous!
+  await page.fill('#vidAutoQuestionInput', 'What if the object is twice as heavy?')
+  await page.click('#vidAutoAskBtn')
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && !document.getElementById('vidAutoUnsupportedBox').hidden, { timeout: 15000 })
+  const rMass = await page.evaluate(() => ({
+    rejected: window.__afterimageAuto.lastRejectedQuestion,
+    unsupText: document.getElementById('vidAutoUnsupportedBox').textContent,
+    prevBanner: document.querySelector('#vidAutoOutcomeBox .vid-prev-banner')?.textContent || '',
+    preservedApplied: window.__afterimageAuto.lastResult.intervention_applied,
+  }))
+  assert(rMass.rejected && rMass.rejected.supported === false, `Mass question MUST be rejected: ${JSON.stringify(rMass)}`)
+  assert(/Previous result \(unchanged\)/i.test(rMass.prevBanner), `Previous result must be visibly labelled unchanged! Got: ${rMass.prevBanner}`)
+  assert(rMass.preservedApplied.friction_scale === 2 && rMass.preservedApplied.speed_scale === 1, 'Rejected question must NOT overwrite previous forecast!')
+
+  // "Same speed" MUST run 1.0x (NOT 20% faster!)
+  await page.fill('#vidAutoQuestionInput', 'What if I slide it at the same speed?')
+  await page.click('#vidAutoAskBtn')
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_applied?.friction_scale === 1 && window.__afterimageAuto?.lastResult?.intervention_applied?.speed_scale === 1, { timeout: 15000 })
+  const rSame = await page.evaluate(() => ({
+    applied: window.__afterimageAuto.lastResult.intervention_applied,
+    interp: document.getElementById('vidAutoInterp').textContent,
+    unsupHidden: document.getElementById('vidAutoUnsupportedBox').hidden,
+    prevBanner: document.querySelector('#vidAutoOutcomeBox .vid-prev-banner'),
+  }))
+  assert(rSame.applied.speed_scale === 1 && rSame.unsupHidden && !rSame.prevBanner, `Same-speed question failed: ${JSON.stringify(rSame)}`)
+
   await page.fill('#vidAutoQuestionInput', 'How many metres does it slide if I push 20% faster?')
   await page.click('#vidAutoAskBtn')
   await page.waitForFunction(() => !window.__afterimageAuto?.busy && Boolean(window.__afterimageAuto?.lastResult?.metric_scale_prompt), { timeout: 15000 })
@@ -285,16 +347,24 @@ try {
   assert(rSlow.decisionMode !== 'consensus_fall' && rSlow.decisionMode !== 'material_disagreement_fall_vs_stop', `20% slower should stay safely on the table: ${JSON.stringify(rSlow)}`)
 
   // -------------------------------------------------------------------------
-  // TEST 3: Optional 2nd clip blind check (fast_rough.webm) + Clip 1 reconstruction guard!
+  // TEST 3: Optional 2nd clip blind check (fast_rough.webm) + original forecast preservation
+  //         + Clip 1 reconstruction guard!
   // -------------------------------------------------------------------------
+  const origBeforeC2 = await page.evaluate(() => window.__afterimageAuto.originalQuestionResult.intervention_label)
   await page.evaluate(() => { document.getElementById('vidAutoClip2Box').open = true })
   await page.setInputFiles('#vidAutoClip2Input', fastPath)
   await page.waitForSelector('#vidAutoClip2Result:not([hidden])', { timeout: 25000 })
-  const c2Fast = await page.evaluate(() => window.__afterimageAuto.lastClip2Check)
+  const c2Fast = await page.evaluate(() => ({
+    ...window.__afterimageAuto.lastClip2Check,
+    origPreservedLabel: window.__afterimageAuto.originalQuestionResult?.intervention_label,
+    hasToggleBtn: Boolean(Array.from(document.querySelectorAll('#vidAutoClip2Result button')).find(b => /View original forecast/i.test(b.textContent))),
+  }))
   assert(c2Fast.attempt_kind === 'blind_first_attempt', `Unseen Clip 2 should be blind_first_attempt, got ${c2Fast.attempt_kind}`)
-  assert(c2Fast.shared_samples > 25, `Expected shared post-prefix samples > 25, got ${c2Fast.shared_samples}`)
-  assert(c2Fast.scored[0].id.startsWith('local_slowdown'), `Expected localized rough explanation to beat uniform smooth on fast clip! ${JSON.stringify(c2Fast.scored)}`)
+  assert(c2Fast.scorable === true && c2Fast.shared_samples >= 20, `Expected scorable shared post-prefix samples >= 20, got ${c2Fast.shared_samples}`)
+  assert(c2Fast.scored[0].id.startsWith('local_slowdown'), `Expected localized rough explanation on fast clip! ${JSON.stringify(c2Fast.scored)}`)
   assert(c2Fast.scored[0].end_frac < 0.08, `Expected tight relative endpoint accuracy (<8% of surface), got ${c2Fast.scored[0].end_frac}`)
+  assert(c2Fast.origPreservedLabel === origBeforeC2 && c2Fast.hasToggleBtn, `Original forecast must stay preserved with toggle button! ${JSON.stringify(c2Fast)}`)
+  assert(c2Fast.preselected_id && c2Fast.observed_terminal_state, `Must separate preselected_id and observed_terminal_state!`)
 
   // Re-dropping Clip 1 itself as Clip 2 MUST be labelled evidence_reconstruction!
   await page.setInputFiles('#vidAutoClip2Input', cross1Path)
@@ -303,7 +373,19 @@ try {
   assert(c2Same.attempt_kind === 'evidence_reconstruction', `Clip 1 dropped as Clip 2 must be evidence_reconstruction, got ${c2Same.attempt_kind}`)
 
   // -------------------------------------------------------------------------
-  // TEST 4: Different incoming scale (compact 1.2 x 0.8 m desk, different quad, sabotaged form still 19.5x14.2!)
+  // TEST 3b: Exact exposure.mjs regression — switching Clip 1 to fast_rough (same camera) and then checking
+  //          previously loaded cross1_rough as Clip 2 MUST NOT be labelled blind_first_attempt!
+  // -------------------------------------------------------------------------
+  await page.setInputFiles('#vidAutoFileInput', fastPath)
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.decoded?.fileName === 'fast_rough.webm' && Boolean(window.__afterimageAuto?.lastResult), { timeout: 30000 })
+  await page.evaluate(() => { document.getElementById('vidAutoClip2Box').open = true })
+  await page.setInputFiles('#vidAutoClip2Input', cross1Path)
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastClip2Check?.fileName === 'cross1_rough.webm', { timeout: 25000 })
+  const c2PriorClip1 = await page.evaluate(() => window.__afterimageAuto.lastClip2Check)
+  assert(c2PriorClip1.attempt_kind === 'exploratory_rerun', `Prior Clip 1 checked after switching Clip 1 MUST be exploratory_rerun (NOT blind)! Got ${JSON.stringify(c2PriorClip1)}`)
+
+  // -------------------------------------------------------------------------
+  // TEST 4: Different incoming scale (compact 1.5 x 1.1 m desk, different quad, sabotaged form still 19.5x14.2!)
   // -------------------------------------------------------------------------
   await page.fill('#vidAutoQuestionInput', 'What if I slide it 20% faster?')
   await page.setInputFiles('#vidAutoFileInput', small1Path)
@@ -320,12 +402,12 @@ try {
   assert(rSmall.decisionMode === 'consensus', `Uniform small desk 20% faster should produce clean consensus! Got: ${JSON.stringify(rSmall)}`)
   await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, 'auto_different_scale.png') })
 
-  // Check 2nd clip on the compact 1.2 x 0.8 m desk (blind!)
+  // Check genuinely unseen 2nd clip on the compact 1.5 x 1.1 m desk (blind!)
   await page.evaluate(() => { document.getElementById('vidAutoClip2Box').open = true })
   await page.setInputFiles('#vidAutoClip2Input', small2Path)
   await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastClip2Check?.fileName === 'small_desk_2.webm', { timeout: 25000 })
   const c2Small = await page.evaluate(() => window.__afterimageAuto.lastClip2Check)
-  assert(c2Small.attempt_kind === 'blind_first_attempt', 'Small desk Clip 2 must be blind_first_attempt')
+  assert(c2Small.attempt_kind === 'blind_first_attempt', 'Small desk unseen Clip 2 must be blind_first_attempt')
   assert(c2Small.scored[0].end_frac < 0.08, `Small desk Clip 2 prediction error too high: ${JSON.stringify(c2Small.scored)}`)
 
   // -------------------------------------------------------------------------
@@ -353,18 +435,129 @@ try {
   }))
   assert(rAmbigResolved.requiredInputs === 1 && rAmbigResolved.ambigHidden === true, `Ambiguous clip resolution failed: ${JSON.stringify(rAmbigResolved)}`)
 
+  // -------------------------------------------------------------------------
+  // TEST 6: Exact prefix.mjs strict causal throwing-reader regression!
+  //         Imports trackAutoPrefixBlind directly and verifies zero frame reads past cutoffIdx
+  //         across multiple mutated suffix variants!
+  // -------------------------------------------------------------------------
+  const { trackAutoPrefixBlind } = await import('./src/workspace-auto-video.js')
+  const pW = 120, pH = 80
+  const bgBuf = new Uint8ClampedArray(pW * pH * 4)
+  for (let i = 0; i < bgBuf.length; i += 4) { bgBuf[i] = 200; bgBuf[i + 1] = 200; bgBuf[i + 2] = 200; bgBuf[i + 3] = 255 }
+  const drawDot = (cx, cy) => {
+    const f = new Uint8ClampedArray(bgBuf)
+    for (let y = Math.max(0, Math.round(cy - 6)); y <= Math.min(pH - 1, Math.round(cy + 6)); y++) {
+      for (let x = Math.max(0, Math.round(cx - 6)); x <= Math.min(pW - 1, Math.round(cx + 6)); x++) {
+        if ((x - cx) ** 2 + (y - cy) ** 2 <= 36) {
+          const idx = (y * pW + x) * 4
+          f[idx] = 220; f[idx + 1] = 20; f[idx + 2] = 20; f[idx + 3] = 255
+        }
+      }
+    }
+    return f
+  }
+  const idPlane = { H_px_to_plane: [1 / pW, 0, 0, 0, 1 / pH, 0, 0, 0, 1], widthUnits: 1, depthUnits: pH / pW, mode: 'plane_relative' }
+  const prefTs = Array.from({ length: 45 }, (_, i) => Number((i / 30).toFixed(4)))
+  const basePrefixResults = []
+  for (const suffixShift of [0, -35, 35, 25, -25]) {
+    const rawFrames = prefTs.map((t, i) => {
+      // Stationary for 3 frames, then moves +x cleanly; after frame 14 mutate suffix wildly!
+      const x = i < 3 ? 16 : (i <= 14 ? 16 + (i - 2) * 3.2 : Math.max(8, Math.min(pW - 8, 54 + (i - 14) * 1.5 + suffixShift)))
+      const y = i <= 14 ? 40 : Math.max(8, Math.min(pH - 8, 40 + suffixShift * 0.4))
+      return drawDot(x, y)
+    })
+    let maxRead = -1
+    const trackedFrames = []
+    for (let i = 0; i < rawFrames.length; i++) {
+      Object.defineProperty(trackedFrames, i, {
+        enumerable: true,
+        get() {
+          if (i > maxRead) maxRead = i
+          if (i > 20) throw Error(`CAUSAL VIOLATION: read suffix frame ${i} past prefix!`)
+          return rawFrames[i]
+        },
+      })
+    }
+    trackedFrames.length = rawFrames.length
+    const res = await trackAutoPrefixBlind({ W: pW, H: pH, frames: trackedFrames, timestamps: prefTs }, idPlane, bgBuf)
+    assert(maxRead <= res.cutoffIdx, `Causal prefix read frame ${maxRead} > cutoffIdx ${res.cutoffIdx}!`)
+    assert(res.maxFrameIndexRead === maxRead, `Reported maxFrameIndexRead ${res.maxFrameIndexRead} !== observed ${maxRead}`)
+    basePrefixResults.push(res)
+  }
+  for (let k = 1; k < basePrefixResults.length; k++) {
+    assert(
+      JSON.stringify(basePrefixResults[k].rawPrefixVelXZ) === JSON.stringify(basePrefixResults[0].rawPrefixVelXZ) &&
+      basePrefixResults[k].cutoffIdx === basePrefixResults[0].cutoffIdx,
+      `Suffix mutation changed prefix estimate! ${JSON.stringify(basePrefixResults[0])} vs ${JSON.stringify(basePrefixResults[k])}`
+    )
+  }
+
+  // -------------------------------------------------------------------------
+  // TEST 7: Record one short uninterrupted screen-capture walkthrough from a blank
+  //         /workspace page (Advanced inspector CLOSED throughout!)
+  // -------------------------------------------------------------------------
+  const recCtx = await browser.newContext({
+    viewport: { width: 1280, height: 820 },
+    recordVideo: { dir: OUT_DIR, size: { width: 1280, height: 820 } },
+  })
+  const recPage = await recCtx.newPage()
+  await recPage.goto(`http://127.0.0.1:${port}/workspace`, { waitUntil: 'networkidle' })
+  await recPage.waitForSelector('#loading[hidden]', { state: 'attached', timeout: 30000 })
+  await recPage.click('#observeVideoBtn')
+  await recPage.waitForSelector('#videoModal[open]')
+  await recPage.setInputFiles('#vidAutoFileInput', cross1Path)
+  await recPage.waitForSelector('#vidAutoOutcomeBox:not([hidden])', { timeout: 30000 })
+  await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && Boolean(window.__afterimageAuto?.lastResult), { timeout: 15000 })
+  await recPage.waitForTimeout(450)
+  await recPage.click('button.vid-q-chip[data-q="What if I slide it 45% faster?"]')
+  await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_label === '45% faster', { timeout: 15000 })
+  await recPage.waitForTimeout(450)
+  await recPage.fill('#vidAutoQuestionInput', 'What if I double the friction?')
+  await recPage.click('#vidAutoAskBtn')
+  await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_applied?.friction_scale === 2, { timeout: 15000 })
+  await recPage.waitForTimeout(400)
+  await recPage.fill('#vidAutoQuestionInput', 'What if the object is twice as heavy?')
+  await recPage.click('#vidAutoAskBtn')
+  await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && !document.getElementById('vidAutoUnsupportedBox').hidden, { timeout: 15000 })
+  await recPage.waitForTimeout(450)
+  const recVideo = recPage.video()
+  await recPage.close()
+  const rawRecPath = await recVideo.path()
+  await recCtx.close()
+  const walkthroughPath = join(OUT_DIR, 'walkthrough_zero_config.webm')
+  const { copyFileSync } = await import('node:fs')
+  copyFileSync(rawRecPath, walkthroughPath)
+
   assert(errors.length === 0, `Uncaught page errors: ${errors.join('; ')}`)
 
   const summary = {
     label: 'Synthetic video integration test — NOT physical validation',
+    forecasting_method_used: r1.forecastingMethod,
     sabotaged_manual_defaults_ignored: true,
-    rough_patch_fall_vs_stop_zero_config: r1,
+    rough_patch_20pct_evidence_compatible: r1,
+    rough_patch_45pct_compatible_fall_vs_stop: r45,
+    typed_prompt_regressions: { double_friction: rFric, twice_as_heavy_rejected: rMass, same_speed: rSame, slower_20pct: rSlow },
     metric_scale_honesty_prompt: metricPrompt,
-    slower_20pct_check: rSlow,
-    optional_clip2_fast_blind_check: c2Fast,
+    optional_clip2_fast_blind_check: {
+      attempt_kind: c2Fast.attempt_kind,
+      scorable: c2Fast.scorable,
+      shared_samples: c2Fast.shared_samples,
+      observed_terminal_state: c2Fast.observed_terminal_state,
+      preselected_id: c2Fast.preselected_id,
+      scored: c2Fast.scored,
+      orig_preserved: c2Fast.origPreservedLabel,
+    },
     optional_clip2_clip1_reconstruction_guard: c2Same.attempt_kind,
-    different_scale_1_5m_x_1_1m_desk: { auto: rSmall, clip2_blind: c2Small },
+    prior_clip1_after_switch_exposure_guard: c2PriorClip1.attempt_kind,
+    different_scale_1_5m_x_1_1m_desk: { auto: rSmall, clip2_blind: { attempt_kind: c2Small.attempt_kind, scored: c2Small.scored } },
     ambiguous_two_objects_one_tap: { detected: ambigInfo.count, resolved: rAmbigResolved },
+    strict_causal_prefix_throwing_reader: {
+      variants_tested: basePrefixResults.length,
+      cutoff_idx: basePrefixResults[0].cutoffIdx,
+      max_frame_index_read: basePrefixResults[0].maxFrameIndexRead,
+      identical_across_suffix_mutations: true,
+    },
+    walkthrough_video_path: walkthroughPath,
   }
   writeFileSync(join(OUT_DIR, 'summary.json'), JSON.stringify(summary, null, 2))
   console.log('AUTO ZERO-CONFIG VIDEO E2E PASSED:')

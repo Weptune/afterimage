@@ -360,10 +360,10 @@ try {
   assert(dec10.timingVerified === true && dec10.missingPts.length === 0 && dec10.firstSourcePts[0] !== null && dec10.skippedDups >= 20, `10fps per-frame PTS check failed: ${JSON.stringify(dec10)}`)
   const tenFpsCheck = { tested: true, ...dec10, rejection: err10.trim() }
 
-  // CHECK 2: Collinear quad, wrong 5th mark (~29 cm), and occluded clip
+  // CHECK 2: Collinear quad, wrong 5th mark (~29 cm), and occluded clip (uses cross1 so ctrl1 stays genuinely unseen for 5d!)
   await page.click('#vidResetCorners')
-  await page.setInputFiles('#vidClip1Input', paths.ctrl1)
-  await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.decoded1?.fileName === 'ctrl1_synth.webm')
+  await page.setInputFiles('#vidClip1Input', paths.cross1)
+  await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.decoded1?.fileName === 'cross1_synth.webm')
   for (const [cx, cy] of [[60, 120], [160, 120], [260, 120], [360, 120]]) await clickCanvasPixel(page, cx, cy, W, H)
   await page.click('#vidTrack1Btn')
   await page.waitForSelector('#vidError:not([hidden])')

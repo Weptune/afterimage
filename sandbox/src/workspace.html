@@ -211,6 +211,7 @@
         <span class="vl-meas">Observed slide</span>
         <span class="vl-slow">Observed slowdown</span>
         <span class="vl-asm">Stops on table</span>
+        <span class="vl-ana">Still moving</span>
         <span class="vl-inv">Goes over edge</span>
       </div>
       <div id="vidAdvancedLegend" class="vid-legend" hidden>
@@ -256,11 +257,14 @@
           </form>
           <div class="vid-q-chips">
             <button type="button" class="small vid-q-chip" data-q="What if I slide it 20% faster?">20% faster</button>
+            <button type="button" class="small vid-q-chip" data-q="What if I slide it 45% faster?">45% faster</button>
             <button type="button" class="small vid-q-chip" data-q="What if I slide it 20% slower?">20% slower</button>
             <button type="button" class="small vid-q-chip" data-q="What if I aim slightly left?">Aim left</button>
             <button type="button" class="small vid-q-chip" data-q="What if I aim slightly right?">Aim right</button>
             <button type="button" class="small vid-q-chip" data-q="What if the surface were smoother?">Smoother surface</button>
           </div>
+          <div id="vidAutoInterp" class="vid-auto-interp" hidden></div>
+          <div id="vidAutoUnsupportedBox" class="vid-unsupported" hidden></div>
           <div id="vidAutoOutcomeBox" class="vid-results" hidden></div>
         </div>
 

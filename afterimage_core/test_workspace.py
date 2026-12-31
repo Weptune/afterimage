@@ -1005,6 +1005,87 @@ class HardenedWorkspaceTests(unittest.TestCase):
         self.assertEqual(aud_exit["invalidity_code"], "left_supported_domain")
         self.assertEqual(aud_exit["first_invalid_tick"], len(fake_exit_path) - 3)
 
+    def test_9_auto_video_horizon_terminal_states_and_evidence_compat(self) -> None:
+        """Regressions from 3554989 review: horizon.py auto-finish, still_moving state, and strict Clip 1 evidence compatibility."""
+        import numpy as np
+
+        # (a) Exact horizon.py vs long.py parity: low-friction 1.0 s clip pushed 1.2x MUST exit edge at ~2.84 s,
+        # NEVER falsely declared stopped at 1.6 s!
+        ts = np.arange(31) / 30.0
+        xs = 0.1 + 0.3 * ts - 0.5 * 0.03 * (ts ** 2)
+        req_h = {
+            "op": "auto_explore_video",
+            "obs_path_xz": [[float(x), 0.33] for x in xs],
+            "obs_timestamps": [float(t) for t in ts],
+            "plane_mode": "plane_relative",
+            "plane_bounds": [1.0, 0.66],
+            "scale_known": False,
+            "intervention": {"speed_scale": 1.2, "angle_delta_deg": 0.0, "friction_scale": 1.0, "label": "20% faster"},
+        }
+        rh = self.svc.handle(req_h)
+        rl = self.svc.handle(dict(req_h, horizon_s=4.0))
+        self.assertEqual(rh["decision_mode"], "consensus_fall")
+        self.assertEqual(rl["decision_mode"], "consensus_fall")
+        self.assertEqual(rh["displayed_forecasts"][0]["terminal_state"], "edge_exit")
+        self.assertAlmostEqual(rh["displayed_forecasts"][0]["fall_time_s"], 2.84, delta=0.06)
+        self.assertAlmostEqual(rh["displayed_forecasts"][0]["fall_time_s"], rl["displayed_forecasts"][0]["fall_time_s"], delta=1e-4)
+
+        # (b) Bounded simulation cap while moving (and image_relative without visible edges) MUST report still_moving, NEVER rest!
+        r_cap = self.svc.handle(dict(req_h, max_sim_s=1.2))
+        self.assertEqual(r_cap["decision_mode"], "consensus_still_moving")
+        self.assertEqual(r_cap["displayed_forecasts"][0]["terminal_state"], "still_moving")
+        self.assertGreater(r_cap["displayed_forecasts"][0]["final_speed_units_s"], 0.25)
+
+        r_img_zero = self.svc.handle(dict(
+            req_h,
+            plane_mode="image_relative",
+            intervention={"speed_scale": 1.0, "angle_delta_deg": 0.0, "friction_scale": 0.0, "label": "Zero friction"},
+        ))
+        self.assertEqual(r_img_zero["displayed_forecasts"][0]["terminal_state"], "still_moving")
+        self.assertFalse(r_img_zero["displayed_forecasts"][0]["predicted_fall"])
+
+        # (c) Strict Clip 1 evidence compatibility on localized rough patch:
+        # Build a clean rough-patch Clip 1 (smooth entry x=0.10..0.44, rough zone x>=0.44 stops at x~0.60)
+        from afterimage_core.workspace_engine import _integrate_planar_slide_2d
+        sim_c1 = _integrate_planar_slide_2d(
+            [0.10, 0.35], [0.78, 0.0],
+            a_base=0.20, auto_finish=True, max_sim_s=4.0,
+            plane_mode="plane_relative", width_u=1.0, depth_u=0.66,
+            patch_box=[0.42, 0.72, 0.15, 0.55], a_extra=1.25,
+        )
+        req_patch = {
+            "op": "auto_explore_video",
+            "obs_path_xz": sim_c1["path_xz"],
+            "obs_timestamps": sim_c1["timestamps"],
+            "plane_mode": "plane_relative",
+            "plane_bounds": [1.0, 0.66],
+            "scale_known": False,
+            "intervention": {"speed_scale": 1.2, "angle_delta_deg": 0.0, "friction_scale": 1.0, "label": "20% faster"},
+        }
+        rp12 = self.svc.handle(req_patch)
+        self.assertTrue(rp12["inferred_summary"]["has_local_slowdown"])
+        compat_ids = [e["id"] for e in rp12["all_explanations"]]
+        diag_ids = [e["id"] for e in rp12["diagnostic_explanations"]]
+        self.assertIn("local_slowdown_ends", compat_ids)
+        self.assertIn("local_slowdown_continues", compat_ids)
+        self.assertNotIn("smooth_baseline", compat_ids, "Clip-1-falsified smooth_baseline must NEVER be an evidence-compatible explanation!")
+        self.assertIn("smooth_baseline", diag_ids)
+        # Every displayed forecast must be evidence-compatible on Clip 1!
+        for f in rp12["displayed_forecasts"]:
+            self.assertTrue(f["evidence_compatible"])
+            self.assertLess(f["obs_mean_err_frac"], 0.06)
+            self.assertLess(f["obs_end_err_frac"], 0.10)
+
+        # At 1.45x faster, genuine evidence-compatible stop-vs-edge disagreement appears between the two patch extents!
+        rp145 = self.svc.handle(dict(
+            req_patch,
+            intervention={"speed_scale": 1.45, "angle_delta_deg": 0.0, "friction_scale": 1.0, "label": "45% faster"},
+        ))
+        self.assertEqual(rp145["decision_mode"], "material_disagreement_fall_vs_stop")
+        self.assertEqual(len(rp145["displayed_forecasts"]), 2)
+        self.assertEqual({f["terminal_state"] for f in rp145["displayed_forecasts"]}, {"rest", "edge_exit"})
+        self.assertTrue(all(f["evidence_compatible"] for f in rp145["displayed_forecasts"]))
+
 
 if __name__ == "__main__":
     unittest.main()

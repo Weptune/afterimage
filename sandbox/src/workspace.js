@@ -1684,6 +1684,9 @@ $('vidClip1Input').onchange=async e=>{
   $('vidFrameInfo').textContent=`Decoding ${file.name} locally…`
   try{
     vidState.decoded1=await decodeLocalVideo(file)
+    // Mark EVERY loaded Clip 1 as exposed in the unified session registry so swapping Clip 1
+    // later can never allow a previously seen recording to pass as a blind Clip 2!
+    vidMarkClipExposed(vidClipKey(vidState.decoded1),'loaded_as_demonstration_clip1')
     vidState.activeClip=1
     vidState.seed1=null
     vidState.releaseIdx1=0
@@ -2376,9 +2379,11 @@ const autoState={
   ambiguousCandidates:null,
   ambiguousBg:null,
   lastQuestion:null,
+  lastRejectedQuestion:null,
   lastResult:null,
+  originalQuestionResult:null,
   lastClip2Check:null,
-  exposedAutoClips:{},
+  overlayView:'original',
   playRaf:null,
   playTimeS:null,
 }
@@ -2404,7 +2409,22 @@ function vidSetAdvancedMode(on){
   else autoRedraw()
 }
 
-function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=null,bannerText=null}={}){
+function autoActiveOverlaySource(){
+  if(autoState.overlayView==='clip2'&&autoState.lastClip2Check?.predResp){
+    return {
+      resp:autoState.lastClip2Check.predResp,
+      measuredClip2Px:autoState.lastClip2Check.measuredClip2Px||null,
+      isClip2:true,
+    }
+  }
+  return {
+    resp:autoState.originalQuestionResult||autoState.lastResult,
+    measuredClip2Px:null,
+    isClip2:false,
+  }
+}
+
+function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=undefined,bannerText=null}={}){
   const dec=autoState.decoded
   if(!dec)return
   const maxIdx=Math.max(0,dec.frames.length-1)
@@ -2412,6 +2432,9 @@ function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=null,bannerTex
   const clamped=Math.max(0,Math.min(maxIdx,idx))
   $('vidScrub').max=maxIdx
   $('vidScrub').value=clamped
+  const active=autoActiveOverlaySource()
+  const resp=active.resp
+  const c2Px=measuredClip2Px!==undefined?measuredClip2Px:active.measuredClip2Px
   const fpsNote=dec.effectiveFps?` · ~${dec.effectiveFps} fps`:''
   $('vidFrameInfo').textContent=playTimeS!=null
     ?`Simulating future · t = ${playTimeS.toFixed(2)} s`
@@ -2421,19 +2444,21 @@ function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=null,bannerTex
     ambiguousCandidates:autoState.ambiguousCandidates,
     plane:autoState.analysis?.plane||null,
     observedPx:autoState.analysis?.trackedPx||null,
-    slowdownPlaneXZ:autoState.lastResult?.inferred_summary?.observed_slowdown_points_xz||null,
-    forecasts:autoState.lastResult?.displayed_forecasts||[],
+    slowdownPlaneXZ:resp?.inferred_summary?.observed_slowdown_points_xz||null,
+    forecasts:resp?.displayed_forecasts||[],
     playTimeS,
-    measuredClip2Px,
+    measuredClip2Px:c2Px,
     bannerText,
   })
 }
 
 async function autoPlayForecast(){
-  if(!autoState.decoded||!autoState.lastResult?.displayed_forecasts?.length)return
+  const active=autoActiveOverlaySource()
+  const resp=active.resp
+  if(!autoState.decoded||!resp?.displayed_forecasts?.length)return
   autoStopPlay()
-  const horizon=Number(autoState.lastResult.horizon_s||2.0)
-  const durMs=Math.min(1300,Math.max(450,horizon*450))
+  const horizon=Number(resp.horizon_s||2.0)
+  const durMs=Math.min(1500,Math.max(450,horizon*400))
   await new Promise(resolve=>{
     const t0=performance.now()
     const step=now=>{
@@ -2443,8 +2468,8 @@ async function autoPlayForecast(){
       autoRedraw(autoState.analysis?.releaseIdx||0,{
         playTimeS:pt,
         bannerText:frac<1
-          ?`${autoState.lastResult.intervention_label} · t = ${pt.toFixed(2)} s`
-          :`${autoState.lastResult.intervention_label} · ${autoState.lastResult.plane_mode==='plane_relative'?'relative plane':'relative preview'}`,
+          ?`${resp.intervention_label} · t = ${pt.toFixed(2)} s`
+          :`${resp.intervention_label} · ${resp.plane_mode==='plane_relative'?'relative plane':'relative preview'}`,
       })
       if(frac<1){
         autoState.playRaf=requestAnimationFrame(step)
@@ -2457,7 +2482,90 @@ async function autoPlayForecast(){
   })
 }
 
-async function autoRunQuestion(questionText,{animate=true}={}){
+function autoRenderOutcomeCard(resp,q,{isPrevious=false}={}){
+  const out=$('vidAutoOutcomeBox')
+  out.hidden=false
+  out.replaceChildren()
+
+  if(isPrevious){
+    const pb=document.createElement('div')
+    pb.className='vid-prev-banner'
+    pb.textContent=`Previous result (unchanged) — showing last supported question: "${q?.rawQuestion||resp.intervention_label}"`
+    out.append(pb)
+  }
+
+  const head=document.createElement('div')
+  head.className='vid-auto-headline'
+  head.textContent=resp.headline
+  out.append(head)
+
+  const note=document.createElement('div')
+  note.className='vid-meta'
+  note.textContent=resp.explanation_note
+  out.append(note)
+
+  if(resp.poor_fit_limitation&&resp.poor_fit_note){
+    const pf=document.createElement('div')
+    pf.className='vid-scope-tag exploratory'
+    pf.textContent=resp.poor_fit_note
+    out.append(pf)
+  }
+
+  if(resp.displayed_forecasts.length>=2){
+    const grid=document.createElement('div')
+    grid.className='vid-disagree-grid'
+    for(const f of resp.displayed_forecasts){
+      const c=document.createElement('div')
+      const cls=f.terminal_state==='edge_exit'?'fall':(f.terminal_state==='still_moving'?'moving':'stop')
+      c.className='vid-outcome-card '+cls
+      const t=document.createElement('div');t.className='vid-outcome-title';t.textContent=f.title+(f.primary?' (best fit)':'')
+      const v=document.createElement('div');v.className='vid-outcome-verdict';v.textContent=f.verdict
+      const a=document.createElement('div');a.className='vid-outcome-asm';a.textContent=f.assumption
+      c.append(t,v,a)
+      grid.append(c)
+    }
+    out.append(grid)
+  }
+
+  if(resp.metric_scale_prompt){
+    const mp=document.createElement('div')
+    mp.className='vid-scope-tag'
+    mp.textContent=resp.metric_scale_prompt
+    out.append(mp)
+  }
+
+  if(resp.needs_extra_observation&&resp.extra_observation_hint){
+    const hint=document.createElement('div')
+    hint.className='vid-meta'
+    hint.style.color='#0f766e'
+    hint.style.fontWeight='600'
+    hint.textContent=resp.extra_observation_hint
+    out.append(hint)
+  }
+
+  const an=autoState.analysis
+  const inf=resp.inferred_summary||{}
+  const sp=inf.internal_split_track_check||{}
+  const diagLines=(resp.diagnostic_explanations||[]).map(
+    d=>`Excluded diagnostic (${d.id}): ${d.rejection_reason||'failed Clip 1 evidence compatibility'}`
+  )
+  const compatLines=(resp.all_explanations||[]).map(
+    e=>`Compatible (${e.id}): Clip 1 mean ${(e.obs_mean_err_frac*100).toFixed(1)}% / end ${(e.obs_end_err_frac*100).toFixed(1)}% -> ${e.terminal_state} @ ${e.sim_duration_s}s`
+  )
+  out.append(vidBuildTechDisclosure('What Afterimage inferred (method, fit & limits)',[
+    `Forecasting method: ${resp.forecasting_method||'planar_2d_relative_kinematics'} (Neural v6: ${inf.neural_v6_status||'not_used_in_relative_mode_scale_unknown'})`,
+    `Applied intervention: speed ×${resp.intervention_applied?.speed_scale ?? 1} · angle ${resp.intervention_applied?.angle_delta_deg ?? 0}° · friction ×${resp.intervention_applied?.friction_scale ?? 1}`,
+    `Surface geometry: ${an?.plane?.mode||'unknown'} (${an?.plane?.reason||''}) · scale known: ${resp.scale_known?'yes':'no (relative only)'}`,
+    `Observed clip: ${an?.trackedPx?.length||0} frames, ${(an?.durationS||0).toFixed(2)} s, release #${(an?.releaseIdx||0)+1}, auto-finished duration ${resp.horizon_s} s (cap ${resp.max_sim_s||12} s)`,
+    `Inferred slowdown: ${inf.has_local_slowdown?`localized rough zone (base ${inf.a_base}, extra +${inf.a_extra} ${resp.units}/s²)`:`uniform resistance (${inf.a_uniform} ${resp.units}/s²)`}`,
+    ...compatLines,
+    ...diagLines,
+    `Internal split-track check (t=${sp.split_time_s} s): early-uniform err ${sp.early_uniform_forward_err}, full-uniform ${sp.full_uniform_fit_err}, piecewise ${sp.piecewise_local_fit_err} (${sp.note})`,
+    `Friction telemetry: ${autoState.requiredInputs} user input(s), ${autoState.elapsedToFirstPreviewMs??0} ms to first preview`,
+  ]))
+}
+
+async function autoRunQuestion(questionText,{animate=true,allowDefault=false}={}){
   if(!autoState.analysis||autoState.busy)return
   autoStopPlay()
   vidShowError('')
@@ -2465,12 +2573,50 @@ async function autoRunQuestion(questionText,{animate=true}={}){
   $('vidAutoAskBtn').disabled=true
   $('vidAutoReplayBtn').disabled=true
   try{
-    const q=parseVideoQuestion(questionText)
-    autoState.lastQuestion=q
+    const q=parseVideoQuestion(questionText,{allowDefault})
+    const interpEl=$('vidAutoInterp')
+    const unsupEl=$('vidAutoUnsupportedBox')
     $('vidAutoQuestionInput').value=q.rawQuestion
     document.querySelectorAll('.vid-q-chip').forEach(btn=>{
-      btn.classList.toggle('active',btn.dataset.q===q.rawQuestion)
+      btn.classList.toggle('active',q.supported&&btn.dataset.q===q.rawQuestion)
     })
+
+    // Show parsed interpretation BEFORE simulation/replay!
+    interpEl.hidden=false
+    if(!q.supported){
+      autoState.lastRejectedQuestion=q
+      interpEl.textContent=`Unsupported question: "${q.rawQuestion}" (no simulation run)`
+      unsupEl.hidden=false
+      unsupEl.replaceChildren()
+      const msg=document.createElement('div')
+      msg.textContent=q.reason
+      unsupEl.append(msg)
+      if(q.suggestedAlternative){
+        const altRow=document.createElement('div')
+        altRow.className='row'
+        const altBtn=document.createElement('button')
+        altBtn.type='button'
+        altBtn.className='small solid'
+        altBtn.textContent=`Try: "${q.suggestedAlternative}"`
+        altBtn.onclick=()=>autoRunQuestion(q.suggestedAlternative,{animate:true,allowDefault:false})
+        altRow.append(altBtn)
+        unsupEl.append(altRow)
+      }
+      // Preserve existing previous result and visibly label it as previous so user is never misled!
+      if(autoState.originalQuestionResult){
+        autoState.overlayView='original'
+        autoRenderOutcomeCard(autoState.originalQuestionResult,autoState.lastQuestion,{isPrevious:true})
+      }
+      return
+    }
+
+    autoState.lastRejectedQuestion=null
+    autoState.lastQuestion=q
+    autoState.overlayView='original'
+    unsupEl.hidden=true
+    unsupEl.replaceChildren()
+    interpEl.textContent=`Interpreted as: ${q.interpretation}`
+
     const an=autoState.analysis
     const resp=await callApi({
       op:'auto_explore_video',
@@ -2490,67 +2636,12 @@ async function autoRunQuestion(questionText,{animate=true}={}){
       },
     })
     autoState.lastResult=resp
+    autoState.originalQuestionResult=resp
     if(autoState.elapsedToFirstPreviewMs==null&&autoState.tDropStart!=null){
       autoState.elapsedToFirstPreviewMs=Math.round(performance.now()-autoState.tDropStart)
     }
 
-    // Render clean, plain-English outcome card (disclosing technical inference ONLY behind disclosure!)
-    const out=$('vidAutoOutcomeBox')
-    out.hidden=false
-    out.replaceChildren()
-
-    const head=document.createElement('div')
-    head.className='vid-auto-headline'
-    head.textContent=resp.headline
-    out.append(head)
-
-    const note=document.createElement('div')
-    note.className='vid-meta'
-    note.textContent=resp.explanation_note
-    out.append(note)
-
-    if(resp.displayed_forecasts.length>=2){
-      const grid=document.createElement('div')
-      grid.className='vid-disagree-grid'
-      for(const f of resp.displayed_forecasts){
-        const c=document.createElement('div')
-        c.className='vid-outcome-card '+(f.predicted_fall?'fall':'stop')
-        const t=document.createElement('div');t.className='vid-outcome-title';t.textContent=f.title
-        const v=document.createElement('div');v.className='vid-outcome-verdict';v.textContent=f.verdict
-        const a=document.createElement('div');a.className='vid-outcome-asm';a.textContent=f.assumption
-        c.append(t,v,a)
-        grid.append(c)
-      }
-      out.append(grid)
-    }
-
-    if(resp.metric_scale_prompt){
-      const mp=document.createElement('div')
-      mp.className='vid-scope-tag'
-      mp.textContent=resp.metric_scale_prompt
-      out.append(mp)
-    }
-
-    if(resp.needs_extra_observation&&resp.extra_observation_hint){
-      const hint=document.createElement('div')
-      hint.className='vid-meta'
-      hint.style.color='#0f766e'
-      hint.style.fontWeight='600'
-      hint.textContent=resp.extra_observation_hint
-      out.append(hint)
-    }
-
-    const inf=resp.inferred_summary||{}
-    const sp=inf.internal_split_track_check||{}
-    out.append(vidBuildTechDisclosure('What Afterimage inferred (scale, surface & limits)',[
-      `Surface geometry: ${an.plane.mode} (${an.plane.reason})`,
-      `Scale known in metres: ${resp.scale_known?'yes':'no (relative surface coordinates only — metres NOT invented)'}`,
-      `Neural v6 status: ${inf.neural_v6_status||'abstained_without_metric_scale'}`,
-      `Observed clip: ${an.trackedPx.length} frames, ${an.durationS.toFixed(2)} s, release frame #${an.releaseIdx+1}, horizon ${resp.horizon_s} s`,
-      `Inferred slowdown: ${inf.has_local_slowdown?`localized rough zone detected (base ${inf.a_base}, extra +${inf.a_extra} ${resp.units}/s²)`:`uniform sliding resistance (${inf.a_uniform} ${resp.units}/s²)`}`,
-      `Internal split-track check (t=${sp.split_time_s} s): early-uniform err ${sp.early_uniform_forward_err}, full-uniform ${sp.full_uniform_fit_err}, piecewise ${sp.piecewise_local_fit_err} (${sp.note})`,
-      `Friction telemetry: ${autoState.requiredInputs} user input(s), ${autoState.elapsedToFirstPreviewMs??0} ms to first preview`,
-    ]))
+    autoRenderOutcomeCard(resp,q,{isPrevious:false})
 
     $('vidAutoReplayBtn').disabled=false
     $('vidAutoClip2Box').hidden=false
@@ -2564,7 +2655,7 @@ async function autoRunQuestion(questionText,{animate=true}={}){
   }finally{
     autoState.busy=false
     $('vidAutoAskBtn').disabled=false
-    $('vidAutoReplayBtn').disabled=!autoState.lastResult
+    $('vidAutoReplayBtn').disabled=!autoState.originalQuestionResult
   }
 }
 
@@ -2596,7 +2687,7 @@ async function autoFinishAnalysis(selectedSeed=null){
     $('vidAutoStatus').textContent=`Tracked ${an.trackedPx.length} frames automatically · ${planeTag}`
     $('vidAutoQuestionBox').hidden=false
     autoState.busy=false
-    await autoRunQuestion($('vidAutoQuestionInput').value||'What if I slide it 20% faster?',{animate:true})
+    await autoRunQuestion($('vidAutoQuestionInput').value||'What if I slide it 20% faster?',{animate:true,allowDefault:true})
   }catch(err){
     vidShowError(err.message||String(err))
     $('vidAutoStatus').textContent='Could not analyze this video automatically.'
@@ -2616,17 +2707,26 @@ async function autoLoadVideoFile(file){
   autoState.decoded=null
   autoState.analysis=null
   autoState.ambiguousCandidates=null
+  autoState.lastQuestion=null
+  autoState.lastRejectedQuestion=null
   autoState.lastResult=null
+  autoState.originalQuestionResult=null
   autoState.lastClip2Check=null
+  autoState.overlayView='original'
   $('vidAutoQuestionBox').hidden=true
+  $('vidAutoInterp').hidden=true
+  $('vidAutoUnsupportedBox').hidden=true
   $('vidAutoOutcomeBox').hidden=true
   $('vidAutoClip2Box').hidden=true
   $('vidAutoClip2Result').hidden=true
+  $('vidAutoClip2Input').value=''
   $('vidAutoAmbigBox').hidden=true
   $('vidAutoStatus').hidden=false
   $('vidAutoStatus').textContent=`Reading ${file.name} locally…`
   try{
     autoState.decoded=await decodeLocalVideo(file)
+    // Record EVERY loaded Clip 1 in the unified session exposure registry!
+    vidMarkClipExposed(vidClipKey(autoState.decoded),'loaded_as_demonstration_clip1')
     autoState.busy=false
     await autoFinishAnalysis(null)
   }catch(err){
@@ -2647,15 +2747,19 @@ async function autoCheckClip2(file){
   try{
     const an=autoState.analysis
     const dec2=await decodeLocalVideo(file)
-    const sha2=dec2.contentSha256
+    const sha2=vidClipKey(dec2)
     const isSameAsClip1=sha2===an.contentSha256
-    const alreadySeen=Boolean(autoState.exposedAutoClips[sha2])
+    const priorRec=sha2?vidState.exposedClips[sha2]:null
+    const alreadySeen=Boolean(priorRec?.exposed)
+    const exposureReason=isSameAsClip1
+      ?'same_clip_as_current_clip1'
+      :(alreadySeen?(priorRec.reason||'seen_earlier_in_session'):null)
     const attemptKind=isSameAsClip1?'evidence_reconstruction':(alreadySeen?'exploratory_rerun':'blind_first_attempt')
 
-    // Forward-only blind prefix scan (STRICTLY up to releaseIdx + 0.25 s — ZERO suffix leakage!)
+    // Strictly causal forward-only prefix scan: reads ONLY frames 0 .. cutoffIdx (NEVER touches cutoffIdx+1!)
     const pref2=await trackAutoPrefixBlind(dec2,an.plane,an.bg)
 
-    // Freeze forecasts BEFORE tracking Clip 2 suffix!
+    // Freeze matched-launch forecasts BEFORE revealing or tracking Clip 2 suffix!
     const predResp=await callApi({
       op:'auto_explore_video',
       obs_path_xz:an.trackedPlaneXZ,
@@ -2667,13 +2771,15 @@ async function autoCheckClip2(file){
       scale_known:Boolean(an.plane.scaleKnown),
       query_start_xz:pref2.startPlaneXZ,
       query_vel_xz:pref2.rawPrefixVelXZ,
-      intervention:{speed_scale:1.0,angle_delta_deg:0.0,friction_scale:1.0,label:`Clip 2 (${file.name})`},
+      intervention:{speed_scale:1.0,angle_delta_deg:0.0,friction_scale:1.0,label:`Matched launch (${file.name})`},
     })
+    const preselectedId=predResp.best_supported_id||predResp.all_explanations?.[0]?.id||null
+    const preselectedObj=(predResp.all_explanations||[]).find(e=>e.id===preselectedId)||null
 
-    // Mark clip exposed now BEFORE revealing suffix!
-    autoState.exposedAutoClips[sha2]=true
+    // Mark clip exposed in unified session registry BEFORE revealing suffix!
+    vidMarkClipExposed(sha2,isSameAsClip1?'rechecked_as_clip2_same_as_clip1':'revealed_in_auto_clip2_check')
 
-    // Track full Clip 2 trajectory AFTER forecasts are frozen
+    // Track full Clip 2 trajectory AFTER matched-launch forecasts are frozen
     const fullFrames=dec2.frames.slice(pref2.releaseIdx)
     const fullTsAbs=dec2.timestamps.slice(pref2.releaseIdx)
     const got2=await watch(async i=>fullFrames[i],fullFrames.length,dec2.W,dec2.H,{empty:an.bg,tell:()=>{}})
@@ -2688,13 +2794,35 @@ async function autoCheckClip2(file){
       measPx.push([p.x,p.y])
     }
 
-    // Score ALL explanations on ONE exact shared post-prefix time mask!
+    // Determine observed Clip 2 terminal state SEPARATELY from last common sample error!
+    let obsTerminalState='unknown',obsFinalSpeed=0
+    const obsEndT=measTs.at(-1)||0
+    if(measXZ.length>=3){
+      let j=measXZ.length-2
+      while(j>0&&obsEndT-measTs[j]<0.12)j--
+      const dtTail=Math.max(1e-3,obsEndT-measTs[j])
+      obsFinalSpeed=Math.hypot(measXZ.at(-1)[0]-measXZ[j][0],measXZ.at(-1)[1]-measXZ[j][1])/dtTail
+      const ex=measXZ.at(-1)[0],ez=measXZ.at(-1)[1]
+      const nearEdge=an.plane.mode!=='image_relative'&&(
+        ex<0.02*an.plane.widthUnits||ex>0.98*an.plane.widthUnits||
+        ez<0.02*an.plane.depthUnits||ez>0.98*an.plane.depthUnits
+      )
+      if(nearEdge&&obsFinalSpeed>0.03*an.plane.widthUnits)obsTerminalState='edge_exit'
+      else if(obsFinalSpeed<=0.03*an.plane.widthUnits)obsTerminalState='rest'
+      else obsTerminalState='still_moving'
+    }
+
+    // Score ALL evidence-compatible explanations on ONE exact shared post-prefix time mask!
     const exps=predResp.all_explanations||[]
-    const tCommonHi=Math.min(measTs.at(-1)||0,...exps.map(e=>e.timestamps.at(-1)||0))
+    const tCommonHi=exps.length?Math.min(obsEndT,...exps.map(e=>e.timestamps.at(-1)||0)):0
     const maskIdx=[]
     for(let i=0;i<measTs.length;i++){
       if(measTs[i]>pref2.prefixCutoffS+1e-6&&measTs[i]<=tCommonHi+1e-6)maskIdx.push(i)
     }
+    const scorable=maskIdx.length>0&&exps.length>0
+    const commonEndT=scorable?measTs[maskIdx.at(-1)]:null
+    const truncatedBeforeClipEnd=Boolean(scorable&&commonEndT!=null&&obsEndT-commonEndT>0.05)
+
     const interpXZ=(path,ts,t)=>{
       if(t<=ts[0])return path[0]
       if(t>=ts.at(-1))return path.at(-1)
@@ -2703,51 +2831,134 @@ async function autoCheckClip2(file){
       const a=(t-ts[lo])/Math.max(1e-6,ts[hi]-ts[lo])
       return [path[lo][0]+a*(path[hi][0]-path[lo][0]),path[lo][1]+a*(path[hi][1]-path[lo][1])]
     }
-    const scored=exps.map(e=>{
+    const scored=scorable?exps.map(e=>{
       let sumE=0,endE=0
       for(const mi of maskIdx){
         const p=interpXZ(e.path_xz,e.timestamps,measTs[mi])
         const d=Math.hypot(measXZ[mi][0]-p[0],measXZ[mi][1]-p[1])
         sumE+=d;endE=d
       }
-      const meanE=maskIdx.length?sumE/maskIdx.length:0
+      const meanE=sumE/maskIdx.length
       return {
-        id:e.id,title:e.title,predicted_fall:e.predicted_fall,
+        id:e.id,title:e.title,predicted_fall:e.predicted_fall,terminal_state:e.terminal_state,
+        is_preselected:e.id===preselectedId,
         end_frac:Number((endE/Math.max(1e-4,an.plane.widthUnits)).toFixed(4)),
         mean_frac:Number((meanE/Math.max(1e-4,an.plane.widthUnits)).toFixed(4)),
         samples:maskIdx.length,
       }
-    }).sort((a,b)=>a.end_frac-b.end_frac)
+    }).sort((a,b)=>a.end_frac-b.end_frac):[]
 
-    autoState.lastResult=predResp
+    const preselectedScore=scored.find(s=>s.id===preselectedId)||null
+    const closestScore=scored[0]||null
+
+    // NEVER overwrite autoState.originalQuestionResult / autoState.lastResult!
     autoState.lastClip2Check={
       fileName:file.name,
       contentSha256:sha2,
       attempt_kind:attemptKind,
+      exposure_reason:exposureReason,
+      scorable,
       shared_samples:maskIdx.length,
+      prefix_cutoff_s:pref2.prefixCutoffS,
+      max_frame_index_read:pref2.maxFrameIndexRead,
+      delayed_release_used:Boolean(pref2.delayedReleaseUsed),
+      common_end_s:commonEndT,
+      observed_end_s:Number(obsEndT.toFixed(3)),
+      truncated_before_clip_end:truncatedBeforeClipEnd,
+      observed_terminal_state:obsTerminalState,
+      observed_final_speed_units_s:Number(obsFinalSpeed.toFixed(4)),
+      preselected_id:preselectedId,
+      preselected_score:preselectedScore,
+      closest_after_reveal:closestScore,
       pre_reveal_decision_mode:predResp.decision_mode,
       pre_reveal_headline:predResp.headline,
+      original_question_preserved:autoState.lastQuestion?.rawQuestion||null,
+      predResp,
+      measuredClip2Px:measPx,
       scored,
     }
-    autoRedraw(an.releaseIdx,{playTimeS:predResp.horizon_s,measuredClip2Px:measPx,bannerText:`CLIP 2 CHECK · ${attemptKind==='blind_first_attempt'?'BLIND':'NOT BLIND'}`})
+    autoState.overlayView='clip2'
+    autoRedraw(an.releaseIdx,{
+      playTimeS:predResp.horizon_s,
+      measuredClip2Px:measPx,
+      bannerText:`MATCHED-LAUNCH CLIP 2 CHECK · ${attemptKind==='blind_first_attempt'?'BLIND':'NOT BLIND'}`,
+    })
 
     out.hidden=false
     const tag=document.createElement('div')
     tag.className='vid-scope-tag '+(attemptKind==='blind_first_attempt'?'real':'exploratory')
     tag.textContent=attemptKind==='evidence_reconstruction'
-      ?'IN-SAMPLE RECONSTRUCTION (Clip 1 recording — NOT held-out)'
-      :(attemptKind==='exploratory_rerun'?'EXPLORATORY RERUN (exact copy already seen — NOT blind)':'BLIND 2ND-CLIP CHECK (prefix-only forward scan)')
+      ?'IN-SAMPLE RECONSTRUCTION (current Clip 1 recording — NOT held-out)'
+      :(attemptKind==='exploratory_rerun'
+        ?`NOT BLIND · ALREADY SEEN IN THIS SESSION (${exposureReason||'prior exposure'})`
+        :'BLIND 2ND-CLIP CHECK (strictly causal prefix-only scan)')
     out.append(tag)
+
+    const scopeNote=document.createElement('div')
+    scopeNote.className='vid-meta'
+    scopeNote.textContent=
+      `Matched-launch check: re-forecasted from Clip 2's ${pref2.prefixCutoffS.toFixed(2)} s release prefix ` +
+      `(separate from your original "${autoState.lastQuestion?.rawQuestion||'what-if'}" forecast).` +
+      (pref2.delayedReleaseUsed?` Delayed release detected at frame #${pref2.releaseIdx+1}; scoring excludes frames <= #${pref2.cutoffIdx+1}.`:'')
+    out.append(scopeNote)
+
+    const toggleRow=document.createElement('div')
+    toggleRow.className='vid-overlay-toggle'
+    const btnOrig=document.createElement('button')
+    btnOrig.type='button';btnOrig.className='small';btnOrig.textContent='View original forecast'
+    const btnC2=document.createElement('button')
+    btnC2.type='button';btnC2.className='small solid';btnC2.textContent='View Clip 2 check'
+    const syncToggle=()=>{
+      const isOrig=autoState.overlayView==='original'
+      btnOrig.classList.toggle('solid',isOrig)
+      btnC2.classList.toggle('solid',!isOrig)
+    }
+    btnOrig.onclick=()=>{
+      autoState.overlayView='original';syncToggle()
+      const orig=autoState.originalQuestionResult
+      if(orig)autoRedraw(an.releaseIdx,{playTimeS:orig.horizon_s,bannerText:`Original forecast: ${orig.intervention_label}`})
+    }
+    btnC2.onclick=()=>{
+      autoState.overlayView='clip2';syncToggle()
+      autoRedraw(an.releaseIdx,{playTimeS:predResp.horizon_s,measuredClip2Px:measPx,bannerText:`MATCHED-LAUNCH CLIP 2 CHECK · ${attemptKind==='blind_first_attempt'?'BLIND':'NOT BLIND'}`})
+    }
+    toggleRow.append(btnOrig,btnC2)
+    out.append(toggleRow)
+
+    const obsLabel=obsTerminalState==='rest'?'Came to rest on table':(obsTerminalState==='edge_exit'?'Reached/exited table edge':'Still moving when Clip 2 ended')
     const preDiv=document.createElement('div')
     preDiv.className='vid-meta'
-    preDiv.textContent=`Predicted before reveal: ${predResp.headline}`
+    preDiv.textContent=`Observed Clip 2 outcome: ${obsLabel} (t=${obsEndT.toFixed(2)} s). Frozen before reveal: ${predResp.headline}`
     out.append(preDiv)
-    for(let i=0;i<scored.length;i++){
-      const s=scored[i]
-      const r=document.createElement('div')
-      r.className='cmp-row'+(i===0?' pass':'')
-      r.innerHTML=`<div class="cmp-head"><span>${s.title}${s.predicted_fall?' (over edge)':''}</span><span class="cmp-badge ${i===0?'pass':''}">${i===0?'CLOSEST':'EVALUATED'}</span></div><div class="cmp-sub">Endpoint diff: ${(s.end_frac*100).toFixed(1)}% of surface width · Mean: ${(s.mean_frac*100).toFixed(1)}% (${s.samples} shared pts)</div>`
-      out.append(r)
+
+    if(!scorable){
+      const un=document.createElement('div')
+      un.className='callout'
+      un.textContent=`Unscorable — no common post-prefix time window after t = ${pref2.prefixCutoffS.toFixed(2)} s.`
+      out.append(un)
+    }else{
+      const strip=document.createElement('div')
+      strip.className='vid-headline-strip'
+      strip.innerHTML=
+        `<div class="vid-headline-box"><span class="k">Preselected before reveal</span><span class="v">${preselectedObj?.title||preselectedId||'—'} · ${preselectedScore?(preselectedScore.end_frac*100).toFixed(1)+'%':'—'}</span></div>`+
+        `<div class="vid-headline-box"><span class="k">Closest after reveal (${maskIdx.length} pts to ${commonEndT.toFixed(2)} s)</span><span class="v">${closestScore?`${closestScore.title} · ${(closestScore.end_frac*100).toFixed(1)}%`:'—'}</span></div>`
+      out.append(strip)
+
+      if(truncatedBeforeClipEnd){
+        const tr=document.createElement('div')
+        tr.className='vid-meta'
+        tr.textContent=`Note: scored at last common sample t=${commonEndT.toFixed(2)} s (earlier than Clip 2 end t=${obsEndT.toFixed(2)} s).`
+        out.append(tr)
+      }
+
+      for(let i=0;i<scored.length;i++){
+        const s=scored[i]
+        const r=document.createElement('div')
+        r.className='cmp-row'+(i===0?' pass':'')
+        const bTxt=s.is_preselected&&i===0?'PRESELECTED · CLOSEST':(s.is_preselected?'PRESELECTED':(i===0?'CLOSEST AFTER REVEAL':'EVALUATED'))
+        r.innerHTML=`<div class="cmp-head"><span>${s.title} (${s.terminal_state})</span><span class="cmp-badge ${i===0?'pass':''}">${bTxt}</span></div><div class="cmp-sub">Last common sample diff: ${(s.end_frac*100).toFixed(1)}% of width · Mean: ${(s.mean_frac*100).toFixed(1)}% (${s.samples} shared pts)</div>`
+        out.append(r)
+      }
     }
   }catch(err){
     vidShowError(err.message||String(err))
@@ -2771,10 +2982,10 @@ dz.addEventListener('drop',async e=>{
 })
 $('vidAutoQuestionForm').onsubmit=async e=>{
   e.preventDefault()
-  await autoRunQuestion($('vidAutoQuestionInput').value,{animate:true})
+  await autoRunQuestion($('vidAutoQuestionInput').value,{animate:true,allowDefault:false})
 }
 document.querySelectorAll('.vid-q-chip').forEach(btn=>{
-  btn.onclick=()=>autoRunQuestion(btn.dataset.q,{animate:true})
+  btn.onclick=()=>autoRunQuestion(btn.dataset.q,{animate:true,allowDefault:false})
 })
 $('vidAutoReplayBtn').onclick=()=>autoPlayForecast()
 $('vidAutoClip2Input').onchange=async e=>{

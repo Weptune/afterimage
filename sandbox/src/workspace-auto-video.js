@@ -706,51 +706,125 @@ export async function analyzeVideoAutomatic(decoded, { selectedSeed = null, expl
 }
 
 /**
- * Forward-only blind prefix tracker for an optional 2nd video in zero-config mode.
- * Reads STRICTLY frames up to releaseIdx + 0.25 s — ZERO suffix leakage!
+ * Strictly CAUSAL forward-only blind prefix tracker for an optional 2nd video.
+ *
+ * CAUSAL ACCESS INVARIANT:
+ *   - Reads `frames[i]` strictly ONE frame at a time starting from i = 0.
+ *   - Once release onset is detected, computes `cutoffIdx` (releaseIdx + 0.25 s) and STOPS
+ *     immediately at `i === cutoffIdx`.
+ *   - Physically NEVER accesses `frames[j]` for any `j > cutoffIdx` (enforced by instrumented
+ *     throwing-reader tests!).
  */
 export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedSeed = null } = {}) {
   const { frames, timestamps, W, H } = decoded2
+  if (!frames || !timestamps || frames.length < MIN_PREFIX_FRAMES) {
+    throw Error(`Clip 2 has fewer than ${MIN_PREFIX_FRAMES} frames.`)
+  }
   if (Array.isArray(decoded2.missingSourcePtsIndices) && decoded2.missingSourcePtsIndices.length > 0) {
     const firstMissing = decoded2.missingSourcePtsIndices[0]
     if (firstMissing <= 8) {
       throw Error(`Clip 2 is missing a verified source timestamp on frame #${firstMissing + 1}.`)
     }
   }
-  // Scan forward through early frames ONLY (max 0.8 s) to find release onset without reading the rest of the clip!
-  const scanCapIdx = Math.min(frames.length - 1, Math.max(10, timestamps.findIndex(t => t - timestamps[0] > 0.85)))
-  const earlyEnd = scanCapIdx > 0 ? scanCapIdx : Math.min(frames.length - 1, 24)
-  const earlyFrames = frames.slice(0, earlyEnd + 1)
-  const earlyTs = timestamps.slice(0, earlyEnd + 1)
 
-  const gotEarly = await watch(async i => earlyFrames[i], earlyFrames.length, W, H, {
-    at: selectedSeed ? { i: Math.min(earlyFrames.length - 1, selectedSeed.i ?? 0), x: selectedSeed.x, y: selectedSeed.y } : null,
-    empty: emptyBg || null,
-    tell: () => {},
-  })
-  if (!gotEarly || !Array.isArray(gotEarly.points)) {
-    throw Error('Could not detect the moving object in the opening frames of Clip 2.')
+  // Strictly causal scan cap (only used if object stays stationary past t=0; stopped immediately once cutoffIdx is known!)
+  const maxWaitS = 0.85
+  const tStart0 = Number(timestamps[0])
+  let releaseIdx = null
+  let cutoffIdx = null
+  let maxFrameIndexRead = -1
+
+  const causalFrames = []
+  const causalPoints = [] // pixel centroids detected causally frame-by-frame
+  let lastPt = selectedSeed ? { x: selectedSeed.x, y: selectedSeed.y } : null
+  const maxStepPx = Math.max(45, 0.22 * Math.hypot(W, H))
+
+  // Causal single-frame blob tracker using ONLY emptyBg (zero future frames read!)
+  for (let i = 0; i < frames.length; i++) {
+    if (cutoffIdx !== null && i > cutoffIdx) break
+    const tCur = Number(timestamps[i])
+    if (releaseIdx === null && (tCur - tStart0) > maxWaitS && i >= MIN_PREFIX_FRAMES) {
+      // No delayed launch detected inside opening window; treat frame 0 as release and stop cleanly!
+      releaseIdx = 0
+      cutoffIdx = computePrefixSliceBounds(timestamps, 0, FIXED_PREFIX_WINDOW_S).cutoffIdx
+      if (i > cutoffIdx) break
+    }
+
+    const fr = frames[i]
+    maxFrameIndexRead = i
+    causalFrames.push(fr)
+
+    let pt = null
+    if (emptyBg) {
+      const blobs = extractBlobsFromFrame(fr, emptyBg, W, H, 50)
+      if (blobs.length) {
+        if (lastPt) {
+          let best = null, bestD = 1e9
+          for (const b of blobs) {
+            const d = Math.hypot(b.cx - lastPt.x, b.cy - lastPt.y)
+            if (d < bestD && d <= maxStepPx) { bestD = d; best = b }
+          }
+          if (best) pt = { x: best.cx, y: best.cy }
+        } else {
+          pt = { x: blobs[0].cx, y: blobs[0].cy }
+        }
+      }
+    }
+    if (pt) lastPt = pt
+    causalPoints.push(pt)
+
+    // Causally decide release onset as soon as 2 consecutive moving steps (> 40 px/s) are observed!
+    if (releaseIdx === null && i >= 2) {
+      const p0 = causalPoints[i - 2], p1 = causalPoints[i - 1], p2 = causalPoints[i]
+      const dt1 = Number(timestamps[i - 1]) - Number(timestamps[i - 2])
+      const dt2 = Number(timestamps[i]) - Number(timestamps[i - 1])
+      if (p0 && p1 && p2 && dt1 > 1e-4 && dt2 > 1e-4) {
+        const s1 = Math.hypot(p1.x - p0.x, p1.y - p0.y) / dt1
+        const s2 = Math.hypot(p2.x - p1.x, p2.y - p1.y) / dt2
+        if (s1 > 40 && s2 > 40) {
+          releaseIdx = (i === 2) ? 0 : (i - 2)
+          cutoffIdx = computePrefixSliceBounds(timestamps, releaseIdx, FIXED_PREFIX_WINDOW_S).cutoffIdx
+          // Ensure cutoffIdx is never behind frames already read!
+          if (cutoffIdx < i) cutoffIdx = i
+        }
+      }
+    }
   }
-  const releaseIdx = detectReleaseIndexForward(gotEarly.points, earlyTs)
-  const tRelease = Number(timestamps[releaseIdx])
-  const { cutoffIdx } = computePrefixSliceBounds(timestamps, releaseIdx, FIXED_PREFIX_WINDOW_S)
 
-  // Strictly slice ONLY [releaseIdx .. cutoffIdx] for velocity estimation!
-  const prefFrames = frames.slice(releaseIdx, cutoffIdx + 1)
+  if (releaseIdx === null) {
+    releaseIdx = 0
+    cutoffIdx = computePrefixSliceBounds(timestamps, 0, FIXED_PREFIX_WINDOW_S).cutoffIdx
+    // Ensure we read up to cutoffIdx if not yet reached
+    for (let i = causalFrames.length; i <= cutoffIdx && i < frames.length; i++) {
+      causalFrames.push(frames[i])
+      maxFrameIndexRead = i
+    }
+  }
+
+  // Cutoff declared strictly >= maxFrameIndexRead so EVERY accessed frame is excluded from suffix scoring!
+  if (cutoffIdx < maxFrameIndexRead) cutoffIdx = maxFrameIndexRead
+  const tRelease = Number(timestamps[releaseIdx])
+  const prefFrames = causalFrames.slice(releaseIdx, cutoffIdx + 1)
   const prefTsAbs = timestamps.slice(releaseIdx, cutoffIdx + 1)
   if (prefFrames.length < MIN_PREFIX_FRAMES) {
     throw Error(`Low FPS in Clip 2: only ${prefFrames.length} frames in 0.25 s release prefix (min ${MIN_PREFIX_FRAMES}).`)
   }
-  const gotPref = await watch(async i => prefFrames[i], prefFrames.length, W, H, {
-    at: gotEarly.points[releaseIdx] ? { i: 0, x: gotEarly.points[releaseIdx].x, y: gotEarly.points[releaseIdx].y } : null,
+
+  // Refine centroids strictly on the already-read prefix frames ONLY (zero additional frame reads!)
+  const seedRel = causalPoints[releaseIdx]
+    ? { i: 0, x: causalPoints[releaseIdx].x, y: causalPoints[releaseIdx].y }
+    : (selectedSeed ? { i: 0, x: selectedSeed.x, y: selectedSeed.y } : null)
+  const gotPref = await watch(async j => prefFrames[j], prefFrames.length, W, H, {
+    at: seedRel,
     empty: emptyBg || null,
     tell: () => {},
   })
+
   const planePtsXZ = []
   const trackedTs = []
   const prefixPx = []
   for (let i = 0; i < gotPref.points.length; i++) {
-    const p = gotPref.points[i]
+    const p = gotPref.points[i] || causalPoints[releaseIdx + i]
     if (!p) continue
     const wp = applyHomography(plane.H_px_to_plane, [p.x, p.y])
     if (!wp || !Number.isFinite(wp[0]) || !Number.isFinite(wp[1])) continue
@@ -780,8 +854,9 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
   return {
     releaseIdx,
     cutoffIdx,
+    maxFrameIndexRead,
     tRelease,
-    prefixCutoffS: trackedTs.at(-1),
+    prefixCutoffS: Number((Number(timestamps[cutoffIdx]) - tRelease).toFixed(4)),
     startPlaneXZ: [Number(x0.toFixed(5)), Number(z0.toFixed(5))],
     rawPrefixVelXZ: [Number(rawVx.toFixed(5)), Number(rawVz.toFixed(5))],
     prefixPx,
@@ -790,67 +865,245 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
 }
 
 /**
- * Plain-English intervention question parser for single-video exploration.
+ * Property-bound plain-English intervention parser for single-video exploration.
+ *
+ * STRICT INVARIANTS:
+ *   - NEVER leaks a multiplier from one property (e.g. "double the friction" or "twice as heavy")
+ *     into launch speed!
+ *   - NEVER silently turns an unsupported, invalid, or unrecognized typed question into "20% faster"!
+ *   - Reserves "20% faster" strictly for initial first-load (`allowDefault: true`) or explicit input.
+ *   - Supports unchanged speed ("same speed", "as recorded", "original speed").
  */
-export function parseVideoQuestion(rawText) {
+export function parseVideoQuestion(rawText, { allowDefault = false } = {}) {
   const txt = String(rawText || '').trim()
+  if (!txt) {
+    if (allowDefault) {
+      return {
+        supported: true,
+        reason: null,
+        suggestedAlternative: null,
+        rawQuestion: 'What if I slide it 20% faster?',
+        label: '20% faster',
+        interpretation: 'Speed ×1.20 (+20% faster) · Angle 0° · Friction ×1.00',
+        speedScale: 1.2,
+        angleDeltaDeg: 0.0,
+        frictionScale: 1.0,
+        asksMetricUnits: false,
+      }
+    }
+    return {
+      supported: false,
+      reason: 'Please enter a what-if question (speed, direction, or surface friction).',
+      suggestedAlternative: 'What if I slide it 20% faster?',
+      rawQuestion: '',
+      label: 'Empty question',
+      interpretation: null,
+      speedScale: 1.0,
+      angleDeltaDeg: 0.0,
+      frictionScale: 1.0,
+      asksMetricUnits: false,
+    }
+  }
+
   const lower = txt.toLowerCase()
+  const asksMetricUnits = /\b(metres?|meters?|cm|centimetres?|centimeters?|mm|millimetres?|millimeters?|inches?|feet|ft|m\/s)\b/i.test(txt)
+
+  // 1) Reject unsupported physical properties explicitly (NEVER silently alter speed instead!)
+  if (/\b(heavy|heavier|lighter|weight|mass|kg|kilograms?|grams?|pounds?|lbs?)\b/.test(lower)) {
+    return {
+      supported: false,
+      reason: 'Changing object mass/weight is not supported in single-video planar mode (under uniform sliding friction, deceleration is independent of mass unless aerodynamic drag or collisions are modelled).',
+      suggestedAlternative: 'What if I double the friction?',
+      rawQuestion: txt,
+      label: 'Unsupported: mass change',
+      interpretation: null,
+      speedScale: 1.0,
+      angleDeltaDeg: 0.0,
+      frictionScale: 1.0,
+      asksMetricUnits,
+    }
+  }
+  if (/\b(gravity|moon|mars|bounce|bouncier|restitution|slope|tilted?|ramp|incline|wind|magnet|rope|spring|obstacle|wall|barrier|spin|backspin)\b/.test(lower)) {
+    return {
+      supported: false,
+      reason: 'This single-video preview supports speed, launch direction, and surface friction changes on a flat surface (3D obstacles, slopes, gravity, wind, or spin require the 3D Workspace editor).',
+      suggestedAlternative: 'What if I aim 15 degrees left?',
+      rawQuestion: txt,
+      label: 'Unsupported physical edit',
+      interpretation: null,
+      speedScale: 1.0,
+      angleDeltaDeg: 0.0,
+      frictionScale: 1.0,
+      asksMetricUnits,
+    }
+  }
+  if (/-\s*\d+\s*%|\b(?:0|zero)\s*(?:%\s*)?(?:speed|velocity|fast|push)\b|\b(?:negative|backwards?)\s+speed\b/.test(lower)) {
+    return {
+      supported: false,
+      reason: 'Invalid launch speed value. Enter a positive speed change (e.g. "20% faster", "30% slower", or "half speed").',
+      suggestedAlternative: 'What if I slide it 20% slower?',
+      rawQuestion: txt,
+      label: 'Invalid speed value',
+      interpretation: null,
+      speedScale: 1.0,
+      angleDeltaDeg: 0.0,
+      frictionScale: 1.0,
+      asksMetricUnits,
+    }
+  }
+
   let speedScale = 1.0
   let angleDeltaDeg = 0.0
   let frictionScale = 1.0
-  const asksMetricUnits = /\b(metres?|meters?|cm|centimetres?|centimeters?|mm|millimetres?|millimeters?|inches?|feet|ft|m\/s)\b/i.test(txt)
+  let matchedSpeed = false
+  let matchedAngle = false
+  let matchedFriction = false
+  let explicitSameSpeed = false
 
-  // Speed multipliers
-  if (/\b(twice|double|2x|2\s*times)\b/.test(lower)) {
-    speedScale = 2.0
-  } else if (/\b(half|0\.5x)\b/.test(lower) && !/friction/.test(lower)) {
-    speedScale = 0.5
-  } else {
-    const pctFast = lower.match(/(\d+(?:\.\d+)?)\s*%\s*(?:faster|harder|stronger|more speed)/)
-    const pctSlow = lower.match(/(\d+(?:\.\d+)?)\s*%\s*(?:slower|softer|gentler|less speed)/)
-    const xMult = lower.match(/(\d+(?:\.\d+)?)\s*x\b/)
-    if (pctFast) speedScale = Math.max(0.25, Math.min(3.0, 1 + Number(pctFast[1]) / 100))
-    else if (pctSlow) speedScale = Math.max(0.25, Math.min(3.0, 1 - Number(pctSlow[1]) / 100))
-    else if (xMult) speedScale = Math.max(0.25, Math.min(3.0, Number(xMult[1])))
-    else if (/\b(faster|harder|stronger)\b/.test(lower)) speedScale = 1.2
-    else if (/\b(slower|softer|gentler)\b/.test(lower)) speedScale = 0.8
+  // Working string: strip each property's matched clause so multipliers NEVER bleed into another property!
+  let rem = lower
+
+  // 2) FRICTION clause (parsed & stripped FIRST so "double the friction" NEVER triggers speed!)
+  const fricRules = [
+    { re: /\b(?:no|zero|without)\s+friction\b|\bfrictionless\b/, val: 0.0 },
+    { re: /\b(?:double|twice|2x|2\s*times)\s+(?:the\s+)?(?:surface\s+)?(?:friction|drag|resistance)\b|\b(?:friction|drag|resistance)\s+(?:is\s+)?(?:doubled|twice|2x|2\s*times)\b/, val: 2.0 },
+    { re: /\b(?:triple|3x|3\s*times)\s+(?:the\s+)?(?:surface\s+)?(?:friction|drag|resistance)\b/, val: 3.0 },
+    { re: /\b(?:half|0\.5x)\s+(?:the\s+)?(?:surface\s+)?(?:friction|drag|resistance)\b|\bcut\s+(?:the\s+)?friction\s+in\s+half\b/, val: 0.5 },
+    { re: /(\d+(?:\.\d+)?)\s*x\s+(?:the\s+)?(?:surface\s+)?(?:friction|drag|resistance)\b/, fn: m => Number(m[1]) },
+    { re: /(\d+(?:\.\d+)?)\s*%\s*(?:more|higher|extra)\s+(?:surface\s+)?(?:friction|drag|resistance)\b/, fn: m => 1 + Number(m[1]) / 100 },
+    { re: /(\d+(?:\.\d+)?)\s*%\s*(?:less|lower)\s+(?:surface\s+)?(?:friction|drag|resistance)\b/, fn: m => 1 - Number(m[1]) / 100 },
+    { re: /\b(?:slippery|icy|ice|very\s+smooth)\b/, val: 0.35 },
+    { re: /\b(?:smoother|less\s+friction|lower\s+friction|smooth\s+surface)\b/, val: 0.55 },
+    { re: /\b(?:rougher|stickier|more\s+friction|higher\s+friction|high\s+friction)\b/, val: 1.65 },
+  ]
+  for (const rule of fricRules) {
+    const m = rem.match(rule.re)
+    if (m) {
+      const v = rule.fn ? rule.fn(m) : rule.val
+      if (!Number.isFinite(v) || v < 0 || v > 5.0) {
+        return {
+          supported: false,
+          reason: `Friction multiplier (${v}) is outside the supported range [0× .. 5×].`,
+          suggestedAlternative: 'What if I double the friction?',
+          rawQuestion: txt, label: 'Invalid friction value', interpretation: null,
+          speedScale: 1.0, angleDeltaDeg: 0.0, frictionScale: 1.0, asksMetricUnits,
+        }
+      }
+      frictionScale = v
+      matchedFriction = true
+      rem = rem.replace(rule.re, ' ')
+      break
+    }
   }
 
-  // Direction / aim changes
-  const degLeft = lower.match(/(\d+(?:\.\d+)?)\s*(?:deg|degrees?|°)\s*(?:left|up|counter)/)
-  const degRight = lower.match(/(\d+(?:\.\d+)?)\s*(?:deg|degrees?|°)\s*(?:right|down|clock)/)
-  if (degLeft) angleDeltaDeg = -Math.min(60, Number(degLeft[1]))
-  else if (degRight) angleDeltaDeg = Math.min(60, Number(degRight[1]))
-  else if (/\b(left|upward|upper lane|avoid|bypass|miss(?:es|ing)?\s+(?:the\s+)?(?:patch|rough))\b/.test(lower)) angleDeltaDeg = -22
-  else if (/\b(right|downward|lower lane)\b/.test(lower)) angleDeltaDeg = 18
-  else if (/\b(different direction|other way|different angle)\b/.test(lower)) angleDeltaDeg = -20
+  // 3) DIRECTION / ANGLE clause (parsed & stripped before speed)
+  const angleRules = [
+    { re: /(\d+(?:\.\d+)?)\s*(?:deg|degrees?|°)\s*(?:to\s+the\s+)?(?:left|up|counter-?clockwise)\b/, fn: m => -Number(m[1]) },
+    { re: /(\d+(?:\.\d+)?)\s*(?:deg|degrees?|°)\s*(?:to\s+the\s+)?(?:right|down|clockwise)\b/, fn: m => Number(m[1]) },
+    { re: /\b(?:aim|push|slide|go|steer)?\s*(?:slightly\s+)?(?:to\s+the\s+)?(?:left|upward|upper\s+lane)\b/, val: -20 },
+    { re: /\b(?:avoid|bypass|miss(?:es|ing)?\s+(?:the\s+)?(?:patch|rough))\b/, val: -22 },
+    { re: /\b(?:aim|push|slide|go|steer)?\s*(?:slightly\s+)?(?:to\s+the\s+)?(?:right|downward|lower\s+lane)\b/, val: 18 },
+    { re: /\b(?:different\s+direction|other\s+way|different\s+angle)\b/, val: -20 },
+  ]
+  for (const rule of angleRules) {
+    const m = rem.match(rule.re)
+    if (m) {
+      const deg = rule.fn ? rule.fn(m) : rule.val
+      if (!Number.isFinite(deg) || Math.abs(deg) > 75) {
+        return {
+          supported: false,
+          reason: `Launch angle change (${deg}°) is outside the supported range [-75° .. +75°].`,
+          suggestedAlternative: 'What if I aim 15 degrees left?',
+          rawQuestion: txt, label: 'Invalid angle', interpretation: null,
+          speedScale: 1.0, angleDeltaDeg: 0.0, frictionScale: 1.0, asksMetricUnits,
+        }
+      }
+      angleDeltaDeg = deg
+      matchedAngle = true
+      rem = rem.replace(rule.re, ' ')
+      break
+    }
+  }
 
-  // Surface friction changes
-  if (/\b(slippery|icy|ice|very smooth)\b/.test(lower)) frictionScale = 0.35
-  else if (/\b(smoother|less friction|half friction)\b/.test(lower)) frictionScale = 0.55
-  else if (/\b(rougher|stickier|more friction|high friction)\b/.test(lower)) frictionScale = 1.65
+  // 4) SPEED clause (parsed strictly from remaining text!)
+  if (/\b(?:same\s+speed|unchanged(?:\s+speed)?|original\s+(?:speed|launch|slide)|as\s+recorded|no\s+change|1x\s*speed|100%\s*speed)\b/.test(rem)) {
+    speedScale = 1.0
+    matchedSpeed = true
+    explicitSameSpeed = true
+  } else {
+    const speedRules = [
+      { re: /(\d+(?:\.\d+)?)\s*%\s*(?:faster|harder|stronger|more\s+speed)\b/, fn: m => 1 + Number(m[1]) / 100 },
+      { re: /(\d+(?:\.\d+)?)\s*%\s*(?:slower|softer|gentler|less\s+speed)\b/, fn: m => 1 - Number(m[1]) / 100 },
+      { re: /\b(?:twice|double)\s+(?:as\s+)?(?:fast|hard|strong|the\s+speed|speed)\b|\b(?:double|twice)\s+(?:the\s+)?(?:push|launch|velocity)\b/, val: 2.0 },
+      { re: /\b(?:half)\s+(?:as\s+)?(?:fast|hard|the\s+speed|speed)\b|\bhalf\s+speed\b/, val: 0.5 },
+      { re: /(\d+(?:\.\d+)?)\s*x\s*(?:faster|speed|harder|as\s+fast|velocity)?\b/, fn: m => Number(m[1]) },
+      { re: /\b(?:faster|harder|stronger)\b/, val: 1.2 },
+      { re: /\b(?:slower|softer|gentler)\b/, val: 0.8 },
+    ]
+    for (const rule of speedRules) {
+      const m = rem.match(rule.re)
+      if (m) {
+        const v = rule.fn ? rule.fn(m) : rule.val
+        if (!Number.isFinite(v) || v < 0.2 || v > 3.5) {
+          return {
+            supported: false,
+            reason: `Speed multiplier (${v}×) is outside the supported range [0.2× .. 3.5×].`,
+            suggestedAlternative: 'What if I slide it 20% faster?',
+            rawQuestion: txt, label: 'Invalid speed multiplier', interpretation: null,
+            speedScale: 1.0, angleDeltaDeg: 0.0, frictionScale: 1.0, asksMetricUnits,
+          }
+        }
+        speedScale = v
+        matchedSpeed = true
+        break
+      }
+    }
+  }
 
-  // Build clean human-readable summary label
+  if (!matchedSpeed && !matchedAngle && !matchedFriction) {
+    return {
+      supported: false,
+      reason: `Could not identify a supported change (speed, direction, or surface friction) in "${txt}". Keeping your previous result unchanged.`,
+      suggestedAlternative: 'What if I slide it 20% faster?',
+      rawQuestion: txt,
+      label: 'Unrecognized question',
+      interpretation: null,
+      speedScale: 1.0,
+      angleDeltaDeg: 0.0,
+      frictionScale: 1.0,
+      asksMetricUnits,
+    }
+  }
+
+  // Build crisp label & explicit pre-replay interpretation!
   const parts = []
-  if (Math.abs(speedScale - 1.0) > 1e-3) {
+  if (explicitSameSpeed && !matchedAngle && !matchedFriction) {
+    parts.push('Same speed')
+  } else if (Math.abs(speedScale - 1.0) > 1e-3) {
     const pct = Math.round((speedScale - 1) * 100)
     parts.push(pct > 0 ? `${pct}% faster` : `${Math.abs(pct)}% slower`)
   }
   if (Math.abs(angleDeltaDeg) > 0.5) {
     parts.push(angleDeltaDeg < 0 ? `Aim ${Math.abs(Math.round(angleDeltaDeg))}° left` : `Aim ${Math.round(angleDeltaDeg)}° right`)
   }
-  if (Math.abs(frictionScale - 1.0) > 1e-3) {
-    parts.push(frictionScale < 0.45 ? 'Slippery surface' : frictionScale < 1 ? 'Smoother surface' : 'Rougher surface')
-  }
-  if (!parts.length) {
-    // Default useful intervention if user typed a general question like "what happens?"
-    speedScale = 1.2
-    parts.push('20% faster')
+  if (matchedFriction && Math.abs(frictionScale - 1.0) > 1e-3) {
+    if (frictionScale === 0) parts.push('Zero friction')
+    else if (Math.abs(frictionScale - 2.0) < 0.02) parts.push('Double friction')
+    else if (Math.abs(frictionScale - 0.5) < 0.02) parts.push('Half friction')
+    else parts.push(frictionScale < 0.45 ? 'Slippery surface' : frictionScale < 1 ? `Friction ×${frictionScale.toFixed(2)}` : `Friction ×${frictionScale.toFixed(2)}`)
   }
 
+  const spdDesc = Math.abs(speedScale - 1.0) <= 1e-3 ? '×1.00 (same)' : `×${speedScale.toFixed(2)} (${speedScale > 1 ? '+' : ''}${Math.round((speedScale - 1) * 100)}%)`
+  const angDesc = Math.abs(angleDeltaDeg) <= 0.5 ? '0°' : `${angleDeltaDeg < 0 ? Math.abs(Math.round(angleDeltaDeg)) + '° left' : Math.round(angleDeltaDeg) + '° right'}`
+  const fricDesc = Math.abs(frictionScale - 1.0) <= 1e-3 ? '×1.00 (observed)' : `×${frictionScale.toFixed(2)}`
+
   return {
-    rawQuestion: txt || `What if I slide it ${parts.join(', ')}?`,
-    label: parts.join(' · '),
+    supported: true,
+    reason: null,
+    suggestedAlternative: null,
+    rawQuestion: txt,
+    label: parts.join(' · ') || 'Same speed',
+    interpretation: `Speed ${spdDesc} · Angle ${angDesc} · Friction ${fricDesc}`,
     speedScale: Number(speedScale.toFixed(4)),
     angleDeltaDeg: Number(angleDeltaDeg.toFixed(2)),
     frictionScale: Number(frictionScale.toFixed(4)),
@@ -977,10 +1230,22 @@ export function drawAutoVideoOverlay(
       ctx.stroke()
       ctx.setLineDash([])
 
-      // Endpoint dot
+      // Endpoint marker: directional arrowhead if still moving (NEVER draw a fictitious stop dot!), else dot!
       const last = uvPts.at(-1)
-      ctx.fillStyle = f.color || '#00a88f'
-      ctx.beginPath(); ctx.arc(last[0], last[1], 4.5, 0, Math.PI * 2); ctx.fill()
+      const prev = uvPts[Math.max(0, uvPts.length - 2)]
+      if (f.terminal_state === 'still_moving') {
+        const ang = Math.atan2(last[1] - prev[1], last[0] - prev[0])
+        ctx.fillStyle = f.color || '#00a88f'
+        ctx.beginPath()
+        ctx.moveTo(last[0] + Math.cos(ang) * 7, last[1] + Math.sin(ang) * 7)
+        ctx.lineTo(last[0] + Math.cos(ang + 2.4) * 6, last[1] + Math.sin(ang + 2.4) * 6)
+        ctx.lineTo(last[0] + Math.cos(ang - 2.4) * 6, last[1] + Math.sin(ang - 2.4) * 6)
+        ctx.closePath()
+        ctx.fill()
+      } else {
+        ctx.fillStyle = f.color || '#00a88f'
+        ctx.beginPath(); ctx.arc(last[0], last[1], 4.5, 0, Math.PI * 2); ctx.fill()
+      }
 
       // Animated ghost object at playTimeS!
       if (playTimeS != null && ts.length === uvPts.length) {
