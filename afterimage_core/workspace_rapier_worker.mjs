@@ -1,10 +1,13 @@
 // Dedicated persistent Node + Rapier 3D native simulation worker for Unified Workspace.
-// Leaves frozen track_b/rapier_worker.mjs completely untouched while fixing:
-//   1. Exact physical finite floor slab matching floor_size_xz / floor_center_xz (objects leaving
+// Leaves frozen track_b/rapier_worker.mjs completely untouched while enforcing one geometry contract:
+//   1. Exact physical finite floor slab matching floor_size_xz / floor_center_xz (actors leaving
 //      the slab fall off the edge and set floor_exit = true).
-//   2. Equal-resolution continuous swept segment-to-box hazard checks at EVERY physics substep
-//      (120 Hz and 240 Hz) across ALL hazards regardless of entity ID or list order.
-//   3. Arbitrary static obstacle & hazard counts (no 24/8 caps).
+//   2. Exports full final 3D pose quaternion (end_rot: [x, y, z, w]) and exact projected horizontal
+//      half-extents (end_proj_half_xz) for Boxes, Cylinders (including tilted), and Balls.
+//   3. Equal-resolution continuous 2D SAT oriented-shape hazard checks at t=0 and EVERY physics
+//      substep (120 & 240 Hz) across ALL hazards — catches rotated/unrotated box corners cleanly
+//      without false positives on near misses.
+//   4. Arbitrary static obstacle & hazard counts (no 24/8 caps).
 
 import { createInterface } from 'node:readline'
 import { createRequire } from 'node:module'
@@ -36,6 +39,57 @@ function eulerDegToQuat(rot = [0, 0, 0]) {
   }
 }
 
+function quatToMat3(q) {
+  const n = Math.hypot(q.x, q.y, q.z, q.w) || 1
+  const x = q.x / n, y = q.y / n, z = q.z / n, w = q.w / n
+  const xx = x * x, yy = y * y, zz = z * z
+  const xy = x * y, xz = x * z, yz = y * z
+  const wx = w * x, wy = w * y, wz = w * z
+  return [
+    1 - 2 * (yy + zz), 2 * (xy - wz),     2 * (xz + wy),
+    2 * (xy + wz),     1 - 2 * (xx + zz), 2 * (yz - wx),
+    2 * (xz - wy),     2 * (yz + wx),     1 - 2 * (xx + yy),
+  ]
+}
+
+function nlerpQuat(a, b, t) {
+  let dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w
+  const s = dot < 0 ? -1 : 1
+  const x = a.x + t * (s * b.x - a.x)
+  const y = a.y + t * (s * b.y - a.y)
+  const z = a.z + t * (s * b.z - a.z)
+  const w = a.w + t * (s * b.w - a.w)
+  const n = Math.hypot(x, y, z, w) || 1
+  return { x: x / n, y: y / n, z: z / n, w: w / n }
+}
+
+/**
+ * Exact XZ world-axis projected half-extents & tilt angle from 3D shape + quaternion.
+ */
+function projectedHalfExtentsXZ(kind, size, q) {
+  const [sx, sy, sz] = size
+  if (kind === 'Ball') {
+    const r = sx * 0.5
+    return { hx: r, hz: r, tiltDeg: 0 }
+  }
+  const m = quatToMat3(q)
+  if (kind === 'Cylinder') {
+    const r = Math.max(sx, sz) * 0.5
+    const hy = sy * 0.5
+    const ux = m[1], uy = m[4], uz = m[7]
+    const hx = Math.abs(ux) * hy + r * Math.sqrt(Math.max(0, 1 - ux * ux))
+    const hz = Math.abs(uz) * hy + r * Math.sqrt(Math.max(0, 1 - uz * uz))
+    const tiltDeg = (Math.acos(Math.min(1, Math.abs(uy))) * 180) / Math.PI
+    return { hx, hz, tiltDeg }
+  }
+  // Box: exact projection of oriented 3D cuboid onto world X and Z axes
+  const bhx = sx * 0.5, bhy = sy * 0.5, bhz = sz * 0.5
+  const hx = Math.abs(m[0]) * bhx + Math.abs(m[1]) * bhy + Math.abs(m[2]) * bhz
+  const hz = Math.abs(m[6]) * bhx + Math.abs(m[7]) * bhy + Math.abs(m[8]) * bhz
+  const tiltDeg = (Math.acos(Math.min(1, Math.abs(m[4]))) * 180) / Math.PI
+  return { hx, hz, tiltDeg }
+}
+
 function pointInBoxXZ(p, box) {
   return p.x >= box[0] && p.x <= box[1] && p.z >= box[2] && p.z <= box[3]
 }
@@ -47,16 +101,109 @@ function distPointToBoxXZ(px, pz, cx, cz, hx, hz) {
 }
 
 /**
+ * Exact 2D signed clearance between oriented 3D actor projected to XZ and axis-aligned hazard box.
+ * Returns <= 0 iff overlapping (negative value = penetration depth along separating axis).
+ */
+function signedClearanceActorToHazardXZ(kind, size, px, pz, q, cx, cz, hx, hz) {
+  const [sx, sy, sz] = size
+  if (kind === 'Ball') {
+    return distPointToBoxXZ(px, pz, cx, cz, hx, hz) - sx * 0.5
+  }
+  const m = quatToMat3(q)
+  if (kind === 'Cylinder') {
+    const r = Math.max(sx, sz) * 0.5
+    const hy = sy * 0.5
+    const ux = m[1], uz = m[7]
+    const uLen = Math.hypot(ux, uz)
+    if (uLen < 1e-4) {
+      return distPointToBoxXZ(px, pz, cx, cz, hx, hz) - r
+    }
+    // Exact SAT on world X, world Z, cylinder axis projection, perpendicular, and closest corner direction
+    const axes = [
+      [1, 0],
+      [0, 1],
+      [ux / uLen, uz / uLen],
+      [-uz / uLen, ux / uLen],
+    ]
+    const qx = Math.max(cx - hx, Math.min(cx + hx, px))
+    const qz = Math.max(cz - hz, Math.min(cz + hz, pz))
+    const cdx = px - qx, cdz = pz - qz
+    const clen = Math.hypot(cdx, cdz)
+    if (clen > 1e-6) axes.push([cdx / clen, cdz / clen])
+
+    let maxSep = -Infinity
+    for (const [nx, nz] of axes) {
+      const dotU = nx * ux + nz * uz
+      const supCyl = hy * Math.abs(dotU) + r * Math.sqrt(Math.max(0, 1 - dotU * dotU))
+      const supHaz = hx * Math.abs(nx) + hz * Math.abs(nz)
+      const sep = Math.abs((px - cx) * nx + (pz - cz) * nz) - (supCyl + supHaz)
+      if (sep > maxSep) maxSep = sep
+    }
+    return maxSep
+  }
+
+  // Box: exact 2D SAT between the 2D XZ shadow of the arbitrarily 3D-oriented cuboid and the hazard AABB!
+  const bhx = sx * 0.5, bhy = sy * 0.5, bhz = sz * 0.5
+  const e0x = m[0], e0z = m[6]
+  const e1x = m[1], e1z = m[7]
+  const e2x = m[2], e2z = m[8]
+
+  const axes = [[1, 0], [0, 1]]
+  for (const [ex, ez] of [[e0x, e0z], [e1x, e1z], [e2x, e2z]]) {
+    const l = Math.hypot(ex, ez)
+    if (l > 1e-6) axes.push([-ez / l, ex / l])
+  }
+
+  let maxSep = -Infinity
+  for (const [nx, nz] of axes) {
+    const supBox =
+      bhx * Math.abs(nx * e0x + nz * e0z) +
+      bhy * Math.abs(nx * e1x + nz * e1z) +
+      bhz * Math.abs(nx * e2x + nz * e2z)
+    const supHaz = hx * Math.abs(nx) + hz * Math.abs(nz)
+    const sep = Math.abs((px - cx) * nx + (pz - cz) * nz) - (supBox + supHaz)
+    if (sep > maxSep) maxSep = sep
+  }
+  return maxSep
+}
+
+/**
+ * Exact 2D slab interval [tEnter, tExit] where segment (x0,z0)->(x1,z1) intersects AABB [cx±rx, cz±rz].
+ * Returns null if disjoint.
+ */
+function segmentAABBIntervalXZ(x0, z0, x1, z1, cx, cz, rx, rz) {
+  let tMin = 0, tMax = 1
+  const dx = x1 - x0, dz = z1 - z0
+  if (Math.abs(dx) < 1e-12) {
+    if (x0 < cx - rx || x0 > cx + rx) return null
+  } else {
+    let t1 = (cx - rx - x0) / dx
+    let t2 = (cx + rx - x0) / dx
+    if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp }
+    tMin = Math.max(tMin, t1)
+    tMax = Math.min(tMax, t2)
+    if (tMin > tMax) return null
+  }
+  if (Math.abs(dz) < 1e-12) {
+    if (z0 < cz - rz || z0 > cz + rz) return null
+  } else {
+    let t1 = (cz - rz - z0) / dz
+    let t2 = (cz + rz - z0) / dz
+    if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp }
+    tMin = Math.max(tMin, t1)
+    tMax = Math.min(tMax, t2)
+    if (tMin > tMax) return null
+  }
+  return [tMin, tMax]
+}
+
+/**
  * Exact continuous distance & earliest hit fraction t in [0, 1] between 2D segment (x0,z0)->(x1,z1)
  * and axis-aligned box [cx-hx, cx+hx] x [cz-hz, cz+hz] expanded by circle radius actorR.
  */
-function sweepSegmentToBoxXZ(x0, z0, x1, z1, cx, cz, hx, hz, actorR) {
+function sweepCircleSegmentToBoxXZ(x0, z0, x1, z1, cx, cz, hx, hz, actorR) {
   const minX = cx - hx, maxX = cx + hx
   const minZ = cz - hz, maxZ = cz + hz
-
-  // Fast AABB reject on expanded bounding box
-  const segMinX = Math.min(x0, x1), segMaxX = Math.max(x0, x1)
-  const segMinZ = Math.min(z0, z1), segMaxZ = Math.max(z0, z1)
   const dx = x1 - x0, dz = z1 - z0
   const len2 = dx * dx + dz * dz
 
@@ -74,10 +221,7 @@ function sweepSegmentToBoxXZ(x0, z0, x1, z1, cx, cz, hx, hz, actorR) {
     if (t4 > 0 && t4 < 1) candT.push(t4)
   }
   if (len2 > 1e-12) {
-    const corners = [
-      [minX, minZ], [minX, maxZ], [maxX, minZ], [maxX, maxZ],
-    ]
-    for (const [qx, qz] of corners) {
+    for (const [qx, qz] of [[minX, minZ], [minX, maxZ], [maxX, minZ], [maxX, maxZ]]) {
       const tc = ((qx - x0) * dx + (qz - z0) * dz) / len2
       if (tc > 0 && tc < 1) candT.push(tc)
     }
@@ -87,20 +231,12 @@ function sweepSegmentToBoxXZ(x0, z0, x1, z1, cx, cz, hx, hz, actorR) {
   let bestT = 0
   for (const t of candT) {
     const d = distPointToBoxXZ(x0 + dx * t, z0 + dz * t, cx, cz, hx, hz) - actorR
-    if (d < bestD) {
-      bestD = d
-      bestT = t
-    }
+    if (d < bestD) { bestD = d; bestT = t }
   }
-
-  if (bestD > 0) {
-    return { hit: false, minClearance: bestD, tHit: null }
-  }
-  // Quick check: if already intersecting at t=0
+  if (bestD > 0) return { hit: false, minClearance: bestD, tHit: null }
   if (distPointToBoxXZ(x0, z0, cx, cz, hx, hz) - actorR <= 0) {
     return { hit: true, minClearance: bestD, tHit: 0 }
   }
-  // Convexity of distPointToBoxXZ along segment guarantees monotone entry on [0, bestT]
   let lo = 0, hi = bestT
   for (let i = 0; i < 14; i++) {
     const mid = 0.5 * (lo + hi)
@@ -111,12 +247,69 @@ function sweepSegmentToBoxXZ(x0, z0, x1, z1, cx, cz, hx, hz, actorR) {
   return { hit: true, minClearance: bestD, tHit: hi }
 }
 
+/**
+ * Continuous substep sweep for ANY actor shape (Ball, Cylinder, or oriented 3D Box) against hazard AABB.
+ */
+function sweepActorToHazardXZ(kind, size, x0, z0, q0, x1, z1, q1, cx, cz, hx, hz) {
+  if (kind === 'Ball') {
+    return sweepCircleSegmentToBoxXZ(x0, z0, x1, z1, cx, cz, hx, hz, size[0] * 0.5)
+  }
+  const p0 = projectedHalfExtentsXZ(kind, size, q0)
+  const p1 = projectedHalfExtentsXZ(kind, size, q1)
+  if (kind === 'Cylinder' && p0.tiltDeg < 0.2 && p1.tiltDeg < 0.2) {
+    return sweepCircleSegmentToBoxXZ(x0, z0, x1, z1, cx, cz, hx, hz, Math.max(size[0], size[2]) * 0.5)
+  }
+
+  // Conservative broad-phase using maximum oriented half-extents + slight rotation margin
+  const rMax = Math.hypot(size[0] * 0.5, size[1] * 0.5, size[2] * 0.5)
+  const rx = Math.min(rMax, Math.max(p0.hx, p1.hx) + 0.015)
+  const rz = Math.min(rMax, Math.max(p0.hz, p1.hz) + 0.015)
+  const interval = segmentAABBIntervalXZ(x0, z0, x1, z1, cx, cz, hx + rx, hz + rz)
+  if (!interval) {
+    const cEnd = signedClearanceActorToHazardXZ(kind, size, x1, z1, q1, cx, cz, hx, hz)
+    return { hit: false, minClearance: Math.max(1e-4, cEnd), tHit: null }
+  }
+
+  // Exact 2D SAT across fine substep samples within [tEnter, tExit]
+  const [tEnter, tExit] = interval
+  const samples = 8
+  let bestD = Infinity
+  let firstHitT = null
+  let prevSampleT = tEnter
+  for (let i = 0; i <= samples; i++) {
+    const t = tEnter + (tExit - tEnter) * (i / samples)
+    const px = x0 + (x1 - x0) * t
+    const pz = z0 + (z1 - z0) * t
+    const qt = nlerpQuat(q0, q1, t)
+    const d = signedClearanceActorToHazardXZ(kind, size, px, pz, qt, cx, cz, hx, hz)
+    if (d < bestD) bestD = d
+    if (d <= 0 && firstHitT === null) {
+      if (i === 0) {
+        firstHitT = t
+      } else {
+        let lo = prevSampleT, hi = t
+        for (let b = 0; b < 10; b++) {
+          const mid = 0.5 * (lo + hi)
+          const dm = signedClearanceActorToHazardXZ(
+            kind, size, x0 + (x1 - x0) * mid, z0 + (z1 - z0) * mid, nlerpQuat(q0, q1, mid), cx, cz, hx, hz
+          )
+          if (dm <= 0) hi = mid
+          else lo = mid
+        }
+        firstHitT = hi
+      }
+    }
+    prevSampleT = t
+  }
+  return { hit: firstHitT !== null, minClearance: bestD, tHit: firstHitT }
+}
+
 function simulateOne(worldSpec, actionVel, opts = {}) {
   const rateHz = opts.rate_hz || 120
   const seconds = opts.seconds || worldSpec.seconds || 2.5
   const dt = 1 / rateHz
   const totalTicks = Math.round(seconds * rateHz)
-  const sampleStride = Math.max(1, Math.round(rateHz / 30)) // 30 Hz trajectory output
+  const sampleStride = Math.max(1, Math.round(rateHz / 30))
 
   const gravity = worldSpec.gravity ?? 9.81
   const rWorld = new R.World({ x: 0, y: -gravity, z: 0 })
@@ -136,7 +329,6 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
   const floorCx = Number(floorCenter[0])
   const floorCz = Number(floorCenter[1])
 
-  // Exact physical finite floor slab matching visible floor dimensions!
   const floorBody = rWorld.createRigidBody(
     R.RigidBodyDesc.fixed().setTranslation(floorCx, -0.05, floorCz)
   )
@@ -189,7 +381,6 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
   actor.wakeUp()
 
   const hidden = worldSpec.hidden_mechanism || null
-  // Normalize ALL hazards equally (never privilege sorted first hazard!)
   const allHazards = Array.isArray(worldSpec.all_hazards) && worldSpec.all_hazards.length
     ? worldSpec.all_hazards
     : (worldSpec.forbidden_zone ? [worldSpec.forbidden_zone] : [])
@@ -223,13 +414,18 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
   recordSample(0)
 
   const actorR = Math.max(actorItem.size[0], actorItem.size[2]) * 0.5
+  const getQuat = () => {
+    const r = actor.rotation()
+    return { x: r.x, y: r.y, z: r.z, w: r.w }
+  }
   let prevX = actor.translation().x
   let prevZ = actor.translation().z
+  let prevQ = getQuat()
 
-  // Check initial overlap at t=0 for all hazards
+  // Exact oriented initial overlap check at t=0 for ALL hazards (catches square corners!)
   for (let hi = 0; hi < allHazards.length; hi++) {
     const hz = allHazards[hi]
-    const d0 = distPointToBoxXZ(prevX, prevZ, hz.cx, hz.cz, hz.hx, hz.hz) - actorR
+    const d0 = signedClearanceActorToHazardXZ(actorItem.kind, actorItem.size, prevX, prevZ, prevQ, hz.cx, hz.cz, hz.hx, hz.hz)
     if (d0 < minForbiddenClearance) minForbiddenClearance = d0
     if (d0 <= 0) {
       forbiddenHit = true
@@ -242,7 +438,7 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
           tick: 0,
           time_s: 0.0,
           speed_mps: Number(Math.hypot(actionVel[0], actionVel[1], actionVel[2]).toFixed(3)),
-          source: 'native_substep_segment',
+          source: 'native_substep_oriented_sat',
         })
       }
     }
@@ -288,10 +484,10 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
     rWorld.step(evQueue)
 
     const pAfter = actor.translation()
+    const qAfter = getQuat()
     const vAfter = actor.linvel()
     const spdAfter = Math.hypot(vAfter.x, vAfter.y, vAfter.z)
 
-    // Finite physical floor boundary check (actor fell off slab or exited slab XZ footprint)
     if (!floorExit) {
       const outsideXZ =
         Math.abs(pAfter.x - floorCx) > floorHalfX + actorR * 0.25 ||
@@ -302,16 +498,20 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
       }
     }
 
-    // Track minimum clearances to static obstacles
     for (const ob of obstacleItems) {
       const d = distPointToBoxXZ(pAfter.x, pAfter.z, ob.pos[0], ob.pos[2], ob.size[0] * 0.5, ob.size[2] * 0.5) - actorR
       if (d < minObsClearance) minObsClearance = d
     }
 
-    // Equal-resolution continuous segment check for EVERY hazard on EVERY physics substep!
+    // Equal-resolution oriented SAT substep sweep across ALL hazards!
     for (let hi = 0; hi < allHazards.length; hi++) {
       const hz = allHazards[hi]
-      const res = sweepSegmentToBoxXZ(prevX, prevZ, pAfter.x, pAfter.z, hz.cx, hz.cz, hz.hx, hz.hz, actorR)
+      const res = sweepActorToHazardXZ(
+        actorItem.kind, actorItem.size,
+        prevX, prevZ, prevQ,
+        pAfter.x, pAfter.z, qAfter,
+        hz.cx, hz.cz, hz.hx, hz.hz
+      )
       if (res.minClearance < minForbiddenClearance) minForbiddenClearance = res.minClearance
       if (res.hit) {
         forbiddenHit = true
@@ -325,7 +525,7 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
             tick,
             time_s: Number(hitTime.toFixed(4)),
             speed_mps: Number(spdAfter.toFixed(3)),
-            source: 'native_substep_segment',
+            source: 'native_substep_oriented_sat',
           })
         }
       }
@@ -333,6 +533,7 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
 
     prevX = pAfter.x
     prevZ = pAfter.z
+    prevQ = qAfter
 
     evQueue.drainCollisionEvents((h1, h2, started) => {
       if (!started) return
@@ -375,7 +576,9 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
   }
 
   const endP = actor.translation()
+  const endQ = getQuat()
   const endV = actor.linvel()
+  const endProj = projectedHalfExtentsXZ(actorItem.kind, actorItem.size, endQ)
   const hazardEvents = [...hazardFirstHit.values()].sort((a, b) => (a.time_s - b.time_s) || a.entity_id.localeCompare(b.entity_id))
 
   const out = {
@@ -383,6 +586,9 @@ function simulateOne(worldSpec, actionVel, opts = {}) {
     actor_path: actorPath,
     secondary_path: secondaryPath,
     end_pos: [Number(endP.x.toFixed(4)), Number(endP.y.toFixed(4)), Number(endP.z.toFixed(4))],
+    end_rot: [endQ.x, endQ.y, endQ.z, endQ.w],
+    end_proj_half_xz: [Number(endProj.hx.toFixed(6)), Number(endProj.hz.toFixed(6))],
+    end_tilt_deg: Number(endProj.tiltDeg.toFixed(3)),
     end_speed: Number(Math.hypot(endV.x, endV.y, endV.z).toFixed(4)),
     contacts,
     hazard_events: hazardEvents,
@@ -406,7 +612,7 @@ rl.on('line', (line) => {
   try {
     const reqMsg = JSON.parse(line)
     if (reqMsg.op === 'ping') {
-      process.stdout.write(JSON.stringify({ id: reqMsg.id, ok: true, engine: 'workspace-rapier-0.12' }) + '\n')
+      process.stdout.write(JSON.stringify({ id: reqMsg.id, ok: true, engine: 'workspace-rapier-0.12-oriented' }) + '\n')
       return
     }
     if (reqMsg.op === 'batch') {

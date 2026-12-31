@@ -58,7 +58,10 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;di
 .predicate-bar{margin-bottom:7px;padding:5px 8px;border-radius:6px;font-size:11px;background:#f4f8fa;border:1px solid var(--line);color:#284654}
 .predicate-bar.warn{background:#fff5f1;border-color:#e7b5a6;color:#8c2f16;font-weight:600}
 .compare-card{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.compare-card[hidden],.callout[hidden],.cmp-all[hidden],.simpl-box[hidden],#addTestActorBtn[hidden]{display:none}
+.compare-card[hidden],.callout[hidden],.cmp-all[hidden],.simpl-box[hidden],#addTestActorBtn[hidden],#upAxisSelect[hidden],.solids-summary[hidden]{display:none}
+.solids-summary{margin-top:6px;padding:6px 8px;border-radius:7px;font-size:11px;font-weight:600;background:#eef5f8;border:1px solid var(--line);color:#204050}
+.solids-summary.empty-warn{background:#fff4e6;border-color:#e2a85b;color:#824808}
+.cmp-badge.abstain{background:#fff3df;color:#8a4f0a;border:1px solid #e0b97a}
 .compare-col{padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:#f8fbfc;font-size:11.5px}
 .compare-col.prior{border-left:3px solid #b5651d}
 .compare-col.current{border-left:3px solid #007566}

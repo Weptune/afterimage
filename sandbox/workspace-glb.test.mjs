@@ -33,11 +33,17 @@ const here = dirname(fileURLToPath(import.meta.url))
 const outDir = resolve(here, 'test-output', 'workspace-glb-e2e')
 mkdirSync(outDir, { recursive: true })
 
-// Preexisting locally cached third-party GLBs (read-only from main checkout external cache)
-const EXTERNAL_CACHE = 'C:/Users/abhin/afterimage/sandbox/test-output/external-budget-v1/files'
-const HABITAT_SIMPLE_ROOM = resolve(EXTERNAL_CACHE, 'habitat-sim', 'simple_room.glb')
-const PLAYCANVAS_XR_STUDIO = resolve(EXTERNAL_CACHE, 'engine', 'xr-studio.glb')
-const THREE_POOL = resolve(EXTERNAL_CACHE, 'three.js', 'pool.glb')
+// Portable external third-party GLB discovery (env override -> relative fallbacks; explicit skipped summary if absent!)
+const EXTERNAL_CACHE_CANDIDATES = [
+  process.env.AFTERIMAGE_EXTERNAL_GLB_DIR,
+  resolve(here, 'test-output', 'external-budget-v1', 'files'),
+  resolve(here, '..', '..', 'afterimage', 'sandbox', 'test-output', 'external-budget-v1', 'files'),
+].filter(Boolean)
+const EXTERNAL_CACHE = EXTERNAL_CACHE_CANDIDATES.find(p => existsSync(p)) || null
+const HABITAT_SIMPLE_ROOM = EXTERNAL_CACHE ? resolve(EXTERNAL_CACHE, 'habitat-sim', 'simple_room.glb') : null
+const PLAYCANVAS_XR_STUDIO = EXTERNAL_CACHE ? resolve(EXTERNAL_CACHE, 'engine', 'xr-studio.glb') : null
+const THREE_POOL = EXTERNAL_CACHE ? resolve(EXTERNAL_CACHE, 'three.js', 'pool.glb') : null
+const skippedAssets = []
 
 function buildCorridorRoundtripGlb(boxes) {
   const posArr = new Float32Array([
@@ -302,7 +308,7 @@ try {
   // SCENARIO 3: Previously-Rejected External GLBs (xr-studio.glb & habitat-sim/simple_room.glb)
   // =========================================================================
   let xrStudioResult = { skipped: true }
-  if (existsSync(PLAYCANVAS_XR_STUDIO)) {
+  if (PLAYCANVAS_XR_STUDIO && existsSync(PLAYCANVAS_XR_STUDIO)) {
     await page.setInputFiles('#fileInput', PLAYCANVAS_XR_STUDIO)
     await page.waitForSelector('#actorSetupBox:not([hidden])', { timeout: 15000 })
     const setupTxt = await page.textContent('#actorSetupBox')
@@ -310,41 +316,57 @@ try {
     await page.screenshot({ path: resolve(outDir, 'external_xr_studio_actor_setup.png') })
     const { json: xrSim } = await waitApi(() => page.click('#placeTestActorSetupBtn'))
     if (xrSim.routes.length !== 128) throw new Error('xr-studio.glb failed to simulate after placing test actor')
+    if (!xrSim.preflight?.empty_physics_scene) throw new Error('xr-studio.glb must conspicuously report empty_physics_scene=true')
+    const solidsTxt = await page.textContent('#solidsSummary')
+    if (!/EMPTY PHYSICS/i.test(solidsTxt)) throw new Error('xr-studio.glb UI must warn EMPTY PHYSICS: ' + solidsTxt)
     xrStudioResult = {
       skipped: false,
       source: 'playcanvas/engine (commit 02f35515, MIT) xr-studio.glb',
       opened_actor_setup_without_error: true,
       setup_notice_excerpt: setupTxt.slice(0, 140),
       simplifications_shown: simplTxt.length > 20,
+      empty_physics_disclosed: true,
+      retained_solids_count: xrSim.preflight.retained_solids_count,
       simulated_futures: xrSim.routes.length,
     }
+  } else {
+    skippedAssets.push({ asset: 'engine/xr-studio.glb', reason: 'External cache directory not found (set AFTERIMAGE_EXTERNAL_GLB_DIR to include).' })
   }
 
   let simpleRoomCheck = { skipped: true }
-  if (existsSync(HABITAT_SIMPLE_ROOM)) {
+  if (HABITAT_SIMPLE_ROOM && existsSync(HABITAT_SIMPLE_ROOM)) {
     await page.setInputFiles('#fileInput', HABITAT_SIMPLE_ROOM)
     await page.waitForSelector('#actorSetupBox:not([hidden])', { timeout: 15000 })
     const { json: srSim } = await waitApi(() => page.click('#placeTestActorSetupBtn'))
+    // Preflight MUST block while actor is embedded inside the 10.5 m Simple room solid box!
+    if (srSim.native_support.supported) {
+      throw new Error('simple_room.glb with actor embedded inside Simple room collider MUST fail preflight!')
+    }
+    if (!await page.isVisible('#preflightBox')) throw new Error('Expected #preflightBox repair UI on simple_room.glb')
+    await page.screenshot({ path: resolve(outDir, 'external_simple_room_preflight_blocked.png') })
+    // User repairs by excluding the enclosing Simple room shell from solid colliders -> becomes valid!
+    const { json: srRepaired } = await waitApi(() => page.click('#preflightBox button[data-exclude-id]'))
+    if (!srRepaired.native_support.supported) throw new Error('simple_room.glb should become ready after excluding enclosing shell')
     simpleRoomCheck = {
       skipped: false,
       source: 'facebookresearch/habitat-sim (commit 57ee4941, MIT) simple_room.glb',
-      opened_actor_setup_without_error: true,
-      simulated_futures: srSim.routes.length,
+      preflight_blocked_embedded_actor: true,
+      repaired_via_exclude_shell: srRepaired.native_support.supported,
+      retained_solids_after_repair: srRepaired.preflight.retained_solids_count,
     }
+  } else {
+    skippedAssets.push({ asset: 'habitat-sim/simple_room.glb', reason: 'External cache directory not found (set AFTERIMAGE_EXTERNAL_GLB_DIR to include).' })
   }
 
   // =========================================================================
   // SCENARIO 4: Independent Third-Party External GLB Walkthrough (mrdoob/three.js pool.glb)
-  // 16 extracted parts, 13 real obstacles, Y-up courtyard deck — 100% independent of corridor_split!
   // =========================================================================
   let externalWalkthrough = { skipped: true }
-  if (existsSync(THREE_POOL)) {
+  if (THREE_POOL && existsSync(THREE_POOL)) {
     const { json: poolInit } = await waitApi(() => page.setInputFiles('#fileInput', THREE_POOL))
     const initialMass = poolInit.world.entities.find(e => e.dynamic).properties.mass_kg.value
     const initialAbstained = !poolInit.support.supported
 
-    // Recorded manual changes: user corrects assumed 0.123 kg mass to 1.0 kg so v6 enters envelope,
-    // picks an open target across the 3.38 x 4.72 m pool deck, and enables rough_patch reference test!
     await page.fill('#mass', '1.0')
     await page.fill('#gx', '0.45')
     await page.fill('#gz', '-1.45')
@@ -354,6 +376,10 @@ try {
     const poolObs = (await waitApi(() => page.click('#learnFromRunBtn'))).json
     const poolCmp = (await waitApi(() => page.click('#compareAllBtn'))).json
     if (!await page.isVisible('#compareAllPanel')) throw new Error('Expected 3-planner comparison panel on pool.glb')
+    const nCmp = poolCmp.comparisons.find(c => c.backend === 'neural_v6')
+    if (nCmp.verdict_summary !== 'ABSTAINED' || !nCmp.fallback_only) {
+      throw new Error('Neural abstention must report ABSTAINED (fallback_only=true), got: ' + JSON.stringify(nCmp))
+    }
     await page.screenshot({ path: resolve(outDir, 'external_threejs_pool_compare.png') })
 
     externalWalkthrough = {
@@ -379,12 +405,16 @@ try {
         action_id: c.action_id,
         tied_with: c.tied_with,
         abstained: c.abstained,
+        fallback_only: c.fallback_only,
+        fallback_nominal_verified_pass: c.fallback_nominal_verified_pass,
         predicted_dist_m: c.predicted.dist_m,
         measured_verified_pass: c.measured?.verified_pass ?? null,
         measured_rates_dist_m: c.measured?.rates?.map(r => r.distance_m) ?? [],
         verdict: c.verdict_summary,
       })),
     }
+  } else {
+    skippedAssets.push({ asset: 'three.js/pool.glb', reason: 'External cache directory not found (set AFTERIMAGE_EXTERNAL_GLB_DIR to include).' })
   }
 
   if (errors.length) throw new Error('Browser console/page errors:\n' + errors.join('\n'))
@@ -392,6 +422,8 @@ try {
   const report = {
     passed: true,
     ephemeral_url: baseUrl,
+    external_cache_resolved: EXTERNAL_CACHE,
+    skipped_assets: skippedAssets,
     corridor_roundtrip_regression: {
       note: 'Named corridor-layout GLB round-trip regression (not an unfamiliar warehouse)',
       a086_center_near_pass: rtV1.verified_pass,

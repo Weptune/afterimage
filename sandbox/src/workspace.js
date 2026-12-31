@@ -104,6 +104,7 @@ function select(r,probe=false,force=false){
   seek(0)
   $('pick').value=r.id
   const cNote=r.contact_events?.length?(' · '+formatContactsShort(r.contact_events)):''
+  const approxFootNote=(r.predicate==='footprint_inside_box'&&r.footprint_exact===false)?' · approx footprint (orientation unpredicted — verify in Rapier)':''
   const overhangNote=r.predicate==='footprint_inside_box'&&r.overhang_m>0?` · overhang ${dist(r.overhang_m)}`:''
   const failTag=r.floor_exit
     ?'Left floor slab'
@@ -118,7 +119,7 @@ function select(r,probe=false,force=false){
             :'Outside target'
   $('selection').textContent=probe
     ?'Observed probe trajectory'
-    :`${r.id} · ${failTag} · ${dist(r.dist_m)} from target${overhangNote}${r.wall_hit?' · wall rebound (permitted)':''}`
+    :`${r.id} · ${failTag} · ${dist(r.dist_m)} from target${overhangNote}${approxFootNote}${r.wall_hit?' · wall rebound (permitted)':''}`
   $('selection').className=probe?'':r.pred_pass?'pass':'fail'
   $('routeInfo').textContent=probe
     ?`Recorded observation · ${(horizonMs()/1000).toFixed(1)} s`
@@ -199,6 +200,8 @@ function renderInspector(glbOverride=null){
   box.replaceChildren()
   const glb=glbOverride||importedGlb
   $('addTestActorBtn').hidden=!glb
+  $('upAxisSelect').hidden=!glb?.sourceFiles
+  if(glb?.sourceFiles)$('upAxisSelect').value=glb.upAxis||'y'
   if(glb){
     $('importMeta').textContent=`${glb.sourceFileName} · ${glb.parts.length} parts (${glb.unitFrom})`
     for(const p of glb.parts){
@@ -211,10 +214,12 @@ function renderInspector(glbOverride=null){
       const validAct=isPartValidActorSize(p)
       meta.textContent=p.role==='floor'
         ?'floor'
-        :`${p.kind} · ${p.mass} kg${p.isUserAdded?' (added)':' (assumed)'}${!validAct?' · >5m':''}`
+        :p.role==='excluded'
+          ?'visual only (excluded)'
+          :`${p.kind} · ${p.mass} kg${p.isUserAdded?' (added)':' (assumed)'}${!validAct?' · >5m':''}`
       const sel=document.createElement('select')
       sel.setAttribute('aria-label',`Role for ${p.name}`)
-      for(const [val,lbl] of [['actor','Actor'],['goal','Target'],['obstacle','Obstacle'],['wall','Wall'],['hazard','Avoid'],['floor','Floor']]){
+      for(const [val,lbl] of [['actor','Actor'],['goal','Target'],['obstacle','Obstacle'],['wall','Wall'],['hazard','Avoid'],['excluded','Exclude (vis)'],['floor','Floor']]){
         const opt=new Option(lbl,val)
         if(val==='actor'&&!validAct)opt.disabled=true
         sel.append(opt)
@@ -322,23 +327,26 @@ function renderComparisonPanel(){
   }
   const labels={nominal:'Nominal Rapier',analytical:'Analytical spatial',neural_v6:'Neural v6 (0.47M)'}
   for(const row of lastComparison.comparisons){
-    const isPass=row.verdict_summary==='PASS'||row.verdict_summary==='TIE_PASS'||row.verdict_summary==='ABSTAINED_PASS'
-    const isWarn=row.verdict_summary==='BLOCKED'||row.verdict_summary==='RATE_SENSITIVE'||row.abstained
+    const isAbstained=Boolean(row.abstained||row.verdict_summary==='ABSTAINED')
+    const isPass=!isAbstained&&(row.verdict_summary==='PASS'||row.verdict_summary==='TIE_PASS')
+    const isWarn=isAbstained||row.verdict_summary==='BLOCKED'||row.verdict_summary==='RATE_SENSITIVE'
     const div=document.createElement('div')
     div.className='cmp-row '+(isPass?'pass':isWarn?'warn':'fail')
     const head=document.createElement('div')
     head.className='cmp-head'
     const left=document.createElement('span')
-    const tieTxt=row.tied_with?.length?` (tied w/ ${row.tied_with.join(', ')})`:''
-    left.textContent=`${labels[row.backend]||row.backend} · ${row.action_id}${tieTxt}`
+    const tieTxt=(!isAbstained&&row.tied_with?.length)?` (tied w/ ${row.tied_with.join(', ')})`:''
+    left.textContent=`${labels[row.backend]||row.backend} · ${isAbstained?'fallback '+row.action_id:row.action_id}${tieTxt}`
     const badge=document.createElement('span')
-    badge.className='cmp-badge '+(isPass?'pass':isWarn?'':'fail')
-    badge.textContent=row.verdict_summary.replace('_',' ')
+    badge.className='cmp-badge '+(isAbstained?'abstain':isPass?'pass':isWarn?'':'fail')
+    badge.textContent=isAbstained?'ABSTAINED (fallback only)':row.verdict_summary.replace('_',' ')
     head.append(left,badge)
 
     const predLine=document.createElement('div')
     predLine.className='cmp-sub'
-    predLine.textContent=`Predicted: ${dist(row.predicted.dist_m)} · ${row.predicted.pred_pass?'pred PASS':'pred FAIL'}${row.predicted.obstacle?' · obs':''}${row.predicted.hazard?' · haz':''}${row.predicted.floor_exit?' · floor exit':''}`
+    predLine.textContent=isAbstained
+      ?`Model did not produce a neural prediction (abstained); nominal fallback ${row.action_id} pred ${dist(row.predicted.dist_m)}.`
+      :`Predicted: ${dist(row.predicted.dist_m)} · ${row.predicted.pred_pass?'pred PASS':'pred FAIL'}${row.predicted.obstacle?' · obs':''}${row.predicted.hazard?' · haz':''}${row.predicted.floor_exit?' · floor exit':''}`
     div.append(head,predLine)
 
     if(row.measured){
@@ -350,13 +358,14 @@ function renderComparisonPanel(){
       if(r120.hazard||r240.hazard)flags.push('HAZARD')
       if(r120.floor_exit||r240.floor_exit)flags.push('FLOOR EXIT')
       if(r120.overhang_m>0||r240.overhang_m>0)flags.push(`overhang ${dist(Math.max(r120.overhang_m,r240.overhang_m))}`)
-      measLine.textContent=`Measured Rapier: 120 Hz ${dist(r120.distance_m)} (${r120.passed?'PASS':'FAIL'}) · 240 Hz ${dist(r240.distance_m)} (${r240.passed?'PASS':'FAIL'})${flags.length?' · '+flags.join(', '):''}`
+      const prefix=isAbstained?'Fallback nominal Rapier: ':'Measured Rapier: '
+      measLine.textContent=`${prefix}120 Hz ${dist(r120.distance_m)} (${r120.passed?'PASS':'FAIL'}) · 240 Hz ${dist(r240.distance_m)} (${r240.passed?'PASS':'FAIL'})${flags.length?' · '+flags.join(', '):''}`
       div.append(measLine)
     }
     if(row.abstained&&row.abstention_reason){
       const absLine=document.createElement('div')
       absLine.className='cmp-sub'
-      absLine.textContent=`Abstained: ${row.abstention_reason}`
+      absLine.textContent=`Reason: ${row.abstention_reason}`
       div.append(absLine)
     }
     panel.append(div)
@@ -382,11 +391,66 @@ function render(){
   }
 
   const nativeOk=ns?.supported!==false
-  $('nativeBadge').textContent=nativeOk?'NATIVE RAPIER READY':(ns?.status==='blocked_unsupported_predicate'?'CONTAINMENT DECLINED':'PREVIEW ONLY (VERIFY BLOCKED)')
+  const pf=state.preflight||ns?.preflight||null
+  $('nativeBadge').textContent=nativeOk
+    ?'NATIVE RAPIER READY'
+    :ns?.status==='blocked_preflight_overlap'
+      ?'PREFLIGHT OVERLAP (BLOCKED)'
+      :(ns?.status==='blocked_unsupported_predicate'?'CONTAINMENT DECLINED':'PREVIEW ONLY (VERIFY BLOCKED)')
   $('nativeBadge').className=nativeOk?'ok':'warn'
   $('supportBadge').textContent=(support.supported&&!bm?.abstained)?'v6 IN ENVELOPE':'v6 ABSTAINED'
   $('supportBadge').className=(support.supported&&!bm?.abstained)?'ok':'warn'
   $('compareAllBtn').disabled=false
+
+  // Preflight repair UI when actor overlaps a static solid collider!
+  const pfb=$('preflightBox')
+  pfb.replaceChildren()
+  if(pf&&!pf.ok&&pf.overlapping_entities?.length){
+    pfb.hidden=false
+    const hdr=document.createElement('strong')
+    hdr.textContent='Preflight repair required (actor inside static collider)'
+    pfb.append(hdr)
+    for(const ov of pf.overlapping_entities){
+      const line=document.createElement('div')
+      line.textContent=`Actor overlaps '${ov.name}' (${ov.size.join('x')} m) by (${ov.penetration_xz_m.join(', ')}) m.`
+      const exBtn=document.createElement('button')
+      exBtn.type='button';exBtn.className='solid full';exBtn.dataset.excludeId=ov.entity_id
+      exBtn.textContent=`Exclude '${ov.name}' from solids (visual only)`
+      exBtn.onclick=async()=>{
+        if(importedGlb){
+          const gp=importedGlb.parts.find(p=>p.id===ov.entity_id)
+          if(gp)gp.role='excluded'
+        }
+        await request('edit',{edits:{remove_entity:ov.entity_id,label:`Exclude ${ov.name} (visual only)`}})
+      }
+      pfb.append(line,exBtn)
+    }
+    if(importedGlb?.sourceFiles){
+      const flipBtn=document.createElement('button')
+      flipBtn.type='button';flipBtn.className='full';flipBtn.id='flipUpAxisBtn'
+      flipBtn.textContent=importedGlb.upAxis==='z'?'Switch to Y-up orientation':'Try Z-up → Y-up orientation'
+      flipBtn.onclick=()=>reextractImportedGlb(importedGlb.upAxis==='z'?'y':'z')
+      pfb.append(flipBtn)
+    }
+  }else{
+    pfb.hidden=true
+  }
+
+  // Conspicuous retained-solids / empty-physics summary!
+  const ssum=$('solidsSummary')
+  if(pf){
+    ssum.hidden=false
+    const mods=pf.manual_changes?.length?` · ${pf.manual_changes.length} manual edit${pf.manual_changes.length===1?'':'s'}`:''
+    if(pf.empty_physics_scene){
+      ssum.className='solids-summary empty-warn'
+      ssum.textContent=`EMPTY PHYSICS SCENE · 0 solid obstacles retained (${pf.omitted_shells_count} shell${pf.omitted_shells_count===1?'':'s'} omitted) · 0 hazards — open flat surface only${mods}`
+    }else{
+      ssum.className='solids-summary'
+      ssum.textContent=`Physics solids: ${pf.retained_solids_count} retained${pf.omitted_shells_count?` (${pf.omitted_shells_count} shell${pf.omitted_shells_count===1?'':'s'} excluded)`:''} · ${pf.hazards_count} hazard${pf.hazards_count===1?'':'s'}${mods}`
+    }
+  }else{
+    ssum.hidden=true
+  }
 
   const nb=$('nativeBlockBox')
   nb.replaceChildren()
@@ -515,6 +579,8 @@ function render(){
   if(state.anomaly&&$('anomaly').value!==state.anomaly)$('anomaly').value=state.anomaly
   $('gx').value=state.goal.target_xz[0]
   $('gz').value=state.goal.target_xz[1]
+  $('ax').value=act?Number(act.pose[0]).toFixed(3):0
+  $('az').value=act?Number(act.pose[2]).toFixed(3):0
   $('mass').value=act?.properties?.mass_kg?.value??1.0
   $('fric').value=world.global_properties?.floor_friction?.value??0.21
   const obsSel=$('obsSelect')
@@ -934,6 +1000,38 @@ function handleStarterChange(){
   return request('start',{scene_id:val})
 }
 
+async function reextractImportedGlb(upAxis){
+  const glb=pendingGlb||importedGlb
+  if(!glb?.sourceFiles||busy)return
+  $('loading').textContent=`Re-orienting ${glb.sourceFileName} (${upAxis.toUpperCase()}-up)…`
+  $('loading').hidden=false
+  $('error').hidden=true
+  invalidateComparison()
+  try{
+    const imp=await extractGlbToWorkspaceImport(glb.sourceFiles,{upAxis})
+    if(imp.needsActorSelection){
+      pendingGlb=imp
+      importedGlb=imp
+      state=null
+      $('loading').hidden=true
+      $('loading').textContent='Simulating 128 futures…'
+      renderActorSetupMode(imp)
+      return
+    }
+    pendingGlb=null
+    importedGlb=imp
+    const payload=buildSceneFromImportedGlb(imp,{anomaly:$('anomaly').value||'none'})
+    $('loading').textContent='Simulating 128 futures…'
+    await request('import_scene',{data:payload,anomaly:$('anomaly').value||'none',keepGlb:true})
+  }catch(err){
+    $('loading').hidden=true
+    $('loading').textContent='Simulating 128 futures…'
+    warn('Re-orient failed: '+(err.message||String(err)))
+  }
+}
+
+$('upAxisSelect').onchange=e=>reextractImportedGlb(e.target.value)
+
 $('addTestActorBtn').onclick=async()=>{
   const glb=pendingGlb||importedGlb
   if(!glb||busy)return
@@ -991,6 +1089,11 @@ $('editor').onsubmit=e=>{
   const edits={
     goal_xz:[+$('gx').value,+$('gz').value],
     label:'Manual scene edit',
+  }
+  if(act&&(Math.abs(+$('ax').value-act.pose[0])>1e-3||Math.abs(+$('az').value-act.pose[2])>1e-3)){
+    edits.move_actor=[+$('ax').value,+$('az').value]
+    const ga=importedGlb?.parts?.find(p=>p.role==='actor')
+    if(ga){ga.pos[0]=+$('ax').value;ga.pos[2]=+$('az').value}
   }
   const selPred=$('goalPredicate').value
   if(selPred&&selPred!==state.goal?.predicate&&state.goal?.predicate!=='contain_in_vessel'){

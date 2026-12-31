@@ -61,28 +61,33 @@ export function isPartValidActorSize(part) {
  * Never rejects an environment solely because no small movable actor was auto-detected; instead flags
  * needsActorSelection so the user can choose an actor or place a standard test actor before simulating.
  */
-export async function extractGlbToWorkspaceImport(files) {
+export async function extractGlbToWorkspaceImport(files, opts = {}) {
   const fileList = Array.from(files)
   if (!fileList.length) throw Error('Select a 3D model file (.glb, .gltf, .obj, .stl).')
   const suffix = ext(fileList[0].name)
   if (!MODEL_FORMATS.has(suffix)) {
     throw Error(`Unsupported 3D format '.${suffix}'. Supported: ${[...MODEL_FORMATS].join(', ')}.`)
   }
+  const upAxis = opts.upAxis === 'z' ? 'z' : 'y'
   const source = await unpack(fileList, 'things')
   const { entries, found } = await placeThings(source, suffix, 'auto')
   if (!entries.length) throw Error('No visible 3D parts could be extracted from this model.')
 
-  // 1. Detect primary horizontal support surface (tabletop / floor)
+  // 1. Detect primary horizontal support surface (tabletop / floor), honoring optional Z-up -> Y-up reorientation
   let supportIdx = -1
   let bestFloorScore = -1
   const rawMeta = entries.map(({ asset, item }, i) => {
-    const [sx, sy, sz] = item.size
+    const rawPos = item.pos
+    const rawSize = item.size
+    // Rotate -90 deg around X when source asset is Z-up: (x, y, z) -> (x, z, -y)
+    const pos = upAxis === 'z' ? [rawPos[0], rawPos[2], -rawPos[1]] : [rawPos[0], rawPos[1], rawPos[2]]
+    const [sx, sy, sz] = upAxis === 'z' ? [rawSize[0], rawSize[2], rawSize[1]] : rawSize
     const area = sx * sz
     const flatness = area / Math.max(0.001, Math.max(0.01, sy) * Math.max(sx, sz))
-    const bottomY = item.pos[1] - sy * 0.5
-    const topY = item.pos[1] + sy * 0.5
+    const bottomY = pos[1] - sy * 0.5
+    const topY = pos[1] + sy * 0.5
     const nameMatch = FLOOR_RE.test(item.name) || FLOOR_RE.test(asset.name)
-    return { i, asset, item, sx, sy, sz, area, flatness, bottomY, topY, nameMatch }
+    return { i, asset, item: { ...item, pos, size: [sx, sy, sz] }, sx, sy, sz, area, flatness, bottomY, topY, nameMatch }
   })
 
   for (const m of rawMeta) {
@@ -144,6 +149,14 @@ export async function extractGlbToWorkspaceImport(files) {
 
     const vis = m.asset.model.clone(true)
     vis.scale.setScalar(found.unit)
+    if (upAxis === 'z') {
+      const wrap = new T.Group()
+      vis.rotation.x = -Math.PI / 2
+      wrap.add(vis)
+      m._vis = wrap
+    } else {
+      m._vis = vis
+    }
 
     parts.push({
       id: slug(nm, m.i),
@@ -165,7 +178,7 @@ export async function extractGlbToWorkspaceImport(files) {
       friction: 0.21,
       bounce: kind === 'Ball' ? 0.45 : 0.35,
       drag: kind === 'Ball' ? 0.06 : 0.04,
-      visual: vis,
+      visual: m._vis,
     })
   }
 
@@ -221,6 +234,8 @@ export async function extractGlbToWorkspaceImport(files) {
   const title = `${stem(fileList[0].name)} (Imported ${suffix.toUpperCase()})`
   return {
     sourceFileName: fileList[0].name,
+    sourceFiles: fileList,
+    upAxis,
     format: suffix,
     title,
     unitMetres: found.unit,
@@ -232,7 +247,7 @@ export async function extractGlbToWorkspaceImport(files) {
     needsActorSelection,
     actorSelectionReason,
     simplifications,
-    manualChanges: [],
+    manualChanges: upAxis === 'z' ? ['User re-oriented imported model from Z-up to Y-up.'] : [],
   }
 }
 
@@ -363,6 +378,10 @@ export function buildSceneFromImportedGlb(imp, opts = {}) {
   const activeSimpls = [...(imp.simplifications || [])]
   for (const p of imp.parts) {
     if (p.role === 'floor' || p.role === 'actor' || p.role === 'goal') continue
+    if (p.role === 'excluded') {
+      activeSimpls.push(`User excluded '${p.name}' (${p.size[0].toFixed(2)}x${p.size[2].toFixed(2)} m) from solid box collider (visual only).`)
+      continue
+    }
     if (p.role === 'hazard') {
       hazards.push({
         id: p.id,

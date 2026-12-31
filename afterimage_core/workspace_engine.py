@@ -524,8 +524,61 @@ def get_goal_spec(world: WorldRepresentation) -> dict[str, Any]:
     }
 
 
-def evaluate_goal_predicate(world: WorldRepresentation, end_pos: list[float]) -> dict[str, Any]:
-    """Evaluate explicit goal predicate without conflating proximity, center-in-box, footprint-in-box, and vessel containment."""
+def projected_half_extents_xz(
+    kind: str,
+    size: list[float],
+    end_rot: list[float] | None,
+) -> tuple[float, float, float]:
+    """Exact horizontal XZ half-extents and tilt angle (deg) from 3D shape + quaternion [x, y, z, w]."""
+    sx, sy, sz = float(size[0]), float(size[1]), float(size[2])
+    if kind == "Ball":
+        r = sx * 0.5
+        return r, r, 0.0
+    if not end_rot or len(end_rot) != 4:
+        if kind == "Cylinder":
+            r = max(sx, sz) * 0.5
+            return r, r, 0.0
+        return sx * 0.5, sz * 0.5, 0.0
+    qx, qy, qz, qw = [float(v) for v in end_rot]
+    n = math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw) or 1.0
+    qx, qy, qz, qw = qx / n, qy / n, qz / n, qw / n
+    xx, yy, zz = qx * qx, qy * qy, qz * qz
+    xy, xz, yz = qx * qy, qx * qz, qy * qz
+    wx, wy, wz = qw * qx, qw * qy, qw * qz
+    r00 = 1.0 - 2.0 * (yy + zz)
+    r01 = 2.0 * (xy - wz)
+    r02 = 2.0 * (xz + wy)
+    r11 = 1.0 - 2.0 * (xx + zz)
+    r20 = 2.0 * (xz - wy)
+    r21 = 2.0 * (yz + wx)
+    r22 = 1.0 - 2.0 * (xx + yy)
+    if kind == "Cylinder":
+        r = max(sx, sz) * 0.5
+        hy = sy * 0.5
+        ux, uy, uz = r01, r11, r21
+        hx = abs(ux) * hy + r * math.sqrt(max(0.0, 1.0 - ux * ux))
+        hz = abs(uz) * hy + r * math.sqrt(max(0.0, 1.0 - uz * uz))
+        tilt_deg = math.degrees(math.acos(min(1.0, abs(uy))))
+        return hx, hz, tilt_deg
+    bhx, bhy, bhz = sx * 0.5, sy * 0.5, sz * 0.5
+    hx = abs(r00) * bhx + abs(r01) * bhy + abs(r02) * bhz
+    hz = abs(r20) * bhx + abs(r21) * bhy + abs(r22) * bhz
+    tilt_deg = math.degrees(math.acos(min(1.0, abs(r11))))
+    return hx, hz, tilt_deg
+
+
+def evaluate_goal_predicate(
+    world: WorldRepresentation,
+    end_pos: list[float],
+    *,
+    end_rot: list[float] | None = None,
+    orientation_known: bool = True,
+) -> dict[str, Any]:
+    """Evaluate explicit goal predicate using exact oriented 3D pose projection when available.
+
+    For shifted forecasts without predicted orientation (orientation_known=False), never claims
+    exact footprint containment; uses a conservative orientation-free bound and sets footprint_exact=False.
+    """
     gs = get_goal_spec(world)
     actor = get_actor_entity(world)
     gx, gz = gs["target_xz_exact"]
@@ -538,11 +591,28 @@ def evaluate_goal_predicate(world: WorldRepresentation, end_pos: list[float]) ->
     dz = abs(ez - gz)
     dist_m = math.hypot(dx, dz)
 
-    if actor.kind in ("Ball", "Cylinder"):
-        ar = max(float(actor.size[0]), float(actor.size[2])) * 0.5
-        arx, arz = ar, ar
+    if actor.kind == "Ball":
+        arx = arz = float(actor.size[0]) * 0.5
+        tilt_deg = 0.0
+        footprint_exact = True
+        footprint_note = None
+    elif orientation_known and end_rot is not None and len(end_rot) == 4:
+        arx, arz, tilt_deg = projected_half_extents_xz(actor.kind, actor.size, end_rot)
+        footprint_exact = True
+        footprint_note = None
     else:
-        arx, arz = float(actor.size[0]) * 0.5, float(actor.size[2]) * 0.5
+        # Orientation unpredicted (e.g., neural/analytical translation residual): use conservative bound!
+        if actor.kind == "Cylinder":
+            cons_r = max(float(actor.size[0]), float(actor.size[2]), float(actor.size[1])) * 0.5
+        else:
+            cons_r = math.hypot(float(actor.size[0]) * 0.5, float(actor.size[2]) * 0.5)
+        arx = arz = cons_r
+        tilt_deg = 0.0
+        footprint_exact = False
+        footprint_note = (
+            "Forecast predicts center translation only (final orientation unknown); "
+            "using conservative circumscribed bound — verify in native Rapier for exact oriented footprint."
+        )
 
     center_near = dist_m <= grad
     center_in_box = (dx <= hx) and (dz <= hz)
@@ -570,7 +640,98 @@ def evaluate_goal_predicate(world: WorldRepresentation, end_pos: list[float]) ->
         "center_near": center_near,
         "center_inside_box": center_in_box,
         "footprint_inside_box": footprint_in_box,
+        "footprint_exact": footprint_exact,
+        "footprint_note": footprint_note,
+        "projected_half_xz": [round(arx, 4), round(arz, 4)],
+        "end_tilt_deg": round(tilt_deg, 2),
         "overhang_m": round(overhang_m, 4),
+    }
+
+
+def preflight_world_scene(world: WorldRepresentation) -> dict[str, Any]:
+    """Preflight physical scene validity before planning/verification.
+
+    Detects:
+      - Actor embedded/overlapping inside a static obstacle or wall collider at t=0
+      - Actor outside finite floor bounds or floating/sunk
+      - Empty physics scenes (0 retained solid obstacles and 0 hazards)
+    """
+    fb = get_floor_bounds(world)
+    blocking: list[str] = []
+    warnings: list[str] = []
+    overlapping_entities: list[dict[str, Any]] = []
+
+    dynamic_entities = [e for e in world.entities.values() if e.dynamic]
+    statics = [e for e in world.entities.values() if not e.dynamic and e.kind not in ("goal_zone", "hazard_zone")]
+    hazards = [e for e in world.entities.values() if e.kind == "hazard_zone"]
+
+    if len(dynamic_entities) == 1:
+        actor = dynamic_entities[0]
+        ax, ay, az = float(actor.pose[0]), float(actor.pose[1]), float(actor.pose[2])
+        ahx, ahy, ahz = float(actor.size[0]) * 0.5, float(actor.size[1]) * 0.5, float(actor.size[2]) * 0.5
+        if not (fb["min_x"] <= ax <= fb["max_x"] and fb["min_z"] <= az <= fb["max_z"]):
+            blocking.append(
+                f"Actor '{actor.name}' at ({ax:.2f}, {az:.2f}) lies outside physical floor slab "
+                f"X=[{fb['min_x']:.2f}, {fb['max_x']:.2f}], Z=[{fb['min_z']:.2f}, {fb['max_z']:.2f}]."
+            )
+        if ay - ahy < -0.08:
+            blocking.append(f"Actor '{actor.name}' bottom (y={ay - ahy:.2f} m) penetrates below floor y=0.")
+
+        for st in statics:
+            sx, sy, sz = float(st.pose[0]), float(st.pose[1]), float(st.pose[2])
+            shx, shy, shz = float(st.size[0]) * 0.5, float(st.size[1]) * 0.5, float(st.size[2]) * 0.5
+            # Check vertical overlap first
+            y_ov = (ay - ahy < sy + shy - 1e-3) and (ay + ahy > sy - shy + 1e-3)
+            if not y_ov:
+                continue
+            # Check horizontal XZ overlap (transform actor center into static OBB local frame)
+            yaw = float(st.pose[4]) if len(st.pose) >= 5 else 0.0
+            dx_w, dz_w = ax - sx, az - sz
+            if abs(yaw) > 1e-4:
+                rad = math.radians(yaw)
+                c, s = math.cos(rad), math.sin(rad)
+                lx = dx_w * c - dz_w * s
+                lz = dx_w * s + dz_w * c
+                ar_x = abs(c) * ahx + abs(s) * ahz
+                ar_z = abs(s) * ahx + abs(c) * ahz
+            else:
+                lx, lz = dx_w, dz_w
+                ar_x, ar_z = ahx, ahz
+            pen_x = (shx + ar_x) - abs(lx)
+            pen_z = (shz + ar_z) - abs(lz)
+            if pen_x > 1e-3 and pen_z > 1e-3:
+                overlapping_entities.append({
+                    "entity_id": st.entity_id,
+                    "name": st.name,
+                    "size": [round(float(v), 3) for v in st.size],
+                    "penetration_xz_m": [round(pen_x, 4), round(pen_z, 4)],
+                })
+                blocking.append(
+                    f"Actor '{actor.name}' starts overlapping static solid '{st.name}' ({st.entity_id}, "
+                    f"{st.size[0]:.2f}x{st.size[1]:.2f}x{st.size[2]:.2f} m) by ({pen_x:.2f}, {pen_z:.2f}) m. "
+                    f"Fix by switching up-axis, excluding the shell as visual-only, or moving the actor."
+                )
+
+    empty_physics = (len(statics) == 0 and len(hazards) == 0)
+    if empty_physics:
+        warnings.append(
+            "Empty physics scene: 0 solid obstacles and 0 hazards retained in Rapier (open flat surface only)."
+        )
+
+    simpls = list(world.global_properties.get("scene_simplifications", EpistemicValue([])).value or [])
+    omitted_shells = [s for s in simpls if "omitted from solid box collider" in str(s).lower()]
+    prov = dict(world.global_properties.get("source_provenance", EpistemicValue({})).value or {})
+
+    return {
+        "ok": len(blocking) == 0,
+        "blocking_issues": blocking,
+        "warnings": warnings,
+        "overlapping_entities": overlapping_entities,
+        "retained_solids_count": len(statics),
+        "hazards_count": len(hazards),
+        "omitted_shells_count": len(omitted_shells),
+        "empty_physics_scene": empty_physics,
+        "manual_changes": list(prov.get("manual_changes", [])) if isinstance(prov, dict) else [],
     }
 
 
@@ -588,8 +749,8 @@ def compute_canonical_frame(world: WorldRepresentation) -> CanonicalTabletopFram
 def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
     """Gate native Rapier verification independently of neural support.
 
-    Blocks verification whenever the scene declares physics or a goal predicate the planar
-    workspace Rapier worker cannot genuinely simulate (e.g., sloped floor or 3D vessel containment).
+    Blocks verification whenever the scene declares unsupported physics, an unsupported goal
+    predicate (3D vessel containment), or fails physical preflight (actor embedded in collider).
     """
     reasons: list[str] = []
     can_accept_proximity = False
@@ -609,6 +770,7 @@ def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
         )
 
     fb = get_floor_bounds(world)
+    pf = preflight_world_scene(world)
     dynamic_entities = [e for e in world.entities.values() if e.dynamic]
     if len(dynamic_entities) != 1:
         reasons.append(f"Native workspace expects 1 dynamic actor, found {len(dynamic_entities)}.")
@@ -616,11 +778,9 @@ def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
         actor = dynamic_entities[0]
         if actor.kind not in SUPPORTED_ACTOR_KINDS:
             reasons.append(f"Unsupported actor shape '{actor.kind}' for native Rapier worker.")
-        if not (fb["min_x"] <= float(actor.pose[0]) <= fb["max_x"] and fb["min_z"] <= float(actor.pose[2]) <= fb["max_z"]):
-            reasons.append(
-                f"Actor start ({actor.pose[0]:.2f}, {actor.pose[2]:.2f}) lies outside physical floor slab "
-                f"X=[{fb['min_x']:.2f}, {fb['max_x']:.2f}], Z=[{fb['min_z']:.2f}, {fb['max_z']:.2f}]."
-            )
+
+    if pf["blocking_issues"]:
+        reasons.extend(pf["blocking_issues"])
 
     for e in world.entities.values():
         if not e.dynamic and e.kind not in ("goal_zone", "hazard_zone") and e.kind not in SUPPORTED_ACTOR_KINDS:
@@ -638,6 +798,8 @@ def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
     supported = len(reasons) == 0
     if supported:
         status = "supported_native_rapier"
+    elif pf["blocking_issues"]:
+        status = "blocked_preflight_overlap"
     elif can_accept_proximity and len(reasons) == 1:
         status = "blocked_unsupported_predicate"
     else:
@@ -648,11 +810,16 @@ def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
         "status": status,
         "reasons": reasons,
         "can_accept_proximity": can_accept_proximity,
+        "preflight": pf,
         "floor_bounds": fb,
         "preview_note": None if supported else (
-            "Vessel containment is declined in planar simulation; accept proximity explicitly to verify center distance only."
-            if can_accept_proximity and len(reasons) == 1
-            else "Displayed paths are a planar surrogate preview only; native verification is blocked."
+            "Preflight detected actor overlapping a static collider or outside floor support; repair the scene before verifying."
+            if pf["blocking_issues"]
+            else (
+                "Vessel containment is declined in planar simulation; accept proximity explicitly to verify center distance only."
+                if can_accept_proximity and len(reasons) == 1
+                else "Displayed paths are a planar surrogate preview only; native verification is blocked."
+            )
         ),
     }
 
@@ -982,7 +1149,12 @@ def classify_revised_contacts(
         row["floor_exit"] = bool(orig_nom_row.get("floor_exit", False))
         row["min_forbidden_clearance_m"] = float(orig_nom_row.get("min_forbidden_clearance_m", 99.0))
         row["contact_check_source"] = orig_nom_row.get("contact_check_source", "native_rapier_event")
+        row["end_rot"] = orig_nom_row.get("end_rot")
+        row["orientation_known"] = orig_nom_row.get("end_rot") is not None
         return row
+
+    row["end_rot"] = None
+    row["orientation_known"] = False
 
     actor = get_actor_entity(world)
     actor_r = max(float(actor.size[0]), float(actor.size[2])) * 0.5
@@ -1967,7 +2139,12 @@ def score_and_rank_routes(
         if end is None:
             end = [round(float(c), 4) for c in row["end_pos"]]
             row["_end_r"] = end
-        pe = evaluate_goal_predicate(world, end)
+        pe = evaluate_goal_predicate(
+            world,
+            end,
+            end_rot=row.get("end_rot"),
+            orientation_known=bool(row.get("orientation_known", row.get("end_rot") is not None)),
+        )
         dist = float(pe["dist_m"])
         haz = bool(row.get("forbidden_hit", False))
         obs = bool(row.get("obstacle_hit", False))
@@ -2000,6 +2177,10 @@ def score_and_rank_routes(
             "center_near": bool(pe["center_near"]),
             "center_inside_box": bool(pe["center_inside_box"]),
             "footprint_inside_box": bool(pe["footprint_inside_box"]),
+            "footprint_exact": bool(pe["footprint_exact"]),
+            "footprint_note": pe["footprint_note"],
+            "projected_half_xz": pe["projected_half_xz"],
+            "end_tilt_deg": pe["end_tilt_deg"],
             "overhang_m": float(pe["overhang_m"]),
             "hazard": haz,
             "obstacle": obs,
@@ -2094,7 +2275,7 @@ class UnifiedWorkspaceService:
         scene_no_goal.pop("simplifications", None)
         scene_no_goal.pop("source_provenance", None)
         return _canon_hash({
-            "worker": "workspace_rapier_v2",
+            "worker": "workspace_rapier_v3_oriented",
             "scene": scene_no_goal,
             "actions": [[float(c) for c in a] for a in actions],
             "wall_policy": wall_policy,
@@ -2510,6 +2691,7 @@ class UnifiedWorkspaceService:
             "portable_scene": world_to_portable_scene(world),
             "goal": goal_obj,
             "floor_bounds": fb,
+            "preflight": native_support["preflight"],
             "simplifications": simpls,
             "source_provenance": provenance,
             "backend": backend,
@@ -2678,6 +2860,21 @@ class UnifiedWorkspaceService:
                 ff = _num(edits["floor_friction"], 0.02, 1.2, "floor_friction")
                 world.global_properties["floor_friction"].value = ff
                 actor.properties["friction"].value = ff
+            if "move_actor" in edits and edits["move_actor"] is not None:
+                ax, az = _vec(edits["move_actor"], 2, -50.0, 50.0, "move_actor")
+                actor.pose[0] = ax
+                actor.pose[2] = az
+                entity_edits.append({"entity_id": actor.entity_id, "pose_xz": [ax, az]})
+            if "remove_entity" in edits and edits["remove_entity"] is not None:
+                rem_id = str(edits["remove_entity"])
+                if rem_id in world.entities and not world.entities[rem_id].dynamic and world.entities[rem_id].kind != "goal_zone":
+                    rem_name = world.entities[rem_id].name
+                    del world.entities[rem_id]
+                    entity_edits.append({"entity_id": rem_id, "removed_visual_only": True})
+                    simpl_prop = world.global_properties.get("scene_simplifications")
+                    cur_s = list(simpl_prop.value) if (simpl_prop and isinstance(simpl_prop.value, list)) else []
+                    cur_s.append(f"User excluded '{rem_name}' ({rem_id}) from solid collision geometry (visual only).")
+                    world.global_properties["scene_simplifications"] = EpistemicValue(cur_s, "known", 0.0, "user_edit")
             if "move_obstacle" in edits and edits["move_obstacle"] is not None:
                 mo = edits["move_obstacle"]
                 oid = str(mo["entity_id"])
@@ -2821,7 +3018,12 @@ class UnifiedWorkspaceService:
                 classify_native_contacts(world, row, wall_policy=wall_policy)
                 if hz == 120:
                     sim_120 = row
-                pe = evaluate_goal_predicate(world, row["end_pos"])
+                pe = evaluate_goal_predicate(
+                    world,
+                    row["end_pos"],
+                    end_rot=row.get("end_rot"),
+                    orientation_known=True,
+                )
                 dist = float(pe["dist_m"])
                 haz = bool(row["forbidden_hit"])
                 obs = bool(row["obstacle_hit"])
@@ -2836,6 +3038,10 @@ class UnifiedWorkspaceService:
                     "center_near": bool(pe["center_near"]),
                     "center_inside_box": bool(pe["center_inside_box"]),
                     "footprint_inside_box": bool(pe["footprint_inside_box"]),
+                    "footprint_exact": bool(pe["footprint_exact"]),
+                    "projected_half_xz": pe["projected_half_xz"],
+                    "end_tilt_deg": pe["end_tilt_deg"],
+                    "end_rot": row.get("end_rot"),
                     "overhang_m": float(pe["overhang_m"]),
                     "hazard": haz,
                     "obstacle": obs,
@@ -2916,7 +3122,12 @@ class UnifiedWorkspaceService:
                         sim_log.append(1)
                         row = self.rollout.simulate_one(spec, canonical_action, rate_hz=hz)
                         classify_native_contacts(world, row, wall_policy=wall_policy)
-                        pe = evaluate_goal_predicate(world, row["end_pos"])
+                        pe = evaluate_goal_predicate(
+                            world,
+                            row["end_pos"],
+                            end_rot=row.get("end_rot"),
+                            orientation_known=True,
+                        )
                         haz = bool(row["forbidden_hit"])
                         obs = bool(row["obstacle_hit"])
                         wall_hit = bool(row["wall_hit"])
@@ -2927,6 +3138,9 @@ class UnifiedWorkspaceService:
                             "distance_m": round(float(pe["dist_m"]), 4),
                             "predicate": pe["predicate"],
                             "predicate_satisfied": bool(pe["satisfied"]),
+                            "footprint_exact": bool(pe["footprint_exact"]),
+                            "projected_half_xz": pe["projected_half_xz"],
+                            "end_tilt_deg": pe["end_tilt_deg"],
                             "overhang_m": float(pe["overhang_m"]),
                             "hazard": haz,
                             "obstacle": obs,
@@ -2947,10 +3161,12 @@ class UnifiedWorkspaceService:
                 aid = c["id"]
                 tied = [other for other in action_to_backends[aid] if other != bk]
                 meas = replays_by_action.get(aid)
+                abstained = bool(c["abstained"])
                 if not native_sup["supported"]:
                     summary = "BLOCKED"
-                elif c["abstained"]:
-                    summary = "ABSTAINED_PASS" if (meas and meas["verified_pass"]) else "ABSTAINED_FAIL"
+                elif abstained:
+                    # NEVER conflate model abstention with a neural pass!
+                    summary = "ABSTAINED"
                 elif meas and meas["verified_pass"]:
                     summary = "TIE_PASS" if tied else "PASS"
                 elif meas and not meas["rate_agreed"]:
@@ -2962,7 +3178,9 @@ class UnifiedWorkspaceService:
                     "action_id": aid,
                     "action": c["action"],
                     "tied_with": tied,
-                    "abstained": bool(c["abstained"]),
+                    "abstained": abstained,
+                    "fallback_only": abstained,
+                    "fallback_nominal_verified_pass": (bool(meas["verified_pass"]) if (abstained and meas) else None),
                     "abstention_reason": c.get("abstention_reason"),
                     "predicted": {
                         "dist_m": c["dist_m"],

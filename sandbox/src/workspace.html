@@ -92,6 +92,7 @@
     <div id="predicateInfo" class="predicate-bar"></div>
     <div id="comparisonCard" class="compare-card" hidden></div>
     <div id="selection"></div>
+    <div id="preflightBox" class="callout" hidden></div>
     <div id="nativeBlockBox" class="callout" hidden></div>
     <button class="solid full" id="verifyBtn">Verify in native Rapier (120 &amp; 240 Hz)</button>
     <div id="verdict" role="status"></div>
@@ -136,9 +137,14 @@
     <div class="row">
       <h2>Objects &amp; assumptions</h2>
       <div class="spacer"></div>
-      <button type="button" id="addTestActorBtn" hidden>+ Test actor</button>
+      <select id="upAxisSelect" aria-label="Imported model up-axis" hidden style="flex:0 0 88px;height:24px;font-size:11px">
+        <option value="y">Y-up</option>
+        <option value="z">Z-up → Y</option>
+      </select>
+      <button type="button" id="addTestActorBtn" class="small" hidden>+ Test actor</button>
       <small id="importMeta"></small>
     </div>
+    <div id="solidsSummary" class="solids-summary" hidden></div>
     <div id="simplificationsBox" class="simpl-box" hidden></div>
     <div id="objectInspector" class="inspector-list"></div>
   </div>
@@ -147,6 +153,7 @@
     <div class="row"><h2>Edit scene &amp; replan</h2><div class="spacer"></div><button id="undoBtn">Undo</button></div>
     <form id="editor">
       <div class="row"><label>Goal X / Z</label><input id="gx" type="number" step="any" required><input id="gz" type="number" step="any" required></div>
+      <div class="row"><label>Actor X / Z</label><input id="ax" type="number" step="any" required><input id="az" type="number" step="any" required></div>
       <div class="row">
         <label for="goalPredicate">Goal check</label>
         <select id="goalPredicate" aria-label="Goal verification predicate">

@@ -26,6 +26,7 @@ from afterimage_core.workspace_engine import (
     UnifiedWorkspaceService,
     V6DenseSmallRevisionBackend,
     get_starter_scenes,
+    projected_half_extents_xz,
 )
 
 
@@ -545,6 +546,95 @@ class HardenedWorkspaceTests(unittest.TestCase):
         by_bk = {c["backend"]: c for c in cmp_res["comparisons"]}
         self.assertFalse(by_bk["nominal"]["measured"]["verified_pass"])
         self.assertTrue(by_bk["neural_v6"]["measured"]["verified_pass"])
+
+    def test_7_oriented_footprint_a088_box_corner_hazard_and_preflight(self) -> None:
+        """Permanent regressions from 8208a36 review: A088 rotating box, A054 corner overlap, near miss, preflight & abstention split."""
+        # (a) Exact A088 rotating rectangular package regression (pose.json): MUST FAIL with ~0.3229 / 0.2236 m overhang!
+        pose_scene = copy.deepcopy(get_starter_scenes()["corridor_split"])
+        pose_scene["default_anomaly"] = "none"
+        pose_scene["floor"]["size_xz"] = [24.0, 20.0]
+        pose_scene["actor"].update(kind="Box", pos=[0.0, 0.13, 0.0], size=[0.80, 0.25, 0.16])
+        pose_scene["goal"].update(
+            target_xz=[7.305, -1.40855],
+            radius_m=0.55,
+            half_extents_xz=[0.5903, 0.29305],
+            predicate="footprint_inside_box",
+        )
+        pose_scene["hazards"] = []
+        r_pose = self.svc.handle({"op": "import_scene", "session_id": "t7_pose", "data": pose_scene, "backend": "nominal"})
+        a088 = next(r for r in r_pose["routes"] if r["id"] == "A088")
+        self.assertTrue(a088["footprint_exact"])
+        self.assertFalse(a088["pred_pass"], "Nominal A088 rotates and overhangs target box!")
+        v_pose = self.svc.handle({
+            "op": "verify", "session_id": "t7_pose", "world": r_pose["world"], "backend": "nominal",
+            "ticket": {"action_id": "A088", "action": a088["action"], "bound_digest": r_pose["bound_digest"]},
+        })
+        self.assertFalse(v_pose["verified_pass"], f"Rotating box A088 MUST FAIL footprint_inside_box: {v_pose['rates']}")
+        self.assertAlmostEqual(v_pose["rates"][0]["overhang_m"], 0.3229, delta=0.008)
+        self.assertAlmostEqual(v_pose["rates"][1]["overhang_m"], 0.2236, delta=0.008)
+
+        # (b) Exact A054 initial square-box corner overlap (corner.json): MUST FAIL at t=0.0 on both rates!
+        cor_scene = copy.deepcopy(get_starter_scenes()["corridor_split"])
+        cor_scene["default_anomaly"] = "none"
+        cor_scene["floor"]["size_xz"] = [24.0, 20.0]
+        cor_scene["actor"].update(kind="Box", pos=[0.0, 0.15, 0.0], size=[0.36, 0.30, 0.36])
+        cor_scene["goal"].update(target_xz=[4.2357, 1.908], radius_m=1.0, predicate="center_near")
+        cor_scene["obstacles"] = []
+        cor_scene["hazards"] = [{"id": "corner", "name": "corner", "cx": -0.235, "cz": -0.235, "hx": 0.08, "hz": 0.08}]
+        r_cor = self.svc.handle({"op": "import_scene", "session_id": "t7_corner", "data": cor_scene, "backend": "nominal"})
+        a054 = next(r for r in r_cor["routes"] if r["id"] == "A054")
+        self.assertTrue(a054["hazard"], "Square corner overlap at t=0 MUST set hazard=True")
+        v_cor = self.svc.handle({
+            "op": "verify", "session_id": "t7_corner", "world": r_cor["world"], "backend": "nominal",
+            "ticket": {"action_id": "A054", "action": a054["action"], "bound_digest": r_cor["bound_digest"]},
+        })
+        self.assertFalse(v_cor["verified_pass"])
+        self.assertTrue(all(rt["hazard"] and rt["contact_events"][0]["time_s"] == 0.0 for rt in v_cor["rates"]))
+
+        # Clear near miss for square box (4 cm gap on both axes) -> MUST PASS!
+        nm_scene = copy.deepcopy(cor_scene)
+        nm_scene["hazards"][0].update(cx=-0.30, cz=-0.30)
+        r_nm = self.svc.handle({"op": "import_scene", "session_id": "t7_nm", "data": nm_scene, "backend": "nominal"})
+        a054_nm = next(r for r in r_nm["routes"] if r["id"] == "A054")
+        v_nm = self.svc.handle({
+            "op": "verify", "session_id": "t7_nm", "world": r_nm["world"], "backend": "nominal",
+            "ticket": {"action_id": "A054", "action": a054_nm["action"], "bound_digest": r_nm["bound_digest"]},
+        })
+        self.assertTrue(v_nm["verified_pass"])
+        self.assertTrue(all(not rt["hazard"] for rt in v_nm["rates"]))
+
+        # (c) Tilted cylinder exact projected half-extents + shifted forecast must NOT claim footprint_exact!
+        hx_c, hz_c, tilt_c = projected_half_extents_xz("Cylinder", [0.20, 0.60, 0.20], [0.70710678, 0.0, 0.0, 0.70710678])
+        self.assertAlmostEqual(hx_c, 0.10, delta=1e-4)
+        self.assertAlmostEqual(hz_c, 0.30, delta=1e-4)
+        self.assertAlmostEqual(tilt_c, 90.0, delta=0.2)
+
+        rc0 = self.svc.handle({"op": "start", "session_id": "t7_fpe", "scene_id": "corridor_split", "backend": "neural_v6", "anomaly": "rough_patch"})
+        rc_obs = self.svc.handle({"op": "observe", "session_id": "t7_fpe", "world": rc0["world"], "backend": "neural_v6", "anomaly": "rough_patch"})
+        rc_fp = self.svc.handle({"op": "edit", "session_id": "t7_fpe", "world": rc_obs["world"], "backend": "neural_v6", "anomaly": "rough_patch", "edits": {"goal_predicate": "footprint_inside_box"}})
+        self.assertTrue(any(r["footprint_exact"] is False for r in rc_fp["routes"]), "Shifted neural forecasts must mark footprint_exact=False!")
+
+        # (d) Preflight blocks actor embedded inside static room box (simple_room failure mode) & repairs via remove_entity / move_actor!
+        emb_scene = copy.deepcopy(cor_scene)
+        emb_scene["hazards"] = []
+        emb_scene["obstacles"] = [{"id": "room_box", "name": "Simple room", "kind": "Box", "role": "wall", "pos": [0.0, 1.0, 0.0], "size": [10.0, 2.0, 10.0]}]
+        r_emb = self.svc.handle({"op": "import_scene", "session_id": "t7_pf", "data": emb_scene, "backend": "nominal"})
+        self.assertFalse(r_emb["native_support"]["supported"], "Embedded actor MUST block native verification!")
+        self.assertEqual(r_emb["native_support"]["status"], "blocked_preflight_overlap")
+        self.assertFalse(r_emb["preflight"]["ok"])
+
+        # Repair by excluding room_box -> now supported, and explicitly flags empty_physics_scene=True!
+        r_rep = self.svc.handle({"op": "edit", "session_id": "t7_pf", "world": r_emb["world"], "backend": "nominal", "edits": {"remove_entity": "room_box"}})
+        self.assertTrue(r_rep["native_support"]["supported"])
+        self.assertTrue(r_rep["preflight"]["empty_physics_scene"])
+        self.assertEqual(r_rep["preflight"]["retained_solids_count"], 0)
+
+        # (e) compare_planners MUST report ABSTAINED (not ABSTAINED_PASS) when neural_v6 abstains!
+        heavy = self.svc.handle({"op": "edit", "session_id": "t7_pf", "world": r_rep["world"], "backend": "neural_v6", "edits": {"mass_kg": 8.0}})
+        cmp_h = self.svc.handle({"op": "compare_planners", "session_id": "t7_pf", "world": heavy["world"], "anomaly": "none"})
+        n_row = next(c for c in cmp_h["comparisons"] if c["backend"] == "neural_v6")
+        self.assertEqual(n_row["verdict_summary"], "ABSTAINED")
+        self.assertTrue(n_row["fallback_only"])
 
 
 if __name__ == "__main__":
