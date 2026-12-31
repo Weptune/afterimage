@@ -148,6 +148,17 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;di
 .vid-tech-details{margin-top:4px;padding:5px 7px;border-radius:6px;border:1px solid var(--line);background:#f8fafc;font-size:10.5px;color:#475569}
 .vid-tech-details summary{cursor:pointer;font-weight:600;color:#334155}
 .vid-tech-details div{margin-top:3px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;word-break:break-word}
+#vidAutoPanel,#vidAdvancedPanel{display:flex;flex-direction:column;gap:8px}
+#vidAutoPanel[hidden],#vidAdvancedPanel[hidden]{display:none}
+.vid-auto-drop{padding:12px;border:1.5px dashed #93c5fd;border-radius:9px;background:#f8fbff;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s}
+.vid-auto-drop.over{border-color:var(--accent);background:#ecfdf5}
+.vid-auto-drop-title{font-size:13px;font-weight:700;color:#0f172a}
+.vid-q-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.vid-q-chip{font-size:11px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#1e3a4c}
+.vid-q-chip.active{background:#0f766e;color:#fff;border-color:#0f766e}
+#vidAutoQuestionInput{flex:1;min-width:0;height:29px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px}
+[hidden]{display:none!important}
+.vid-auto-headline{font-size:13px;font-weight:700;color:#0f172a;line-height:1.35}
 .cmp-row.whatif{border-left:3px solid #7c3aed;background:#f5f3ff}
 .cmp-badge.whatif{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
 .cmp-badge.exploratory{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}

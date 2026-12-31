@@ -328,6 +328,8 @@ try {
 
   await page.click('#observeVideoBtn')
   await page.waitForSelector('#videoModal[open]')
+  await page.click('#vidToggleAdvancedBtn')
+  await page.waitForSelector('#vidAdvancedPanel:not([hidden])')
   await page.selectOption('#vidSourceKind', 'synthetic_video_integration')
   await page.fill('#vidW', String(widthM)); await page.fill('#vidD', String(depthM))
   await page.selectOption('#vidForwardAxis', '+x')

@@ -20,8 +20,8 @@
   <option value="unsupported_slope">Unsupported Sloped Ramp</option>
 </select>
 <div class="spacer"></div>
-<button id="observeVideoBtn">Observe video</button>
-<button id="importScene" class="solid">Import .glb / scene</button>
+<button id="observeVideoBtn" class="solid">Drop a video</button>
+<button id="importScene">Import .glb / scene</button>
 <button id="exportScene">Export scene ↓</button>
 <button id="saveWorld">Save .aiworld ↓</button>
 <button id="reset">Reset</button>
@@ -30,7 +30,7 @@
 <main>
 <section id="work">
   <div id="view">
-    <div id="dropOverlay" hidden>Drop .glb / .gltf / .obj / .stl / .aiworld to import into Afterimage</div>
+    <div id="dropOverlay" hidden>Drop a video (.mp4 / .webm) or 3D world (.glb / .gltf / .obj / .stl / .aiworld)</div>
     <div class="ribbon">
       <span id="kindBadge">RIGID TABLETOP</span>
       <span id="countBadge">128 FUTURES</span>
@@ -180,15 +180,16 @@
 </aside>
 </main>
 <div id="error" role="alert" hidden></div>
-<dialog id="videoModal" class="vid-modal" aria-label="Fixed-camera tabletop video observation">
+<dialog id="videoModal" class="vid-modal" aria-label="Drop a video and explore what happens next">
   <div class="vid-head">
-    <strong>Watch Once, Predict Next · Fixed-Camera Tabletop Video (Local Only)</strong>
-    <span class="pill">Unobstructed flat surface · No upload</span>
+    <strong>Drop a video · Ask what happens next</strong>
+    <span class="pill">Local only · No upload</span>
     <div class="spacer"></div>
+    <button type="button" id="vidToggleAdvancedBtn" aria-pressed="false" class="small">Advanced inspector</button>
     <button type="button" id="vidCloseBtn">Close</button>
   </div>
-  <div class="vid-scope">
-    Video stays strictly local in your browser. Calibrate once on Clip 1, freeze inference, then pause Clip 2 right after release to commit blind forecasts before pressing Play to reveal reality.
+  <div id="vidModeScope" class="vid-scope">
+    Drop one local video of a sliding object and ask a what-if question. Afterimage tracks the motion, infers plausible surface explanations, and plays the possibilities right over your clip.
   </div>
   <div class="vid-grid">
     <div class="vid-left">
@@ -197,16 +198,22 @@
       </div>
       <div class="row">
         <input type="range" id="vidScrub" min="0" max="0" value="0" aria-label="Video frame scrubber">
-        <span id="vidFrameInfo" class="vid-meta">No video loaded</span>
+        <span id="vidFrameInfo" class="vid-meta">Drop a video to start</span>
       </div>
-      <div class="row">
+      <div id="vidManualCanvasControls" class="row" hidden>
         <button type="button" id="vidModeCorner" aria-pressed="true" class="small">Click 4 corners (0/4)</button>
         <button type="button" id="vidModeCheck" aria-pressed="false" class="small">5th check mark</button>
         <button type="button" id="vidModeSeed" aria-pressed="false" class="small">Seed object</button>
         <button type="button" id="vidSetReleaseBtn" class="small" disabled>Set release frame</button>
         <button type="button" id="vidResetCorners" class="small">Reset</button>
       </div>
-      <div class="vid-legend">
+      <div id="vidAutoLegend" class="vid-legend">
+        <span class="vl-meas">Observed slide</span>
+        <span class="vl-slow">Observed slowdown</span>
+        <span class="vl-asm">Stops on table</span>
+        <span class="vl-inv">Goes over edge</span>
+      </div>
+      <div id="vidAdvancedLegend" class="vid-legend" hidden>
         <span class="vl-meas">Measured</span>
         <span class="vl-nom">Nominal</span>
         <span class="vl-ana">Analytical</span>
@@ -218,17 +225,59 @@
         <span class="vl-inv">✗ Invalidated</span>
       </div>
       <details id="vidCaptureCard" class="vid-capture-card">
-        <summary>Phone capture checklist (for real-world blind test)</summary>
+        <summary>Phone capture tips (optional)</summary>
         <ul>
-          <li>Lock phone on a tripod / fixed stand at <strong>&ge; 30 fps</strong> over an unobstructed flat table.</li>
-          <li>Measure 4 rectangle corners (TL &rarr; TR &rarr; BR &rarr; BL) plus 1 independent 5th landmark (&ge; 5 cm from corners).</li>
-          <li>Record 2&ndash;3 distinct launches (different speed/direction chosen in advance): Clip 1 to learn, Clip 2 to test blindly, optional Clip 3 to blind-test a frozen surface edit.</li>
-          <li>Keep the first blind attempt intact (including losses or abstentions). Exact-copy detection applies within the current session only.</li>
+          <li>Rest or lock phone on a steady stand at <strong>&ge; 30 fps</strong> over a clear flat surface.</li>
+          <li>One video is enough to explore what-if futures. Record a 2nd launch with a different speed or angle if you want to check a prediction.</li>
+          <li>Need metric units (metres) or 5th-landmark verification? Open <strong>Advanced inspector</strong> above.</li>
         </ul>
       </details>
       <div id="vidError" class="callout" hidden></div>
     </div>
     <div class="vid-right">
+      <div id="vidAutoPanel">
+        <div id="vidAutoDropZone" class="vid-auto-drop">
+          <div class="vid-auto-drop-title">1. Drop a video</div>
+          <div class="vid-meta">MP4 or WebM · stays strictly on your device · zero setup required</div>
+          <input type="file" id="vidAutoFileInput" accept="video/mp4,video/webm,video/quicktime,video/*">
+          <div id="vidAutoStatus" class="vid-meta" hidden></div>
+        </div>
+
+        <div id="vidAutoAmbigBox" class="vid-disagree" hidden>
+          <div class="vid-disagree-head" id="vidAutoAmbigText">Multiple moving objects detected — tap the one you want to simulate on the video.</div>
+        </div>
+
+        <div id="vidAutoQuestionBox" class="vid-step" hidden>
+          <h3>2. Ask what happens next</h3>
+          <form id="vidAutoQuestionForm" class="row">
+            <input id="vidAutoQuestionInput" type="text" value="What if I slide it 20% faster?" placeholder="What if I slide it 20% faster?" aria-label="Ask a what-if question about the video">
+            <button type="submit" id="vidAutoAskBtn" class="solid small">Simulate</button>
+            <button type="button" id="vidAutoReplayBtn" class="small" disabled>▶ Replay</button>
+          </form>
+          <div class="vid-q-chips">
+            <button type="button" class="small vid-q-chip" data-q="What if I slide it 20% faster?">20% faster</button>
+            <button type="button" class="small vid-q-chip" data-q="What if I slide it 20% slower?">20% slower</button>
+            <button type="button" class="small vid-q-chip" data-q="What if I aim slightly left?">Aim left</button>
+            <button type="button" class="small vid-q-chip" data-q="What if I aim slightly right?">Aim right</button>
+            <button type="button" class="small vid-q-chip" data-q="What if the surface were smoother?">Smoother surface</button>
+          </div>
+          <div id="vidAutoOutcomeBox" class="vid-results" hidden></div>
+        </div>
+
+        <details id="vidAutoClip2Box" class="vid-step" hidden>
+          <summary><h3>Check with a 2nd video (optional)</h3></summary>
+          <div class="vid-setup-body">
+            <div class="vid-meta">Drop a different launch from the same camera to check the prediction blindly (prefix-only forward scan).</div>
+            <div class="row">
+              <label for="vidAutoClip2Input">2nd video</label>
+              <input type="file" id="vidAutoClip2Input" accept="video/mp4,video/webm,video/quicktime,video/*">
+            </div>
+            <div id="vidAutoClip2Result" class="vid-results" hidden></div>
+          </div>
+        </details>
+      </div>
+
+      <div id="vidAdvancedPanel" hidden>
       <details id="vidSetupDetails" class="vid-step" open>
         <summary><h3>1. Clip 1 · Setup, Calibration &amp; Observe</h3></summary>
         <div class="vid-setup-body">
@@ -352,6 +401,7 @@
         <div id="vidFirstReceiptBox" class="vid-first-receipt" hidden></div>
         <div id="vidClip2FrozenBox" class="vid-summary" hidden></div>
         <div id="vidClip2Results" class="vid-results" hidden></div>
+      </div>
       </div>
     </div>
   </div>

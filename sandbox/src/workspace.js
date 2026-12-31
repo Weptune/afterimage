@@ -19,6 +19,16 @@ import {
   buildFlatTableSceneFromVideo,
   drawVideoOverlay,
 } from './workspace-video.js'
+import {
+  analyzeVideoAutomatic,
+  trackAutoPrefixBlind,
+  parseVideoQuestion,
+  drawAutoVideoOverlay,
+} from './workspace-auto-video.js'
+import { watch } from './track.js'
+import { applyHomography } from './workspace-video.js'
+
+const VIDEO_FORMATS=new Set(['mp4','webm','mov','mkv','m4v'])
 
 const $=id=>document.getElementById(id)
 const sessionId='tab_'+(crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12))
@@ -690,6 +700,12 @@ async function importFiles(files){
   const list=Array.from(files||[])
   if(!list.length)return
   const suffix=ext(list[0].name)
+  if(VIDEO_FORMATS.has(suffix)){
+    vidSetAdvancedMode(false)
+    $('videoModal').showModal()
+    await autoLoadVideoFile(list[0])
+    return
+  }
   if(fileMode==='track'){
     try{
       const parsed=JSON.parse(await list[0].text())
@@ -1542,9 +1558,11 @@ $('observeVideoBtn').onclick=()=>{
   vidShowError('')
   $('videoModal').showModal()
   vidUpdateCornerButton()
-  vidRedraw()
+  if(autoState.advancedMode)vidRedraw()
+  else autoRedraw()
 }
-$('vidCloseBtn').onclick=()=>{vidStopPlay();$('videoModal').close()}
+$('vidToggleAdvancedBtn').onclick=()=>vidSetAdvancedMode(!autoState.advancedMode)
+$('vidCloseBtn').onclick=()=>{vidStopPlay();autoStopPlay();$('videoModal').close()}
 $('vidModeCorner').onclick=()=>{vidStopPlay();vidState.mode='corner';vidState.activeClip=1;vidUpdateCornerButton();vidRedraw()}
 $('vidModeCheck').onclick=()=>{vidStopPlay();vidState.mode='check';vidState.activeClip=1;vidUpdateCornerButton();vidRedraw()}
 $('vidModeSeed').onclick=()=>{vidStopPlay();vidState.mode='seed';vidUpdateCornerButton()}
@@ -1609,9 +1627,28 @@ $('vidResetCorners').onclick=()=>{
 }
 $('vidClip2Input').addEventListener('click',e=>{e.target.value=''})
 $('vidBlindMode').onchange=()=>vidRedraw()
-$('vidScrub').oninput=e=>{vidStopPlay();vidRedraw(+e.target.value)}
+$('vidScrub').oninput=e=>{
+  vidStopPlay();autoStopPlay()
+  if(autoState.advancedMode)vidRedraw(+e.target.value)
+  else autoRedraw(+e.target.value)
+}
 
 $('vidCanvas').onclick=e=>{
+  if(!autoState.advancedMode){
+    if(autoState.ambiguousCandidates&&autoState.decoded&&!autoState.busy){
+      const rect=$('vidCanvas').getBoundingClientRect()
+      const x=((e.clientX-rect.left)/Math.max(1,rect.width))*autoState.decoded.W
+      const y=((e.clientY-rect.top)/Math.max(1,rect.height))*autoState.decoded.H
+      let best=autoState.ambiguousCandidates[0],bestD=1e9
+      for(const c of autoState.ambiguousCandidates){
+        const d=Math.hypot(x-c.cx,y-c.cy)
+        if(d<bestD){bestD=d;best=c}
+      }
+      autoState.requiredInputs=1
+      autoFinishAnalysis(best.seed)
+    }
+    return
+  }
   const dec=vidState.activeClip===2&&vidState.decoded2?vidState.decoded2:vidState.decoded1
   if(!dec||vidState.busy)return
   const rect=$('vidCanvas').getBoundingClientRect()
@@ -2324,6 +2361,429 @@ $('vidPlayReveal2Btn').onclick=async()=>{
   }
 }
 
+// ---------------------------------------------------------------------------
+// Zero-Configuration Automatic Video Experience ("One video. One question.")
+// Strictly independent of manual form inputs (#vidW, #vidD, #vidMass, #vidFric).
+// ---------------------------------------------------------------------------
+const autoState={
+  advancedMode:false,
+  busy:false,
+  tDropStart:null,
+  elapsedToFirstPreviewMs:null,
+  requiredInputs:0,
+  decoded:null,
+  analysis:null,
+  ambiguousCandidates:null,
+  ambiguousBg:null,
+  lastQuestion:null,
+  lastResult:null,
+  lastClip2Check:null,
+  exposedAutoClips:{},
+  playRaf:null,
+  playTimeS:null,
+}
+
+function autoStopPlay(){
+  if(autoState.playRaf){cancelAnimationFrame(autoState.playRaf);autoState.playRaf=null}
+}
+
+function vidSetAdvancedMode(on){
+  vidStopPlay();autoStopPlay()
+  autoState.advancedMode=Boolean(on)
+  $('vidToggleAdvancedBtn').setAttribute('aria-pressed',String(autoState.advancedMode))
+  $('vidToggleAdvancedBtn').textContent=autoState.advancedMode?'← Simple auto mode':'Advanced inspector'
+  $('vidAutoPanel').hidden=autoState.advancedMode
+  $('vidAdvancedPanel').hidden=!autoState.advancedMode
+  $('vidManualCanvasControls').hidden=!autoState.advancedMode
+  $('vidAutoLegend').hidden=autoState.advancedMode
+  $('vidAdvancedLegend').hidden=!autoState.advancedMode
+  $('vidModeScope').textContent=autoState.advancedMode
+    ?'Advanced inspector: manual 4-corner metric calibration, 5th-mark check, editable surface bounds, frozen v6 / Rapier comparison, and strict 2-clip blind review receipts.'
+    :'Drop one local video of a sliding object and ask a what-if question. Afterimage tracks the motion, infers plausible surface explanations, and plays the possibilities right over your clip.'
+  if(autoState.advancedMode)vidRedraw()
+  else autoRedraw()
+}
+
+function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=null,bannerText=null}={}){
+  const dec=autoState.decoded
+  if(!dec)return
+  const maxIdx=Math.max(0,dec.frames.length-1)
+  const idx=frameIdx!=null?frameIdx:(+$('vidScrub').value||0)
+  const clamped=Math.max(0,Math.min(maxIdx,idx))
+  $('vidScrub').max=maxIdx
+  $('vidScrub').value=clamped
+  const fpsNote=dec.effectiveFps?` · ~${dec.effectiveFps} fps`:''
+  $('vidFrameInfo').textContent=playTimeS!=null
+    ?`Simulating future · t = ${playTimeS.toFixed(2)} s`
+    :`${dec.fileName} · frame ${clamped+1}/${dec.frames.length} · ${dec.timestamps[clamped].toFixed(2)} s${fpsNote}`
+  drawAutoVideoOverlay($('vidCanvas'),dec,clamped,{
+    bg:autoState.analysis?.bg||autoState.ambiguousBg||null,
+    ambiguousCandidates:autoState.ambiguousCandidates,
+    plane:autoState.analysis?.plane||null,
+    observedPx:autoState.analysis?.trackedPx||null,
+    slowdownPlaneXZ:autoState.lastResult?.inferred_summary?.observed_slowdown_points_xz||null,
+    forecasts:autoState.lastResult?.displayed_forecasts||[],
+    playTimeS,
+    measuredClip2Px,
+    bannerText,
+  })
+}
+
+async function autoPlayForecast(){
+  if(!autoState.decoded||!autoState.lastResult?.displayed_forecasts?.length)return
+  autoStopPlay()
+  const horizon=Number(autoState.lastResult.horizon_s||2.0)
+  const durMs=Math.min(1300,Math.max(450,horizon*450))
+  await new Promise(resolve=>{
+    const t0=performance.now()
+    const step=now=>{
+      const frac=Math.min(1,(now-t0)/durMs)
+      const pt=frac*horizon
+      autoState.playTimeS=pt
+      autoRedraw(autoState.analysis?.releaseIdx||0,{
+        playTimeS:pt,
+        bannerText:frac<1
+          ?`${autoState.lastResult.intervention_label} · t = ${pt.toFixed(2)} s`
+          :`${autoState.lastResult.intervention_label} · ${autoState.lastResult.plane_mode==='plane_relative'?'relative plane':'relative preview'}`,
+      })
+      if(frac<1){
+        autoState.playRaf=requestAnimationFrame(step)
+      }else{
+        autoState.playRaf=null
+        resolve()
+      }
+    }
+    autoState.playRaf=requestAnimationFrame(step)
+  })
+}
+
+async function autoRunQuestion(questionText,{animate=true}={}){
+  if(!autoState.analysis||autoState.busy)return
+  autoStopPlay()
+  vidShowError('')
+  autoState.busy=true
+  $('vidAutoAskBtn').disabled=true
+  $('vidAutoReplayBtn').disabled=true
+  try{
+    const q=parseVideoQuestion(questionText)
+    autoState.lastQuestion=q
+    $('vidAutoQuestionInput').value=q.rawQuestion
+    document.querySelectorAll('.vid-q-chip').forEach(btn=>{
+      btn.classList.toggle('active',btn.dataset.q===q.rawQuestion)
+    })
+    const an=autoState.analysis
+    const resp=await callApi({
+      op:'auto_explore_video',
+      obs_path_xz:an.trackedPlaneXZ,
+      obs_timestamps:an.timestamps,
+      obs_start_xz:an.startPlaneXZ,
+      obs_raw_prefix_vel_xz:an.rawPrefixVelXZ,
+      plane_mode:an.plane.mode,
+      plane_bounds:[an.plane.widthUnits,an.plane.depthUnits],
+      scale_known:Boolean(an.plane.scaleKnown),
+      intervention:{
+        speed_scale:q.speedScale,
+        angle_delta_deg:q.angleDeltaDeg,
+        friction_scale:q.frictionScale,
+        asks_metric_units:q.asksMetricUnits,
+        label:q.label,
+      },
+    })
+    autoState.lastResult=resp
+    if(autoState.elapsedToFirstPreviewMs==null&&autoState.tDropStart!=null){
+      autoState.elapsedToFirstPreviewMs=Math.round(performance.now()-autoState.tDropStart)
+    }
+
+    // Render clean, plain-English outcome card (disclosing technical inference ONLY behind disclosure!)
+    const out=$('vidAutoOutcomeBox')
+    out.hidden=false
+    out.replaceChildren()
+
+    const head=document.createElement('div')
+    head.className='vid-auto-headline'
+    head.textContent=resp.headline
+    out.append(head)
+
+    const note=document.createElement('div')
+    note.className='vid-meta'
+    note.textContent=resp.explanation_note
+    out.append(note)
+
+    if(resp.displayed_forecasts.length>=2){
+      const grid=document.createElement('div')
+      grid.className='vid-disagree-grid'
+      for(const f of resp.displayed_forecasts){
+        const c=document.createElement('div')
+        c.className='vid-outcome-card '+(f.predicted_fall?'fall':'stop')
+        const t=document.createElement('div');t.className='vid-outcome-title';t.textContent=f.title
+        const v=document.createElement('div');v.className='vid-outcome-verdict';v.textContent=f.verdict
+        const a=document.createElement('div');a.className='vid-outcome-asm';a.textContent=f.assumption
+        c.append(t,v,a)
+        grid.append(c)
+      }
+      out.append(grid)
+    }
+
+    if(resp.metric_scale_prompt){
+      const mp=document.createElement('div')
+      mp.className='vid-scope-tag'
+      mp.textContent=resp.metric_scale_prompt
+      out.append(mp)
+    }
+
+    if(resp.needs_extra_observation&&resp.extra_observation_hint){
+      const hint=document.createElement('div')
+      hint.className='vid-meta'
+      hint.style.color='#0f766e'
+      hint.style.fontWeight='600'
+      hint.textContent=resp.extra_observation_hint
+      out.append(hint)
+    }
+
+    const inf=resp.inferred_summary||{}
+    const sp=inf.internal_split_track_check||{}
+    out.append(vidBuildTechDisclosure('What Afterimage inferred (scale, surface & limits)',[
+      `Surface geometry: ${an.plane.mode} (${an.plane.reason})`,
+      `Scale known in metres: ${resp.scale_known?'yes':'no (relative surface coordinates only — metres NOT invented)'}`,
+      `Neural v6 status: ${inf.neural_v6_status||'abstained_without_metric_scale'}`,
+      `Observed clip: ${an.trackedPx.length} frames, ${an.durationS.toFixed(2)} s, release frame #${an.releaseIdx+1}, horizon ${resp.horizon_s} s`,
+      `Inferred slowdown: ${inf.has_local_slowdown?`localized rough zone detected (base ${inf.a_base}, extra +${inf.a_extra} ${resp.units}/s²)`:`uniform sliding resistance (${inf.a_uniform} ${resp.units}/s²)`}`,
+      `Internal split-track check (t=${sp.split_time_s} s): early-uniform err ${sp.early_uniform_forward_err}, full-uniform ${sp.full_uniform_fit_err}, piecewise ${sp.piecewise_local_fit_err} (${sp.note})`,
+      `Friction telemetry: ${autoState.requiredInputs} user input(s), ${autoState.elapsedToFirstPreviewMs??0} ms to first preview`,
+    ]))
+
+    $('vidAutoReplayBtn').disabled=false
+    $('vidAutoClip2Box').hidden=false
+    if(animate){
+      await autoPlayForecast()
+    }else{
+      autoRedraw(an.releaseIdx,{playTimeS:resp.horizon_s,bannerText:`${resp.intervention_label} · ready`})
+    }
+  }catch(err){
+    vidShowError(err.message||String(err))
+  }finally{
+    autoState.busy=false
+    $('vidAutoAskBtn').disabled=false
+    $('vidAutoReplayBtn').disabled=!autoState.lastResult
+  }
+}
+
+async function autoFinishAnalysis(selectedSeed=null){
+  if(!autoState.decoded)return
+  autoState.busy=true
+  vidShowError('')
+  $('vidAutoAmbigBox').hidden=true
+  $('vidAutoStatus').hidden=false
+  $('vidAutoStatus').textContent='Tracking motion & inferring plausible surface physics…'
+  try{
+    const an=await analyzeVideoAutomatic(autoState.decoded,{selectedSeed})
+    if(an.status==='ambiguous_object'){
+      autoState.ambiguousCandidates=an.candidates
+      autoState.ambiguousBg=an.bg
+      autoState.analysis=null
+      $('vidAutoAmbigBox').hidden=false
+      $('vidAutoAmbigText').textContent=an.reason
+      $('vidAutoStatus').textContent='Tap one of the highlighted moving objects (#1, #2…) on the video.'
+      autoRedraw(an.candidates[0]?.firstFrameIdx||0,{bannerText:'TAP THE OBJECT YOU WANT TO SIMULATE'})
+      return
+    }
+    autoState.ambiguousCandidates=null
+    autoState.ambiguousBg=null
+    autoState.analysis=an
+    const planeTag=an.plane.mode==='plane_relative'
+      ?'Relative tabletop plane detected (metres not assumed)'
+      :'Image-space relative preview (table edges not visible)'
+    $('vidAutoStatus').textContent=`Tracked ${an.trackedPx.length} frames automatically · ${planeTag}`
+    $('vidAutoQuestionBox').hidden=false
+    autoState.busy=false
+    await autoRunQuestion($('vidAutoQuestionInput').value||'What if I slide it 20% faster?',{animate:true})
+  }catch(err){
+    vidShowError(err.message||String(err))
+    $('vidAutoStatus').textContent='Could not analyze this video automatically.'
+  }finally{
+    autoState.busy=false
+  }
+}
+
+async function autoLoadVideoFile(file){
+  if(!file)return
+  vidStopPlay();autoStopPlay()
+  vidShowError('')
+  autoState.busy=true
+  autoState.tDropStart=performance.now()
+  autoState.elapsedToFirstPreviewMs=null
+  autoState.requiredInputs=0
+  autoState.decoded=null
+  autoState.analysis=null
+  autoState.ambiguousCandidates=null
+  autoState.lastResult=null
+  autoState.lastClip2Check=null
+  $('vidAutoQuestionBox').hidden=true
+  $('vidAutoOutcomeBox').hidden=true
+  $('vidAutoClip2Box').hidden=true
+  $('vidAutoClip2Result').hidden=true
+  $('vidAutoAmbigBox').hidden=true
+  $('vidAutoStatus').hidden=false
+  $('vidAutoStatus').textContent=`Reading ${file.name} locally…`
+  try{
+    autoState.decoded=await decodeLocalVideo(file)
+    autoState.busy=false
+    await autoFinishAnalysis(null)
+  }catch(err){
+    autoState.busy=false
+    vidShowError(err.message||String(err))
+    $('vidAutoStatus').textContent='Failed to decode video locally.'
+  }
+}
+
+async function autoCheckClip2(file){
+  if(!file||!autoState.analysis||autoState.busy)return
+  autoStopPlay()
+  vidShowError('')
+  autoState.busy=true
+  const out=$('vidAutoClip2Result')
+  out.hidden=true
+  out.replaceChildren()
+  try{
+    const an=autoState.analysis
+    const dec2=await decodeLocalVideo(file)
+    const sha2=dec2.contentSha256
+    const isSameAsClip1=sha2===an.contentSha256
+    const alreadySeen=Boolean(autoState.exposedAutoClips[sha2])
+    const attemptKind=isSameAsClip1?'evidence_reconstruction':(alreadySeen?'exploratory_rerun':'blind_first_attempt')
+
+    // Forward-only blind prefix scan (STRICTLY up to releaseIdx + 0.25 s — ZERO suffix leakage!)
+    const pref2=await trackAutoPrefixBlind(dec2,an.plane,an.bg)
+
+    // Freeze forecasts BEFORE tracking Clip 2 suffix!
+    const predResp=await callApi({
+      op:'auto_explore_video',
+      obs_path_xz:an.trackedPlaneXZ,
+      obs_timestamps:an.timestamps,
+      obs_start_xz:an.startPlaneXZ,
+      obs_raw_prefix_vel_xz:an.rawPrefixVelXZ,
+      plane_mode:an.plane.mode,
+      plane_bounds:[an.plane.widthUnits,an.plane.depthUnits],
+      scale_known:Boolean(an.plane.scaleKnown),
+      query_start_xz:pref2.startPlaneXZ,
+      query_vel_xz:pref2.rawPrefixVelXZ,
+      intervention:{speed_scale:1.0,angle_delta_deg:0.0,friction_scale:1.0,label:`Clip 2 (${file.name})`},
+    })
+
+    // Mark clip exposed now BEFORE revealing suffix!
+    autoState.exposedAutoClips[sha2]=true
+
+    // Track full Clip 2 trajectory AFTER forecasts are frozen
+    const fullFrames=dec2.frames.slice(pref2.releaseIdx)
+    const fullTsAbs=dec2.timestamps.slice(pref2.releaseIdx)
+    const got2=await watch(async i=>fullFrames[i],fullFrames.length,dec2.W,dec2.H,{empty:an.bg,tell:()=>{}})
+    const measXZ=[],measTs=[],measPx=[]
+    for(let i=0;i<got2.points.length;i++){
+      const p=got2.points[i]
+      if(!p)continue
+      const wp=applyHomography(an.plane.H_px_to_plane,[p.x,p.y])
+      if(!wp||!Number.isFinite(wp[0])||!Number.isFinite(wp[1]))continue
+      measXZ.push(wp)
+      measTs.push(Number((fullTsAbs[i]-pref2.tRelease).toFixed(4)))
+      measPx.push([p.x,p.y])
+    }
+
+    // Score ALL explanations on ONE exact shared post-prefix time mask!
+    const exps=predResp.all_explanations||[]
+    const tCommonHi=Math.min(measTs.at(-1)||0,...exps.map(e=>e.timestamps.at(-1)||0))
+    const maskIdx=[]
+    for(let i=0;i<measTs.length;i++){
+      if(measTs[i]>pref2.prefixCutoffS+1e-6&&measTs[i]<=tCommonHi+1e-6)maskIdx.push(i)
+    }
+    const interpXZ=(path,ts,t)=>{
+      if(t<=ts[0])return path[0]
+      if(t>=ts.at(-1))return path.at(-1)
+      let lo=0,hi=ts.length-1
+      while(hi-lo>1){const m=(lo+hi)>>1;if(ts[m]<=t)lo=m;else hi=m}
+      const a=(t-ts[lo])/Math.max(1e-6,ts[hi]-ts[lo])
+      return [path[lo][0]+a*(path[hi][0]-path[lo][0]),path[lo][1]+a*(path[hi][1]-path[lo][1])]
+    }
+    const scored=exps.map(e=>{
+      let sumE=0,endE=0
+      for(const mi of maskIdx){
+        const p=interpXZ(e.path_xz,e.timestamps,measTs[mi])
+        const d=Math.hypot(measXZ[mi][0]-p[0],measXZ[mi][1]-p[1])
+        sumE+=d;endE=d
+      }
+      const meanE=maskIdx.length?sumE/maskIdx.length:0
+      return {
+        id:e.id,title:e.title,predicted_fall:e.predicted_fall,
+        end_frac:Number((endE/Math.max(1e-4,an.plane.widthUnits)).toFixed(4)),
+        mean_frac:Number((meanE/Math.max(1e-4,an.plane.widthUnits)).toFixed(4)),
+        samples:maskIdx.length,
+      }
+    }).sort((a,b)=>a.end_frac-b.end_frac)
+
+    autoState.lastResult=predResp
+    autoState.lastClip2Check={
+      fileName:file.name,
+      contentSha256:sha2,
+      attempt_kind:attemptKind,
+      shared_samples:maskIdx.length,
+      pre_reveal_decision_mode:predResp.decision_mode,
+      pre_reveal_headline:predResp.headline,
+      scored,
+    }
+    autoRedraw(an.releaseIdx,{playTimeS:predResp.horizon_s,measuredClip2Px:measPx,bannerText:`CLIP 2 CHECK · ${attemptKind==='blind_first_attempt'?'BLIND':'NOT BLIND'}`})
+
+    out.hidden=false
+    const tag=document.createElement('div')
+    tag.className='vid-scope-tag '+(attemptKind==='blind_first_attempt'?'real':'exploratory')
+    tag.textContent=attemptKind==='evidence_reconstruction'
+      ?'IN-SAMPLE RECONSTRUCTION (Clip 1 recording — NOT held-out)'
+      :(attemptKind==='exploratory_rerun'?'EXPLORATORY RERUN (exact copy already seen — NOT blind)':'BLIND 2ND-CLIP CHECK (prefix-only forward scan)')
+    out.append(tag)
+    const preDiv=document.createElement('div')
+    preDiv.className='vid-meta'
+    preDiv.textContent=`Predicted before reveal: ${predResp.headline}`
+    out.append(preDiv)
+    for(let i=0;i<scored.length;i++){
+      const s=scored[i]
+      const r=document.createElement('div')
+      r.className='cmp-row'+(i===0?' pass':'')
+      r.innerHTML=`<div class="cmp-head"><span>${s.title}${s.predicted_fall?' (over edge)':''}</span><span class="cmp-badge ${i===0?'pass':''}">${i===0?'CLOSEST':'EVALUATED'}</span></div><div class="cmp-sub">Endpoint diff: ${(s.end_frac*100).toFixed(1)}% of surface width · Mean: ${(s.mean_frac*100).toFixed(1)}% (${s.samples} shared pts)</div>`
+      out.append(r)
+    }
+  }catch(err){
+    vidShowError(err.message||String(err))
+  }finally{
+    autoState.busy=false
+  }
+}
+
+$('vidAutoFileInput').onchange=async e=>{
+  const f=e.target.files?.[0]
+  if(f)await autoLoadVideoFile(f)
+}
+$('vidAutoFileInput').addEventListener('click',e=>{e.target.value=''})
+const dz=$('vidAutoDropZone')
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')})
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'))
+dz.addEventListener('drop',async e=>{
+  e.preventDefault();dz.classList.remove('over')
+  const f=e.dataTransfer?.files?.[0]
+  if(f)await autoLoadVideoFile(f)
+})
+$('vidAutoQuestionForm').onsubmit=async e=>{
+  e.preventDefault()
+  await autoRunQuestion($('vidAutoQuestionInput').value,{animate:true})
+}
+document.querySelectorAll('.vid-q-chip').forEach(btn=>{
+  btn.onclick=()=>autoRunQuestion(btn.dataset.q,{animate:true})
+})
+$('vidAutoReplayBtn').onclick=()=>autoPlayForecast()
+$('vidAutoClip2Input').onchange=async e=>{
+  const f=e.target.files?.[0]
+  if(f)await autoCheckClip2(f)
+}
+$('vidAutoClip2Input').addEventListener('click',e=>{e.target.value=''})
+
 window.__afterimageVideo=vidState
+window.__afterimageAuto=autoState
 
 request('start',{scene_id:'corridor_split',anomaly:'rough_patch'})
