@@ -2414,17 +2414,19 @@ function autoActiveOverlaySource(){
     return {
       resp:autoState.lastClip2Check.predResp,
       measuredClip2Px:autoState.lastClip2Check.measuredClip2Px||null,
+      measuredClip2TerminalState:autoState.lastClip2Check.observed_terminal_state||null,
       isClip2:true,
     }
   }
   return {
     resp:autoState.originalQuestionResult||autoState.lastResult,
     measuredClip2Px:null,
+    measuredClip2TerminalState:null,
     isClip2:false,
   }
 }
 
-function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=undefined,bannerText=null}={}){
+function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=undefined,measuredClip2TerminalState=undefined,bannerText=null}={}){
   const dec=autoState.decoded
   if(!dec)return
   const maxIdx=Math.max(0,dec.frames.length-1)
@@ -2435,6 +2437,7 @@ function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=undefined,bann
   const active=autoActiveOverlaySource()
   const resp=active.resp
   const c2Px=measuredClip2Px!==undefined?measuredClip2Px:active.measuredClip2Px
+  const c2Term=measuredClip2TerminalState!==undefined?measuredClip2TerminalState:active.measuredClip2TerminalState
   const fpsNote=dec.effectiveFps?` · ~${dec.effectiveFps} fps`:''
   $('vidFrameInfo').textContent=playTimeS!=null
     ?`Simulating future · t = ${playTimeS.toFixed(2)} s`
@@ -2448,6 +2451,7 @@ function autoRedraw(frameIdx=null,{playTimeS=null,measuredClip2Px=undefined,bann
     forecasts:resp?.displayed_forecasts||[],
     playTimeS,
     measuredClip2Px:c2Px,
+    measuredClip2TerminalState:c2Term,
     bannerText,
   })
 }
@@ -2858,6 +2862,30 @@ async function autoCheckClip2(file){
     const preselectedScore=scored.find(s=>s.id===preselectedId)||null
     const closestScore=scored[0]||null
 
+    // Separate check: did Clip 2's actual launch speed meet the original question's speed premise?
+    const v1Spd=Math.hypot(an.rawPrefixVelXZ[0],an.rawPrefixVelXZ[1])
+    const v2Spd=Math.hypot(pref2.rawPrefixVelXZ[0],pref2.rawPrefixVelXZ[1])
+    const actualSpeedRatio=v1Spd>1e-5?Number((v2Spd/v1Spd).toFixed(3)):null
+    const askedSpeedScale=autoState.lastQuestion?.speedScale??null
+    let speedPremiseMet=null,premiseSummary=null
+    if(actualSpeedRatio!=null&&askedSpeedScale!=null){
+      const relDiff=Math.abs(actualSpeedRatio-askedSpeedScale)/Math.max(0.1,askedSpeedScale)
+      speedPremiseMet=relDiff<=0.12
+      const askedPct=Math.round((askedSpeedScale-1)*100)
+      const actPct=Math.round((actualSpeedRatio-1)*100)
+      const fmtPct=p=>p===0?'same speed':(p>0?`+${p}%`:`${p}%`)
+      premiseSummary=speedPremiseMet
+        ?`Original speed premise met: asked for ${fmtPct(askedPct)} (×${askedSpeedScale.toFixed(2)}), Clip 2 launched at ${fmtPct(actPct)} (×${actualSpeedRatio.toFixed(2)}).`
+        :`Original speed premise not met: asked for ${fmtPct(askedPct)} (×${askedSpeedScale.toFixed(2)}), but Clip 2 launched at ${fmtPct(actPct)} (×${actualSpeedRatio.toFixed(2)}). Matched-launch score below uses Clip 2's actual launch.`
+    }
+
+    // Separate check: observed stop vs preselected predicted stop (when both genuinely came to rest!)
+    let observedVsPredictedStopFrac=null
+    if(obsTerminalState==='rest'&&preselectedObj?.terminal_state==='rest'&&measXZ.length&&preselectedObj.end_xz){
+      const dStop=Math.hypot(measXZ.at(-1)[0]-preselectedObj.end_xz[0],measXZ.at(-1)[1]-preselectedObj.end_xz[1])
+      observedVsPredictedStopFrac=Number((dStop/Math.max(1e-4,an.plane.widthUnits)).toFixed(4))
+    }
+
     // NEVER overwrite autoState.originalQuestionResult / autoState.lastResult!
     autoState.lastClip2Check={
       fileName:file.name,
@@ -2866,9 +2894,18 @@ async function autoCheckClip2(file){
       exposure_reason:exposureReason,
       scorable,
       shared_samples:maskIdx.length,
+      release_idx:pref2.releaseIdx,
+      cutoff_idx:pref2.cutoffIdx,
       prefix_cutoff_s:pref2.prefixCutoffS,
       max_frame_index_read:pref2.maxFrameIndexRead,
       delayed_release_used:Boolean(pref2.delayedReleaseUsed),
+      measured_launch_vel_xz:pref2.rawPrefixVelXZ,
+      measured_start_xz:pref2.startPlaneXZ,
+      actual_speed_ratio_vs_clip1:actualSpeedRatio,
+      asked_speed_scale:askedSpeedScale,
+      speed_premise_met:speedPremiseMet,
+      premise_summary:premiseSummary,
+      observed_vs_predicted_stop_frac:observedVsPredictedStopFrac,
       common_end_s:commonEndT,
       observed_end_s:Number(obsEndT.toFixed(3)),
       truncated_before_clip_end:truncatedBeforeClipEnd,
@@ -2888,6 +2925,7 @@ async function autoCheckClip2(file){
     autoRedraw(an.releaseIdx,{
       playTimeS:predResp.horizon_s,
       measuredClip2Px:measPx,
+      measuredClip2TerminalState:obsTerminalState,
       bannerText:`MATCHED-LAUNCH CLIP 2 CHECK · ${attemptKind==='blind_first_attempt'?'BLIND':'NOT BLIND'}`,
     })
 
@@ -2933,10 +2971,22 @@ async function autoCheckClip2(file){
     out.append(toggleRow)
 
     const obsLabel=obsTerminalState==='rest'?'Came to rest on table':(obsTerminalState==='edge_exit'?'Reached/exited table edge':'Still moving when Clip 2 ended')
+    const stopSepTxt=observedVsPredictedStopFrac!=null
+      ?` · Observed vs. predicted stop: ${(observedVsPredictedStopFrac*100).toFixed(1)}% of table width`
+      :''
     const preDiv=document.createElement('div')
     preDiv.className='vid-meta'
-    preDiv.textContent=`Observed Clip 2 outcome: ${obsLabel} (t=${obsEndT.toFixed(2)} s). Frozen before reveal: ${predResp.headline}`
+    preDiv.textContent=`Observed Clip 2 outcome: ${obsLabel} (t=${obsEndT.toFixed(2)} s)${stopSepTxt}. Frozen before reveal: ${predResp.headline}`
     out.append(preDiv)
+
+    if(premiseSummary){
+      const pmDiv=document.createElement('div')
+      pmDiv.className='vid-meta'
+      pmDiv.style.fontWeight='600'
+      pmDiv.style.color=speedPremiseMet?'#0f766e':'#92400e'
+      pmDiv.textContent=premiseSummary
+      out.append(pmDiv)
+    }
 
     if(!scorable){
       const un=document.createElement('div')

@@ -158,7 +158,7 @@ export function detectMovingCandidates(decoded, emptyBg = null) {
   const { frames, timestamps, W, H } = decoded
   const bg = emptyBg || computeMedianBackground(frames, W, H)
   const n = frames.length
-  const step = Math.max(1, Math.floor(n / 22))
+  const step = n <= 90 ? 1 : 2
   const sampleIndices = []
   for (let i = 0; i < n; i += step) sampleIndices.push(i)
   if (sampleIndices.at(-1) !== n - 1) sampleIndices.push(n - 1)
@@ -288,7 +288,7 @@ export function detectReleaseIndexForward(points, timestamps) {
       return Math.max(firstValid, i - 1)
     }
   }
-  return firstValid
+  return -1
 }
 
 /**
@@ -567,17 +567,6 @@ export function detectSupportPlaneQuad(bgRgba, W, H, trackPx) {
 export async function analyzeVideoAutomatic(decoded, { selectedSeed = null, explicitCalib = null } = {}) {
   const { frames, timestamps, W, H } = decoded
 
-  // Verify per-frame launch timing (reuse same strict PTS discipline!)
-  if (Array.isArray(decoded.missingSourcePtsIndices) && decoded.missingSourcePtsIndices.length > 0) {
-    const firstMissing = decoded.missingSourcePtsIndices[0]
-    if (firstMissing <= 8) {
-      throw Error(
-        `Missing verified source presentation timestamp on launch frame #${firstMissing + 1}. ` +
-        `Use a standard >= 20 fps MP4/WebM recording or open Advanced inspector to enter velocity manually.`
-      )
-    }
-  }
-
   const candRes = detectMovingCandidates(decoded)
   if (candRes.status === 'no_object') {
     throw Error('No clearly moving object detected in this video. Check that the camera is steady and the object contrasts with the surface.')
@@ -602,8 +591,23 @@ export async function analyzeVideoAutomatic(decoded, { selectedSeed = null, expl
   }
 
   const releaseIdx = detectReleaseIndexForward(got.points, timestamps)
+  if (releaseIdx < 0) {
+    throw Error('Could not measure a sliding launch in this video — the object never began sustained motion.')
+  }
   const tRelease = Number(timestamps[releaseIdx])
   const { cutoffIdx } = computePrefixSliceBounds(timestamps, releaseIdx, FIXED_PREFIX_WINDOW_S)
+
+  // Verify source presentation timestamps across the ENTIRE consumed release prefix (including delayed releases!)
+  if (Array.isArray(decoded.missingSourcePtsIndices) && decoded.missingSourcePtsIndices.length > 0) {
+    const startCheck = Math.max(0, releaseIdx - 1)
+    const badIdx = decoded.missingSourcePtsIndices.find(idx => idx >= startCheck && idx <= cutoffIdx)
+    if (badIdx !== undefined) {
+      throw Error(
+        `Missing verified source presentation timestamp on launch prefix frame #${badIdx + 1} ` +
+        `(release at frame #${releaseIdx + 1}). Use a standard >= 20 fps MP4/WebM recording or open Advanced inspector.`
+      )
+    }
+  }
 
   // Extract valid tracked pixel points from releaseIdx onward
   const trackedPx = []
@@ -720,16 +724,8 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
   if (!frames || !timestamps || frames.length < MIN_PREFIX_FRAMES) {
     throw Error(`Clip 2 has fewer than ${MIN_PREFIX_FRAMES} frames.`)
   }
-  if (Array.isArray(decoded2.missingSourcePtsIndices) && decoded2.missingSourcePtsIndices.length > 0) {
-    const firstMissing = decoded2.missingSourcePtsIndices[0]
-    if (firstMissing <= 8) {
-      throw Error(`Clip 2 is missing a verified source timestamp on frame #${firstMissing + 1}.`)
-    }
-  }
+  const missingPtsSet = new Set(Array.isArray(decoded2.missingSourcePtsIndices) ? decoded2.missingSourcePtsIndices : [])
 
-  // Strictly causal scan cap (only used if object stays stationary past t=0; stopped immediately once cutoffIdx is known!)
-  const maxWaitS = 0.85
-  const tStart0 = Number(timestamps[0])
   let releaseIdx = null
   let cutoffIdx = null
   let maxFrameIndexRead = -1
@@ -739,16 +735,10 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
   let lastPt = selectedSeed ? { x: selectedSeed.x, y: selectedSeed.y } : null
   const maxStepPx = Math.max(45, 0.22 * Math.hypot(W, H))
 
-  // Causal single-frame blob tracker using ONLY emptyBg (zero future frames read!)
+  // Strictly causal single-frame scan: advances through any stationary lead-in until 2 consecutive
+  // moving steps (> 40 px/s) are observed, then reads ONLY through cutoffIdx and stops immediately!
   for (let i = 0; i < frames.length; i++) {
     if (cutoffIdx !== null && i > cutoffIdx) break
-    const tCur = Number(timestamps[i])
-    if (releaseIdx === null && (tCur - tStart0) > maxWaitS && i >= MIN_PREFIX_FRAMES) {
-      // No delayed launch detected inside opening window; treat frame 0 as release and stop cleanly!
-      releaseIdx = 0
-      cutoffIdx = computePrefixSliceBounds(timestamps, 0, FIXED_PREFIX_WINDOW_S).cutoffIdx
-      if (i > cutoffIdx) break
-    }
 
     const fr = frames[i]
     maxFrameIndexRead = i
@@ -791,23 +781,34 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
     }
   }
 
+  // Never freeze a bogus zero-speed forecast at frame 0 when the object never launched!
   if (releaseIdx === null) {
-    releaseIdx = 0
-    cutoffIdx = computePrefixSliceBounds(timestamps, 0, FIXED_PREFIX_WINDOW_S).cutoffIdx
-    // Ensure we read up to cutoffIdx if not yet reached
-    for (let i = causalFrames.length; i <= cutoffIdx && i < frames.length; i++) {
-      causalFrames.push(frames[i])
-      maxFrameIndexRead = i
-    }
+    throw Error('Launch could not be measured in this recording — the object never began sliding.')
   }
 
   // Cutoff declared strictly >= maxFrameIndexRead so EVERY accessed frame is excluded from suffix scoring!
   if (cutoffIdx < maxFrameIndexRead) cutoffIdx = maxFrameIndexRead
+
+  // Enforce verified source timestamps across the ENTIRE consumed prefix (including delayed releases!)
+  if (missingPtsSet.size > 0) {
+    for (let k = Math.max(0, releaseIdx - 1); k <= cutoffIdx; k++) {
+      if (missingPtsSet.has(k)) {
+        throw Error(
+          `Clip 2 is missing a verified source timestamp on consumed prefix frame #${k + 1} ` +
+          `(release at frame #${releaseIdx + 1}).`
+        )
+      }
+    }
+  }
+
   const tRelease = Number(timestamps[releaseIdx])
   const prefFrames = causalFrames.slice(releaseIdx, cutoffIdx + 1)
   const prefTsAbs = timestamps.slice(releaseIdx, cutoffIdx + 1)
   if (prefFrames.length < MIN_PREFIX_FRAMES) {
-    throw Error(`Low FPS in Clip 2: only ${prefFrames.length} frames in 0.25 s release prefix (min ${MIN_PREFIX_FRAMES}).`)
+    throw Error(
+      `Launch could not be measured: only ${prefFrames.length} frames remained in the 0.25 s release window ` +
+      `(minimum ${MIN_PREFIX_FRAMES}, release detected at frame #${releaseIdx + 1}).`
+    )
   }
 
   // Refine centroids strictly on the already-read prefix frames ONLY (zero additional frame reads!)
@@ -833,7 +834,7 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
     prefixPx.push([p.x, p.y])
   }
   if (planePtsXZ.length < MIN_PREFIX_FRAMES) {
-    throw Error(`Clip 2 prefix rejected: only ${planePtsXZ.length} tracked detections inside 0.25 s launch window.`)
+    throw Error(`Launch could not be measured: only ${planePtsXZ.length} tracked detections inside the 0.25 s release window.`)
   }
   const nP = planePtsXZ.length
   const meanT = trackedTs.reduce((a, b) => a + b, 0) / nP
@@ -855,6 +856,7 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
     releaseIdx,
     cutoffIdx,
     maxFrameIndexRead,
+    delayedReleaseUsed: releaseIdx > 0,
     tRelease,
     prefixCutoffS: Number((Number(timestamps[cutoffIdx]) - tRelease).toFixed(4)),
     startPlaneXZ: [Number(x0.toFixed(5)), Number(z0.toFixed(5))],
@@ -1203,6 +1205,7 @@ export function drawAutoVideoOverlay(
     forecasts = [],
     playTimeS = null,
     measuredClip2Px = null,
+    measuredClip2TerminalState = null,
     bannerText = null,
   } = {}
 ) {
@@ -1350,7 +1353,7 @@ export function drawAutoVideoOverlay(
     }
   }
 
-  // Optional revealed Clip 2 measured track
+  // Optional revealed Clip 2 measured track (shows observed stop alongside predicted stop on same frame!)
   if (Array.isArray(measuredClip2Px) && measuredClip2Px.length >= 2) {
     ctx.save()
     ctx.strokeStyle = '#9c36b5'
@@ -1359,9 +1362,14 @@ export function drawAutoVideoOverlay(
     measuredClip2Px.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
     ctx.stroke()
     const end = measuredClip2Px.at(-1)
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath(); ctx.arc(end[0], end[1], 7.5, 0, Math.PI * 2); ctx.fill()
     ctx.fillStyle = '#9c36b5'
     ctx.beginPath(); ctx.arc(end[0], end[1], 5, 0, Math.PI * 2); ctx.fill()
-    endpointLabels.push({ x: end[0], y: end[1], color: '#9c36b5', text: 'Actual Clip 2' })
+    const obsTag = measuredClip2TerminalState === 'rest'
+      ? 'Observed stop'
+      : (measuredClip2TerminalState === 'edge_exit' ? 'Observed exit' : 'Observed end')
+    endpointLabels.push({ x: end[0], y: end[1], color: '#9c36b5', text: obsTag })
     ctx.restore()
   }
 

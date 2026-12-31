@@ -18,7 +18,7 @@ import { watch } from './track.js'
 import { solve } from './fit.js'
 
 export const MAX_VIDEO_WIDTH = 480
-export const MAX_VIDEO_FRAMES = 240
+export const MAX_VIDEO_FRAMES = 360
 export const FIXED_PREFIX_WINDOW_S = 0.25
 export const MIN_PREFIX_FRAMES = 4
 export const MAX_PHYSICAL_CHECK_ERR_M = 0.15
@@ -375,22 +375,21 @@ export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VI
     let mtOrigin = null
 
     for (let i = 0; i < probeCount && frames.length < maxFrames; i++) {
-      const tReq = Math.min(duration - 1e-3, i / scanFps)
+      // Add a 4 ms seek bias for i > 0 so WebM 1 ms PTS rounding (e.g. 0.067 s vs 2/30 = 0.06667 s)
+      // never falls just short of the next 30 fps frame and skips every 3rd frame!
+      const tReq = i === 0 ? 0 : Math.min(duration - 1e-3, i / scanFps + 0.004)
       let mt = null
+      let rvfcResolve = null
+      let rvfcDone = false
+      let rvfcHandle = null
       const pRvfc = hasRvfc
         ? new Promise(ok => {
-            let done = false
-            const h = v.requestVideoFrameCallback((_, meta) => {
-              if (done) return
-              done = true
+            rvfcResolve = ok
+            rvfcHandle = v.requestVideoFrameCallback((_, meta) => {
+              if (rvfcDone) return
+              rvfcDone = true
               ok(Number.isFinite(meta?.mediaTime) ? Number(meta.mediaTime) : null)
             })
-            setTimeout(() => {
-              if (done) return
-              done = true
-              try { v.cancelVideoFrameCallback(h) } catch {}
-              ok(null)
-            }, 120)
           })
         : Promise.resolve(null)
 
@@ -399,6 +398,15 @@ export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VI
           v.onseeked = () => ok()
           v.currentTime = tReq
         })
+      }
+      if (hasRvfc && !rvfcDone) {
+        // Start grace timer ONLY AFTER seeked completes so slow VP9 seeks under CPU load never time out early!
+        setTimeout(() => {
+          if (rvfcDone) return
+          rvfcDone = true
+          try { v.cancelVideoFrameCallback(rvfcHandle) } catch {}
+          rvfcResolve?.(null)
+        }, 250)
       }
       mt = await pRvfc
 

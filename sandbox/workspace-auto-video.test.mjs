@@ -105,8 +105,8 @@ finally:
   })
 }
 
-async function synthesizeWebm(page, { objects, widthM, depthM, cornersPx, W = 480, H = 300, fps = 30 }) {
-  const b64 = await page.evaluate(async ({ objects, widthM, depthM, cornersPx, W, H, fps }) => {
+async function synthesizeWebm(page, { objects, widthM, depthM, cornersPx, W = 480, H = 300, fps = 30, leadInS = 0.0 }) {
+  const b64 = await page.evaluate(async ({ objects, widthM, depthM, cornersPx, W, H, fps, leadInS }) => {
     const dst = [[0, 0], [widthM, 0], [widthM, depthM], [0, depthM]]
     const A = []
     for (let i = 0; i < 4; i++) {
@@ -130,14 +130,15 @@ async function synthesizeWebm(page, { objects, widthM, depthM, cornersPx, W = 48
       const w = Hm[6] * xm + Hm[7] * zm + Hm[8]
       return [(Hm[0] * xm + Hm[1] * zm + Hm[2]) / w, (Hm[3] * xm + Hm[4] * zm + Hm[5]) / w]
     }
-    const dur = Math.min(2.2, Math.max(1.0, objects[0].ts.at(-1)))
+    const dur = Math.min(2.2, Math.max(1.0, objects[0].ts.at(-1))) + Math.max(0, leadInS)
     const sampleXZ = (obj, t) => {
+      const tAdj = Math.max(0, t - Math.max(0, leadInS))
       const { path, ts } = obj
-      if (t <= ts[0]) return [path[0][0], path[0][2]]
-      if (t >= ts.at(-1)) return [path.at(-1)[0], path.at(-1)[2]]
+      if (tAdj <= ts[0]) return [path[0][0], path[0][2]]
+      if (tAdj >= ts.at(-1)) return [path.at(-1)[0], path.at(-1)[2]]
       let lo = 0, hi = ts.length - 1
-      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m }
-      const a = (t - ts[lo]) / Math.max(1e-6, ts[hi] - ts[lo])
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= tAdj) lo = m; else hi = m }
+      const a = (tAdj - ts[lo]) / Math.max(1e-6, ts[hi] - ts[lo])
       return [path[lo][0] + a * (path[hi][0] - path[lo][0]), path[lo][2] + a * (path[hi][2] - path[lo][2])]
     }
 
@@ -184,7 +185,7 @@ async function synthesizeWebm(page, { objects, widthM, depthM, cornersPx, W = 48
     let bin = ''
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
     return btoa(bin)
-  }, { objects, widthM, depthM, cornersPx, W, H, fps })
+  }, { objects, widthM, depthM, cornersPx, W, H, fps, leadInS })
   return Buffer.from(b64, 'base64')
 }
 
@@ -206,12 +207,16 @@ try {
 
   const cross1Path = join(OUT_DIR, 'cross1_rough.webm')
   const fastPath = join(OUT_DIR, 'fast_rough.webm')
+  const fastDelayedPath = join(OUT_DIR, 'fast_delayed_1_5s.webm')
+  const stationaryPath = join(OUT_DIR, 'stationary_neg.webm')
   const small1Path = join(OUT_DIR, 'small_desk_1.webm')
   const small2Path = join(OUT_DIR, 'small_desk_2.webm')
   const ambigPath = join(OUT_DIR, 'two_objects_ambig.webm')
 
   writeFileSync(cross1Path, await synthesizeWebm(page, { objects: [{ path: refs.cross1.path, ts: refs.cross1.ts, color: '#d62828', radiusPx: 10 }], widthM: 6.0, depthM: 4.0, cornersPx: bigQuad, W, H }))
   writeFileSync(fastPath, await synthesizeWebm(page, { objects: [{ path: refs.fast.path, ts: refs.fast.ts, color: '#d62828', radiusPx: 10 }], widthM: 6.0, depthM: 4.0, cornersPx: bigQuad, W, H }))
+  writeFileSync(fastDelayedPath, await synthesizeWebm(page, { objects: [{ path: refs.fast.path, ts: refs.fast.ts, color: '#d62828', radiusPx: 10 }], widthM: 6.0, depthM: 4.0, cornersPx: bigQuad, W, H, leadInS: 1.5 }))
+  writeFileSync(stationaryPath, await synthesizeWebm(page, { objects: [{ path: [[0.65, 0.155, 2.0], [0.65, 0.155, 2.0]], ts: [0, 1.4], color: '#d62828', radiusPx: 10 }], widthM: 6.0, depthM: 4.0, cornersPx: bigQuad, W, H }))
   writeFileSync(small1Path, await synthesizeWebm(page, { objects: [{ path: refs.small1.path, ts: refs.small1.ts, color: '#1d4ed8', radiusPx: 9 }], widthM: 1.5, depthM: 1.1, cornersPx: smallQuad, W, H }))
   writeFileSync(small2Path, await synthesizeWebm(page, { objects: [{ path: refs.small2.path, ts: refs.small2.ts, color: '#1d4ed8', radiusPx: 9 }], widthM: 1.5, depthM: 1.1, cornersPx: smallQuad, W, H }))
   writeFileSync(ambigPath, await synthesizeWebm(page, {
@@ -440,6 +445,58 @@ try {
   assert(c2Same.attempt_kind === 'evidence_reconstruction', `Clip 1 dropped as Clip 2 must be evidence_reconstruction, got ${c2Same.attempt_kind}`)
 
   // -------------------------------------------------------------------------
+  // TEST 3a: Delayed-launch Clip 2 (1.5 s stationary lead-in) + stationary negative control!
+  // -------------------------------------------------------------------------
+  await page.setInputFiles('#vidAutoClip2Input', fastDelayedPath)
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastClip2Check?.fileName === 'fast_delayed_1_5s.webm', { timeout: 35000 })
+  const c2Delayed = await page.evaluate(() => ({
+    attempt_kind: window.__afterimageAuto.lastClip2Check.attempt_kind,
+    scorable: window.__afterimageAuto.lastClip2Check.scorable,
+    delayed_release_used: window.__afterimageAuto.lastClip2Check.delayed_release_used,
+    release_idx: window.__afterimageAuto.lastClip2Check.release_idx,
+    cutoff_idx: window.__afterimageAuto.lastClip2Check.cutoff_idx,
+    max_frame_index_read: window.__afterimageAuto.lastClip2Check.max_frame_index_read,
+    shared_samples: window.__afterimageAuto.lastClip2Check.shared_samples,
+    v0: window.__afterimageAuto.lastClip2Check.measured_launch_vel_xz,
+    start: window.__afterimageAuto.lastClip2Check.measured_start_xz,
+    stop_sep: window.__afterimageAuto.lastClip2Check.observed_vs_predicted_stop_frac,
+    premise_summary: window.__afterimageAuto.lastClip2Check.premise_summary,
+    speed_premise_met: window.__afterimageAuto.lastClip2Check.speed_premise_met,
+    pre_end_frac: window.__afterimageAuto.lastClip2Check.preselected_score?.end_frac,
+  }))
+  assert(c2Delayed.attempt_kind === 'blind_first_attempt', `Delayed Clip 2 must be blind_first_attempt, got ${c2Delayed.attempt_kind}`)
+  assert(c2Delayed.delayed_release_used === true && c2Delayed.release_idx >= 30, `Expected delayed release >= 30, got ${JSON.stringify(c2Delayed)}`)
+  assert(c2Delayed.max_frame_index_read === c2Delayed.cutoff_idx, `Must exclude all accessed frames: read=${c2Delayed.max_frame_index_read}, cutoff=${c2Delayed.cutoff_idx}`)
+  assert(c2Delayed.scorable === true && c2Delayed.shared_samples >= 20, `Delayed Clip 2 must be scorable with >= 20 shared samples: ${JSON.stringify(c2Delayed)}`)
+  assert(c2Delayed.pre_end_frac < 0.08 && Math.abs(c2Delayed.v0[0] - c2Fast.measured_launch_vel_xz[0]) < 0.12, `Delayed launch velocity/accuracy diverged from immediate launch! ${JSON.stringify(c2Delayed)} vs ${JSON.stringify(c2Fast.measured_launch_vel_xz)}`)
+  assert(typeof c2Delayed.premise_summary === 'string' && c2Delayed.premise_summary.length > 10, `Missing original speed premise check!`)
+  await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, 'auto_delayed_clip2_check.png') })
+
+  // Stationary Clip 2 negative control -> MUST report launch could not be measured (NEVER freeze zero speed!)
+  await page.setInputFiles('#vidAutoClip2Input', stationaryPath)
+  await page.waitForSelector('#vidError:not([hidden])', { timeout: 25000 })
+  const statC2Err = await page.locator('#vidError').textContent()
+  assert(/Launch could not be measured|never began sliding/i.test(statC2Err), `Stationary Clip 2 must fail cleanly: ${statC2Err}`)
+
+  // Stationary Clip 1 negative control -> MUST reject cleanly without fake zero-speed forecast!
+  await page.setInputFiles('#vidAutoFileInput', stationaryPath)
+  await page.waitForSelector('#vidError:not([hidden])', { timeout: 25000 })
+  const statC1Err = await page.locator('#vidError').textContent()
+  assert(/No clearly moving object|never began|stationary/i.test(statC1Err), `Stationary Clip 1 must reject cleanly: ${statC1Err}`)
+
+  // Delayed clip (1.5 s stationary lead-in) uploaded as Clip 1 -> auto-detects release without trimming!
+  await page.setInputFiles('#vidAutoFileInput', fastDelayedPath)
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.decoded?.fileName === 'fast_delayed_1_5s.webm' && Boolean(window.__afterimageAuto?.lastResult), { timeout: 35000 })
+  const rDelayedC1 = await page.evaluate(() => ({
+    releaseIdx: window.__afterimageAuto.analysis.releaseIdx,
+    tRelease: window.__afterimageAuto.analysis.tRelease,
+    v0: window.__afterimageAuto.analysis.rawPrefixVelXZ,
+    missingPts: window.__afterimageAuto.decoded.missingSourcePtsIndices.length,
+    decisionMode: window.__afterimageAuto.lastResult.decision_mode,
+  }))
+  assert(rDelayedC1.releaseIdx >= 30 && rDelayedC1.tRelease >= 1.0 && rDelayedC1.missingPts === 0 && rDelayedC1.v0[0] > 0.5, `Delayed Clip 1 failed: ${JSON.stringify(rDelayedC1)}`)
+
+  // -------------------------------------------------------------------------
   // TEST 3b: Exact exposure.mjs regression — switching Clip 1 to fast_rough (same camera) and then checking
   //          previously loaded cross1_rough as Clip 2 MUST NOT be labelled blind_first_attempt!
   // -------------------------------------------------------------------------
@@ -559,6 +616,65 @@ try {
     )
   }
 
+  // Exact fixed-clock 0 vs 45 stationary lead-in frames parity + throwing reader + stationary & delayed-PTS checks!
+  const mkLaunchFrames = (leadFrames) => {
+    const totalF = leadFrames + 35
+    const tsArr = Array.from({ length: totalF }, (_, i) => Number((i / 30).toFixed(4)))
+    const framesArr = tsArr.map((_, i) => {
+      const k = Math.max(0, i - leadFrames)
+      return drawDot(Math.min(pW - 8, 16 + k * 3.2), 40)
+    })
+    return { tsArr, framesArr }
+  }
+  const f0Data = mkLaunchFrames(0)
+  const f45Data = mkLaunchFrames(45)
+  const wrapThrowing = (arr, hardLimit) => {
+    let maxR = -1
+    const proxy = []
+    for (let i = 0; i < arr.length; i++) {
+      Object.defineProperty(proxy, i, {
+        enumerable: true,
+        get() {
+          if (i > maxR) maxR = i
+          if (i > hardLimit) throw Error(`CAUSAL VIOLATION: read frame ${i} > limit ${hardLimit}!`)
+          return arr[i]
+        },
+      })
+    }
+    proxy.length = arr.length
+    return { proxy, getMaxRead: () => maxR }
+  }
+  const w0 = wrapThrowing(f0Data.framesArr, 8)
+  const w45 = wrapThrowing(f45Data.framesArr, 53)
+  const p0Res = await trackAutoPrefixBlind({ W: pW, H: pH, frames: w0.proxy, timestamps: f0Data.tsArr }, idPlane, bgBuf)
+  const p45Res = await trackAutoPrefixBlind({ W: pW, H: pH, frames: w45.proxy, timestamps: f45Data.tsArr }, idPlane, bgBuf)
+  assert(p0Res.releaseIdx === 0 && p0Res.cutoffIdx === 7 && w0.getMaxRead() === 7, `Immediate release mismatch: ${JSON.stringify(p0Res)}`)
+  assert(p45Res.releaseIdx === 45 && p45Res.cutoffIdx === 52 && w45.getMaxRead() === 52 && p45Res.delayedReleaseUsed === true, `Delayed release mismatch: ${JSON.stringify(p45Res)}`)
+  assert(JSON.stringify(p0Res.rawPrefixVelXZ) === JSON.stringify(p45Res.rawPrefixVelXZ) && JSON.stringify(p0Res.startPlaneXZ) === JSON.stringify(p45Res.startPlaneXZ), `0 vs 45 lead-in must match bit-for-bit! ${JSON.stringify(p0Res)} vs ${JSON.stringify(p45Res)}`)
+
+  // Stationary negative control MUST throw cleanly (never return 0-speed at frame 0)!
+  let statThrew = false
+  try {
+    const statFrames = Array.from({ length: 40 }, () => drawDot(20, 40))
+    const statTs = Array.from({ length: 40 }, (_, i) => Number((i / 30).toFixed(4)))
+    await trackAutoPrefixBlind({ W: pW, H: pH, frames: statFrames, timestamps: statTs }, idPlane, bgBuf)
+  } catch (e) {
+    statThrew = /Launch could not be measured/i.test(String(e))
+  }
+  assert(statThrew, 'Stationary negative control MUST throw launch-could-not-be-measured!')
+
+  // Missing verified source PTS inside a DELAYED consumed prefix (frame #49) MUST throw!
+  let delayedPtsThrew = false
+  try {
+    await trackAutoPrefixBlind(
+      { W: pW, H: pH, frames: f45Data.framesArr, timestamps: f45Data.tsArr, missingSourcePtsIndices: [48] },
+      idPlane, bgBuf,
+    )
+  } catch (e) {
+    delayedPtsThrew = /missing a verified source timestamp.*#49/i.test(String(e))
+  }
+  assert(delayedPtsThrew, 'Missing source PTS inside delayed prefix [45..52] MUST be rejected!')
+
   // -------------------------------------------------------------------------
   // TEST 7: Record one short uninterrupted screen-capture walkthrough from a blank
   //         /workspace page (Advanced inspector CLOSED throughout!)
@@ -628,6 +744,19 @@ try {
       cutoff_idx: basePrefixResults[0].cutoffIdx,
       max_frame_index_read: basePrefixResults[0].maxFrameIndexRead,
       identical_across_suffix_mutations: true,
+      delayed_0_vs_45_parity: {
+        immediate: { release: p0Res.releaseIdx, cutoff: p0Res.cutoffIdx, v0: p0Res.rawPrefixVelXZ, start: p0Res.startPlaneXZ },
+        delayed45: { release: p45Res.releaseIdx, cutoff: p45Res.cutoffIdx, v0: p45Res.rawPrefixVelXZ, start: p45Res.startPlaneXZ },
+        bit_for_bit_identical: true,
+        stationary_rejected: statThrew,
+        delayed_missing_pts_rejected: delayedPtsThrew,
+      },
+    },
+    browser_delayed_launch_check: {
+      clip2_delayed_1_5s: c2Delayed,
+      clip1_delayed_1_5s: rDelayedC1,
+      stationary_clip2_rejected: statC2Err.trim(),
+      stationary_clip1_rejected: statC1Err.trim(),
     },
     walkthrough_video_path: walkthroughPath,
   }
