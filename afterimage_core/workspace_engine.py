@@ -307,6 +307,153 @@ def resample_path_time_aligned(
     return out
 
 
+def _apply_analytical_spatial_valid_interval(
+    nominal_world: dict[str, Any],
+    base_rows: list[dict[str, Any]],
+    observations: list[dict[str, Any]],
+    obs_base_rows: list[dict[str, Any]],
+    *,
+    horizon_seconds: float,
+) -> dict[str, Any]:
+    """Valid-interval tabletop spatial correction: NEVER pads missing tails with zero-residual nominal!
+
+    Computes observation residuals and the activation gate strictly over the valid observed overlap
+    [t_start, t_end] of each observation, then applies the same spatial kernel to all candidate
+    trajectories across the full requested forecast horizon.
+    """
+    if "hidden_mechanism" in nominal_world:
+        raise ValueError("Planner predictor MUST NOT receive hidden_mechanism!")
+    t0 = time.perf_counter()
+    if not base_rows:
+        return {"rows": [], "uncertainties": [], "effect_detected": False, "max_obs_err_m": 0.0, "update_ms": 0.0}
+
+    p = np.asarray([r["actor_path"] for r in base_rows], dtype=np.float64)
+    x = p[:, :, [0, 2]]
+    vel = np.diff(x, axis=1, prepend=x[:, :1])
+    speed = np.linalg.norm(vel, axis=-1)
+    unit = vel / np.maximum(speed, 1e-12)[..., None]
+
+    s = np.zeros_like(vel)
+    denom = np.full(speed.shape, 0.18, dtype=np.float64)
+    over = np.zeros(len(base_rows), dtype=np.float64)
+    max_valid_err = 0.0
+
+    for obs, br in zip(observations, obs_base_rows):
+        p_obs = np.asarray(obs.get("actor_path", []), dtype=np.float64)
+        p_nom = np.asarray(br.get("actor_path", []), dtype=np.float64)
+        if len(p_obs) < 3 or len(p_nom) < 3:
+            continue
+        obs_ts = obs.get("timestamps")
+        nom_ts = br.get("timestamps")
+        t_o = np.asarray(obs_ts, dtype=np.float64) if (obs_ts and len(obs_ts) == len(p_obs)) else np.linspace(0.0, horizon_seconds, len(p_obs))
+        t_n = np.asarray(nom_ts, dtype=np.float64) if (nom_ts and len(nom_ts) == len(p_nom)) else np.linspace(0.0, horizon_seconds, len(p_nom))
+        t_start = max(float(t_o[0]), float(t_n[0]))
+        t_end = min(float(t_o[-1]), float(t_n[-1]))
+        if t_end <= t_start + 1e-4:
+            continue
+        # Match step density of base_rows (dt_obs == dt_base) strictly inside [t_start, t_end]
+        # so cumsum(d) integrates at the exact same timestep without 2.4x step-count overshoot!
+        span_ratio = max(0.0, min(1.0, (t_end - t_start) / max(1e-6, float(horizon_seconds))))
+        n_valid = max(3, int(round(p.shape[1] * span_ratio)))
+        grid_t = np.linspace(t_start, t_end, n_valid, dtype=np.float64)
+        op_v = np.empty((n_valid, 3), dtype=np.float64)
+        bn_v = np.empty((n_valid, 3), dtype=np.float64)
+        for j in range(3):
+            op_v[:, j] = np.interp(grid_t, t_o, p_obs[:, j])
+            bn_v[:, j] = np.interp(grid_t, t_n, p_nom[:, j])
+
+        res = op_v - bn_v
+        e_valid_end = float(np.linalg.norm(res[-1]))
+        e_valid_max = float(np.max(np.linalg.norm(res, axis=1)))
+        e = max(e_valid_end, e_valid_max)
+        if e > max_valid_err:
+            max_valid_err = e
+
+        bxz = bn_v[:, [0, 2]]
+        bv = np.diff(bxz, axis=0, prepend=bxz[:1])
+        move = np.linalg.norm(bv, axis=1) > 0.01
+        if not np.any(move):
+            continue
+        d = np.diff(res[:, [0, 2]], axis=0, prepend=res[:1, [0, 2]])[move]
+        bu = bv[move] / np.linalg.norm(bv[move], axis=1, keepdims=True)
+        along = (bu * d).sum(axis=1)
+        perp = d - along[:, None] * bu
+        xy = bxz[move]
+
+        sq = (x[:, :, 0, None] - xy[:, 0]) ** 2 + (x[:, :, 1, None] - xy[:, 1]) ** 2
+        j_idx = sq.argmin(axis=-1)
+        w = np.exp(-0.5 * np.take_along_axis(sq, j_idx[..., None], axis=-1)[..., 0] / (0.55 ** 2))
+        w[(w < 0.02) | (speed < 1e-4)] = 0.0
+        denom += w
+        s += w[..., None] * (along[j_idx][..., None] * unit + perp[j_idx])
+        if e > 0.045:
+            over = np.maximum(over, w.max(axis=1))
+
+    if max_valid_err <= 0.045:
+        return {
+            "rows": copy.deepcopy(base_rows),
+            "uncertainties": [0.06] * len(base_rows),
+            "effect_detected": False,
+            "max_obs_err_m": round(max_valid_err, 4),
+            "update_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+
+    p[:, :, [0, 2]] += np.cumsum(s / denom[..., None], axis=1)
+    uncs = [round(float(0.07 + max_valid_err * (0.25 + 0.55 * (1.0 - w)) if w > 0.15 else 0.08), 4) for w in over]
+    out_rows = []
+    for src, pts in zip(base_rows, np.round(p, 4).tolist()):
+        r = copy.deepcopy(src)
+        r["actor_path"] = pts
+        r["end_pos"] = pts[-1]
+        out_rows.append(r)
+    return {
+        "rows": out_rows,
+        "uncertainties": uncs,
+        "effect_detected": True,
+        "max_obs_err_m": round(max_valid_err, 4),
+        "update_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+    }
+
+
+def _source_scene_digest(world: WorldRepresentation) -> str:
+    """Canonical digest of scene geometry & physical parameters, excluding execution launch start pose & goal."""
+    lay = _to_float_tree(world_to_portable_scene(world, lossless=True))
+    lay.pop("goal", None)
+    lay.pop("reference_anomaly", None)
+    lay.pop("simplifications", None)
+    lay.pop("source_provenance", None)
+    if isinstance(lay.get("actor"), dict):
+        lay["actor"] = {k: v for k, v in lay["actor"].items() if k != "pos"}
+    return _canon_hash(lay)
+
+
+def _infer_default_source_kind(world: WorldRepresentation, req_source_kind: Any) -> str:
+    """Preserve explicit provenance; NEVER fabricate 'recorded_video_homography' when missing."""
+    if req_source_kind is not None and str(req_source_kind).strip():
+        return str(req_source_kind).strip()
+    if world.observations:
+        kinds = [str(o.source_kind or "").strip() for o in world.observations if str(o.source_kind or "").strip()]
+        if any("synthetic" in k.lower() for k in kinds):
+            return next(k for k in kinds if "synthetic" in k.lower())
+        if kinds:
+            return kinds[-1]
+    prov = world.global_properties.get("source_provenance")
+    if prov is not None and isinstance(prov.value, dict):
+        sk = str(prov.value.get("source_kind", "")).strip()
+        if sk:
+            return sk
+    return "unknown"
+
+
+def _validation_scope_label(source_kind: str) -> tuple[bool, str]:
+    sk = (source_kind or "unknown").lower()
+    if "synthetic" in sk or "simulator" in sk:
+        return True, "Synthetic video integration test — NOT physical validation"
+    if "recorded_video" in sk or "real_video" in sk:
+        return False, "Local real-video evaluation (single apparatus)"
+    return False, "Unknown / unverified source provenance — NOT physical validation"
+
+
 def analyze_observation_overlap(
     obs_path: list[list[float]],
     obs_ts: list[float] | None,
@@ -2438,33 +2585,13 @@ class UnifiedWorkspaceService:
         elif backend == "analytical":
             if obs_dicts:
                 secs = float(world.global_properties["seconds"].value)
-                max_ov_err = 0.0
-                for o, onom in zip(obs_dicts, obs_nom_rows):
-                    ov = analyze_observation_overlap(
-                        o["actor_path"], o.get("timestamps"),
-                        onom["actor_path"], onom.get("timestamps"),
-                        horizon_seconds=secs,
-                    )
-                    max_ov_err = max(max_ov_err, float(ov["max_err_m"]), float(ov["end_err_m"]))
-                if max_ov_err < 0.035:
-                    rev_rows = copy.deepcopy(nom_rows)
-                    unc = [0.06] * len(actions)
-                    inv = [0.0] * len(actions)
-                else:
-                    aligned_obs = []
-                    aligned_nom = []
-                    for o, onom in zip(obs_dicts, obs_nom_rows):
-                        po_u, pn_u = align_obs_no_tail_extrapolation(
-                            o["actor_path"], o.get("timestamps"),
-                            onom["actor_path"], onom.get("timestamps"),
-                            horizon=HORIZON, duration_s=secs,
-                        )
-                        aligned_obs.append({**o, "actor_path": po_u.tolist()})
-                        aligned_nom.append({**onom, "actor_path": pn_u.tolist()})
-                    bg = apply_tabletop_spatial_correction_v5_fast(rapier_spec, nom_rows, actions, aligned_obs, aligned_nom)
-                    rev_rows = bg["rows"]
-                    unc = bg["uncertainties"]
-                    inv = [0.0] * len(actions)
+                bg = _apply_analytical_spatial_valid_interval(
+                    rapier_spec, nom_rows, obs_dicts, obs_nom_rows, horizon_seconds=secs
+                )
+                rev_rows = bg["rows"]
+                unc = bg["uncertainties"]
+                inv = [0.0] * len(actions)
+                if bg["effect_detected"]:
                     for rr, nr in zip(rev_rows, nom_rows):
                         classify_revised_contacts(world, rr, nr, wall_policy=wall_policy)
             else:
@@ -3256,8 +3383,20 @@ class UnifiedWorkspaceService:
         if op == "predict_single_action":
             # Predict a single held-out launch across nominal, analytical, and neural_v6 BEFORE reading outcome!
             notice = self._reconcile_reference_anomaly(world, anomaly)
+            source_world_rev = world.revision
+            source_scene_dig = _source_scene_digest(world)
+            obs_dig = _canon_hash([o.to_dict() for o in world.observations])
             action_req = _vec(req.get("action"), 3, -25.0, 25.0, "action")
             start_xz = req.get("start_pos_xz")
+            prefix_cutoff_s = _num(req.get("prefix_cutoff_s", 0.0), 0.0, 10.0, "prefix_cutoff_s")
+            source_kind = _infer_default_source_kind(world, req.get("source_kind"))
+            calib_payload = req.get("calibration")
+            if calib_payload is not None:
+                calibration_digest = _canon_hash(_to_float_tree(calib_payload))
+            else:
+                prov_val = world.global_properties.get("source_provenance")
+                calibration_digest = _canon_hash(_to_float_tree(prov_val.value if prov_val is not None else {}))
+
             w_eval = copy.deepcopy(world)
             actor = get_actor_entity(w_eval)
             if start_xz is not None:
@@ -3290,41 +3429,22 @@ class UnifiedWorkspaceService:
                 "end_pos": [round(float(c), 4) for c in nom_row["end_pos"]],
             }
 
-            # 2. Analytical spatial residual
+            # 2. Analytical spatial residual (strictly over valid observation interval — NEVER padded tail!)
             if obs_dicts:
-                max_ov_err = 0.0
-                for o, onom in zip(obs_dicts, obs_nom_rows):
-                    ov = analyze_observation_overlap(
-                        o["actor_path"], o.get("timestamps"),
-                        onom["actor_path"], onom.get("timestamps"),
-                        horizon_seconds=secs,
-                    )
-                    max_ov_err = max(max_ov_err, float(ov["max_err_m"]), float(ov["end_err_m"]))
-                if max_ov_err >= 0.035:
-                    aligned_obs = []
-                    aligned_nom = []
-                    for o, onom in zip(obs_dicts, obs_nom_rows):
-                        po_u, pn_u = align_obs_no_tail_extrapolation(
-                            o["actor_path"], o.get("timestamps"),
-                            onom["actor_path"], onom.get("timestamps"),
-                            horizon=HORIZON, duration_s=secs,
-                        )
-                        aligned_obs.append({**o, "actor_path": po_u.tolist()})
-                        aligned_nom.append({**onom, "actor_path": pn_u.tolist()})
-                    bg = apply_tabletop_spatial_correction_v5_fast(spec_nom, [nom_row], [action_req], aligned_obs, aligned_nom)
-                    ana_row = bg["rows"][0]
-                    ana_ts = [round(secs * i / max(1, len(ana_row["actor_path"]) - 1), 4) for i in range(len(ana_row["actor_path"]))]
-                    preds["analytical"] = {
-                        "backend": "analytical",
-                        "abstained": False,
-                        "abstention_reason": None,
-                        "fallback_only": False,
-                        "actor_path": [[round(float(c), 4) for c in p] for p in ana_row["actor_path"]],
-                        "timestamps": ana_ts,
-                        "end_pos": [round(float(c), 4) for c in ana_row["end_pos"]],
-                    }
-                else:
-                    preds["analytical"] = {**preds["nominal"], "backend": "analytical"}
+                bg = _apply_analytical_spatial_valid_interval(
+                    spec_nom, [nom_row], obs_dicts, obs_nom_rows, horizon_seconds=secs
+                )
+                ana_row = bg["rows"][0]
+                ana_ts = [round(secs * i / max(1, len(ana_row["actor_path"]) - 1), 4) for i in range(len(ana_row["actor_path"]))]
+                preds["analytical"] = {
+                    "backend": "analytical",
+                    "abstained": False,
+                    "abstention_reason": None,
+                    "fallback_only": False,
+                    "actor_path": [[round(float(c), 4) for c in p] for p in ana_row["actor_path"]],
+                    "timestamps": ana_ts,
+                    "end_pos": [round(float(c), 4) for c in ana_row["end_pos"]],
+                }
             else:
                 preds["analytical"] = {**preds["nominal"], "backend": "analytical"}
 
@@ -3356,9 +3476,15 @@ class UnifiedWorkspaceService:
                 }
 
             commit_body = _to_float_tree({
+                "source_world_revision": source_world_rev,
                 "world_revision": w_eval.revision,
-                "observations_digest": _canon_hash([o.to_dict() for o in w_eval.observations]),
-                "observation_count": len(w_eval.observations),
+                "source_scene_digest": source_scene_dig,
+                "observations_digest": obs_dig,
+                "observation_count": len(world.observations),
+                "model_version": self.neural.checkpoint_sha256(),
+                "calibration_digest": calibration_digest,
+                "prefix_cutoff_s": round(float(prefix_cutoff_s), 4),
+                "source_kind": source_kind,
                 "action": [round(float(x), 4) for x in action_req],
                 "start_pos": [round(float(c), 4) for c in actor.pose[:3]],
                 "predictions": preds,
@@ -3385,29 +3511,83 @@ class UnifiedWorkspaceService:
             expected_digest = str(req.get("prediction_digest", ""))
             if not isinstance(committed, dict) or _canon_hash(_to_float_tree(committed)) != expected_digest:
                 raise ValueError("Committed prediction digest mismatch; predictions must be frozen before scoring Clip 2.")
+
+            # Enforce strict world, scene, evidence, model, calibration, and provenance binding!
+            cur_scene_dig = _source_scene_digest(world)
+            cur_obs_dig = _canon_hash([o.to_dict() for o in world.observations])
+            if committed.get("source_scene_digest") != cur_scene_dig:
+                raise ValueError(
+                    "Cross-world receipt rejected: committed prediction belongs to a different scene or physical configuration."
+                )
+            if committed.get("observations_digest") != cur_obs_dig:
+                raise ValueError(
+                    "Stale receipt rejected: observations changed since this prediction was frozen."
+                )
+            if committed.get("source_world_revision") and committed.get("source_world_revision") != world.revision:
+                # Allow legitimate execution-start move on the same scene/evidence, reject other stale revisions!
+                if committed.get("world_revision") != world.revision:
+                    raise ValueError(
+                        "Stale receipt rejected: world revision does not match the frozen source world."
+                    )
+            if committed.get("model_version") and committed.get("model_version") != self.neural.checkpoint_sha256():
+                raise ValueError("Model version mismatch between committed prediction and loaded checkpoint.")
+            if req.get("calibration") is not None:
+                req_cal_dig = _canon_hash(_to_float_tree(req.get("calibration")))
+                if committed.get("calibration_digest") != req_cal_dig:
+                    raise ValueError("Calibration mismatch between frozen prediction receipt and Clip 2 evaluation.")
+
+            committed_sk = str(committed.get("source_kind") or "unknown").strip() or "unknown"
+            req_sk = str(req.get("source_kind") or "").strip()
+            if req_sk and req_sk != committed_sk:
+                raise ValueError(
+                    f"Source provenance mismatch: prediction was committed as '{committed_sk}', cannot rescore as '{req_sk}'."
+                )
+            source_kind = committed_sk
+            is_synthetic, scope_label = _validation_scope_label(source_kind)
+
             secs = float(world.global_properties["seconds"].value)
             meas_path, meas_ts = validate_observation_clock(
                 req.get("measured_path"), req.get("measured_timestamps"), horizon_seconds=secs
             )
-            source_kind = str(req.get("source_kind", "recorded_video_homography"))
-            is_synthetic = "synthetic" in source_kind.lower()
-            scope_label = (
-                "Synthetic video integration test — NOT physical validation"
-                if is_synthetic
-                else "Local real-video evaluation (single apparatus)"
-            )
 
+            prefix_cutoff_s = float(committed.get("prefix_cutoff_s", 0.0) or 0.0)
             meas_arr = np.asarray(meas_path, dtype=np.float64)
             meas_t = np.asarray(meas_ts, dtype=np.float64)
             results: list[dict[str, Any]] = []
+            scored_t_min: float | None = None
+            scored_t_max: float | None = None
+            no_future_samples = False
+
             for bk in SUPPORTED_BACKENDS:
                 pred = committed["predictions"][bk]
                 p_arr = np.asarray(pred["actor_path"], dtype=np.float64)
                 p_t = np.asarray(pred["timestamps"], dtype=np.float64)
-                t0 = max(float(meas_t[0]), float(p_t[0]))
-                t1 = min(float(meas_t[-1]), float(p_t[-1]))
-                mask = (meas_t >= t0 - 1e-6) & (meas_t <= t1 + 1e-6)
+                t_hi = min(float(meas_t[-1]), float(p_t[-1]))
+                if prefix_cutoff_s > 0.0:
+                    # Strictly score ONLY unseen future samples after the blind prefix cutoff!
+                    mask = (meas_t > prefix_cutoff_s + 1e-6) & (meas_t >= float(p_t[0]) - 1e-6) & (meas_t <= t_hi + 1e-6)
+                else:
+                    t_lo = max(float(meas_t[0]), float(p_t[0]))
+                    mask = (meas_t >= t_lo - 1e-6) & (meas_t <= t_hi + 1e-6)
                 t_ov = meas_t[mask]
+                if len(t_ov) == 0:
+                    no_future_samples = True
+                    results.append({
+                        "backend": bk,
+                        "abstained": bool(pred.get("abstained", False)),
+                        "fallback_only": bool(pred.get("fallback_only", False)),
+                        "abstention_reason": pred.get("abstention_reason"),
+                        "endpoint_err_m": None,
+                        "mean_traj_err_m": None,
+                        "max_traj_err_m": None,
+                        "overlap_s": 0.0,
+                        "overlap_samples": 0,
+                    })
+                    continue
+                if scored_t_min is None or float(t_ov[0]) < scored_t_min:
+                    scored_t_min = float(t_ov[0])
+                if scored_t_max is None or float(t_ov[-1]) > scored_t_max:
+                    scored_t_max = float(t_ov[-1])
                 m_ov = meas_arr[mask]
                 p_ov = np.empty_like(m_ov)
                 for j in range(3):
@@ -3419,10 +3599,10 @@ class UnifiedWorkspaceService:
                     "abstained": bool(pred.get("abstained", False)),
                     "fallback_only": bool(pred.get("fallback_only", False)),
                     "abstention_reason": pred.get("abstention_reason"),
-                    "endpoint_err_m": round(float(errs_xz[-1]), 4) if len(errs_xz) else None,
-                    "mean_traj_err_m": round(float(np.mean(errs_xz)), 4) if len(errs_xz) else None,
-                    "max_traj_err_m": round(float(np.max(errs_xz)), 4) if len(errs_xz) else None,
-                    "overlap_s": round(max(0.0, t1 - t0), 4),
+                    "endpoint_err_m": round(float(errs_xz[-1]), 4),
+                    "mean_traj_err_m": round(float(np.mean(errs_xz)), 4),
+                    "max_traj_err_m": round(float(np.max(errs_xz)), 4),
+                    "overlap_s": round(max(0.0, float(t_ov[-1]) - (prefix_cutoff_s if prefix_cutoff_s > 0.0 else float(t_ov[0]))), 4),
                     "overlap_samples": int(len(t_ov)),
                 })
 
@@ -3435,6 +3615,13 @@ class UnifiedWorkspaceService:
                 "is_synthetic": is_synthetic,
                 "validation_scope_label": scope_label,
                 "observation_count_when_frozen": int(committed.get("observation_count", 0)),
+                "prefix_cutoff_s": round(prefix_cutoff_s, 4),
+                "scored_interval_s": [round(scored_t_min, 4), round(scored_t_max, 4)] if scored_t_min is not None else None,
+                "no_future_samples": no_future_samples,
+                "no_future_samples_note": (
+                    f"No unseen future samples remain after release cutoff t={prefix_cutoff_s:.3f} s."
+                    if no_future_samples else None
+                ),
                 "action": committed.get("action"),
                 "best_non_abstained_backend": winner,
                 "scores": results,

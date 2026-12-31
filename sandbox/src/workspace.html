@@ -182,13 +182,13 @@
 <div id="error" role="alert" hidden></div>
 <dialog id="videoModal" class="vid-modal" aria-label="Fixed-camera tabletop video observation">
   <div class="vid-head">
-    <strong>Fixed-Camera Tabletop Video Observation (Local Only)</strong>
+    <strong>Fixed-Camera Tabletop Video · Watch Once, Predict Next (Local Only)</strong>
     <span class="pill">Unobstructed flat surface · No upload</span>
     <div class="spacer"></div>
     <button type="button" id="vidCloseBtn">Close</button>
   </div>
   <div class="vid-scope">
-    Video stays strictly local in your browser. Calibrate 4 rectangle corners on a fixed camera, enter true object dimensions &amp; mass (never auto-scaled), observe Clip 1, freeze inference, then evaluate a held-out Clip 2 before inspecting its outcome.
+    Video stays strictly local in your browser. Calibrate 4 rectangle corners (+ optional 5th check mark) on a fixed camera, observe Clip 1, freeze inference, then pause Clip 2 right after release to freeze blind forecasts before pressing Play to reveal what really happened.
   </div>
   <div class="vid-grid">
     <div class="vid-left">
@@ -201,8 +201,10 @@
       </div>
       <div class="row">
         <button type="button" id="vidModeCorner" aria-pressed="true" class="small">Click 4 corners (0/4)</button>
+        <button type="button" id="vidModeCheck" aria-pressed="false" class="small">5th check mark</button>
         <button type="button" id="vidModeSeed" aria-pressed="false" class="small">Seed object</button>
-        <button type="button" id="vidResetCorners" class="small">Reset corners</button>
+        <button type="button" id="vidSetReleaseBtn" class="small" disabled>Set release frame</button>
+        <button type="button" id="vidResetCorners" class="small">Reset</button>
       </div>
       <div class="vid-legend">
         <span class="vl-meas">Measured track</span>
@@ -221,16 +223,27 @@
         </div>
         <div class="row">
           <label>Surface W / D (m)</label>
-          <input id="vidW" type="number" step="any" value="5.0" min="0.3" max="25">
-          <input id="vidD" type="number" step="any" value="3.2" min="0.3" max="25">
+          <input id="vidW" type="number" step="any" value="6.0" min="0.3" max="25">
+          <input id="vidD" type="number" step="any" value="4.0" min="0.3" max="25">
         </div>
         <div class="row">
-          <label for="vidAxis">Axis mapping</label>
+          <label for="vidAxis">Axis / Forward</label>
           <select id="vidAxis">
             <option value="x_right_z_down">+X right, +Z down (TL=0,0)</option>
             <option value="x_left_z_down">+X left, +Z down (TR=0,0)</option>
             <option value="x_right_z_up">+X right, +Z up (BL=0,0)</option>
           </select>
+          <select id="vidForwardAxis" aria-label="Physical table forward axis" style="flex:0 0 92px">
+            <option value="+x">+X (0°)</option>
+            <option value="+z">+Z (90°)</option>
+            <option value="-x">-X (180°)</option>
+            <option value="-z">-Z (-90°)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>5th mark X / Z (opt)</label>
+          <input id="vidCheckX" type="number" step="any" placeholder="unchecked (m)">
+          <input id="vidCheckZ" type="number" step="any" placeholder="unchecked (m)">
         </div>
         <div class="row">
           <label for="vidShape">Shape / Mass (kg)</label>
@@ -248,8 +261,12 @@
           <input id="vidSz" type="number" step="any" value="0.36" min="0.02" max="5" aria-label="Size Z">
         </div>
         <div class="row">
-          <label>Floor fric / Source</label>
+          <label>Fric / Horizon (s)</label>
           <input id="vidFric" type="number" step="any" value="0.21" min="0.02" max="1.2" aria-label="Floor friction">
+          <input id="vidHorizon" type="number" step="any" value="2.4" min="0.8" max="4.0" aria-label="Forecast horizon seconds">
+        </div>
+        <div class="row">
+          <label for="vidSourceKind">Source category</label>
           <select id="vidSourceKind" aria-label="Observation source kind">
             <option value="recorded_video_homography">Real video (local)</option>
             <option value="synthetic_video_integration">Synthetic test (NOT real validation)</option>
@@ -257,8 +274,8 @@
         </div>
         <div class="row">
           <label>Clip 1 vx/vz (opt)</label>
-          <input id="vidVx1" type="number" step="any" placeholder="auto early-win">
-          <input id="vidVz1" type="number" step="any" placeholder="auto early-win">
+          <input id="vidVx1" type="number" step="any" placeholder="auto 0.25s prefix">
+          <input id="vidVz1" type="number" step="any" placeholder="auto 0.25s prefix">
         </div>
         <div class="row">
           <button type="button" id="vidTrack1Btn" class="solid" disabled>1. Calibrate &amp; track Clip 1</button>
@@ -268,7 +285,7 @@
       </div>
 
       <div class="vid-step" id="vidClip2Section">
-        <h3>2. Held-Out Clip 2 · Pre-Outcome Predict &amp; Score</h3>
+        <h3>2. Held-Out Clip 2 · Pause at Release → Freeze Forecast → Play Reveal</h3>
         <div id="vidFrozenBanner" class="vid-meta">Apply &amp; freeze Clip 1 first to lock homography &amp; post-observation inference.</div>
         <div class="row">
           <label for="vidClip2Input">Clip 2 video</label>
@@ -276,10 +293,15 @@
         </div>
         <div class="row">
           <label>Clip 2 vx/vz (opt)</label>
-          <input id="vidVx2" type="number" step="any" placeholder="auto early-win" disabled>
-          <input id="vidVz2" type="number" step="any" placeholder="auto early-win" disabled>
+          <input id="vidVx2" type="number" step="any" placeholder="auto 0.25s prefix" disabled>
+          <input id="vidVz2" type="number" step="any" placeholder="auto 0.25s prefix" disabled>
         </div>
-        <button type="button" id="vidEval2Btn" class="solid full" disabled>3. Predict Clip 2 (pre-outcome) &amp; score vs. measured</button>
+        <div id="vidRelease2Info" class="vid-meta" hidden></div>
+        <div class="row">
+          <button type="button" id="vidFreeze2Btn" class="solid" disabled>3a. Freeze blind forecast (pause)</button>
+          <button type="button" id="vidPlayReveal2Btn" disabled>3b. ▶ Play &amp; reveal</button>
+        </div>
+        <div id="vidClip2FrozenBox" class="vid-summary" hidden></div>
         <div id="vidClip2Results" class="vid-results" hidden></div>
       </div>
     </div>

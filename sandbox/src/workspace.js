@@ -10,7 +10,9 @@ import {
 } from './glb-bridge.js'
 import {
   calibrateTablePlane,
+  calibrationReceiptPayload,
   decodeLocalVideo,
+  trackPrefixBlind,
   trackAndProjectVideo,
   auditVideoCompatibility,
   buildFlatTableSceneFromVideo,
@@ -1142,18 +1144,28 @@ const vidState={
   decoded2:null,
   activeClip:1,
   cornersPx:[],
+  checkMarkPx:null,
   seed1:null,
   seed2:null,
+  releaseIdx1:0,
+  releaseIdx2:0,
   calib1:null,
   tracked1:null,
   scene1:null,
   clip1NominalPath3D:null,
   frozen:null,
+  prefix2:null,
   tracked2:null,
   clip2OverlayPaths:[],
   lastClip2Commit:null,
   lastClip2Score:null,
+  revealDone:false,
+  playRaf:null,
   busy:false,
+}
+
+function vidStopPlay(){
+  if(vidState.playRaf){cancelAnimationFrame(vidState.playRaf);vidState.playRaf=null}
 }
 
 function vidShowError(msg){
@@ -1181,37 +1193,60 @@ function vidReadOptionalVel(vxId,vzId){
   return [vx,vz]
 }
 
+function vidReadOptionalCheckPoint(){
+  if(!vidState.checkMarkPx)return null
+  const xS=$('vidCheckX').value.trim(),zS=$('vidCheckZ').value.trim()
+  if(xS===''||zS==='')throw Error('5th check mark clicked on canvas — also enter its true physical X and Z coordinates in metres (or click Reset).')
+  const wx=Number(xS),wz=Number(zS)
+  if(!Number.isFinite(wx)||!Number.isFinite(wz))throw Error('5th check mark X and Z must be finite metres.')
+  return {px:vidState.checkMarkPx,worldM:[wx,wz]}
+}
+
 function vidUpdateCornerButton(){
   $('vidModeCorner').textContent=`Click 4 corners (${vidState.cornersPx.length}/4)`
   $('vidModeCorner').setAttribute('aria-pressed',String(vidState.mode==='corner'))
+  $('vidModeCheck').setAttribute('aria-pressed',String(vidState.mode==='check'))
+  $('vidModeCheck').textContent=vidState.checkMarkPx?'5th check (set)':'5th check mark'
   $('vidModeSeed').setAttribute('aria-pressed',String(vidState.mode==='seed'))
+  const hasActiveDec=Boolean(vidState.activeClip===2?vidState.decoded2:vidState.decoded1)
+  $('vidSetReleaseBtn').disabled=!hasActiveDec||vidState.busy
   $('vidTrack1Btn').disabled=!vidState.decoded1||vidState.cornersPx.length!==4||vidState.busy
   $('vidFreeze1Btn').disabled=!vidState.tracked1||!vidState.calib1||vidState.busy
-  $('vidEval2Btn').disabled=!vidState.frozen||!vidState.decoded2||vidState.busy
+  $('vidFreeze2Btn').disabled=!vidState.frozen||!vidState.decoded2||vidState.busy
+  $('vidPlayReveal2Btn').disabled=!vidState.lastClip2Commit||!vidState.decoded2||vidState.busy
 }
 
-function vidRedraw(frameIdx=null){
+function vidRedraw(frameIdx=null,{measuredVisibleCount=null,bannerText=null}={}){
   const dec=vidState.activeClip===2&&vidState.decoded2?vidState.decoded2:vidState.decoded1
   if(!dec)return
   const idx=frameIdx!=null?frameIdx:(+$('vidScrub').value||0)
   const clamped=Math.max(0,Math.min(dec.frames.length-1,idx))
   $('vidScrub').max=Math.max(0,dec.frames.length-1)
   $('vidScrub').value=clamped
-  $('vidFrameInfo').textContent=`Clip ${vidState.activeClip} · frame ${clamped+1}/${dec.frames.length} · ${dec.timestamps[clamped].toFixed(2)} s (${dec.W}x${dec.H})`
+  const relIdx=vidState.activeClip===2?vidState.releaseIdx2:vidState.releaseIdx1
+  $('vidFrameInfo').textContent=`Clip ${vidState.activeClip} · frame ${clamped+1}/${dec.frames.length} · ${dec.timestamps[clamped].toFixed(2)} s (rel #${relIdx+1})`
 
   const isC2=vidState.activeClip===2&&vidState.decoded2
   const measuredPx=isC2?vidState.tracked2?.trackedPx:vidState.tracked1?.trackedPx
+  const prefixPx=isC2?vidState.prefix2?.prefixPx:null
   const calib=isC2?vidState.frozen?.calib:vidState.calib1
   const modelPaths3D=isC2
     ?vidState.clip2OverlayPaths
     :(vidState.clip1NominalPath3D?[{path:vidState.clip1NominalPath3D,color:'#00a88f',label:'Nominal'}]:[])
   const seed=isC2?vidState.seed2:vidState.seed1
+  const autoBanner=bannerText||(isC2&&vidState.lastClip2Commit&&!vidState.tracked2
+    ?`PAUSED AT RELEASE (t=${vidState.prefix2.prefixCutoffS.toFixed(2)} s) · BLIND FORECAST FROZEN`
+    :null)
   drawVideoOverlay($('vidCanvas'),dec,clamped,{
     cornersPx:vidState.cornersPx,
+    checkMarkPx:vidState.checkMarkPx,
     calib,
     measuredPx,
+    measuredVisibleCount,
+    prefixPx,
     modelPaths3D,
     seed,
+    bannerText:autoBanner,
   })
 }
 
@@ -1221,22 +1256,51 @@ $('observeVideoBtn').onclick=()=>{
   vidUpdateCornerButton()
   vidRedraw()
 }
-$('vidCloseBtn').onclick=()=>$('videoModal').close()
-$('vidModeCorner').onclick=()=>{vidState.mode='corner';vidState.activeClip=1;vidUpdateCornerButton();vidRedraw()}
-$('vidModeSeed').onclick=()=>{vidState.mode='seed';vidUpdateCornerButton()}
+$('vidCloseBtn').onclick=()=>{vidStopPlay();$('videoModal').close()}
+$('vidModeCorner').onclick=()=>{vidStopPlay();vidState.mode='corner';vidState.activeClip=1;vidUpdateCornerButton();vidRedraw()}
+$('vidModeCheck').onclick=()=>{vidStopPlay();vidState.mode='check';vidState.activeClip=1;vidUpdateCornerButton();vidRedraw()}
+$('vidModeSeed').onclick=()=>{vidStopPlay();vidState.mode='seed';vidUpdateCornerButton()}
+$('vidSetReleaseBtn').onclick=()=>{
+  const cur=+$('vidScrub').value||0
+  if(vidState.activeClip===2&&vidState.decoded2){
+    vidState.releaseIdx2=cur
+    vidState.prefix2=null
+    vidState.lastClip2Commit=null
+    vidState.lastClip2Score=null
+    vidState.tracked2=null
+    vidState.clip2OverlayPaths=[]
+    $('vidClip2FrozenBox').hidden=true
+    $('vidClip2Results').hidden=true
+    $('vidRelease2Info').hidden=false
+    $('vidRelease2Info').textContent=`Release frame set to #${cur+1} (t=${vidState.decoded2.timestamps[cur].toFixed(2)} s). Prefix window is fixed 0.25 s from release.`
+  }else if(vidState.decoded1){
+    vidState.releaseIdx1=cur
+  }
+  vidUpdateCornerButton()
+  vidRedraw(cur)
+}
 $('vidResetCorners').onclick=()=>{
+  vidStopPlay()
   vidState.activeClip=1
   vidState.mode='corner'
   vidState.cornersPx=[]
+  vidState.checkMarkPx=null
   vidState.calib1=null
   vidState.tracked1=null
   vidState.clip1NominalPath3D=null
   vidState.frozen=null
   vidState.decoded2=null
+  vidState.prefix2=null
   vidState.tracked2=null
+  vidState.lastClip2Commit=null
+  vidState.lastClip2Score=null
   vidState.clip2OverlayPaths=[]
+  vidState.releaseIdx1=0
+  vidState.releaseIdx2=0
   $('vidClip1Summary').hidden=true
+  $('vidClip2FrozenBox').hidden=true
   $('vidClip2Results').hidden=true
+  $('vidRelease2Info').hidden=true
   $('vidClip2Input').value=''
   $('vidClip2Input').disabled=true
   $('vidVx2').disabled=true
@@ -1246,7 +1310,7 @@ $('vidResetCorners').onclick=()=>{
   vidUpdateCornerButton()
   vidRedraw()
 }
-$('vidScrub').oninput=e=>vidRedraw(+e.target.value)
+$('vidScrub').oninput=e=>{vidStopPlay();vidRedraw(+e.target.value)}
 
 $('vidCanvas').onclick=e=>{
   const dec=vidState.activeClip===2&&vidState.decoded2?vidState.decoded2:vidState.decoded1
@@ -1257,6 +1321,11 @@ $('vidCanvas').onclick=e=>{
   if(vidState.mode==='corner'&&vidState.activeClip===1){
     if(vidState.cornersPx.length>=4)vidState.cornersPx=[]
     vidState.cornersPx.push([x,y])
+    vidShowError('')
+    vidUpdateCornerButton()
+    vidRedraw()
+  }else if(vidState.mode==='check'&&vidState.activeClip===1){
+    vidState.checkMarkPx=[x,y]
     vidShowError('')
     vidUpdateCornerButton()
     vidRedraw()
@@ -1271,6 +1340,7 @@ $('vidCanvas').onclick=e=>{
 $('vidClip1Input').onchange=async e=>{
   const file=e.target.files?.[0]
   if(!file)return
+  vidStopPlay()
   vidShowError('')
   vidState.busy=true
   vidState.decoded1=null
@@ -1280,18 +1350,24 @@ $('vidClip1Input').onchange=async e=>{
     vidState.decoded1=await decodeLocalVideo(file)
     vidState.activeClip=1
     vidState.seed1=null
+    vidState.releaseIdx1=0
     vidState.calib1=null
     vidState.tracked1=null
     vidState.scene1=null
     vidState.clip1NominalPath3D=null
     vidState.frozen=null
     vidState.decoded2=null
+    vidState.prefix2=null
     vidState.tracked2=null
+    vidState.lastClip2Commit=null
+    vidState.lastClip2Score=null
     vidState.clip2OverlayPaths=[]
     $('vidClip1Summary').hidden=true
+    $('vidClip2FrozenBox').hidden=true
     $('vidClip2Results').hidden=true
+    $('vidRelease2Info').hidden=true
     $('vidClip2Input').value=''
-  $('vidClip2Input').disabled=true
+    $('vidClip2Input').disabled=true
     $('vidVx2').disabled=true
     $('vidVz2').disabled=true
     $('vidFrozenBanner').textContent='Apply & freeze Clip 1 first to lock homography & post-observation inference.'
@@ -1306,6 +1382,7 @@ $('vidClip1Input').onchange=async e=>{
 
 $('vidTrack1Btn').onclick=async()=>{
   if(!vidState.decoded1||vidState.busy)return
+  vidStopPlay()
   vidShowError('')
   vidState.busy=true
   vidUpdateCornerButton()
@@ -1314,20 +1391,28 @@ $('vidTrack1Btn').onclick=async()=>{
   sum.replaceChildren()
   try{
     const dec=vidState.decoded1
+    const checkPoint=vidReadOptionalCheckPoint()
     const calib=calibrateTablePlane(vidState.cornersPx,{
       widthM:+$('vidW').value,
       depthM:+$('vidD').value,
       axisMap:$('vidAxis').value,
+      forwardAxis:$('vidForwardAxis').value||'+x',
       imgW:dec.W,
       imgH:dec.H,
+      checkPoint,
     })
     const actorSpec=vidReadActorSpec()
     const overrideVel=vidReadOptionalVel('vidVx1','vidVz1')
+    const forecastHorizonS=+$('vidHorizon').value||2.4
     $('vidFrameInfo').textContent='Tracking Clip 1 locally…'
-    const tracked=await trackAndProjectVideo(dec,calib,actorSpec,{seed:vidState.seed1,overrideVel})
+    const tracked=await trackAndProjectVideo(dec,calib,actorSpec,{
+      releaseIdx:vidState.releaseIdx1,
+      seed:vidState.seed1,
+      overrideVel,
+    })
     const sourceKind=$('vidSourceKind').value||'recorded_video_homography'
-    const scene1=buildFlatTableSceneFromVideo(calib,actorSpec,tracked,{sourceKind})
-    const audit=auditVideoCompatibility(calib,actorSpec,tracked)
+    const scene1=buildFlatTableSceneFromVideo(calib,actorSpec,tracked,{sourceKind,forecastHorizonS})
+    const audit=auditVideoCompatibility(calib,actorSpec,tracked,{forecastHorizonS})
 
     // Preview Nominal Rapier prediction on Clip 1's launch so user sees Measured vs Nominal immediately!
     const pred1=await callApi({
@@ -1335,6 +1420,8 @@ $('vidTrack1Btn').onclick=async()=>{
       world:scene1,
       action:tracked.velEst.vel,
       start_pos_xz:tracked.startXZ,
+      calibration:calibrationReceiptPayload(calib),
+      source_kind:sourceKind,
       anomaly:'none',
     })
     const nomPath=pred1.committed?.predictions?.nominal?.actor_path||null
@@ -1350,14 +1437,15 @@ $('vidTrack1Btn').onclick=async()=>{
 
     sum.hidden=false
     const lines=[
-      `Calibration OK: ${calib.widthM.toFixed(2)} x ${calib.depthM.toFixed(2)} m · reproj ${calib.reprojErrPx} px · area ${(calib.quadAreaFraction*100).toFixed(1)}%`,
-      `Tracking: ${(tracked.metrics.trackingConfidence*100).toFixed(0)}% conf · ${tracked.metrics.trackedFrames}/${tracked.metrics.totalActiveFrames} frames · ${tracked.metrics.durationS.toFixed(2)} s · jitter ${(tracked.metrics.medianJitterM*100).toFixed(2)} cm`,
+      `Surface: ${calib.widthM.toFixed(2)} x ${calib.depthM.toFixed(2)} m · table forward ${calib.forwardAxis} (${calib.tableYawDeg}°) · 4-corner algebraic consistency ${calib.numericalConsistencyPx} px`,
+      calib.calibrationStatusLabel,
+      `Tracking: ${(tracked.metrics.trackingConfidence*100).toFixed(0)}% conf · ${tracked.metrics.trackedFrames}/${tracked.metrics.totalActiveFrames} frames · observed ${tracked.metrics.durationS.toFixed(2)} s (forecast horizon ${forecastHorizonS.toFixed(2)} s)`,
       `Launch v0: [${tracked.velEst.vel[0].toFixed(2)}, ${tracked.velEst.vel[2].toFixed(2)}] m/s (${tracked.velEst.speedMps.toFixed(2)} m/s) · ${tracked.velEst.label}`,
       endDiff!=null?`Measured vs. Nominal Clip 1 endpoint delta: ${endDiff.toFixed(3)} m`:null,
       audit.v6Compatible
         ?'Compatibility audit: IN ENVELOPE for frozen v6 (nominal, analytical, & neural_v6 eligible).'
         :'Compatibility audit: FROZEN v6 WILL ABSTAIN (not auto-scaled) — '+audit.issues.join(' '),
-      ...audit.warnings,
+      ...audit.warnings.filter(w=>w!==calib.calibrationStatusLabel),
     ].filter(Boolean)
     for(const t of lines){
       const d=document.createElement('div')
@@ -1378,6 +1466,7 @@ $('vidTrack1Btn').onclick=async()=>{
 
 $('vidFreeze1Btn').onclick=async()=>{
   if(!vidState.tracked1||!vidState.calib1||!vidState.scene1||vidState.busy)return
+  vidStopPlay()
   vidShowError('')
   vidState.busy=true
   vidUpdateCornerButton()
@@ -1397,18 +1486,22 @@ $('vidFreeze1Btn').onclick=async()=>{
     })
     if(!okObs||!state)throw Error('Failed to apply Clip 1 observation to workspace.')
 
-    // Freeze post-Clip-1 world state and locked homography BEFORE Clip 2!
+    // Freeze post-Clip-1 world state, locked homography, and fixed-camera empty background BEFORE Clip 2!
     vidState.frozen={
       calib:structuredClone(vidState.calib1),
       actorSpec:vidReadActorSpec(),
       worldSnapshot:structuredClone(state.world),
       sourceKind,
       scenePayload:structuredClone(vidState.scene1),
+      emptyBg:vidState.tracked1.emptyScene?new Uint8ClampedArray(vidState.tracked1.emptyScene):null,
     }
     $('vidClip2Input').disabled=false
     $('vidVx2').disabled=false
     $('vidVz2').disabled=false
-    $('vidFrozenBanner').textContent=`FROZEN after Clip 1 (rev ${state.world.revision.slice(4,12)} · ${state.world.observations.length} obs · locked H reproj ${vidState.calib1.reprojErrPx} px). Load held-out Clip 2 from the same fixed camera.`
+    const chkTag=vidState.calib1.physicalCalibrationChecked
+      ?`5th-mark checked ${(vidState.calib1.physicalCheckErrM*100).toFixed(1)} cm`
+      :'5th-mark UNCHECKED'
+    $('vidFrozenBanner').textContent=`FROZEN after Clip 1 (rev ${state.world.revision.slice(4,12)} · ${state.world.observations.length} obs · table ${vidState.calib1.forwardAxis} · ${chkTag}). Load held-out Clip 2.`
   }catch(err){
     vidShowError(err.message||String(err))
   }finally{
@@ -1420,6 +1513,7 @@ $('vidFreeze1Btn').onclick=async()=>{
 $('vidClip2Input').onchange=async e=>{
   const file=e.target.files?.[0]
   if(!file||!vidState.frozen)return
+  vidStopPlay()
   vidShowError('')
   vidState.busy=true
   vidState.decoded2=null
@@ -1429,11 +1523,17 @@ $('vidClip2Input').onchange=async e=>{
     vidState.decoded2=await decodeLocalVideo(file)
     vidState.activeClip=2
     vidState.seed2=null
+    vidState.releaseIdx2=0
+    vidState.prefix2=null
     vidState.tracked2=null
     vidState.clip2OverlayPaths=[]
     vidState.lastClip2Commit=null
     vidState.lastClip2Score=null
+    vidState.revealDone=false
+    $('vidClip2FrozenBox').hidden=true
     $('vidClip2Results').hidden=true
+    $('vidRelease2Info').hidden=false
+    $('vidRelease2Info').textContent=`Loaded ${file.name} (${vidState.decoded2.frames.length} frames, ${vidState.decoded2.duration.toFixed(2)} s). Scrub to release if needed, then click 3a to pause & freeze blind forecast.`
     vidRedraw(0)
   }catch(err){
     vidShowError(err.message||String(err))
@@ -1443,45 +1543,49 @@ $('vidClip2Input').onchange=async e=>{
   }
 }
 
-$('vidEval2Btn').onclick=async()=>{
+// STEP 3A: Strictly prefix-only blind forecast — freezes prediction_digest BEFORE any suffix frames are tracked!
+$('vidFreeze2Btn').onclick=async()=>{
   if(!vidState.frozen||!vidState.decoded2||vidState.busy)return
+  vidStopPlay()
   vidShowError('')
   vidState.busy=true
   vidUpdateCornerButton()
-  const box=$('vidClip2Results')
-  box.hidden=true
-  box.replaceChildren()
+  const fbox=$('vidClip2FrozenBox')
+  fbox.hidden=true
+  fbox.replaceChildren()
+  $('vidClip2Results').hidden=true
   try{
-    const {calib,actorSpec,worldSnapshot,sourceKind}=vidState.frozen
+    const {calib,actorSpec,worldSnapshot,sourceKind,emptyBg}=vidState.frozen
     const dec2=vidState.decoded2
     const overrideVel=vidReadOptionalVel('vidVx2','vidVz2')
-    $('vidFrameInfo').textContent='Tracking Clip 2 through locked homography…'
-    const tracked2=await trackAndProjectVideo(dec2,calib,actorSpec,{seed:vidState.seed2,overrideVel})
-    vidState.tracked2=tracked2
+    $('vidFrameInfo').textContent='Tracking fixed 0.25 s release prefix ONLY (blind to suffix)…'
 
-    // STEP A: Commit predictions across nominal, analytical, and neural_v6 BEFORE reading Clip 2's outcome!
+    // ONLY prefix frames [releaseIdx2 .. cutoffIdx2] enter trackPrefixBlind — ZERO suffix pixels read!
+    const prefix2=await trackPrefixBlind(dec2,calib,actorSpec,{
+      releaseIdx:vidState.releaseIdx2,
+      emptyBg,
+      seed:vidState.seed2,
+      overrideVel,
+    })
+
+    // Freeze & commit nominal, analytical, and neural_v6 forecasts BEFORE suffix tracking or reveal!
     const predResp=await callApi({
       op:'predict_single_action',
       world:worldSnapshot,
-      action:tracked2.velEst.vel,
-      start_pos_xz:tracked2.startXZ,
+      action:prefix2.velEst.vel,
+      start_pos_xz:prefix2.startXZ,
+      prefix_cutoff_s:prefix2.prefixCutoffS,
+      calibration:calibrationReceiptPayload(calib),
+      source_kind:sourceKind,
       anomaly:'none',
     })
+
+    vidState.prefix2=prefix2
+    vidState.tracked2=null
     vidState.lastClip2Commit=predResp
+    vidState.lastClip2Score=null
+    vidState.revealDone=false
 
-    // STEP B: Score frozen committed predictions against Clip 2's measured trajectory over overlapping timestamps!
-    const scoreResp=await callApi({
-      op:'score_heldout_clip',
-      world:worldSnapshot,
-      committed:predResp.committed,
-      prediction_digest:predResp.prediction_digest,
-      measured_path:tracked2.actorPath3D,
-      measured_timestamps:tracked2.timestamps,
-      source_kind:sourceKind,
-    })
-    vidState.lastClip2Score=scoreResp
-
-    // Overlay measured Clip 2 + committed predictions on the source video canvas!
     const preds=predResp.committed.predictions
     vidState.clip2OverlayPaths=[
       {path:preds.nominal.actor_path,color:'#00a88f',label:'Nominal'},
@@ -1489,9 +1593,96 @@ $('vidEval2Btn').onclick=async()=>{
       ...(!preds.neural_v6.abstained?[{path:preds.neural_v6.actor_path,color:'#2563eb',label:'Neural v6'}]:[]),
     ]
     vidState.activeClip=2
-    vidRedraw(dec2.frames.length-1)
+    // Pause directly on the release-prefix cutoff frame with all 3 frozen paths drawn on the unseen video!
+    vidRedraw(prefix2.cutoffIdx,{measuredVisibleCount:0})
 
-    // Render honest held-out comparison results!
+    fbox.hidden=false
+    const v6Status=preds.neural_v6.abstained
+      ?`Neural v6: ABSTAINED (${preds.neural_v6.abstention_reason||'out of envelope'})`
+      :'Neural v6: FORECAST COMMITTED (ready for blind reveal)'
+    for(const line of [
+      `BLIND FORECAST FROZEN · digest ${predResp.prediction_digest.slice(0,12)} (suffix NOT yet tracked)`,
+      `Prefix cutoff: frame ${prefix2.cutoffIdx+1}/${dec2.frames.length} (t=${prefix2.prefixCutoffS.toFixed(2)} s from release #${prefix2.releaseIdx+1})`,
+      `Frozen launch v0: [${prefix2.velEst.vel[0].toFixed(2)}, ${prefix2.velEst.vel[2].toFixed(2)}] m/s · ${prefix2.velEst.label}`,
+      v6Status,
+      'Press 3b. ▶ Play & reveal to watch Clip 2 unfold and score ONLY unseen future samples (t > cutoff).',
+    ]){
+      const d=document.createElement('div');d.textContent=line;fbox.append(d)
+    }
+    fbox.scrollIntoView({behavior:'instant',block:'nearest'})
+  }catch(err){
+    vidShowError(err.message||String(err))
+  }finally{
+    vidState.busy=false
+    vidUpdateCornerButton()
+  }
+}
+
+// STEP 3B: Reveal suffix AFTER forecast is frozen, animate live playback, and score ONLY unseen future samples!
+$('vidPlayReveal2Btn').onclick=async()=>{
+  if(!vidState.frozen||!vidState.decoded2||!vidState.lastClip2Commit||!vidState.prefix2||vidState.busy)return
+  vidStopPlay()
+  vidShowError('')
+  vidState.busy=true
+  vidUpdateCornerButton()
+  const box=$('vidClip2Results')
+  box.hidden=true
+  box.replaceChildren()
+  try{
+    const {calib,actorSpec,worldSnapshot,sourceKind,emptyBg}=vidState.frozen
+    const dec2=vidState.decoded2
+    const predResp=vidState.lastClip2Commit
+    const prefix2=vidState.prefix2
+
+    $('vidFrameInfo').textContent='Tracking unseen Clip 2 suffix & scoring frozen receipt…'
+    const tracked2=await trackAndProjectVideo(dec2,calib,actorSpec,{
+      releaseIdx:prefix2.releaseIdx,
+      prebuiltPrefix:prefix2,
+      emptyBg,
+      seed:vidState.seed2,
+    })
+    vidState.tracked2=tracked2
+
+    const scoreResp=await callApi({
+      op:'score_heldout_clip',
+      world:worldSnapshot,
+      committed:predResp.committed,
+      prediction_digest:predResp.prediction_digest,
+      calibration:calibrationReceiptPayload(calib),
+      measured_path:tracked2.actorPath3D,
+      measured_timestamps:tracked2.timestamps,
+      source_kind:sourceKind,
+    })
+    vidState.lastClip2Score=scoreResp
+
+    // Animate Clip 2 playback from the release-prefix cutoff to the end with frozen forecasts overlaid!
+    const startF=prefix2.cutoffIdx
+    const endF=dec2.frames.length-1
+    await new Promise(resolve=>{
+      const tAnim0=performance.now()
+      const totalAnimMs=Math.min(1200,Math.max(350,(endF-startF)*18))
+      const step=now=>{
+        const frac=endF<=startF?1:Math.min(1,(now-tAnim0)/totalAnimMs)
+        const curF=Math.round(startF+frac*(endF-startF))
+        const curRelT=dec2.timestamps[curF]-dec2.timestamps[prefix2.releaseIdx]
+        let visCnt=0
+        for(let i=0;i<tracked2.timestamps.length;i++)if(tracked2.timestamps[i]<=curRelT+1e-4)visCnt=i+1
+        vidRedraw(curF,{
+          measuredVisibleCount:visCnt,
+          bannerText:frac<1?`REVEALING REALITY · t=${curRelT.toFixed(2)} s (frozen forecast overlaid)`:'REVEAL COMPLETE · SCORED ON UNSEEN FUTURE INTERVAL',
+        })
+        if(frac<1){
+          vidState.playRaf=requestAnimationFrame(step)
+        }else{
+          vidState.playRaf=null
+          resolve()
+        }
+      }
+      vidState.playRaf=requestAnimationFrame(step)
+    })
+    vidState.revealDone=true
+
+    // Render honest unseen-interval comparison results!
     box.hidden=false
     const scope=document.createElement('div')
     scope.className='vid-scope-tag'+(scoreResp.is_synthetic?'':' real')
@@ -1500,30 +1691,44 @@ $('vidEval2Btn').onclick=async()=>{
 
     const meta=document.createElement('div')
     meta.className='vid-meta'
-    meta.textContent=`Committed digest ${scoreResp.prediction_digest.slice(0,12)} · Clip 2 v0=[${tracked2.velEst.vel[0].toFixed(2)}, ${tracked2.velEst.vel[2].toFixed(2)}] m/s (${tracked2.velEst.label}) · Best non-abstained: ${scoreResp.best_non_abstained_backend||'none'}`
+    const ivTxt=scoreResp.scored_interval_s
+      ?`unseen interval (${scoreResp.scored_interval_s[0].toFixed(2)}..${scoreResp.scored_interval_s[1].toFixed(2)} s, > cutoff ${scoreResp.prefix_cutoff_s.toFixed(2)} s)`
+      :`cutoff ${scoreResp.prefix_cutoff_s.toFixed(2)} s`
+    meta.textContent=`Receipt ${scoreResp.prediction_digest.slice(0,12)} · ${ivTxt} · Best non-abstained: ${scoreResp.best_non_abstained_backend||'none'}`
     box.append(meta)
 
-    const labels={nominal:'Nominal Rapier',analytical:'Analytical spatial',neural_v6:'Neural v6 (0.47M)'}
-    for(const sc of scoreResp.scores){
-      const row=document.createElement('div')
-      row.className='cmp-row '+(sc.abstained?'warn':(sc.backend===scoreResp.best_non_abstained_backend?'pass':''))
-      const head=document.createElement('div')
-      head.className='cmp-head'
-      const nm=document.createElement('span')
-      nm.textContent=labels[sc.backend]||sc.backend
-      const badge=document.createElement('span')
-      badge.className='cmp-badge '+(sc.abstained?'abstain':(sc.backend===scoreResp.best_non_abstained_backend?'pass':''))
-      badge.textContent=sc.abstained
-        ?'ABSTAINED (fallback only)'
-        :(sc.backend===scoreResp.best_non_abstained_backend?'LOWEST ERROR':'EVALUATED')
-      head.append(nm,badge)
-      const sub=document.createElement('div')
-      sub.className='cmp-sub'
-      sub.textContent=sc.abstained
-        ?`Abstained (${sc.abstention_reason||'out of envelope'}) · nominal fallback end err ${sc.endpoint_err_m} m`
-        :`Endpoint err: ${sc.endpoint_err_m} m · Mean traj err: ${sc.mean_traj_err_m} m · Max err: ${sc.max_traj_err_m} m (${sc.overlap_s} s, ${sc.overlap_samples} pts)`
-      row.append(head,sub)
-      box.append(row)
+    if(scoreResp.no_future_samples){
+      const nf=document.createElement('div')
+      nf.className='callout'
+      nf.textContent=scoreResp.no_future_samples_note||'No unseen future samples remain after the release prefix cutoff.'
+      box.append(nf)
+    }else{
+      const labels={nominal:'Nominal Rapier',analytical:'Analytical spatial',neural_v6:'Neural v6 (0.47M)'}
+      const nonAbs=scoreResp.scores.filter(s=>!s.abstained&&s.endpoint_err_m!=null)
+      const bestErr=nonAbs.length?Math.min(...nonAbs.map(s=>s.endpoint_err_m)):null
+      const tiedBest=bestErr!=null&&nonAbs.filter(s=>Math.abs(s.endpoint_err_m-bestErr)<1e-4).length>1
+      for(const sc of scoreResp.scores){
+        const isBest=!sc.abstained&&sc.endpoint_err_m!=null&&bestErr!=null&&Math.abs(sc.endpoint_err_m-bestErr)<1e-4
+        const row=document.createElement('div')
+        row.className='cmp-row '+(sc.abstained?'warn':(isBest?'pass':''))
+        const head=document.createElement('div')
+        head.className='cmp-head'
+        const nm=document.createElement('span')
+        nm.textContent=labels[sc.backend]||sc.backend
+        const badge=document.createElement('span')
+        badge.className='cmp-badge '+(sc.abstained?'abstain':(isBest?'pass':''))
+        badge.textContent=sc.abstained
+          ?'ABSTAINED (fallback only)'
+          :(isBest?(tiedBest?'TIED LOWEST':'LOWEST ERROR'):'EVALUATED')
+        head.append(nm,badge)
+        const sub=document.createElement('div')
+        sub.className='cmp-sub'
+        sub.textContent=sc.abstained
+          ?`Abstained (${sc.abstention_reason||'out of envelope'}) · nominal fallback end err ${sc.endpoint_err_m} m`
+          :`Unseen endpoint err: ${sc.endpoint_err_m} m · Mean path err: ${sc.mean_traj_err_m} m · Max err: ${sc.max_traj_err_m} m (${sc.overlap_s} s, ${sc.overlap_samples} unseen pts)`
+        row.append(head,sub)
+        box.append(row)
+      }
     }
     box.scrollIntoView({behavior:'instant',block:'nearest'})
   }catch(err){

@@ -637,7 +637,10 @@ class HardenedWorkspaceTests(unittest.TestCase):
         self.assertTrue(n_row["fallback_only"])
 
     def test_8_video_command_compat_frozen_predict_and_heldout_scoring(self):
-        """Commit 2 contract: command-speed abstention, pre-outcome digest commitment, tamper rejection, & honest held-out scoring."""
+        """Video blind-forecast contract: stable table frame, valid-interval analytical, crossing vs control pairs, & strict receipt binding."""
+        import numpy as np
+        from afterimage_core.workspace_engine import build_hidden_reference_mechanism, scene_dict_to_world, world_to_rapier_spec
+
         base = {
             "schema_version": "afterimage_rigid_scene_v1",
             "scene_id": "vid_unit_table",
@@ -647,8 +650,8 @@ class HardenedWorkspaceTests(unittest.TestCase):
             "seconds": 2.4,
             "launch_yaw_deg": 0.0,
             "floor": {"friction": 0.21, "bounce": 0.15, "slope_deg": 0.0, "size_xz": [6.0, 4.0], "center_xz": [3.0, 2.0]},
-            "actor": {"name": "Tracked Box", "kind": "Box", "pos": [0.6, 0.155, 2.0], "size": [0.36, 0.30, 0.36], "mass": 1.0, "friction": 0.21, "bounce": 0.35, "drag": 0.04},
-            "goal": {"target_xz": [4.4, 2.0], "radius_m": 0.45, "predicate": "center_near", "label": "Goal"},
+            "actor": {"name": "Tracked Box", "kind": "Box", "pos": [0.65, 0.155, 2.0], "size": [0.36, 0.30, 0.36], "mass": 1.0, "friction": 0.21, "bounce": 0.35, "drag": 0.04},
+            "goal": {"target_xz": [4.6, 2.0], "radius_m": 0.5, "predicate": "center_near", "label": "Goal"},
             "obstacles": [],
             "hazards": [],
             "default_anomaly": "none",
@@ -656,7 +659,7 @@ class HardenedWorkspaceTests(unittest.TestCase):
         imp = self.svc.handle({"op": "import_scene", "session_id": "t8_vid", "data": base, "backend": "neural_v6", "anomaly": "none"})
         w0 = imp["world"]
 
-        # (a) Out-of-envelope launch speed (0.25 m/s) -> neural_v6 MUST abstain cleanly without auto-rescaling!
+        # (a) Out-of-envelope launch speed (0.25 m/s) -> neural_v6 abstains cleanly; omitted source_kind -> "unknown"!
         p_slow = self.svc.handle({
             "op": "predict_single_action", "session_id": "t8_vid", "world": w0,
             "action": [0.25, 0.0, 0.0], "anomaly": "none",
@@ -664,70 +667,191 @@ class HardenedWorkspaceTests(unittest.TestCase):
         self.assertFalse(p_slow["command_compatibility"]["compatible"])
         self.assertTrue(p_slow["committed"]["predictions"]["neural_v6"]["abstained"])
         self.assertTrue(p_slow["committed"]["predictions"]["neural_v6"]["fallback_only"])
+        self.assertEqual(p_slow["committed"]["source_kind"], "unknown")
 
-        # (b) Observe an in-envelope Clip 1 with realistic discrepancy (rough_patch hidden physics), then freeze & predict Clip 2 BEFORE reading outcome!
-        from afterimage_core.workspace_engine import build_hidden_reference_mechanism, scene_dict_to_world, world_to_rapier_spec
+        # (b) Verify BOTH pairs from physics.json on the 6 x 4 m tabletop:
+        #     Pair 1 (non-crossing control): 0 active rough-strip ticks, identical nominal vs hidden paths!
+        #     Pair 2 (crossing pair): both clips genuinely cross the rough strip (>150 ticks, >1.5 m drift)!
         w_obj = scene_dict_to_world(w0)
+        spec_nom = world_to_rapier_spec(w_obj, hidden_mechanism=None)
         spec_ref = world_to_rapier_spec(w_obj, hidden_mechanism=build_hidden_reference_mechanism(w_obj, "rough_patch"))
-        clip1_act = [4.2, 0.0, 0.25]
-        clip2_act = [4.5, 0.0, -0.25]
-        sim_c1 = self.svc.rollout.simulate_one(spec_ref, clip1_act, rate_hz=120)
-        sim_c2 = self.svc.rollout.simulate_one(spec_ref, clip2_act, rate_hz=120)
 
+        ctrl_c1 = [4.07, 0.0, 0.319]
+        ctrl_c2 = [4.114, 0.0, -0.313]
+        for act in (ctrl_c1, ctrl_c2):
+            sn = self.svc.rollout.simulate_one(spec_nom, act, rate_hz=120)
+            sr = self.svc.rollout.simulate_one(spec_ref, act, rate_hz=120)
+            self.assertEqual(int(sr.get("diagnostics", {}).get("rough_strip_ticks", 0)), 0)
+            max_d = max(float(np.linalg.norm(np.asarray(a) - np.asarray(b))) for a, b in zip(sn["actor_path"], sr["actor_path"]))
+            self.assertAlmostEqual(max_d, 0.0, places=5)
+
+        cross_c1 = [4.07, 0.0, 1.12]
+        cross_c2 = [4.114, 0.0, 1.30]
+        sim_c1 = self.svc.rollout.simulate_one(spec_ref, cross_c1, rate_hz=120)
+        sim_c2 = self.svc.rollout.simulate_one(spec_ref, cross_c2, rate_hz=120)
+        sim_c1_nom = self.svc.rollout.simulate_one(spec_nom, cross_c1, rate_hz=120)
+        sim_c2_nom = self.svc.rollout.simulate_one(spec_nom, cross_c2, rate_hz=120)
+        self.assertGreater(int(sim_c1.get("diagnostics", {}).get("rough_strip_ticks", 0)), 150)
+        self.assertGreater(int(sim_c2.get("diagnostics", {}).get("rough_strip_ticks", 0)), 150)
+        self.assertGreater(float(np.linalg.norm(np.asarray(sim_c1["end_pos"]) - np.asarray(sim_c1_nom["end_pos"]))), 1.4)
+        self.assertGreater(float(np.linalg.norm(np.asarray(sim_c2["end_pos"]) - np.asarray(sim_c2_nom["end_pos"]))), 1.5)
+
+        # Truncate Clip 1 to 2.1667 s (valid-interval test inside a 2.4 s requested forecast horizon!)
+        c1_cut = [i for i, t in enumerate(sim_c1["timestamps"]) if t <= 2.17]
+        c1_path_217 = [sim_c1["actor_path"][i] for i in c1_cut]
+        c1_ts_217 = [sim_c1["timestamps"][i] for i in c1_cut]
+
+        # Zero-evidence replay on Clip 2 first
+        p_noev = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_vid", "world": w0,
+            "action": cross_c2, "prefix_cutoff_s": 0.2333, "source_kind": "synthetic_video_integration", "anomaly": "none",
+        })
+        sc_noev = self.svc.handle({
+            "op": "score_heldout_clip", "session_id": "t8_vid", "world": w0,
+            "committed": p_noev["committed"], "prediction_digest": p_noev["prediction_digest"],
+            "measured_path": sim_c2["actor_path"], "measured_timestamps": sim_c2["timestamps"],
+            "source_kind": "synthetic_video_integration",
+        })
+        noev_by_bk = {s["backend"]: s for s in sc_noev["scores"]}
+        self.assertAlmostEqual(noev_by_bk["nominal"]["endpoint_err_m"], noev_by_bk["analytical"]["endpoint_err_m"], places=4)
+        self.assertAlmostEqual(noev_by_bk["nominal"]["endpoint_err_m"], noev_by_bk["neural_v6"]["endpoint_err_m"], places=4)
+
+        # Now observe Clip 1 (2.1667 s valid duration under 2.4 s horizon) and predict held-out Clip 2!
         obs_r = self.svc.handle({
             "op": "observe", "session_id": "t8_vid", "world": w0, "backend": "neural_v6", "anomaly": "none",
             "observation": {
-                "label": "Clip 1 synth",
-                "action": clip1_act,
-                "actor_path": sim_c1["actor_path"],
-                "timestamps": sim_c1["timestamps"],
+                "label": "Clip 1 crossing",
+                "action": cross_c1,
+                "actor_path": c1_path_217,
+                "timestamps": c1_ts_217,
                 "source_kind": "synthetic_video_integration",
             },
         })
         w_frozen = obs_r["world"]
-
-        # Predict Clip 2 BEFORE exposing sim_c2 outcome!
+        calib_receipt = {"width_m": 6.0, "depth_m": 4.0, "forward_axis": "+x", "physical_calibration_checked": True}
         pred_c2 = self.svc.handle({
             "op": "predict_single_action", "session_id": "t8_vid", "world": w_frozen,
-            "action": clip2_act, "anomaly": "none",
+            "action": cross_c2, "start_pos_xz": [0.66, 2.01], "prefix_cutoff_s": 0.2333,
+            "calibration": calib_receipt, "source_kind": "synthetic_video_integration", "anomaly": "none",
         })
         self.assertEqual(pred_c2["committed"]["observation_count"], 1)
         self.assertFalse(pred_c2["committed"]["predictions"]["neural_v6"]["abstained"])
 
-        # Tampering with committed prediction BEFORE score_heldout_clip MUST be rejected!
+        # Strict receipt integrity checks:
+        # 1) Tampered forecast -> REJECTED
         tampered = copy.deepcopy(pred_c2["committed"])
         tampered["predictions"]["nominal"]["actor_path"][-1][0] += 0.05
         with self.assertRaises(ValueError):
             self.svc.handle({
                 "op": "score_heldout_clip", "session_id": "t8_vid", "world": w_frozen,
                 "committed": tampered, "prediction_digest": pred_c2["prediction_digest"],
-                "measured_path": sim_c2["actor_path"], "measured_timestamps": sim_c2["timestamps"],
-                "source_kind": "synthetic_video_integration",
+                "calibration": calib_receipt, "measured_path": sim_c2["actor_path"],
+                "measured_timestamps": sim_c2["timestamps"], "source_kind": "synthetic_video_integration",
             })
+        # 2) Cross-world receipt (submitted against rotated_workshop!) -> REJECTED
+        rw_start = self.svc.handle({"op": "start", "session_id": "t8_rw", "scene_id": "rotated_workshop", "backend": "nominal", "anomaly": "none"})
+        with self.assertRaises(ValueError):
+            self.svc.handle({
+                "op": "score_heldout_clip", "session_id": "t8_rw", "world": rw_start["world"],
+                "committed": pred_c2["committed"], "prediction_digest": pred_c2["prediction_digest"],
+                "measured_path": sim_c2["actor_path"], "measured_timestamps": sim_c2["timestamps"],
+            })
+        # 3) Provenance relabelling (synthetic -> recorded_video_homography) -> REJECTED
+        with self.assertRaises(ValueError):
+            self.svc.handle({
+                "op": "score_heldout_clip", "session_id": "t8_vid", "world": w_frozen,
+                "committed": pred_c2["committed"], "prediction_digest": pred_c2["prediction_digest"],
+                "calibration": calib_receipt, "measured_path": sim_c2["actor_path"],
+                "measured_timestamps": sim_c2["timestamps"], "source_kind": "recorded_video_homography",
+            })
+        # 4) No unseen future samples after cutoff -> explicit no_future_samples=True!
+        pred_late = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_vid", "world": w_frozen,
+            "action": cross_c2, "prefix_cutoff_s": 2.4, "calibration": calib_receipt,
+            "source_kind": "synthetic_video_integration", "anomaly": "none",
+        })
+        sc_nf = self.svc.handle({
+            "op": "score_heldout_clip", "session_id": "t8_vid", "world": w_frozen,
+            "committed": pred_late["committed"], "prediction_digest": pred_late["prediction_digest"],
+            "calibration": calib_receipt, "measured_path": sim_c2["actor_path"],
+            "measured_timestamps": sim_c2["timestamps"], "source_kind": "synthetic_video_integration",
+        })
+        self.assertTrue(sc_nf["no_future_samples"])
+        self.assertIsNone(sc_nf["best_non_abstained_backend"])
 
-        # Valid score_heldout_clip MUST label synthetic explicitly and return finite overlap errors for all 3 backends!
+        # Valid score_heldout_clip on legitimate shifted start_pos_xz -> scores ONLY unseen samples (> 0.2333 s)!
         scored = self.svc.handle({
             "op": "score_heldout_clip", "session_id": "t8_vid", "world": w_frozen,
             "committed": pred_c2["committed"], "prediction_digest": pred_c2["prediction_digest"],
-            "measured_path": sim_c2["actor_path"], "measured_timestamps": sim_c2["timestamps"],
-            "source_kind": "synthetic_video_integration",
+            "calibration": calib_receipt, "measured_path": sim_c2["actor_path"],
+            "measured_timestamps": sim_c2["timestamps"], "source_kind": "synthetic_video_integration",
         })
         self.assertTrue(scored["is_synthetic"])
         self.assertIn("NOT physical validation", scored["validation_scope_label"])
-        self.assertEqual(len(scored["scores"]), 3)
+        self.assertFalse(scored["no_future_samples"])
+        self.assertGreater(scored["scored_interval_s"][0], 0.2333)
         by_bk = {s["backend"]: s for s in scored["scores"]}
-        for bk in ("nominal", "analytical", "neural_v6"):
-            self.assertFalse(by_bk[bk]["abstained"])
-            self.assertGreater(by_bk[bk]["overlap_s"], 2.0)
-            self.assertIsNotNone(by_bk[bk]["endpoint_err_m"])
+        # Valid-interval analytical MUST activate even with 2.1667 s Clip 1 under 2.4 s horizon (no zero-padded tail!)
+        self.assertLess(by_bk["analytical"]["endpoint_err_m"], by_bk["nominal"]["endpoint_err_m"] - 0.15)
+        self.assertLess(by_bk["neural_v6"]["endpoint_err_m"], by_bk["nominal"]["endpoint_err_m"] - 0.50)
 
-        # (c) Out-of-envelope mass (0.08 kg): neural_v6 abstains cleanly & best_non_abstained_backend picks nominal/analytical!
+        # (c) Exact 90°-rotated representation of the SAME 6x4 m table & patch (+Z forward) + different launch direction!
+        from afterimage_core.workspace_engine import compute_canonical_frame
+        rot_base = copy.deepcopy(base)
+        rot_base["scene_id"] = "vid_unit_table_rot90"
+        rot_base["launch_yaw_deg"] = 90.0
+        rot_base["floor"]["size_xz"] = [4.0, 6.0]
+        rot_base["floor"]["center_xz"] = [2.0, 3.0]
+        rot_base["actor"]["pos"] = [2.0, 0.155, 0.65]
+        rot_base["goal"]["target_xz"] = [2.0, 4.6]
+        imp_rot = self.svc.handle({"op": "import_scene", "session_id": "t8_rot", "data": rot_base, "backend": "neural_v6", "anomaly": "none"})
+        w_rot_obj = scene_dict_to_world(imp_rot["world"])
+        rot_frame = compute_canonical_frame(w_rot_obj)
+        # Rotate the EXACT same physical patch [x_local in 1.05..3.45, z_local in 0.45..2.50] into world coords!
+        rc_pts = [rot_frame.to_world_pt([lx, 0.0, lz]) for lx in (1.05, 3.45) for lz in (0.45, 2.50)]
+        rot_patch = {
+            "kind": "localized_rough_strip",
+            "box": [
+                round(min(p[0] for p in rc_pts), 3), round(max(p[0] for p in rc_pts), 3),
+                round(min(p[2] for p in rc_pts), 3), round(max(p[2] for p in rc_pts), 3),
+            ],
+            "extra_decel": 3.15,
+        }
+        spec_rot_ref = world_to_rapier_spec(w_rot_obj, hidden_mechanism=rot_patch)
+        rot_c1 = [round(c, 4) for c in rot_frame.to_world_vec([4.07, 0.0, 1.12])]
+        rot_c2 = [round(c, 4) for c in rot_frame.to_world_vec([4.15, 0.0, 0.98])]
+        sim_rc1 = self.svc.rollout.simulate_one(spec_rot_ref, rot_c1, rate_hz=120)
+        sim_rc2 = self.svc.rollout.simulate_one(spec_rot_ref, rot_c2, rate_hz=120)
+        self.assertGreater(int(sim_rc1.get("diagnostics", {}).get("rough_strip_ticks", 0)), 100)
+        obs_rot = self.svc.handle({
+            "op": "observe", "session_id": "t8_rot", "world": imp_rot["world"], "backend": "neural_v6", "anomaly": "none",
+            "observation": {
+                "label": "Clip 1 rot90", "action": rot_c1,
+                "actor_path": sim_rc1["actor_path"], "timestamps": sim_rc1["timestamps"],
+                "source_kind": "synthetic_video_integration",
+            },
+        })
+        p_rot = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_rot", "world": obs_rot["world"],
+            "action": rot_c2, "prefix_cutoff_s": 0.2333, "source_kind": "synthetic_video_integration", "anomaly": "none",
+        })
+        sc_rot = self.svc.handle({
+            "op": "score_heldout_clip", "session_id": "t8_rot", "world": obs_rot["world"],
+            "committed": p_rot["committed"], "prediction_digest": p_rot["prediction_digest"],
+            "measured_path": sim_rc2["actor_path"], "measured_timestamps": sim_rc2["timestamps"],
+            "source_kind": "synthetic_video_integration",
+        })
+        rot_by_bk = {s["backend"]: s for s in sc_rot["scores"]}
+        self.assertFalse(rot_by_bk["neural_v6"]["abstained"])
+        self.assertLess(rot_by_bk["neural_v6"]["endpoint_err_m"], rot_by_bk["nominal"]["endpoint_err_m"])
+
+        # (d) Out-of-envelope mass (0.08 kg): neural_v6 abstains cleanly & best_non_abstained_backend picks nominal/analytical!
         light_scene = copy.deepcopy(base)
         light_scene["actor"]["mass"] = 0.08
         imp_l = self.svc.handle({"op": "import_scene", "session_id": "t8_light", "data": light_scene, "backend": "neural_v6", "anomaly": "none"})
         pred_l = self.svc.handle({
             "op": "predict_single_action", "session_id": "t8_light", "world": imp_l["world"],
-            "action": clip2_act, "anomaly": "none",
+            "action": cross_c2, "source_kind": "recorded_video_homography", "anomaly": "none",
         })
         self.assertTrue(pred_l["committed"]["predictions"]["neural_v6"]["abstained"])
         sc_l = self.svc.handle({

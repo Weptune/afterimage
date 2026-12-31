@@ -1,68 +1,52 @@
-# Afterimage 0.3 — Fixed-Camera Real-Video Capture Guide
+# Afterimage 0.3 — Fixed-Camera Real-Video Capture Card & Guide
 
-This guide describes how to record **two short paired videos** on a flat surface using a phone or webcam and test Afterimage's local observation → frozen inference → held-out Clip 2 evaluation workflow directly inside `/workspace`.
+**"Watch once. Predict what happens next."**
 
-> **Privacy & locality:** Videos are decoded and tracked **entirely inside your browser**. Raw video files are never uploaded or transmitted off your machine.
+This card explains how to record **two short paired videos** on a flat surface using a phone or webcam and run Afterimage's local blind-forecast workflow directly inside `/workspace`.
 
----
-
-## 1. What Is Supported (and What Is Not)
-
-**Supported in this first real-video workflow:**
-- **Fixed camera** (tripod, stack of books, or clamped phone mount — zero camera pan/zoom/tilt between Clip 1 and Clip 2).
-- **Unobstructed flat horizontal surface** (table, counter, desk, or smooth floor with no obstacles blocking the camera view of the sliding object).
-- **Single high-contrast sliding object** (a box, puck, or flat-bottomed cylinder whose colour contrasts clearly against the table).
-- **Two launches from the same camera position** with **different launch speeds or directions** (Clip 1 = observation, Clip 2 = held-out test).
-
-**Explicitly NOT supported yet:**
-- Handheld/moving cameras, strong lens distortion, ramps/slopes, multi-object collisions, or occluded tracks.
-- Automatic rescaling of object mass, dimensions, or launch speed. Enter **true physical measurements in metres and kilograms**.
+> **Privacy & locality:** Videos are decoded and tracked **entirely inside your browser**. Raw video files never leave your machine.
 
 ---
 
-## 2. How to Set Up and Record (5 Minutes)
+## Quick Phone Capture Card (5 Minutes)
 
-1. **Mark a measured rectangle on the flat surface:**
-   - Place four small tape markers (or use the four visible corners of a rectangular table/mat) forming a rectangle.
-   - Measure the exact rectangle **Width (m)** (left-to-right, `TL → TR`) and **Depth (m)** (top-to-bottom, `TL → BL`) with a tape measure.
-   - Keep all 4 corners clearly visible inside the camera frame.
-2. **Mount the camera in a fixed position:**
-   - Angle it cleanly looking down or obliquely at the marked rectangle (roughly 35°–80° above the table works best; avoid grazing angles where the rectangle covers < 10% of the frame).
-   - Lock focus/exposure if your phone camera supports it, and record at **30 fps or 60 fps** (`MP4 / H.264` or `WebM`).
-   - Do **not** touch or move the camera between Clip 1 and Clip 2.
-3. **Optional surface anomaly (for testing adaptation):**
-   - To test whether Clip 1 helps predict an unexpected surface effect, place a thin matte tape strip, cloth mat, or mildly tacky/rough patch across part of the path (or leave the table ordinary as a clean baseline control).
-4. **Record Clip 1 (observation) and Clip 2 (held-out test):**
-   - Slide the object cleanly across the marked rectangle, releasing your hand promptly so at least **0.5 s to 3.0 s** of unobstructed sliding is visible after release.
+1. **Mark 4 rectangle corners + 1 independent 5th verification mark** on a flat table/floor:
+   - Measure rectangle **Width (m)** (`TL → TR`) and **Depth (m)** (`TL → BL`) with a tape measure.
+   - Place a **5th tape mark** inside the rectangle (e.g., center `(W/2, D/2)` or an off-center point `>= 5 cm` from all corners) and note its true `(X, Z)` in metres. A 4-point homography always reports `~0 px` algebraic round-trip error; only an independent 5th mark verifies physical centimetre accuracy.
+2. **Fix the camera (do not move between clips):**
+   - Tripod, clamped mount, or book stack looking down/obliquely (`35°–80°`).
+   - Record at **`>= 20 fps` (30 or 60 fps recommended)** in `MP4 (H.264)` or `WebM`.
+   - At low frame rates (`< 16 fps`), the fixed `0.25 s` blind release prefix contains fewer than 4 frames; Afterimage will **refuse to lengthen the window** and will ask for measured `vx / vz` or a higher-FPS clip.
+3. **Record Clip 1 (observation) and Clip 2 (held-out test):**
+   - Slide one high-contrast object (`Box` or `Cylinder`) cleanly across the surface; keep the path unobstructed.
+   - Optional: place a thin rough/matte strip across part of the table so nominal physics predicts a longer slide than reality.
    - For **Clip 2**, launch the same object at a **different direction or speed** without moving the camera.
-   - Trim each clip to **1–6 seconds** covering the single launch (maximum 12 s).
+   - Trim each clip to **1–6 seconds** (`<= 12 s` max).
 
 ---
 
-## 3. Running the Evaluation in `/workspace`
+## Running the Blind Pause-and-Play Workflow in `/workspace`
 
-1. Open `/workspace` and click **`Observe video`** in the top bar.
-2. **Load Clip 1:** Choose Clip 1 under *1. Clip 1 · Calibrate & Observe*.
-3. **Click the 4 rectangle corners** directly on the video canvas in clockwise order: **`TL (0,0) → TR (+X) → BR → BL (+Z)`**.
-   - If the tracker needs a hint on a busy background, click **`Seed object`**, scrub to a clean sliding frame, and click the object.
-4. **Enter true measurements:**
-   - Enter the measured rectangle **Width / Depth (m)**, **Shape**, **Size X / Y / Z (m)**, **Mass (kg)**, and nominal **Floor friction** (e.g., `0.21`).
-   - Leave `vx / vz` blank to let Afterimage estimate launch velocity strictly from the **bounded early sliding window** (`min(0.25 s, 22% of clip)`, 4–9 frames — never fit to the outcome), or enter known launcher velocities if measured independently.
-   - Keep **Source** set to **`Real video (local)`**.
-5. Click **`1. Calibrate & track Clip 1`**:
-   - Afterimage validates quad convexity, area, and corner reprojection error (`< 1.5 px`), tracks the object via `track.js`, rejects occluded or noisy tracks, and overlays the **Measured track (purple)** against **Nominal Rapier (teal)** directly on the video frame.
-   - Inspect the **Compatibility audit**:
-     - The frozen `v6 dense_small` checkpoint was trained on rigid tabletop `Box`/`Cylinder` objects with mass `0.25–5.0 kg`, dimensions `0.05–1.5 m`, horizontal launch speed `0.8–9.5 m/s`, and full-horizon trajectories (`>= 1.2 s`).
-     - If your real object (e.g., a 30 g puck or slow 0.4 m/s push) falls outside that envelope, **Afterimage will NOT auto-scale your measurements** — `neural_v6` will honestly report **`ABSTAINED (fallback only)`**, while `nominal` and `analytical` still run and are scored cleanly.
-6. Click **`2. Apply & freeze inference`**:
-   - Imports the calibrated flat tabletop scene into `/workspace`, applies Clip 1 as an observation, and locks both the 4-corner homography `H` and the post-Clip-1 world state before Clip 2 is opened.
-7. **Load held-out Clip 2** and click **`3. Predict Clip 2 (pre-outcome) & score vs. measured`**:
-   - Afterimage tracks Clip 2 through the locked Clip 1 homography `H`, extracts **only** its initial position and bounded early-window launch velocity, and **commits predictions across `nominal`, `analytical`, and `neural_v6` (with a SHA-256 `prediction_digest`) BEFORE comparing against Clip 2's measured trajectory**.
-   - It then scores every model strictly over overlapping timestamps (`endpoint_err_m`, `mean_traj_err_m`, `max_traj_err_m`), separates `ABSTAINED (fallback only)` from evaluated models, overlays all curves on Clip 2's video frame, and reports the lowest-error non-abstained model honestly — even when conventional physics wins.
+1. Open `/workspace` and click **`Observe video`**.
+2. **Clip 1 — Calibrate & Observe:**
+   - Choose Clip 1, click the **4 rectangle corners** (`TL → TR → BR → BL`), and optionally click **`5th check mark`** and enter its true `(X, Z)` in metres.
+   - Choose the physical table **Forward axis** (`+X`, `+Z`, `-X`, or `-Z`). This axis stays fixed across clips; Afterimage never rotates the world frame by Clip 1's throw direction.
+   - Enter true **Shape**, **Mass (kg)**, **Size X/Y/Z (m)**, **Floor friction**, and requested **Forecast horizon (s)** (kept separate from observed duration — Afterimage never fabricates tail motion).
+   - Click **`1. Calibrate & track Clip 1`** to inspect **Measured (purple) vs Nominal (teal)** directly on the video frame, then click **`2. Apply & freeze inference`** to lock the world, Clip 1 observation, and homography.
+3. **Clip 2 — Watch Release → Freeze Blind Forecast → Play Reveal:**
+   - Choose Clip 2. If your hand is visible before release, scrub to the first clean post-release frame and click **`Set release frame`**.
+   - Click **`3a. Freeze blind forecast (pause)`**:
+     - Afterimage tracks **strictly the fixed `0.25 s` prefix from release** (zero suffix frames are read).
+     - It commits `nominal`, `analytical`, and `neural_v6` forecasts with a SHA-256 receipt bound to the source scene, evidence, model version, calibration, cutoff time, launch start, and source category.
+     - The video **pauses right at the release cutoff** with all three frozen trajectories drawn over the unseen table.
+   - Click **`3b. ▶ Play & reveal`**:
+     - Watch Clip 2 play live over the frozen forecasts as reality unfolds.
+     - Scores (`endpoint_err_m`, `mean_traj_err_m`, `max_traj_err_m`) are computed **strictly on the unseen future samples (`t > cutoff`)**.
 
 ---
 
-## 4. Interpreting Results Honestly
+## Handling Short Clips & Frozen `v6` Envelope Honestly
 
-- A single tabletop setup tests **local real-video evaluation (single apparatus)**, not general real-world mastery.
-- If `nominal` or `analytical` achieves lower endpoint error than `neural_v6` (or `neural_v6` abstains due to tabletop scale/speed/mass), treat that as a genuine empirical finding about the frozen `v6` checkpoint's physical envelope — never tune mass or scale after seeing Clip 2.
+- **Zero auto-rescaling:** Never adjust mass or dimensions to force `neural_v6` support. Frozen `v6` covers rigid tabletop `Box`/`Cylinder` objects (`mass 0.25–5.0 kg`, `size 0.05–1.5 m`, horizontal speed `0.8–9.5 m/s`) with `>= 85%` coverage of the requested forecast horizon.
+- **Short recordings:** If Clip 1 is shorter than `85%` of the requested forecast horizon (e.g., a `1.4 s` slide under a `2.4 s` horizon), **Analytical spatial** still computes residuals strictly over the valid observed interval (never zero-padded), while **frozen `v6`** explicitly reports **`ABSTAINED (fallback only)`** instead of extrapolating a fake tail. You may also match the requested forecast horizon to your clip's natural slide duration (`0.8–4.0 s`) *before* observing Clip 1 — never pick horizon or axis from Clip 2 errors.
+- **Single-apparatus scope:** Real footage from one tabletop is labelled **`Local real-video evaluation (single apparatus)`**; synthetic WebM tests are labelled **`Synthetic video integration test — NOT physical validation`**.

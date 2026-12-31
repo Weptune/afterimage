@@ -2,18 +2,33 @@
  * Fixed-camera planar tabletop video observation module for Afterimage Unified Workspace.
  *
  * Reuses existing sandbox/src/track.js (watch) and sandbox/src/fit.js (solve):
- *   - 4-corner planar homography calibration with convexity, area, & reprojection validation.
- *   - Local-only browser decoding & tracking preserving timestamps, axis mapping, units, & confidence.
- *   - Strict rejection of poorly calibrated, occluded, fragmented, or insufficient tracks.
- *   - Bounded early-window initial velocity estimation (explicitly labelled; NEVER fit to outcome).
+ *   - 4-corner planar homography calibration with convexity, area, & algebraic consistency check,
+ *     PLUS optional independent 5th physical verification mark (explicitly marks calibration
+ *     UNCHECKED when no 5th mark is provided; never confuses 4-corner round-trip 0 px with cm accuracy).
+ *   - Explicit, stable physical table forward axis (+X / +Z / -X / -Z) across recordings
+ *     (NEVER rotates canonical world yaw by Clip 1 throw direction).
+ *   - STRICT prefix-only blind launch estimation (fixed 0.25 s window from chosen release frame;
+ *     NEVER reads any frame after release + 0.25 s; rejects low FPS instead of lengthening window).
+ *   - Strict rejection of poorly calibrated, occluded, fragmented, or noisy tracks.
  *   - Explicit unit, shape, mass, size, & command speed compatibility audit (ZERO auto-rescaling).
- *   - Source-video canvas overlay showing measured track vs. nominal / analytical / neural predictions.
+ *   - Source-video canvas overlay showing 4 corners, 5th verification mark, measured track,
+ *     and back-projected nominal / analytical / neural_v6 predictions.
  */
 import { watch } from './track.js'
 import { solve } from './fit.js'
 
 export const MAX_VIDEO_WIDTH = 480
 export const MAX_VIDEO_FRAMES = 240
+export const FIXED_PREFIX_WINDOW_S = 0.25
+export const MIN_PREFIX_FRAMES = 4
+export const MAX_PHYSICAL_CHECK_ERR_M = 0.15
+
+export const FORWARD_AXIS_TO_YAW_DEG = {
+  '+x': 0.0,
+  '+z': 90.0,
+  '-x': 180.0,
+  '-z': -90.0,
+}
 
 function cross2(a, b, c) {
   return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
@@ -56,9 +71,25 @@ export function applyHomography(H, [x, y]) {
 }
 
 /**
- * Validate 4 calibration corners & physical surface dimensions and compute forward/inverse homography.
+ * Validate 4 calibration corners, physical surface dimensions, and optional independent 5th landmark.
+ *
+ * NOTE: A 4-point homography has 8 DOF and fits 4 points with ~0 px numerical residual by construction.
+ * Physical centimetre accuracy is ONLY checked when an independent 5th landmark (`checkPoint`) is supplied;
+ * otherwise `physicalCalibrationChecked` is explicitly `false`.
  */
-export function calibrateTablePlane(cornersPx, { widthM, depthM, axisMap = 'x_right_z_down', imgW, imgH }) {
+export function calibrateTablePlane(
+  cornersPx,
+  {
+    widthM,
+    depthM,
+    axisMap = 'x_right_z_down',
+    forwardAxis = '+x',
+    imgW,
+    imgH,
+    checkPoint = null,
+    maxPhysicalCheckErrM = MAX_PHYSICAL_CHECK_ERR_M,
+  }
+) {
   if (!Array.isArray(cornersPx) || cornersPx.length !== 4) {
     throw Error('Click all 4 corners of the flat surface rectangle (TL, TR, BR, BL) before calibrating.')
   }
@@ -90,32 +121,76 @@ export function calibrateTablePlane(cornersPx, { widthM, depthM, axisMap = 'x_ri
     throw Error(`Calibrated surface covers only ${(100 * area / imgArea).toFixed(1)}% of the frame (minimum 2%). Click the full tabletop corners.`)
   }
 
-  // World coordinates of the 4 clicked corners according to chosen axis mapping (metres, origin at center or TL)
   let dstCorners
   if (axisMap === 'x_left_z_down') {
     dstCorners = [[wM, 0], [0, 0], [0, dM], [wM, dM]]
   } else if (axisMap === 'x_right_z_up') {
     dstCorners = [[0, dM], [wM, dM], [wM, 0], [0, 0]]
   } else {
-    // Default: +X right, +Z down along table
     dstCorners = [[0, 0], [wM, 0], [wM, dM], [0, dM]]
   }
 
   const H_px_to_m = solveHomography(cornersPx, dstCorners)
   const H_m_to_px = solveHomography(dstCorners, cornersPx)
 
-  // Verify round-trip reprojection residual across all 4 corners
-  let maxReprojPx = 0
+  // Algebraic round-trip consistency check on the 4 defining corners (NOT a physical accuracy metric!)
+  let maxAlgebraicPx = 0
   for (let i = 0; i < 4; i++) {
     const wm = applyHomography(H_px_to_m, cornersPx[i])
     const back = wm ? applyHomography(H_m_to_px, wm) : null
     if (!back) throw Error('Homography inversion failed; check calibration corners.')
     const err = Math.hypot(back[0] - cornersPx[i][0], back[1] - cornersPx[i][1])
-    if (err > maxReprojPx) maxReprojPx = err
+    if (err > maxAlgebraicPx) maxAlgebraicPx = err
   }
-  if (maxReprojPx > 1.5) {
-    throw Error(`Calibration reprojection error too high (${maxReprojPx.toFixed(2)} px > 1.5 px). Re-click corners carefully.`)
+  if (maxAlgebraicPx > 1.5) {
+    throw Error(`Homography numerical consistency error too high (${maxAlgebraicPx.toFixed(2)} px > 1.5 px). Re-click corners carefully.`)
   }
+
+  // Optional 5th independent physical verification landmark on the calibrated plane!
+  let physicalCalibrationChecked = false
+  let physicalCheckErrM = null
+  let physicalCheckErrPx = null
+  let physicalCheckInfo = null
+  if (checkPoint && Array.isArray(checkPoint.px) && Array.isArray(checkPoint.worldM)) {
+    const [px, py] = checkPoint.px.map(Number)
+    const [wx, wz] = checkPoint.worldM.map(Number)
+    if (!Number.isFinite(px) || !Number.isFinite(py) || px < 0 || px > imgW || py < 0 || py > imgH) {
+      throw Error('5th calibration check mark pixel is outside image bounds.')
+    }
+    if (!Number.isFinite(wx) || !Number.isFinite(wz) || wx < 0 || wx > wM || wz < 0 || wz > dM) {
+      throw Error(`5th calibration check mark coordinates (${wx}, ${wz}) m must lie inside [0..${wM}] x [0..${dM}] m.`)
+    }
+    const minCornerDist = Math.min(...dstCorners.map(c => Math.hypot(c[0] - wx, c[1] - wz)))
+    if (minCornerDist < 0.05) {
+      throw Error('5th calibration check mark must be independent of the 4 corners (>= 5 cm away from every corner).')
+    }
+    const predM = applyHomography(H_px_to_m, [px, py])
+    const predPx = applyHomography(H_m_to_px, [wx, wz])
+    if (!predM || !predPx) throw Error('5th calibration check projection failed.')
+    physicalCheckErrM = Number(Math.hypot(predM[0] - wx, predM[1] - wz).toFixed(4))
+    physicalCheckErrPx = Number(Math.hypot(predPx[0] - px, predPx[1] - py).toFixed(2))
+    physicalCalibrationChecked = true
+    physicalCheckInfo = {
+      px: [Number(px.toFixed(2)), Number(py.toFixed(2))],
+      expectedM: [Number(wx.toFixed(4)), Number(wz.toFixed(4))],
+      projectedM: [Number(predM[0].toFixed(4)), Number(predM[1].toFixed(4))],
+      errM: physicalCheckErrM,
+      errPx: physicalCheckErrPx,
+    }
+    if (physicalCheckErrM > maxPhysicalCheckErrM) {
+      throw Error(
+        `5th-point physical calibration check FAILED: error ${(physicalCheckErrM * 100).toFixed(1)} cm ` +
+        `(${physicalCheckErrPx.toFixed(1)} px) exceeds ${(maxPhysicalCheckErrM * 100).toFixed(0)} cm limit. ` +
+        `Re-check the 4 corner clicks and measured surface dimensions.`
+      )
+    }
+  }
+
+  const fwd = Object.prototype.hasOwnProperty.call(FORWARD_AXIS_TO_YAW_DEG, forwardAxis) ? forwardAxis : '+x'
+  const tableYawDeg = FORWARD_AXIS_TO_YAW_DEG[fwd]
+  const calibrationStatusLabel = physicalCalibrationChecked
+    ? `Physical calibration CHECKED on independent 5th mark: ${(physicalCheckErrM * 100).toFixed(1)} cm (${physicalCheckErrPx.toFixed(1)} px)`
+    : 'Physical calibration UNCHECKED (4-corner round trip is algebraic only — add a 5th mark to verify cm accuracy)'
 
   return {
     cornersPx: cornersPx.map(p => [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))]),
@@ -123,13 +198,38 @@ export function calibrateTablePlane(cornersPx, { widthM, depthM, axisMap = 'x_ri
     widthM: wM,
     depthM: dM,
     axisMap,
+    forwardAxis: fwd,
+    tableYawDeg,
     units: 'meters',
     imgW,
     imgH,
     H_px_to_m,
     H_m_to_px,
-    reprojErrPx: Number(maxReprojPx.toFixed(4)),
+    reprojErrPx: Number(maxAlgebraicPx.toFixed(4)),
+    numericalConsistencyPx: Number(maxAlgebraicPx.toFixed(4)),
     quadAreaFraction: Number((area / imgArea).toFixed(4)),
+    physicalCalibrationChecked,
+    physicalCheckErrM,
+    physicalCheckErrPx,
+    physicalCheckInfo,
+    calibrationStatusLabel,
+  }
+}
+
+/**
+ * Compact JSON-serializable calibration receipt sent to backend for cryptographic binding.
+ */
+export function calibrationReceiptPayload(calib) {
+  return {
+    corners_px: calib.cornersPx,
+    width_m: calib.widthM,
+    depth_m: calib.depthM,
+    axis_map: calib.axisMap,
+    forward_axis: calib.forwardAxis,
+    table_yaw_deg: calib.tableYawDeg,
+    units: calib.units,
+    physical_calibration_checked: Boolean(calib.physicalCalibrationChecked),
+    physical_check_err_m: calib.physicalCheckErrM,
   }
 }
 
@@ -190,55 +290,78 @@ export async function decodeLocalVideo(file, { targetFps = 30, maxFrames = MAX_V
 }
 
 /**
- * Estimate initial launch velocity STRICTLY from a bounded early window (NEVER fits full outcome!).
+ * STRICT prefix-only initial launch velocity estimator.
+ *
+ * INVARIANTS (tested by prefix-invariance & clock regressions):
+ *   1. Uses ONLY a fixed prefix window `prefixWindowS` (default 0.25 s) measured from release
+ *      using actual frame timestamps — NEVER a percentage of total clip duration!
+ *   2. NEVER reads or depends on any point or timestamp past `t_release + prefixWindowS`.
+ *   3. At low FPS where fewer than `MIN_PREFIX_FRAMES` (4) samples exist within `prefixWindowS`,
+ *      REFUSES to silently stretch the window — requires user-measured `overrideVel` or rejects!
  */
-export function estimateInitialVelocityBounded(worldPtsXZ, timestamps, { overrideVel = null, floorFriction = 0.0 } = {}) {
-  if (worldPtsXZ.length < 6) {
-    throw Error('Too few tracked frames to estimate initial velocity (need >= 6).')
+export function estimateInitialVelocityBounded(
+  worldPtsXZ,
+  timestamps,
+  {
+    overrideVel = null,
+    floorFriction = 0.0,
+    prefixWindowS = FIXED_PREFIX_WINDOW_S,
+    releaseOffset = 0,
+  } = {}
+) {
+  if (!Array.isArray(worldPtsXZ) || !Array.isArray(timestamps) || worldPtsXZ.length !== timestamps.length) {
+    throw Error('Matched worldPtsXZ and timestamps arrays are required.')
   }
-  // Detect motion onset (first frame where object moves > 1.5 cm from initial position)
-  let k0 = 0
-  for (let i = 0; i < Math.min(worldPtsXZ.length - 5, 25); i++) {
-    const d3 = Math.hypot(
-      worldPtsXZ[i + 3][0] - worldPtsXZ[i][0],
-      worldPtsXZ[i + 3][1] - worldPtsXZ[i][1]
-    )
-    if (d3 > 0.015) { k0 = i; break }
-  }
+  const k0 = Math.max(0, Math.min(worldPtsXZ.length - 1, Number(releaseOffset) || 0))
+  const t0 = Number(timestamps[k0])
 
-  const trimmedPts = worldPtsXZ.slice(k0)
-  const tBase = timestamps[k0]
-  const trimmedTs = timestamps.slice(k0).map(t => Number((t - tBase).toFixed(4)))
-  const totalDur = trimmedTs.at(-1) - trimmedTs[0]
-  if (trimmedPts.length < 6 || totalDur < 0.30) {
-    throw Error('Object barely moved after release (active sliding duration < 0.30 s).')
-  }
-
-  if (overrideVel && Number.isFinite(overrideVel[0]) && Number.isFinite(overrideVel[1])) {
-    const vx = Number(overrideVel[0]), vz = Number(overrideVel[1])
-    return {
-      startIndex: k0,
-      trimmedPtsXZ: trimmedPts,
-      trimmedTs,
-      startXZ: [Number(trimmedPts[0][0].toFixed(4)), Number(trimmedPts[0][1].toFixed(4))],
-      vel: [Number(vx.toFixed(4)), 0.0, Number(vz.toFixed(4))],
-      speedMps: Number(Math.hypot(vx, vz).toFixed(4)),
-      source: 'user_recorded_velocity',
-      windowS: 0,
-      framesUsed: 0,
-      label: `User-recorded launch velocity (${vx.toFixed(2)}, ${vz.toFixed(2)}) m/s`,
+  // Select ONLY samples within [t0, t0 + prefixWindowS] — ZERO dependence on total clip length or suffix!
+  const ptsW = []
+  const tsW = []
+  let lastPrefixIdx = k0
+  for (let i = k0; i < timestamps.length; i++) {
+    const dt = Number(timestamps[i]) - t0
+    if (dt < -1e-6) continue
+    if (dt <= prefixWindowS + 1e-6) {
+      ptsW.push(worldPtsXZ[i])
+      tsW.push(Number(dt.toFixed(4)))
+      lastPrefixIdx = i
+    } else {
+      break
     }
   }
 
-  // Strictly bounded early window: at most min(0.25 s, 22% of clip), 4..9 frames — ZERO outcome leakage!
-  const maxWinS = Math.min(0.25, 0.22 * totalDur)
-  let nWin = 0
-  for (let i = 0; i < trimmedTs.length; i++) {
-    if (trimmedTs[i] <= maxWinS + 1e-6) nWin = i + 1
+  const trimmedPts = worldPtsXZ.slice(k0)
+  const trimmedTs = timestamps.slice(k0).map(t => Number((t - t0).toFixed(4)))
+
+  if (overrideVel && Number.isFinite(overrideVel[0]) && Number.isFinite(overrideVel[1])) {
+    const vx = Number(overrideVel[0]), vz = Number(overrideVel[1])
+    const cutoffS = tsW.length ? tsW.at(-1) : 0.0
+    return {
+      startIndex: k0,
+      cutoffIndex: lastPrefixIdx,
+      trimmedPtsXZ: trimmedPts,
+      trimmedTs,
+      startXZ: [Number(worldPtsXZ[k0][0].toFixed(4)), Number(worldPtsXZ[k0][1].toFixed(4))],
+      vel: [Number(vx.toFixed(4)), 0.0, Number(vz.toFixed(4))],
+      speedMps: Number(Math.hypot(vx, vz).toFixed(4)),
+      source: 'user_recorded_velocity',
+      windowS: Number(cutoffS.toFixed(4)),
+      prefixCutoffS: Number(cutoffS.toFixed(4)),
+      framesUsed: tsW.length,
+      label: `User-recorded launch velocity (${vx.toFixed(2)}, ${vz.toFixed(2)}) m/s (cutoff ${cutoffS.toFixed(2)} s)`,
+    }
   }
-  nWin = Math.max(4, Math.min(9, nWin, Math.floor(trimmedPts.length * 0.35)))
-  const tsW = trimmedTs.slice(0, nWin)
-  const ptsW = trimmedPts.slice(0, nWin)
+
+  // Strictly enforce minimum frame count inside fixed prefix window (NO silent window stretching at low FPS!)
+  if (ptsW.length < MIN_PREFIX_FRAMES) {
+    throw Error(
+      `Low FPS or insufficient launch frames: only ${ptsW.length} tracked frames inside fixed ${prefixWindowS.toFixed(2)} s ` +
+      `release prefix (minimum ${MIN_PREFIX_FRAMES}). Enter measured launch vx/vz or record at >= 20 fps.`
+    )
+  }
+
+  const nWin = ptsW.length
   const meanT = tsW.reduce((a, b) => a + b, 0) / nWin
   const meanX = ptsW.reduce((a, p) => a + p[0], 0) / nWin
   const meanZ = ptsW.reduce((a, p) => a + p[1], 0) / nWin
@@ -249,47 +372,189 @@ export function estimateInitialVelocityBounded(worldPtsXZ, timestamps, { overrid
     sTX += dt * (ptsW[i][0] - meanX)
     sTZ += dt * (ptsW[i][1] - meanZ)
   }
-  if (sTT < 1e-7) throw Error('Degenerate timestamps in early velocity window.')
-  let vx = sTX / sTT
-  let vz = sTZ / sTT
-  // Compensate midpoint velocity bias from known nominal sliding deceleration over the early window ONLY
-  // (v(t) ≈ v0 - mu*g*t along direction u -> adds +mu*g*meanT along initial heading; ZERO outcome leakage!)
-  const rawSpd = Math.hypot(vx, vz)
+  if (sTT < 1e-7) throw Error('Degenerate timestamps in fixed release prefix window.')
+  const rawVx = sTX / sTT
+  const rawVz = sTZ / sTT
+  let vx = rawVx
+  let vz = rawVz
+  // Compensate midpoint velocity bias from known nominal sliding deceleration over the fixed prefix ONLY
+  const rawSpd = Math.hypot(rawVx, rawVz)
   const mu = Number(floorFriction)
   if (rawSpd > 0.15 && Number.isFinite(mu) && mu > 0.01 && mu < 1.5) {
     const dv = mu * 9.81 * meanT
-    vx += (vx / rawSpd) * dv
-    vz += (vz / rawSpd) * dv
+    vx += (rawVx / rawSpd) * dv
+    vz += (rawVz / rawSpd) * dv
   }
-  const x0 = meanX - (sTX / sTT) * meanT
-  const z0 = meanZ - (sTZ / sTT) * meanT
+  const x0 = meanX - rawVx * meanT
+  const z0 = meanZ - rawVz * meanT
   const spd = Math.hypot(vx, vz)
   if (spd < 0.08) {
-    throw Error(`Estimated early-window speed (${spd.toFixed(3)} m/s) is nearly stationary; verify the sliding clip.`)
+    throw Error(`Estimated prefix speed (${spd.toFixed(3)} m/s) is nearly stationary; set release frame right after hand release.`)
   }
   const winEnd = tsW.at(-1)
   return {
     startIndex: k0,
+    cutoffIndex: lastPrefixIdx,
     trimmedPtsXZ: trimmedPts,
     trimmedTs,
     startXZ: [Number(x0.toFixed(4)), Number(z0.toFixed(4))],
     vel: [Number(vx.toFixed(4)), 0.0, Number(vz.toFixed(4))],
     speedMps: Number(spd.toFixed(4)),
-    source: 'bounded_early_window',
+    source: 'fixed_prefix_only',
     windowS: Number(winEnd.toFixed(4)),
+    prefixCutoffS: Number(winEnd.toFixed(4)),
     framesUsed: nWin,
-    label: `Estimated from bounded early window [0.00..${winEnd.toFixed(2)} s] (${nWin} frames, nominal-μ compensated — NOT fit to outcome)`,
+    label: `Strict prefix [0.00..${winEnd.toFixed(2)} s] (${nWin} frames, nominal-μ compensated — ZERO suffix frames read)`,
   }
 }
 
 /**
- * Track a planar sliding object using sandbox/src/track.js (watch), project through calibrated homography H,
- * enforce strict occlusion/coverage rejection gates, and compute bounded early-window initial velocity.
+ * Compute exact prefix slice indices [releaseIdx .. cutoffIdx] strictly from actual timestamps.
+ */
+export function computePrefixSliceBounds(timestamps, releaseIdx = 0, prefixWindowS = FIXED_PREFIX_WINDOW_S) {
+  const k0 = Math.max(0, Math.min(timestamps.length - 1, Number(releaseIdx) || 0))
+  const t0 = Number(timestamps[k0])
+  let cutoffIdx = k0
+  for (let i = k0; i < timestamps.length; i++) {
+    if (Number(timestamps[i]) - t0 <= prefixWindowS + 1e-6) {
+      cutoffIdx = i
+    } else {
+      break
+    }
+  }
+  return { releaseIdx: k0, cutoffIdx, tRelease: t0, tCutoffAbs: Number(timestamps[cutoffIdx]), cutoffRelS: Number((timestamps[cutoffIdx] - t0).toFixed(4)) }
+}
+
+/**
+ * BLIND PREFIX-ONLY TRACKER:
+ * Reads STRICTLY frames [0 .. cutoffIdx] (where t <= t_release + prefixWindowS).
+ * NEVER reads, inspects, or hashes any frame with index > cutoffIdx!
+ * Identical prefixes ALWAYS produce bit-for-bit identical startXZ, velEst, and prefixCutoffS
+ * regardless of whether the suffix is truncated, reversed, frozen, or replaced!
+ */
+export async function trackPrefixBlind(decoded, calib, actorSpec, opts = {}) {
+  const { frames, timestamps, W, H } = decoded
+  const prefixWindowS = opts.prefixWindowS ?? FIXED_PREFIX_WINDOW_S
+  const { releaseIdx, cutoffIdx, tRelease } = computePrefixSliceBounds(timestamps, opts.releaseIdx || 0, prefixWindowS)
+
+  // Strictly slice ONLY frames up to cutoffIdx — suffix pixels physically cannot enter watch()!
+  const prefixFrames = frames.slice(releaseIdx, cutoffIdx + 1)
+  const prefixTsAbs = timestamps.slice(releaseIdx, cutoffIdx + 1)
+  if (prefixFrames.length < MIN_PREFIX_FRAMES && !opts.overrideVel) {
+    throw Error(
+      `Low FPS or short prefix: only ${prefixFrames.length} frames within fixed ${prefixWindowS.toFixed(2)} s ` +
+      `from release frame ${releaseIdx + 1} (minimum ${MIN_PREFIX_FRAMES}). Enter measured launch vx/vz or record at >= 20 fps.`
+    )
+  }
+
+  let seedLocal = null
+  if (opts.seed && Number.isFinite(opts.seed.x) && Number.isFinite(opts.seed.y)) {
+    const localI = Math.max(0, Math.min(prefixFrames.length - 1, (opts.seed.i ?? releaseIdx) - releaseIdx))
+    seedLocal = { i: localI, x: opts.seed.x, y: opts.seed.y }
+  }
+
+  const got = await watch(async i => prefixFrames[i], prefixFrames.length, W, H, {
+    at: seedLocal,
+    empty: opts.emptyBg || null,
+    tell: opts.tell || (() => {}),
+  })
+  if (!got || !Array.isArray(got.points)) {
+    throw Error('Prefix tracker could not detect the moving object inside the 0.25 s release window. Click Seed object on a launch frame.')
+  }
+
+  const worldPtsXZ = []
+  const trackedTs = []
+  const trackedPx = []
+  const margin = 0.25 * Math.max(calib.widthM, calib.depthM)
+  let outsideCount = 0
+
+  for (let i = 0; i < got.points.length; i++) {
+    const p = got.points[i]
+    if (!p) continue
+    const wm = applyHomography(calib.H_px_to_m, [p.x, p.y])
+    if (!wm || !Number.isFinite(wm[0]) || !Number.isFinite(wm[1])) continue
+    if (wm[0] < -margin || wm[0] > calib.widthM + margin || wm[1] < -margin || wm[1] > calib.depthM + margin) {
+      outsideCount += 1
+    }
+    worldPtsXZ.push(wm)
+    trackedTs.push(Number((prefixTsAbs[i] - tRelease).toFixed(4)))
+    trackedPx.push([p.x, p.y])
+  }
+
+  if (!opts.overrideVel && worldPtsXZ.length < MIN_PREFIX_FRAMES) {
+    throw Error(
+      `Prefix track rejected: only ${worldPtsXZ.length} tracked detections inside fixed ${prefixWindowS.toFixed(2)} s ` +
+      `release window (minimum ${MIN_PREFIX_FRAMES}). Check lighting, seed the object, or enter measured vx/vz.`
+    )
+  }
+  if (worldPtsXZ.length === 0) {
+    throw Error('No valid tracked position inside the release prefix window.')
+  }
+  if (outsideCount / Math.max(1, worldPtsXZ.length) > 0.25) {
+    throw Error('Prefix track lies outside the calibrated tabletop. Re-check 4-corner calibration.')
+  }
+
+  // Note: trackedTs are already relative to tRelease (starting near 0), so releaseOffset=0!
+  const velEst = estimateInitialVelocityBounded(worldPtsXZ, trackedTs, {
+    overrideVel: opts.overrideVel,
+    floorFriction: actorSpec?.floorFriction ?? 0.0,
+    prefixWindowS,
+    releaseOffset: 0,
+  })
+  // Ensure prefixCutoffS reflects the exact end of the watched prefix window
+  const cutoffRelS = Number((prefixTsAbs[prefixTsAbs.length - 1] - tRelease).toFixed(4))
+  velEst.prefixCutoffS = cutoffRelS
+  velEst.cutoffIndex = cutoffIdx
+  velEst.releaseIndex = releaseIdx
+
+  return {
+    releaseIdx,
+    cutoffIdx,
+    tRelease,
+    prefixCutoffS: cutoffRelS,
+    startXZ: velEst.startXZ,
+    velEst,
+    prefixPx: trackedPx,
+    prefixWorldXZ: worldPtsXZ,
+    prefixTs: trackedTs,
+    prefixTrackedCount: worldPtsXZ.length,
+    prefixFrameCount: prefixFrames.length,
+  }
+}
+
+/**
+ * Track the full trajectory from `releaseIdx` to end (used for Clip 1 observation AND for Clip 2
+ * ONLY AFTER the blind forecast has already been committed & frozen!).
+ *
+ * When `prebuiltPrefix` is NOT provided (e.g. Clip 1 or standalone helper call), launch velocity is
+ * STILL estimated strictly via `trackPrefixBlind` first — guaranteeing zero suffix leakage!
  */
 export async function trackAndProjectVideo(decoded, calib, actorSpec, opts = {}) {
   const { frames, timestamps, W, H } = decoded
-  const got = await watch(async i => frames[i], frames.length, W, H, {
-    at: opts.seed || null,
+  const releaseIdx = Math.max(0, Math.min(frames.length - 1, Number(opts.releaseIdx) || 0))
+  const tRelease = Number(timestamps[releaseIdx])
+
+  // Step 1: Strictly blind prefix-only initial state & velocity (ZERO suffix pixels read!)
+  const prefix = opts.prebuiltPrefix || await trackPrefixBlind(decoded, calib, actorSpec, {
+    releaseIdx,
+    emptyBg: opts.emptyBg || null,
+    seed: opts.seed || null,
+    overrideVel: opts.overrideVel || null,
+    prefixWindowS: opts.prefixWindowS ?? FIXED_PREFIX_WINDOW_S,
+  })
+
+  // Step 2: Full-clip tracking from releaseIdx onward (measurement ONLY — never alters velEst/startXZ!)
+  const fullFrames = frames.slice(releaseIdx)
+  const fullTsAbs = timestamps.slice(releaseIdx)
+  let seedLocal = null
+  if (opts.seed && Number.isFinite(opts.seed.x) && Number.isFinite(opts.seed.y)) {
+    const localI = Math.max(0, Math.min(fullFrames.length - 1, (opts.seed.i ?? releaseIdx) - releaseIdx))
+    seedLocal = { i: localI, x: opts.seed.x, y: opts.seed.y }
+  }
+
+  const got = await watch(async i => fullFrames[i], fullFrames.length, W, H, {
+    at: seedLocal,
+    empty: opts.emptyBg || null,
     tell: opts.tell || (() => {}),
   })
   if (!got || !Array.isArray(got.points)) {
@@ -328,14 +593,13 @@ export async function trackAndProjectVideo(decoded, calib, actorSpec, opts = {})
       outsideCount += 1
     }
     worldPtsXZ.push(wm)
-    trackedTs.push(timestamps[i])
+    trackedTs.push(Number((fullTsAbs[i] - tRelease).toFixed(4)))
     trackedPx.push([p.x, p.y])
   }
 
   const trackedFraction = trackedCount / Math.max(1, activeLen)
   const durationS = trackedTs.length >= 2 ? (trackedTs.at(-1) - trackedTs[0]) : 0
 
-  // Strict rejection gates for occluded, fragmented, or poorly calibrated tracks!
   if (trackedCount < 12 || durationS < 0.35) {
     throw Error(`Track rejected: only ${trackedCount} tracked frames (${durationS.toFixed(2)} s < 0.35 s minimum).`)
   }
@@ -346,7 +610,6 @@ export async function trackAndProjectVideo(decoded, calib, actorSpec, opts = {})
     throw Error(`Track rejected: ${(100 * outsideCount / worldPtsXZ.length).toFixed(0)}% of tracked points lie outside the calibrated tabletop. Re-check 4-corner calibration.`)
   }
 
-  // Smoothness check (median second-difference jitter in metres)
   const jerks = []
   for (let i = 1; i < worldPtsXZ.length - 1; i++) {
     const mx = 0.5 * (worldPtsXZ[i - 1][0] + worldPtsXZ[i + 1][0])
@@ -359,12 +622,8 @@ export async function trackAndProjectVideo(decoded, calib, actorSpec, opts = {})
     throw Error(`Track rejected (noisy/jumping detections): median smoothness residual ${(medJitterM * 100).toFixed(1)} cm > 8 cm.`)
   }
 
-  const velEst = estimateInitialVelocityBounded(worldPtsXZ, trackedTs, {
-    overrideVel: opts.overrideVel,
-    floorFriction: actorSpec?.floorFriction ?? 0.0,
-  })
   const actorHalfY = Number(actorSpec.size[1]) * 0.5
-  const actorPath3D = velEst.trimmedPtsXZ.map(([x, z]) => [
+  const actorPath3D = worldPtsXZ.map(([x, z]) => [
     Number(x.toFixed(4)),
     Number(actorHalfY.toFixed(4)),
     Number(z.toFixed(4)),
@@ -374,18 +633,25 @@ export async function trackAndProjectVideo(decoded, calib, actorSpec, opts = {})
     trackedFraction * (1 - Math.min(0.4, maxGap / 20)) * (1 - Math.min(0.3, medJitterM / 0.15)) * (1 - Math.min(0.2, calib.reprojErrPx / 3.0))
   ))
 
+  const futureSamplesAfterCutoff = trackedTs.filter(t => t > prefix.prefixCutoffS + 1e-6).length
+
   return {
     actorPath3D,
-    timestamps: velEst.trimmedTs,
-    trackedPx: trackedPx.slice(velEst.startIndex),
-    startXZ: velEst.startXZ,
-    velEst,
+    timestamps: trackedTs,
+    trackedPx,
+    startXZ: prefix.startXZ,
+    velEst: prefix.velEst,
+    prefixCutoffS: prefix.prefixCutoffS,
+    releaseIdx,
+    cutoffIdx: prefix.cutoffIdx,
+    emptyScene: got.empty || null,
+    futureSamplesAfterCutoff,
     metrics: {
       totalActiveFrames: activeLen,
       trackedFrames: trackedCount,
       trackedFraction: Number(trackedFraction.toFixed(3)),
       maxGapFrames: maxGap,
-      durationS: Number((velEst.trimmedTs.at(-1) - velEst.trimmedTs[0]).toFixed(3)),
+      durationS: Number(durationS.toFixed(4)),
       medianJitterM: Number(medJitterM.toFixed(4)),
       reprojErrPx: calib.reprojErrPx,
       trackingConfidence: Number(conf.toFixed(3)),
@@ -397,7 +663,7 @@ export async function trackAndProjectVideo(decoded, calib, actorSpec, opts = {})
  * Audit unit, shape, mass, size, horizon, and command speed compatibility against frozen v6
  * WITHOUT automatically mutating mass, size, or scale!
  */
-export function auditVideoCompatibility(calib, actorSpec, tracked) {
+export function auditVideoCompatibility(calib, actorSpec, tracked, { forecastHorizonS = 2.4 } = {}) {
   const issues = []
   const warnings = []
   if (calib.units !== 'meters') issues.push(`Expected meter units, got ${calib.units}.`)
@@ -413,8 +679,12 @@ export function auditVideoCompatibility(calib, actorSpec, tracked) {
   if (tracked.velEst.speedMps < 0.8 || tracked.velEst.speedMps > 9.5) {
     issues.push(`Initial speed ${tracked.velEst.speedMps} m/s is outside v6 envelope [0.8, 9.5] m/s.`)
   }
-  if (tracked.metrics.durationS < 1.2) {
-    issues.push(`Clip duration ${tracked.metrics.durationS} s is short relative to v6 rollout horizon; frozen v6 may abstain on partial coverage.`)
+  const covRatio = tracked.metrics.durationS / Math.max(0.5, Number(forecastHorizonS) || 2.4)
+  if (covRatio < 0.85) {
+    issues.push(`Clip duration ${tracked.metrics.durationS.toFixed(2)} s covers ${Math.round(covRatio * 100)}% of ${Number(forecastHorizonS).toFixed(2)} s forecast horizon (< 85%); frozen v6 will abstain cleanly on partial coverage.`)
+  }
+  if (!calib.physicalCalibrationChecked) {
+    warnings.push(calib.calibrationStatusLabel)
   }
   return {
     v6Compatible: issues.length === 0,
@@ -424,15 +694,20 @@ export function auditVideoCompatibility(calib, actorSpec, tracked) {
 }
 
 /**
- * Build a flat unobstructed tabletop scene matching the calibrated surface & actor exactly (zero auto-rescaling!).
+ * Build a flat unobstructed tabletop scene using the calibrated table's PHYSICAL forward axis
+ * (explicit & stable across recordings; NEVER rotated by Clip 1 throw direction!).
  */
-export function buildFlatTableSceneFromVideo(calib, actorSpec, tracked, { sourceKind = 'recorded_video_homography', title = null } = {}) {
-  const horizonS = Number(Math.max(1.5, Math.min(3.4, Math.max(2.4, tracked.metrics.durationS))).toFixed(2))
+export function buildFlatTableSceneFromVideo(
+  calib,
+  actorSpec,
+  tracked,
+  { sourceKind = 'recorded_video_homography', title = null, forecastHorizonS = 2.4 } = {}
+) {
+  const horizonS = Number(Math.max(0.8, Math.min(4.0, Number(forecastHorizonS) || 2.4)).toFixed(2))
   const [sx, sz] = tracked.startXZ
-  const [vx, , vz] = tracked.velEst.vel
-  const yawDeg = Number(((Math.atan2(vz, vx) * 180) / Math.PI).toFixed(2))
   const endPt = tracked.actorPath3D.at(-1)
   const isSynthetic = /synthetic/i.test(sourceKind)
+  const tableYawDeg = Number.isFinite(calib.tableYawDeg) ? calib.tableYawDeg : 0.0
 
   return {
     schema_version: 'afterimage_rigid_scene_v1',
@@ -441,7 +716,7 @@ export function buildFlatTableSceneFromVideo(calib, actorSpec, tracked, { source
     domain: 'rigid_tabletop',
     gravity: 9.81,
     seconds: horizonS,
-    launch_yaw_deg: yawDeg,
+    launch_yaw_deg: tableYawDeg,
     floor: {
       friction: Number(actorSpec.floorFriction ?? 0.21),
       bounce: 0.15,
@@ -468,8 +743,10 @@ export function buildFlatTableSceneFromVideo(calib, actorSpec, tracked, { source
     obstacles: [],
     hazards: [],
     simplifications: [
-      `Calibrated 4-corner planar surface: ${calib.widthM.toFixed(2)} x ${calib.depthM.toFixed(2)} m (axis: ${calib.axisMap}, corner reproj ${calib.reprojErrPx} px).`,
+      `Calibrated 4-corner planar surface: ${calib.widthM.toFixed(2)} x ${calib.depthM.toFixed(2)} m (axis: ${calib.axisMap}, stable table forward ${calib.forwardAxis} = ${tableYawDeg}°).`,
+      calib.calibrationStatusLabel,
       `Initial velocity: ${tracked.velEst.label}.`,
+      `Observed duration: ${tracked.metrics.durationS.toFixed(2)} s (forecast horizon ${horizonS.toFixed(2)} s kept separate; zero tail fabrication).`,
       `Tracking confidence: ${(tracked.metrics.trackingConfidence * 100).toFixed(0)}% (${tracked.metrics.trackedFrames}/${tracked.metrics.totalActiveFrames} frames, max gap ${tracked.metrics.maxGapFrames}).`,
       isSynthetic
         ? 'SYNTHETIC VIDEO INTEGRATION TEST — NOT physical real-world validation.'
@@ -478,20 +755,40 @@ export function buildFlatTableSceneFromVideo(calib, actorSpec, tracked, { source
     source_provenance: {
       source_kind: sourceKind,
       axis_map: calib.axisMap,
+      forward_axis: calib.forwardAxis,
+      table_yaw_deg: tableYawDeg,
       units: calib.units,
-      reproj_err_px: calib.reprojErrPx,
+      numerical_consistency_px: calib.reprojErrPx,
+      physical_calibration_checked: Boolean(calib.physicalCalibrationChecked),
+      physical_check_err_m: calib.physicalCheckErrM,
       tracking_confidence: tracked.metrics.trackingConfidence,
       v0_source: tracked.velEst.source,
       v0_window_s: tracked.velEst.windowS,
+      observed_duration_s: tracked.metrics.durationS,
     },
     default_anomaly: 'none',
   }
 }
 
 /**
- * Draw source video frame + 4-corner calibration quad + measured track + back-projected model paths!
+ * Draw source video frame + 4-corner calibration quad + 5th check mark + measured track + back-projected model paths!
  */
-export function drawVideoOverlay(canvas, decoded, frameIdx, { cornersPx = [], calib = null, measuredPx = null, modelPaths3D = [], seed = null } = {}) {
+export function drawVideoOverlay(
+  canvas,
+  decoded,
+  frameIdx,
+  {
+    cornersPx = [],
+    checkMarkPx = null,
+    calib = null,
+    measuredPx = null,
+    measuredVisibleCount = null,
+    prefixPx = null,
+    modelPaths3D = [],
+    seed = null,
+    bannerText = null,
+  } = {}
+) {
   const ctx = canvas.getContext('2d')
   const { W, H, frames } = decoded
   if (canvas.width !== W || canvas.height !== H) {
@@ -524,7 +821,22 @@ export function drawVideoOverlay(canvas, decoded, frameIdx, { cornersPx = [], ca
     ctx.restore()
   }
 
-  // Draw seed point if manually clicked
+  // Draw independent 5th physical calibration check mark if placed
+  if (checkMarkPx) {
+    ctx.save()
+    const [cx, cy] = checkMarkPx
+    ctx.strokeStyle = '#ffdf38'
+    ctx.lineWidth = 2.2
+    ctx.beginPath()
+    ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy)
+    ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 7)
+    ctx.stroke()
+    ctx.fillStyle = '#ffdf38'
+    ctx.font = 'bold 10.5px Inter, sans-serif'
+    ctx.fillText('5th check', cx + 8, cy - 4)
+    ctx.restore()
+  }
+
   if (seed) {
     ctx.save()
     ctx.strokeStyle = '#ffbf00'
@@ -564,20 +876,55 @@ export function drawVideoOverlay(canvas, decoded, frameIdx, { cornersPx = [], ca
     })
   }
 
-  // Draw measured video track on top (purple)
-  if (measuredPx && measuredPx.length >= 2) {
+  // Draw blind release prefix track (bright magenta dashed) if visible
+  if (prefixPx && prefixPx.length >= 2 && (!measuredPx || measuredVisibleCount === 0)) {
     ctx.save()
-    ctx.strokeStyle = '#9c36b5'
+    ctx.strokeStyle = '#e879f9'
     ctx.lineWidth = 3
     ctx.beginPath()
-    measuredPx.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
+    prefixPx.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
     ctx.stroke()
-    const end = measuredPx.at(-1)
-    ctx.fillStyle = '#9c36b5'
-    ctx.beginPath(); ctx.arc(end[0], end[1], 5.5, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = '#fff'
+    const end = prefixPx.at(-1)
+    ctx.fillStyle = '#e879f9'
+    ctx.beginPath(); ctx.arc(end[0], end[1], 4.5, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = '#ffffff'
     ctx.font = 'bold 10.5px Inter, sans-serif'
-    ctx.fillText('Measured', end[0] + 7, end[1] - 4)
+    ctx.fillText('Release prefix', end[0] + 6, end[1] - 6)
+    ctx.restore()
+  }
+
+  // Draw revealed measured video track on top (purple, optionally progressively revealed during Play!)
+  if (measuredPx && measuredPx.length >= 2) {
+    const lim = measuredVisibleCount != null ? Math.max(0, Math.min(measuredPx.length, measuredVisibleCount)) : measuredPx.length
+    if (lim >= 2) {
+      ctx.save()
+      ctx.strokeStyle = '#9c36b5'
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      for (let i = 0; i < lim; i++) {
+        const [x, y] = measuredPx[i]
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
+      }
+      ctx.stroke()
+      const end = measuredPx[lim - 1]
+      ctx.fillStyle = '#9c36b5'
+      ctx.beginPath(); ctx.arc(end[0], end[1], 5.5, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = '#fff'
+      ctx.font = 'bold 10.5px Inter, sans-serif'
+      ctx.fillText('Measured', end[0] + 7, end[1] - 4)
+      ctx.restore()
+    }
+  }
+
+  // Optional status pill on canvas (e.g., "PAUSED AT RELEASE — BLIND FORECAST FROZEN")
+  if (bannerText) {
+    ctx.save()
+    ctx.font = 'bold 11px Inter, sans-serif'
+    const tw = ctx.measureText(bannerText).width
+    ctx.fillStyle = 'rgba(14,28,36,0.84)'
+    ctx.fillRect(10, 10, tw + 16, 22)
+    ctx.fillStyle = '#e6fff8'
+    ctx.fillText(bannerText, 18, 25)
     ctx.restore()
   }
 }
