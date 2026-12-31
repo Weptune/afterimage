@@ -2778,10 +2778,10 @@ def _integrate_planar_slide_2d(
             terminal_state = "rest"
             vx = 0.0
             vz = 0.0
-            if ts[-1] < t_cur - 1e-6:
-                path_xz.append([round(x, 5), round(z, 5)])
-                ts.append(round(t_cur, 4))
             if auto_finish:
+                if ts[-1] < round(t_cur, 4) - 1e-6:
+                    path_xz.append([round(x, 5), round(z, 5)])
+                    ts.append(round(t_cur, 4))
                 break
         else:
             a_tot = max(0.0, float(a_base))
@@ -2853,11 +2853,15 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
         raise ValueError("auto_explore_video requires matched obs_path_xz and obs_timestamps with >= 8 samples.")
 
     pts = np.asarray([[float(p[0]), float(p[1])] for p in obs_raw], dtype=np.float64)
-    ts = np.asarray([float(t) for t in ts_raw], dtype=np.float64)
-    if not (np.all(np.isfinite(pts)) and np.all(np.isfinite(ts))):
+    ts_abs = np.asarray([float(t) for t in ts_raw], dtype=np.float64)
+    if not (np.all(np.isfinite(pts)) and np.all(np.isfinite(ts_abs))):
         raise ValueError("Observation path and timestamps must be finite.")
-    if np.any(np.diff(ts) <= 0.0):
+    if np.any(np.diff(ts_abs) <= 0.0):
         raise ValueError("Observation timestamps must be strictly increasing.")
+
+    # Normalize timestamps strictly to elapsed time from 0.0 so nonzero recording clocks
+    # NEVER corrupt fit interpolation, split-track diagnostics, or within-recording checks!
+    ts = ts_abs - float(ts_abs[0])
 
     plane_mode = str(req.get("plane_mode") or "plane_relative").strip()
     if plane_mode not in ("plane_relative", "image_relative", "calibrated_metric"):
@@ -2868,7 +2872,7 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
     depth_u = float(max(0.1, float(pb[1])))
     units = "meters" if scale_known else ("table_width_fraction" if plane_mode == "plane_relative" else "frame_fraction")
 
-    dur_obs = float(ts[-1] - ts[0])
+    dur_obs = float(ts[-1])
     req_max_sim = req.get("max_sim_s")
     if req_max_sim is not None:
         max_sim_s = float(max(0.5, min(20.0, float(req_max_sim))))
@@ -3173,20 +3177,23 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
             ),
         ]
 
-    # Step 1: Replay EVERY candidate on the original un-intervened Clip 1 launch to verify evidence compatibility!
+    # Step 1: Replay EVERY candidate on the original un-intervened Clip 1 launch ONLY over the
+    # observed recording interval [0 .. dur_obs]! Never reject a model for an edge exit predicted
+    # AFTER the recording ended — only reject if a predicted early exit genuinely contradicts
+    # later tracked in-bounds observations inside [0 .. dur_obs].
     obs_margin = 0.04 * min(width_u, depth_u)
-    obs_stayed_inside = bool(
-        plane_mode in ("plane_relative", "calibrated_metric")
-        and np.all(pts[:, 0] >= obs_margin)
-        and np.all(pts[:, 0] <= width_u - obs_margin)
-        and np.all(pts[:, 1] >= obs_margin)
-        and np.all(pts[:, 1] <= depth_u - obs_margin)
-    )
+    obs_in_bounds_mask = (
+        (pts[:, 0] >= obs_margin)
+        & (pts[:, 0] <= width_u - obs_margin)
+        & (pts[:, 1] >= obs_margin)
+        & (pts[:, 1] <= depth_u - obs_margin)
+    ) if plane_mode in ("plane_relative", "calibrated_metric") else np.zeros(len(pts), dtype=bool)
+
     obs_evals: list[dict[str, Any]] = []
     for eid, title, assumption_text, color, dashed, ab_obs, pbox, ae_obs in raw_specs:
         sim_obs = _integrate_planar_slide_2d(
             raw_start, v0_obs,
-            a_base=ab_obs, auto_finish=True, max_sim_s=max(dur_obs + 0.5, 6.0),
+            a_base=ab_obs, horizon_s=max(0.2, dur_obs), auto_finish=False,
             plane_mode=plane_mode, width_u=width_u, depth_u=depth_u,
             patch_box=pbox, a_extra=ae_obs,
         )
@@ -3200,14 +3207,21 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
         obs_end_err = float(err_vec[-1])
         obs_mean_frac = obs_mean_err / max(1e-4, width_u)
         obs_end_frac = obs_end_err / max(1e-4, width_u)
-        obs_fall_contradiction = bool(sim_obs["predicted_fall"] and obs_stayed_inside)
+        fall_t = sim_obs["fall_time_s"]
+        later_in_bounds = bool(
+            sim_obs["predicted_fall"]
+            and fall_t is not None
+            and fall_t <= dur_obs - 0.03
+            and np.any((ts > fall_t + 0.03) & obs_in_bounds_mask)
+        )
         obs_evals.append({
             "spec": (eid, title, assumption_text, color, dashed, ab_obs, pbox, ae_obs),
             "obs_mean_err_frac": round(obs_mean_frac, 4),
             "obs_end_err_frac": round(obs_end_frac, 4),
             "obs_terminal_state": sim_obs["terminal_state"],
+            "obs_fall_time_s": fall_t,
             "obs_in_patch_ticks": sim_obs["in_patch_ticks"],
-            "obs_fall_contradiction": obs_fall_contradiction,
+            "obs_fall_contradiction": later_in_bounds,
         })
 
     best_mean_frac = min(e["obs_mean_err_frac"] for e in obs_evals)
@@ -3243,11 +3257,11 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
         eid, title, assumption_text, color, dashed, ab_obs, pbox, ae_obs = ev["spec"]
         reasons: list[str] = []
         if ev["obs_fall_contradiction"]:
-            reasons.append("predicts Clip 1 exited the table although it stayed inside")
-        if ev["obs_mean_err_frac"] > mean_compat_cap:
-            reasons.append(f"Clip 1 mean error {ev['obs_mean_err_frac']*100:.1f}% exceeds {mean_compat_cap*100:.1f}%")
-        if ev["obs_end_err_frac"] > end_compat_cap:
-            reasons.append(f"Clip 1 end error {ev['obs_end_err_frac']*100:.1f}% exceeds {end_compat_cap*100:.1f}%")
+            reasons.append(f"predicts an edge exit at {ev['obs_fall_time_s']:.2f} s while later recorded frames stayed inside the surface")
+        if ev["obs_mean_err_frac"] > mean_compat_cap or ev["obs_mean_err_frac"] > 0.10:
+            reasons.append(f"Clip 1 mean error {ev['obs_mean_err_frac']*100:.1f}% exceeds {min(mean_compat_cap, 0.10)*100:.1f}%")
+        if ev["obs_end_err_frac"] > end_compat_cap or ev["obs_end_err_frac"] > 0.16:
+            reasons.append(f"Clip 1 end error {ev['obs_end_err_frac']*100:.1f}% exceeds {min(end_compat_cap, 0.16)*100:.1f}%")
         is_compat = len(reasons) == 0
 
         sim = _integrate_planar_slide_2d(
@@ -3287,147 +3301,188 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
         else:
             diagnostic_explanations.append(entry)
 
-    # Guarantee at least the best-fitting explanation survives if all exceeded threshold (poor fit case)
-    if not compatible_explanations:
-        diagnostic_explanations.sort(key=lambda e: (e["obs_mean_err_frac"], e["obs_end_err_frac"]))
-        best_fallback = diagnostic_explanations.pop(0)
-        best_fallback["evidence_compatible"] = False
-        compatible_explanations.append(best_fallback)
-
-    # Always order evidence-compatible explanations by best Clip 1 fit first!
+    diagnostic_explanations.sort(key=lambda e: (e["obs_mean_err_frac"], e["obs_end_err_frac"], e["id"]))
     compatible_explanations.sort(key=lambda e: (e["obs_mean_err_frac"], e["obs_end_err_frac"], e["id"]))
-    best_supported = compatible_explanations[0]
-    best_supported_id = best_supported["id"]
 
-    # Determine Consensus vs. Material Disagreement STRICTLY across evidence-compatible explanations!
-    falls = [e for e in compatible_explanations if e["terminal_state"] == "edge_exit"]
-    rests = [e for e in compatible_explanations if e["terminal_state"] == "rest"]
-    moving = [e for e in compatible_explanations if e["terminal_state"] == "still_moving"]
-
-    max_spread = 0.0
-    for i in range(len(compatible_explanations)):
-        for j in range(i + 1, len(compatible_explanations)):
-            d = math.hypot(
-                compatible_explanations[i]["end_xz"][0] - compatible_explanations[j]["end_xz"][0],
-                compatible_explanations[i]["end_xz"][1] - compatible_explanations[j]["end_xz"][1],
-            )
-            if d > max_spread:
-                max_spread = d
-    spread_frac = max_spread / max(1e-4, width_u)
-
-    if falls and (rests or moving):
-        decision_mode = "material_disagreement_fall_vs_stop"
-        prim = dict(best_supported)
-        other_pool = (rests + moving) if prim["terminal_state"] == "edge_exit" else falls
-        alt = dict(other_pool[0])
-        prim["primary"] = True
-        alt["primary"] = False
-        for item in (prim, alt):
-            if item["terminal_state"] == "edge_exit":
-                item["color"] = "#dc2626"
-                item["shortLabel"] = "Goes over edge"
-            elif item["terminal_state"] == "still_moving":
-                item["color"] = "#d97706"
-                item["shortLabel"] = "Still moving →"
-            else:
-                item["color"] = "#059669"
-                item["shortLabel"] = "Stops on table"
-            item["dashed"] = not item["primary"]
-        displayed = [prim, alt]
-        if has_local_slowdown:
-            headline = "It stops on the table if the rough surface continues, or goes over the edge if the rough patch ends where observed."
-            explanation_note = "Both explanations match your recorded clip; a single clip cannot tell how far the rough area extends ahead."
-        else:
-            headline = "Borderline near the edge — slight friction uncertainty consistent with the clip separates stopping from going over."
-            explanation_note = "The push is close to the edge threshold, so small friction uncertainty changes the outcome."
-        needs_extra_obs = True
-        extra_obs_hint = "Optional: drop a 2nd clip pushed faster or across that area to settle which happens."
-    elif falls and not rests and not moving:
-        decision_mode = "consensus_fall"
-        prim = dict(best_supported)
-        prim["primary"] = True
-        prim["color"] = "#dc2626"
-        prim["dashed"] = False
-        prim["shortLabel"] = "Goes over edge"
-        displayed = [prim]
-        headline = "All evidence-compatible explanations agree: the object goes over the table edge."
-        explanation_note = f"Reaches the visible surface edge in ~{prim['fall_time_s']:.2f} s under every explanation consistent with your video."
-        needs_extra_obs = False
-        extra_obs_hint = None
-    elif moving and not falls and not rests:
-        decision_mode = "consensus_still_moving"
-        prim = dict(best_supported)
-        prim["primary"] = True
-        prim["color"] = "#d97706"
-        prim["dashed"] = False
-        prim["shortLabel"] = "Still moving →"
-        displayed = [prim]
-        headline = (
-            f"Still moving after {prim['sim_duration_s']:.1f} s (simulation limit reached; edges not visible)."
-            if plane_mode == "image_relative"
-            else f"Still moving on the table after {prim['sim_duration_s']:.1f} s (simulation limit reached — not stopped)."
-        )
+    # If ZERO models fit Clip 1, say so honestly! NEVER promote a rejected model into compatible_explanations!
+    if not compatible_explanations:
+        poor_fit_limitation = True
+        best_supported_id = None
+        decision_mode = "no_compatible_model"
+        displayed: list[dict[str, Any]] = []
+        max_spread = None
+        spread_frac = None
+        headline = "No flat-surface sliding model matched this clip closely enough to make a reliable forecast."
         explanation_note = (
-            "Surface edges were not visible and drag is low enough that it has not come to rest within the simulation limit."
-            if plane_mode == "image_relative"
-            else "Resistance is low enough that the object has not come to rest within the simulation limit."
+            f"Even the closest simple sliding model missed the recording by {best_mean_frac*100:.1f}% mean / "
+            f"{best_end_frac*100:.1f}% final position. The motion may involve collisions, spin, tilt, or a changing push."
         )
         needs_extra_obs = False
         extra_obs_hint = None
-    elif (rests and moving) or spread_frac >= 0.10:
-        decision_mode = "material_disagreement_distance"
-        prim = dict(best_supported)
-        # Pick the evidence-compatible explanation that differs most from best_supported
-        alt = dict(max(
-            compatible_explanations[1:],
-            key=lambda e: (
-                1 if e["terminal_state"] != prim["terminal_state"] else 0,
-                math.hypot(e["end_xz"][0] - prim["end_xz"][0], e["end_xz"][1] - prim["end_xz"][1]),
-            ),
-        ))
-        prim["primary"] = True
-        prim["color"] = "#059669" if prim["terminal_state"] == "rest" else "#d97706"
-        prim["dashed"] = False
-        prim["shortLabel"] = "Best fit" if prim["terminal_state"] == "rest" else "Still moving →"
-        alt["primary"] = False
-        alt["color"] = "#2563eb" if alt["terminal_state"] == "rest" else "#d97706"
-        alt["dashed"] = True
-        alt["shortLabel"] = (
-            "If rough continues" if alt["id"] == "local_slowdown_continues"
-            else ("If rough ends" if alt["id"] == "local_slowdown_ends" else alt["title"].split(" ")[0])
-        )
-        displayed = [prim, alt]
-        spread_str = f"{max_spread * 100:.0f} cm" if scale_known else f"{round(spread_frac * 100)}% of surface width"
-        if has_local_slowdown:
-            headline = f"Two evidence-compatible outcomes ({spread_str} apart), depending on where the rough area ends."
-            explanation_note = "Both retain the observed slowdown from Clip 1; the unvisited extent of the rough surface is still uncertain."
-            extra_obs_hint = "Optional: a 2nd clip aimed faster or into the unvisited area will show how far the rough surface extends."
-        else:
-            headline = f"Plausible friction bounds span {spread_str} along this path."
-            explanation_note = "A single slide leaves mild uncertainty in uniform sliding resistance over longer distances."
-            extra_obs_hint = "Optional: a 2nd slide at a different speed will tighten the surface resistance estimate."
-        needs_extra_obs = True
+        horizon_s = round(max(0.5, dur_obs), 3)
     else:
-        decision_mode = "consensus"
-        prim = dict(best_supported)
-        prim["primary"] = True
-        prim["color"] = "#00a88f"
-        prim["dashed"] = False
-        prim["shortLabel"] = "Predicted stop"
-        displayed = [prim]
-        spread_str = f"±{max_spread * 50:.1f} cm" if scale_known else f"±{round(spread_frac * 50)}% of surface width"
-        headline = (
-            f"Evidence-compatible explanations agree: stops on the table ({spread_str} range)."
-            if plane_mode != "image_relative"
-            else f"Relative visual preview: stops near here ({spread_str} range; table edges not visible)."
-        )
-        explanation_note = (
-            "Surface edges were not visible in the video, so this is an image-space preview without edge-fall checks."
-            if plane_mode == "image_relative"
-            else "All explanations consistent with your video come to rest near the same spot."
-        )
-        needs_extra_obs = False
-        extra_obs_hint = None
+        best_supported = compatible_explanations[0]
+        best_supported_id = best_supported["id"]
+        n_compat = len(compatible_explanations)
+
+        # Determine Consensus vs. Material Disagreement STRICTLY across evidence-compatible explanations!
+        falls = [e for e in compatible_explanations if e["terminal_state"] == "edge_exit"]
+        rests = [e for e in compatible_explanations if e["terminal_state"] == "rest"]
+        moving = [e for e in compatible_explanations if e["terminal_state"] == "still_moving"]
+
+        if n_compat >= 2:
+            max_spread = 0.0
+            for i in range(n_compat):
+                for j in range(i + 1, n_compat):
+                    d = math.hypot(
+                        compatible_explanations[i]["end_xz"][0] - compatible_explanations[j]["end_xz"][0],
+                        compatible_explanations[i]["end_xz"][1] - compatible_explanations[j]["end_xz"][1],
+                    )
+                    if d > max_spread:
+                        max_spread = d
+            spread_frac = max_spread / max(1e-4, width_u)
+        else:
+            max_spread = None
+            spread_frac = None
+
+        if falls and (rests or moving):
+            decision_mode = "material_disagreement_fall_vs_stop"
+            prim = dict(best_supported)
+            other_pool = (rests + moving) if prim["terminal_state"] == "edge_exit" else falls
+            alt = dict(other_pool[0])
+            prim["primary"] = True
+            alt["primary"] = False
+            for item in (prim, alt):
+                if item["terminal_state"] == "edge_exit":
+                    item["color"] = "#dc2626"
+                    item["shortLabel"] = "Goes over edge"
+                elif item["terminal_state"] == "still_moving":
+                    item["color"] = "#d97706"
+                    item["shortLabel"] = "Still moving →"
+                else:
+                    item["color"] = "#059669"
+                    item["shortLabel"] = "Stops on table"
+                item["dashed"] = not item["primary"]
+            displayed = [prim, alt]
+            if has_local_slowdown:
+                headline = "It stops on the table if the rough patch continues ahead, or goes over the edge if it ends here."
+                explanation_note = "Whether it goes over the edge depends on how far the rough area extends beyond where the first clip stopped."
+            else:
+                headline = "Borderline near the edge — it could stop near the edge or go over."
+                explanation_note = "The push is close to the edge threshold, so small surface-friction uncertainty changes whether it stops or exits."
+            needs_extra_obs = True
+            extra_obs_hint = "Optional: a 2nd launch pushed faster or across that area will settle which happens."
+        elif falls and not rests and not moving:
+            decision_mode = "consensus_fall"
+            prim = dict(best_supported)
+            prim["primary"] = True
+            prim["color"] = "#dc2626"
+            prim["dashed"] = False
+            prim["shortLabel"] = "Goes over edge"
+            displayed = [prim]
+            headline = f"Goes over the table edge (in about {prim['fall_time_s']:.2f} s)."
+            explanation_note = (
+                "Based on the single flat-surface fit for this clip, it carries enough speed to exit the visible edge."
+                if n_compat == 1
+                else "Every surface fit matching your video carries enough speed to exit the visible edge."
+            )
+            needs_extra_obs = False
+            extra_obs_hint = None
+        elif moving and not falls and not rests:
+            decision_mode = "consensus_still_moving"
+            prim = dict(best_supported)
+            prim["primary"] = True
+            prim["color"] = "#d97706"
+            prim["dashed"] = False
+            prim["shortLabel"] = "Still moving →"
+            displayed = [prim]
+            headline = (
+                f"Still moving after {prim['sim_duration_s']:.1f} s (edges are not visible in this video)."
+                if plane_mode == "image_relative"
+                else f"Still moving on the table after {prim['sim_duration_s']:.1f} s — it has not stopped yet."
+            )
+            explanation_note = (
+                "Surface edges were not visible and resistance is low enough that it has not come to rest within the simulation limit."
+                if plane_mode == "image_relative"
+                else "Resistance is low enough that it has not come to rest within the simulation limit."
+            )
+            needs_extra_obs = False
+            extra_obs_hint = None
+        elif n_compat >= 2 and ((rests and moving) or (spread_frac is not None and spread_frac >= 0.10)):
+            decision_mode = "material_disagreement_distance"
+            prim = dict(best_supported)
+            alt = dict(max(
+                compatible_explanations[1:],
+                key=lambda e: (
+                    1 if e["terminal_state"] != prim["terminal_state"] else 0,
+                    math.hypot(e["end_xz"][0] - prim["end_xz"][0], e["end_xz"][1] - prim["end_xz"][1]),
+                ),
+            ))
+            prim["primary"] = True
+            prim["color"] = "#059669" if prim["terminal_state"] == "rest" else "#d97706"
+            prim["dashed"] = False
+            prim["shortLabel"] = "If rough continues" if prim["id"] == "local_slowdown_continues" else ("Stops" if prim["terminal_state"] == "rest" else "Still moving →")
+            alt["primary"] = False
+            alt["color"] = "#2563eb" if alt["terminal_state"] == "rest" else "#d97706"
+            alt["dashed"] = True
+            alt["shortLabel"] = (
+                "If rough continues" if alt["id"] == "local_slowdown_continues"
+                else ("If rough ends here" if alt["id"] == "local_slowdown_ends" else alt["title"].split(" ")[0])
+            )
+            displayed = [prim, alt]
+            spread_str = f"{max_spread * 100:.0f} cm" if scale_known else f"{round(spread_frac * 100)}% of table width"
+            if has_local_slowdown and not (rests and moving):
+                headline = "Both paths stop on the table. If the rough patch ends here, it slides farther."
+                explanation_note = f"The two stopping spots are about {spread_str} apart because the first clip does not show where the rough area ends."
+                extra_obs_hint = "Only needed if exact distance matters: a 2nd launch across that area will show where the rough patch ends."
+            elif has_local_slowdown:
+                headline = "It slows down inside the rough area, or keeps sliding farther if the rough patch ends here."
+                explanation_note = "The first clip does not show how far the rough patch extends past where it stopped."
+                extra_obs_hint = "Optional: a 2nd launch across that area will show how far the rough patch extends."
+            else:
+                headline = f"Stops on the table, with a {spread_str} range depending on surface drag."
+                explanation_note = "A single slide leaves mild uncertainty in steady sliding resistance over longer distances."
+                extra_obs_hint = "Optional: a 2nd slide at a different speed will tighten the distance estimate."
+            needs_extra_obs = True
+        else:
+            decision_mode = "consensus"
+            prim = dict(best_supported)
+            prim["primary"] = True
+            prim["color"] = "#00a88f"
+            prim["dashed"] = False
+            prim["shortLabel"] = "Predicted stop"
+            displayed = [prim]
+            if n_compat == 1:
+                headline = (
+                    "Stops on the table near this spot."
+                    if plane_mode != "image_relative"
+                    else "Stops near this spot (table edges not visible)."
+                )
+                explanation_note = (
+                    "Only one flat-surface fit matched this clip, so no spread range is estimated."
+                    if plane_mode != "image_relative"
+                    else "Surface edges were not visible, and only one fit matched this clip (no spread range estimated)."
+                )
+            else:
+                half_pct = round(spread_frac * 50)
+                if scale_known:
+                    range_txt = f" (±{max_spread * 50:.1f} cm)" if max_spread * 50 >= 0.5 else ""
+                else:
+                    range_txt = f" (±{half_pct}% of table width)" if half_pct >= 1 else ""
+                headline = (
+                    f"Stops on the table near this spot{range_txt}."
+                    if plane_mode != "image_relative"
+                    else f"Stops near this spot{range_txt} (table edges not visible)."
+                )
+                explanation_note = (
+                    "Surface edges were not visible in the video, so this is an image-space preview without edge-fall checks."
+                    if plane_mode == "image_relative"
+                    else "All surface fits matching your video come to rest near the same spot."
+                )
+            needs_extra_obs = False
+            extra_obs_hint = None
+
+        horizon_s = round(max([0.5] + [float(e["sim_duration_s"]) for e in displayed]), 3)
 
     poor_fit_note = None
     if poor_fit_limitation:
@@ -3436,8 +3491,6 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
             f"{best_mean_frac*100:.1f}% mean / {best_end_frac*100:.1f}% end of surface width. "
             "Motion may involve non-planar effects, spin, or variable push force — treat this preview cautiously."
         )
-
-    horizon_s = round(max([0.5] + [float(e["sim_duration_s"]) for e in displayed]), 3)
 
     metric_scale_prompt = None
     if asks_metric and not scale_known:
@@ -3473,8 +3526,8 @@ def _auto_explore_video_impl(req: dict[str, Any], *, t_req_start: float) -> dict
         "needs_extra_observation": needs_extra_obs,
         "extra_observation_hint": extra_obs_hint,
         "metric_scale_prompt": metric_scale_prompt,
-        "endpoint_spread_units": round(max_spread, 4),
-        "endpoint_spread_fraction": round(spread_frac, 4),
+        "endpoint_spread_units": round(max_spread, 4) if max_spread is not None else None,
+        "endpoint_spread_fraction": round(spread_frac, 4) if spread_frac is not None else None,
         "displayed_forecasts": displayed,
         "all_explanations": compatible_explanations,
         "diagnostic_explanations": diagnostic_explanations,

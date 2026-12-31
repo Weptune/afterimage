@@ -2518,7 +2518,7 @@ function autoRenderOutcomeCard(resp,q,{isPrevious=false}={}){
       const c=document.createElement('div')
       const cls=f.terminal_state==='edge_exit'?'fall':(f.terminal_state==='still_moving'?'moving':'stop')
       c.className='vid-outcome-card '+cls
-      const t=document.createElement('div');t.className='vid-outcome-title';t.textContent=f.title+(f.primary?' (best fit)':'')
+      const t=document.createElement('div');t.className='vid-outcome-title';t.textContent=f.title
       const v=document.createElement('div');v.className='vid-outcome-verdict';v.textContent=f.verdict
       const a=document.createElement('div');a.className='vid-outcome-asm';a.textContent=f.assumption
       c.append(t,v,a)
@@ -2643,19 +2643,23 @@ async function autoRunQuestion(questionText,{animate=true,allowDefault=false}={}
 
     autoRenderOutcomeCard(resp,q,{isPrevious:false})
 
-    $('vidAutoReplayBtn').disabled=false
+    const hasForecasts=Array.isArray(resp.displayed_forecasts)&&resp.displayed_forecasts.length>0
+    $('vidAutoReplayBtn').disabled=!hasForecasts
     $('vidAutoClip2Box').hidden=false
-    if(animate){
+    if(animate&&hasForecasts){
       await autoPlayForecast()
     }else{
-      autoRedraw(an.releaseIdx,{playTimeS:resp.horizon_s,bannerText:`${resp.intervention_label} · ready`})
+      autoRedraw(an.releaseIdx,{
+        playTimeS:hasForecasts?resp.horizon_s:null,
+        bannerText:hasForecasts?`${resp.intervention_label} · ready`:'No compatible flat-surface fit for this clip',
+      })
     }
   }catch(err){
     vidShowError(err.message||String(err))
   }finally{
     autoState.busy=false
     $('vidAutoAskBtn').disabled=false
-    $('vidAutoReplayBtn').disabled=!autoState.originalQuestionResult
+    $('vidAutoReplayBtn').disabled=!(autoState.originalQuestionResult?.displayed_forecasts?.length)
   }
 }
 
@@ -2812,14 +2816,17 @@ async function autoCheckClip2(file){
       else obsTerminalState='still_moving'
     }
 
-    // Score ALL evidence-compatible explanations on ONE exact shared post-prefix time mask!
-    const exps=predResp.all_explanations||[]
+    // Score ONLY evidence-compatible explanations on ONE exact shared post-prefix time mask!
+    const exps=(predResp.all_explanations||[]).filter(e=>e.evidence_compatible===true)
     const tCommonHi=exps.length?Math.min(obsEndT,...exps.map(e=>e.timestamps.at(-1)||0)):0
     const maskIdx=[]
     for(let i=0;i<measTs.length;i++){
       if(measTs[i]>pref2.prefixCutoffS+1e-6&&measTs[i]<=tCommonHi+1e-6)maskIdx.push(i)
     }
     const scorable=maskIdx.length>0&&exps.length>0
+    const unscorableReason=!exps.length
+      ?'No flat-surface model fit Clip 1 closely enough to score Clip 2 as a compatible forecast.'
+      :`No common post-prefix time window after t = ${pref2.prefixCutoffS.toFixed(2)} s.`
     const commonEndT=scorable?measTs[maskIdx.at(-1)]:null
     const truncatedBeforeClipEnd=Boolean(scorable&&commonEndT!=null&&obsEndT-commonEndT>0.05)
 
@@ -2934,7 +2941,7 @@ async function autoCheckClip2(file){
     if(!scorable){
       const un=document.createElement('div')
       un.className='callout'
-      un.textContent=`Unscorable — no common post-prefix time window after t = ${pref2.prefixCutoffS.toFixed(2)} s.`
+      un.textContent=`Unscorable — ${unscorableReason}`
       out.append(un)
     }else{
       const strip=document.createElement('div')

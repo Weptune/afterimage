@@ -1086,6 +1086,78 @@ class HardenedWorkspaceTests(unittest.TestCase):
         self.assertEqual({f["terminal_state"] for f in rp145["displayed_forecasts"]}, {"rest", "edge_exit"})
         self.assertTrue(all(f["evidence_compatible"] for f in rp145["displayed_forecasts"]))
 
+        # (d) Truncated 1 s still-moving clip (unfinished.py & countercheck.py regressions):
+        #     NEVER reject a model for an edge exit predicted AFTER the recording ended!
+        ts_u = np.arange(31) / 30.0
+        for dec_u, expect_mode in [(0.048, "material_disagreement_fall_vs_stop"), (0.03, "consensus_fall")]:
+            xs_u = 0.1 + 0.3 * ts_u - 0.5 * dec_u * (ts_u ** 2)
+            req_u = {
+                "op": "auto_explore_video",
+                "obs_path_xz": [[float(x), 0.3] for x in xs_u],
+                "obs_timestamps": ts_u.tolist(),
+                "obs_start_xz": [0.1, 0.3],
+                "obs_raw_prefix_vel_xz": [0.3 - 0.12 * dec_u, 0.0],
+                "plane_mode": "plane_relative",
+                "plane_bounds": [1.0, 0.66],
+                "scale_known": False,
+                "intervention": {"speed_scale": 1.0, "angle_delta_deg": 0.0, "friction_scale": 1.0, "label": "Same speed"},
+            }
+            ru = self.svc.handle(req_u)
+            self.assertEqual(ru["decision_mode"], expect_mode, f"dec={dec_u} failed: {ru['decision_mode']}")
+            self.assertEqual(len(ru["all_explanations"]), 3)
+            self.assertEqual(ru["best_supported_id"], "uniform_surface")
+            if dec_u == 0.048:
+                # Nonzero clock origin (+2 s and +10 s) MUST give bit-for-bit identical fits & predictions!
+                ru2 = self.svc.handle(dict(req_u, obs_timestamps=(ts_u + 2.0).tolist()))
+                ru10 = self.svc.handle(dict(req_u, obs_timestamps=(ts_u + 10.0).tolist()))
+                self.assertEqual(ru["decision_mode"], ru2["decision_mode"])
+                self.assertEqual(ru["decision_mode"], ru10["decision_mode"])
+                self.assertEqual(ru["all_explanations"], ru2["all_explanations"])
+                self.assertEqual(ru["all_explanations"], ru10["all_explanations"])
+                self.assertEqual(ru["inferred_summary"], ru10["inferred_summary"])
+
+        # (e) Genuine within-window early-exit contradiction:
+        #     Fast launch that hits a mid-table rough patch and stays inside bounds through t=1.8 s
+        #     makes smooth_baseline predict an exit DURING the recording -> MUST be rejected with contradiction reason!
+        sim_early_stop = _integrate_planar_slide_2d(
+            [0.10, 0.33], [1.15, 0.0],
+            a_base=0.12, auto_finish=False, horizon_s=1.8,
+            plane_mode="plane_relative", width_u=1.0, depth_u=0.66,
+            patch_box=[0.42, 0.85, 0.10, 0.56], a_extra=2.1,
+        )
+        r_wc = self.svc.handle({
+            "op": "auto_explore_video",
+            "obs_path_xz": sim_early_stop["path_xz"],
+            "obs_timestamps": sim_early_stop["timestamps"],
+            "plane_mode": "plane_relative",
+            "plane_bounds": [1.0, 0.66],
+            "scale_known": False,
+            "intervention": {"speed_scale": 1.0, "angle_delta_deg": 0.0, "friction_scale": 1.0, "label": "Same speed"},
+        })
+        sb_diag = next((d for d in r_wc["diagnostic_explanations"] if d["id"] == "smooth_baseline"), None)
+        self.assertIsNotNone(sb_diag, "smooth_baseline must be rejected into diagnostic_explanations")
+        self.assertIn("later recorded frames stayed inside", sb_diag["rejection_reason"])
+
+        # (f) Zero-compatible-model honesty (boomerang curved track no linear slide can explain):
+        #     MUST report no_compatible_model, NEVER promote rejected model into all_explanations or displayed_forecasts!
+        ts_b = np.arange(40) / 30.0
+        pts_b = [[float(0.15 + 0.55 * np.sin(2.5 * t)), float(0.25 + 0.30 * (1.0 - np.cos(2.5 * t)))] for t in ts_b]
+        r_zero = self.svc.handle({
+            "op": "auto_explore_video",
+            "obs_path_xz": pts_b,
+            "obs_timestamps": ts_b.tolist(),
+            "plane_mode": "plane_relative",
+            "plane_bounds": [1.0, 0.66],
+            "scale_known": False,
+            "intervention": {"speed_scale": 1.0, "angle_delta_deg": 0.0, "friction_scale": 1.0, "label": "Same speed"},
+        })
+        self.assertEqual(r_zero["decision_mode"], "no_compatible_model")
+        self.assertIsNone(r_zero["best_supported_id"])
+        self.assertEqual(len(r_zero["all_explanations"]), 0)
+        self.assertEqual(len(r_zero["displayed_forecasts"]), 0)
+        self.assertGreaterEqual(len(r_zero["diagnostic_explanations"]), 1)
+        self.assertNotIn("±0%", r_zero["headline"])
+
 
 if __name__ == "__main__":
     unittest.main()

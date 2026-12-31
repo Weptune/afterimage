@@ -865,17 +865,33 @@ export async function trackAutoPrefixBlind(decoded2, plane, emptyBg, { selectedS
 }
 
 /**
- * Property-bound plain-English intervention parser for single-video exploration.
+ * Complete-clause, property-bound plain-English intervention parser for single-video exploration.
  *
  * STRICT INVARIANTS:
- *   - NEVER leaks a multiplier from one property (e.g. "double the friction" or "twice as heavy")
- *     into launch speed!
- *   - NEVER silently turns an unsupported, invalid, or unrecognized typed question into "20% faster"!
+ *   - Parses the COMPLETE request before simulating — NEVER silently discards an unparsed clause,
+ *     contradiction, negation, or unsupported second edit!
+ *   - Binds percentage and multiplier changes strictly to their own property (e.g., "reduce friction by 50%"
+ *     and "50% less friction" both map identically to frictionScale = 0.5 without touching speed).
  *   - Reserves "20% faster" strictly for initial first-load (`allowDefault: true`) or explicit input.
- *   - Supports unchanged speed ("same speed", "as recorded", "original speed").
+ *   - Makes explicit when interpreting push-force language ("push twice as hard", "harder") as higher
+ *     launch speed is an assumption.
  */
 export function parseVideoQuestion(rawText, { allowDefault = false } = {}) {
   const txt = String(rawText || '').trim()
+  const makeReject = (label, reason, suggestedAlternative, asksMetricUnits = false) => ({
+    supported: false,
+    reason,
+    suggestedAlternative,
+    rawQuestion: txt,
+    label,
+    interpretation: null,
+    pushForceAssumption: false,
+    speedScale: 1.0,
+    angleDeltaDeg: 0.0,
+    frictionScale: 1.0,
+    asksMetricUnits,
+  })
+
   if (!txt) {
     if (allowDefault) {
       return {
@@ -884,72 +900,58 @@ export function parseVideoQuestion(rawText, { allowDefault = false } = {}) {
         suggestedAlternative: null,
         rawQuestion: 'What if I slide it 20% faster?',
         label: '20% faster',
-        interpretation: 'Speed ×1.20 (+20% faster) · Angle 0° · Friction ×1.00',
+        interpretation: 'Speed ×1.20 (+20%) · Angle 0° · Friction ×1.00 (observed)',
+        pushForceAssumption: false,
         speedScale: 1.2,
         angleDeltaDeg: 0.0,
         frictionScale: 1.0,
         asksMetricUnits: false,
       }
     }
-    return {
-      supported: false,
-      reason: 'Please enter a what-if question (speed, direction, or surface friction).',
-      suggestedAlternative: 'What if I slide it 20% faster?',
-      rawQuestion: '',
-      label: 'Empty question',
-      interpretation: null,
-      speedScale: 1.0,
-      angleDeltaDeg: 0.0,
-      frictionScale: 1.0,
-      asksMetricUnits: false,
-    }
+    return makeReject(
+      'Empty question',
+      'Please enter a what-if question (speed, direction, or surface friction).',
+      'What if I slide it 20% faster?',
+      false,
+    )
   }
 
   const lower = txt.toLowerCase()
   const asksMetricUnits = /\b(metres?|meters?|cm|centimetres?|centimeters?|mm|millimetres?|millimeters?|inches?|feet|ft|m\/s)\b/i.test(txt)
 
-  // 1) Reject unsupported physical properties explicitly (NEVER silently alter speed instead!)
+  // 1) Reject explicitly unsupported physical properties BEFORE any partial match!
   if (/\b(heavy|heavier|lighter|weight|mass|kg|kilograms?|grams?|pounds?|lbs?)\b/.test(lower)) {
-    return {
-      supported: false,
-      reason: 'Changing object mass/weight is not supported in single-video planar mode (under uniform sliding friction, deceleration is independent of mass unless aerodynamic drag or collisions are modelled).',
-      suggestedAlternative: 'What if I double the friction?',
-      rawQuestion: txt,
-      label: 'Unsupported: mass change',
-      interpretation: null,
-      speedScale: 1.0,
-      angleDeltaDeg: 0.0,
-      frictionScale: 1.0,
+    return makeReject(
+      'Unsupported: mass change',
+      'Changing object mass/weight is not supported in single-video planar mode (under uniform sliding friction, deceleration is independent of mass unless aerodynamic drag or collisions are modelled).',
+      'What if I double the friction?',
       asksMetricUnits,
-    }
+    )
   }
-  if (/\b(gravity|moon|mars|bounce|bouncier|restitution|slope|tilted?|ramp|incline|wind|magnet|rope|spring|obstacle|wall|barrier|spin|backspin)\b/.test(lower)) {
-    return {
-      supported: false,
-      reason: 'This single-video preview supports speed, launch direction, and surface friction changes on a flat surface (3D obstacles, slopes, gravity, wind, or spin require the 3D Workspace editor).',
-      suggestedAlternative: 'What if I aim 15 degrees left?',
-      rawQuestion: txt,
-      label: 'Unsupported physical edit',
-      interpretation: null,
-      speedScale: 1.0,
-      angleDeltaDeg: 0.0,
-      frictionScale: 1.0,
+  if (/\b(gravity|moon|mars|bounce|bouncier|restitution|slope|tilted?|ramp|incline|wind|magnet|rope|spring|obstacle|wall|barrier|bumper|spin|backspin|topspin|bigger|smaller|wider|narrower|taller|shorter|shape|size|oil|water|wet)\b/.test(lower)) {
+    return makeReject(
+      'Unsupported physical edit',
+      'This single-video preview supports speed, launch direction, and surface friction changes on a flat surface (3D obstacles, object size/shape, slopes, gravity, wind, or spin require the 3D Workspace editor).',
+      'What if I aim 15 degrees left?',
       asksMetricUnits,
-    }
+    )
   }
   if (/-\s*\d+\s*%|\b(?:0|zero)\s*(?:%\s*)?(?:speed|velocity|fast|push)\b|\b(?:negative|backwards?)\s+speed\b/.test(lower)) {
-    return {
-      supported: false,
-      reason: 'Invalid launch speed value. Enter a positive speed change (e.g. "20% faster", "30% slower", or "half speed").',
-      suggestedAlternative: 'What if I slide it 20% slower?',
-      rawQuestion: txt,
-      label: 'Invalid speed value',
-      interpretation: null,
-      speedScale: 1.0,
-      angleDeltaDeg: 0.0,
-      frictionScale: 1.0,
+    return makeReject(
+      'Invalid speed value',
+      'Invalid launch speed value. Enter a positive speed change (e.g. "20% faster", "30% slower", or "half speed").',
+      'What if I slide it 20% slower?',
       asksMetricUnits,
-    }
+    )
+  }
+  // Reject negated edit clauses rather than silently dropping "not"/"don't"!
+  if (/\b(?:don'?t|do\s+not|didn'?t|won'?t|wouldn'?t|shouldn'?t|never|not)\s+(?:make\s+(?:it\s+)?|slide\s+(?:it\s+)?|push\s+(?:it\s+)?|go\s+|aim\s+)?(?:\d+(?:\.\d+)?\s*%\s*)?(?:faster|slower|harder|softer|smoother|rougher|slippery|double|triple|halve|half|reduce|increase|lower|raise|cut|left|right|change|alter|modify)\b|\bno\s+(?:faster|slower|harder|softer|smoother|rougher|more\s+friction|less\s+friction)\b/.test(lower)) {
+    return makeReject(
+      'Negated edit not supported',
+      'Negated changes (such as "don\'t" or "not faster") do not specify a single target value. State the exact speed, direction, or friction you want instead.',
+      'What if I slide it at the same speed?',
+      asksMetricUnits,
+    )
   }
 
   let speedScale = 1.0
@@ -959,123 +961,170 @@ export function parseVideoQuestion(rawText, { allowDefault = false } = {}) {
   let matchedAngle = false
   let matchedFriction = false
   let explicitSameSpeed = false
+  let pushForceAssumption = false
 
-  // Working string: strip each property's matched clause so multipliers NEVER bleed into another property!
-  let rem = lower
+  // Normalize hyphens/unicode minus and preserve a mutable remainder to verify 100% of clauses are handled!
+  let rem = lower.replace(/[–—]/g, '-')
 
-  // 2) FRICTION clause (parsed & stripped FIRST so "double the friction" NEVER triggers speed!)
-  const fricRules = [
-    { re: /\b(?:no|zero|without)\s+friction\b|\bfrictionless\b/, val: 0.0 },
-    { re: /\b(?:double|twice|2x|2\s*times)\s+(?:the\s+)?(?:surface\s+)?(?:friction|drag|resistance)\b|\b(?:friction|drag|resistance)\s+(?:is\s+)?(?:doubled|twice|2x|2\s*times)\b/, val: 2.0 },
-    { re: /\b(?:triple|3x|3\s*times)\s+(?:the\s+)?(?:surface\s+)?(?:friction|drag|resistance)\b/, val: 3.0 },
-    { re: /\b(?:half|0\.5x)\s+(?:the\s+)?(?:surface\s+)?(?:friction|drag|resistance)\b|\bcut\s+(?:the\s+)?friction\s+in\s+half\b/, val: 0.5 },
-    { re: /(\d+(?:\.\d+)?)\s*x\s+(?:the\s+)?(?:surface\s+)?(?:friction|drag|resistance)\b/, fn: m => Number(m[1]) },
-    { re: /(\d+(?:\.\d+)?)\s*%\s*(?:more|higher|extra)\s+(?:surface\s+)?(?:friction|drag|resistance)\b/, fn: m => 1 + Number(m[1]) / 100 },
-    { re: /(\d+(?:\.\d+)?)\s*%\s*(?:less|lower)\s+(?:surface\s+)?(?:friction|drag|resistance)\b/, fn: m => 1 - Number(m[1]) / 100 },
-    { re: /\b(?:slippery|icy|ice|very\s+smooth)\b/, val: 0.35 },
-    { re: /\b(?:smoother|less\s+friction|lower\s+friction|smooth\s+surface)\b/, val: 0.55 },
-    { re: /\b(?:rougher|stickier|more\s+friction|higher\s+friction|high\s+friction)\b/, val: 1.65 },
-  ]
-  for (const rule of fricRules) {
-    const m = rem.match(rule.re)
-    if (m) {
-      const v = rule.fn ? rule.fn(m) : rule.val
-      if (!Number.isFinite(v) || v < 0 || v > 5.0) {
-        return {
-          supported: false,
-          reason: `Friction multiplier (${v}) is outside the supported range [0× .. 5×].`,
-          suggestedAlternative: 'What if I double the friction?',
-          rawQuestion: txt, label: 'Invalid friction value', interpretation: null,
-          speedScale: 1.0, angleDeltaDeg: 0.0, frictionScale: 1.0, asksMetricUnits,
-        }
+  const applyMatchAll = (rules, onVal) => {
+    const vals = []
+    for (const rule of rules) {
+      const gRe = new RegExp(rule.re.source, rule.re.flags.includes('g') ? rule.re.flags : rule.re.flags + 'g')
+      let m
+      while ((m = gRe.exec(rem)) !== null) {
+        const v = rule.fn ? rule.fn(m) : rule.val
+        vals.push({ v, rule, text: m[0] })
       }
-      frictionScale = v
-      matchedFriction = true
-      rem = rem.replace(rule.re, ' ')
-      break
+      if (vals.length) {
+        rem = rem.replace(gRe, ' ')
+      }
     }
+    return onVal(vals)
   }
 
-  // 3) DIRECTION / ANGLE clause (parsed & stripped before speed)
+  // 2) FRICTION clauses (verb-object AND noun-modifier forms treated equivalently, stripped cleanly!)
+  const fricNoun = '(?:the\\s+)?(?:surface\\s+)?(?:friction|drag|resistance)'
+  const fricRules = [
+    { re: new RegExp(`\\b(?:no|zero|without)\\s+${fricNoun}\\b|\\bfrictionless\\b`), val: 0.0 },
+    { re: new RegExp(`\\b(?:same|unchanged|original|keep\\s+(?:the\\s+)?same)\\s+${fricNoun}\\b|\\b${fricNoun}\\s+(?:is\\s+|stays\\s+)?(?:the\\s+)?(?:same|unchanged)\\b`), val: 1.0 },
+    { re: new RegExp(`\\b(?:reduce|lower|decrease|cut|drop)\\s+${fricNoun}\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%`), fn: m => 1 - Number(m[1]) / 100 },
+    { re: new RegExp(`\\b(?:increase|raise|boost)\\s+${fricNoun}\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%`), fn: m => 1 + Number(m[1]) / 100 },
+    { re: new RegExp(`\\b${fricNoun}\\s+(?:is\\s+)?(?:reduced|lowered|decreased|cut|dropped)\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%`), fn: m => 1 - Number(m[1]) / 100 },
+    { re: new RegExp(`\\b${fricNoun}\\s+(?:is\\s+)?(?:increased|raised|boosted)\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%`), fn: m => 1 + Number(m[1]) / 100 },
+    { re: new RegExp(`(\\d+(?:\\.\\d+)?)\\s*%\\s*(?:less|lower|reduced)\\s+${fricNoun}\\b`), fn: m => 1 - Number(m[1]) / 100 },
+    { re: new RegExp(`(\\d+(?:\\.\\d+)?)\\s*%\\s*(?:more|higher|extra|increased)\\s+${fricNoun}\\b`), fn: m => 1 + Number(m[1]) / 100 },
+    { re: new RegExp(`\\b(?:set|make)\\s+${fricNoun}\\s+(?:to\\s+)?(\\d+(?:\\.\\d+)?)\\s*%`), fn: m => Number(m[1]) / 100 },
+    { re: new RegExp(`\\b(?:double|twice|2x|2\\s*times)\\s+${fricNoun}\\b|\\b${fricNoun}\\s+(?:is\\s+)?(?:doubled|twice|2x|2\\s*times)\\b`), val: 2.0 },
+    { re: new RegExp(`\\b(?:triple|3x|3\\s*times)\\s+${fricNoun}\\b|\\b${fricNoun}\\s+(?:is\\s+)?(?:tripled|3x|3\\s*times)\\b`), val: 3.0 },
+    { re: new RegExp(`\\b(?:half|halve|0\\.5x)\\s+${fricNoun}\\b|\\bcut\\s+${fricNoun}\\s+in\\s+half\\b|\\b${fricNoun}\\s+(?:is\\s+)?halved\\b`), val: 0.5 },
+    { re: new RegExp(`(\\d+(?:\\.\\d+)?)\\s*x\\s+${fricNoun}\\b|\\b${fricNoun}\\s+(?:by\\s+|to\\s+)?(\\d+(?:\\.\\d+)?)\\s*x\\b`), fn: m => Number(m[1] || m[2]) },
+    { re: /\b(?:slippery|icy|ice|very\s+smooth)\b/, val: 0.35 },
+    { re: new RegExp(`\\b(?:smoother|less\\s+friction|lower\\s+friction|smooth\\s+surface|reduce\\s+${fricNoun}|lower\\s+${fricNoun})\\b`), val: 0.55 },
+    { re: new RegExp(`\\b(?:rougher|stickier|more\\s+friction|higher\\s+friction|high\\s+friction|increase\\s+${fricNoun}|raise\\s+${fricNoun})\\b`), val: 1.65 },
+  ]
+  const fricCheck = applyMatchAll(fricRules, vals => {
+    if (!vals.length) return null
+    for (const item of vals) {
+      if (!Number.isFinite(item.v) || item.v < 0 || item.v > 5.0) {
+        return makeReject('Invalid friction value', `Friction multiplier (${item.v}) is outside the supported range [0× .. 5×].`, 'What if I double the friction?', asksMetricUnits)
+      }
+    }
+    const distinct = vals.filter((x, i) => vals.findIndex(y => Math.abs(y.v - x.v) < 1e-3) === i)
+    if (distinct.length > 1) {
+      return makeReject('Contradictory friction edits', 'Your question specifies conflicting friction changes. Pick one friction setting.', 'What if I reduce friction by 50%?', asksMetricUnits)
+    }
+    frictionScale = distinct[0].v
+    matchedFriction = true
+    return null
+  })
+  if (fricCheck) return fricCheck
+
+  // 3) DIRECTION / ANGLE clauses (stripped cleanly before speed)
   const angleRules = [
+    { re: /\b(?:same|unchanged|original)\s+(?:direction|angle|aim)\b/, val: 0.0 },
     { re: /(\d+(?:\.\d+)?)\s*(?:deg|degrees?|°)\s*(?:to\s+the\s+)?(?:left|up|counter-?clockwise)\b/, fn: m => -Number(m[1]) },
     { re: /(\d+(?:\.\d+)?)\s*(?:deg|degrees?|°)\s*(?:to\s+the\s+)?(?:right|down|clockwise)\b/, fn: m => Number(m[1]) },
-    { re: /\b(?:aim|push|slide|go|steer)?\s*(?:slightly\s+)?(?:to\s+the\s+)?(?:left|upward|upper\s+lane)\b/, val: -20 },
+    { re: /\b(?:aim|push|slide|go|steer|turn|angle)?\s*(?:it\s+)?(?:slightly\s+)?(?:to\s+the\s+)?(?:left|upward|upper\s+lane)\b/, val: -20 },
     { re: /\b(?:avoid|bypass|miss(?:es|ing)?\s+(?:the\s+)?(?:patch|rough))\b/, val: -22 },
-    { re: /\b(?:aim|push|slide|go|steer)?\s*(?:slightly\s+)?(?:to\s+the\s+)?(?:right|downward|lower\s+lane)\b/, val: 18 },
+    { re: /\b(?:aim|push|slide|go|steer|turn|angle)?\s*(?:it\s+)?(?:slightly\s+)?(?:to\s+the\s+)?(?:right|downward|lower\s+lane)\b/, val: 18 },
     { re: /\b(?:different\s+direction|other\s+way|different\s+angle)\b/, val: -20 },
   ]
-  for (const rule of angleRules) {
-    const m = rem.match(rule.re)
-    if (m) {
-      const deg = rule.fn ? rule.fn(m) : rule.val
-      if (!Number.isFinite(deg) || Math.abs(deg) > 75) {
-        return {
-          supported: false,
-          reason: `Launch angle change (${deg}°) is outside the supported range [-75° .. +75°].`,
-          suggestedAlternative: 'What if I aim 15 degrees left?',
-          rawQuestion: txt, label: 'Invalid angle', interpretation: null,
-          speedScale: 1.0, angleDeltaDeg: 0.0, frictionScale: 1.0, asksMetricUnits,
-        }
+  const angleCheck = applyMatchAll(angleRules, vals => {
+    if (!vals.length) return null
+    for (const item of vals) {
+      if (!Number.isFinite(item.v) || Math.abs(item.v) > 75) {
+        return makeReject('Invalid angle', `Launch angle change (${item.v}°) is outside the supported range [-75° .. +75°].`, 'What if I aim 15 degrees left?', asksMetricUnits)
       }
-      angleDeltaDeg = deg
-      matchedAngle = true
-      rem = rem.replace(rule.re, ' ')
-      break
     }
-  }
+    const distinct = vals.filter((x, i) => vals.findIndex(y => Math.abs(y.v - x.v) < 0.5) === i)
+    if (distinct.length > 1) {
+      return makeReject('Contradictory direction edits', 'Your question asks to aim in conflicting directions. Pick one launch angle.', 'What if I aim 15 degrees left?', asksMetricUnits)
+    }
+    angleDeltaDeg = distinct[0].v
+    matchedAngle = true
+    return null
+  })
+  if (angleCheck) return angleCheck
 
-  // 4) SPEED clause (parsed strictly from remaining text!)
-  if (/\b(?:same\s+speed|unchanged(?:\s+speed)?|original\s+(?:speed|launch|slide)|as\s+recorded|no\s+change|1x\s*speed|100%\s*speed)\b/.test(rem)) {
-    speedScale = 1.0
-    matchedSpeed = true
-    explicitSameSpeed = true
-  } else {
-    const speedRules = [
-      { re: /(\d+(?:\.\d+)?)\s*%\s*(?:faster|harder|stronger|more\s+speed)\b/, fn: m => 1 + Number(m[1]) / 100 },
-      { re: /(\d+(?:\.\d+)?)\s*%\s*(?:slower|softer|gentler|less\s+speed)\b/, fn: m => 1 - Number(m[1]) / 100 },
-      { re: /\b(?:twice|double)\s+(?:as\s+)?(?:fast|hard|strong|the\s+speed|speed)\b|\b(?:double|twice)\s+(?:the\s+)?(?:push|launch|velocity)\b/, val: 2.0 },
-      { re: /\b(?:half)\s+(?:as\s+)?(?:fast|hard|the\s+speed|speed)\b|\bhalf\s+speed\b/, val: 0.5 },
-      { re: /(\d+(?:\.\d+)?)\s*x\s*(?:faster|speed|harder|as\s+fast|velocity)?\b/, fn: m => Number(m[1]) },
-      { re: /\b(?:faster|harder|stronger)\b/, val: 1.2 },
-      { re: /\b(?:slower|softer|gentler)\b/, val: 0.8 },
-    ]
-    for (const rule of speedRules) {
-      const m = rem.match(rule.re)
-      if (m) {
-        const v = rule.fn ? rule.fn(m) : rule.val
-        if (!Number.isFinite(v) || v < 0.2 || v > 3.5) {
-          return {
-            supported: false,
-            reason: `Speed multiplier (${v}×) is outside the supported range [0.2× .. 3.5×].`,
-            suggestedAlternative: 'What if I slide it 20% faster?',
-            rawQuestion: txt, label: 'Invalid speed multiplier', interpretation: null,
-            speedScale: 1.0, angleDeltaDeg: 0.0, frictionScale: 1.0, asksMetricUnits,
-          }
-        }
-        speedScale = v
-        matchedSpeed = true
-        break
+  // 4) SPEED / PUSH clauses (verb-object AND modifier forms; push-force words explicitly flagged!)
+  const spdNoun = '(?:the\\s+)?(?:launch\\s+|initial\\s+)?(?:speed|velocity)'
+  const speedRules = [
+    { re: /\b(?:same\s+speed|unchanged(?:\s+speed)?|original\s+(?:speed|launch|slide)|as\s+recorded|no\s+change|1x\s*speed|100%\s*speed)\b/, val: 1.0, same: true },
+    { re: new RegExp(`\\b(?:increase|raise|boost)\\s+${spdNoun}\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%`), fn: m => 1 + Number(m[1]) / 100 },
+    { re: new RegExp(`\\b(?:reduce|lower|decrease|cut|drop)\\s+${spdNoun}\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%`), fn: m => 1 - Number(m[1]) / 100 },
+    { re: /(\d+(?:\.\d+)?)\s*%\s*(?:faster|more\s+speed|higher\s+speed)\b/, fn: m => 1 + Number(m[1]) / 100 },
+    { re: /(\d+(?:\.\d+)?)\s*%\s*(?:harder|stronger)\b/, fn: m => 1 + Number(m[1]) / 100, pushAssume: true },
+    { re: /(\d+(?:\.\d+)?)\s*%\s*(?:slower|less\s+speed|lower\s+speed)\b/, fn: m => 1 - Number(m[1]) / 100 },
+    { re: /(\d+(?:\.\d+)?)\s*%\s*(?:softer|gentler)\b/, fn: m => 1 - Number(m[1]) / 100, pushAssume: true },
+    { re: /\b(?:twice|double)\s+(?:as\s+)?(?:fast|the\s+speed|speed)\b|\b(?:double|twice)\s+(?:the\s+)?(?:launch\s+)?velocity\b/, val: 2.0 },
+    { re: /\b(?:twice|double)\s+(?:as\s+)?(?:hard|strong)\b|\b(?:double|twice)\s+(?:the\s+)?push\b/, val: 2.0, pushAssume: true },
+    { re: /\b(?:half|halve)\s+(?:as\s+)?(?:fast|the\s+speed|speed)\b|\bhalf\s+speed\b/, val: 0.5 },
+    { re: /\b(?:half)\s+(?:as\s+)?(?:hard|strong)\b/, val: 0.5, pushAssume: true },
+    { re: /(\d+(?:\.\d+)?)\s*x\s*(?:faster|speed|as\s+fast|velocity)\b/, fn: m => Number(m[1]) },
+    { re: /(\d+(?:\.\d+)?)\s*x\s*(?:harder|as\s+hard|stronger)\b/, fn: m => Number(m[1]), pushAssume: true },
+    { re: /(\d+(?:\.\d+)?)\s*x\b/, fn: m => Number(m[1]) },
+    { re: /\b(?:faster|speed\s+up)\b/, val: 1.2 },
+    { re: /\b(?:harder|stronger)\b/, val: 1.2, pushAssume: true },
+    { re: /\b(?:slower|slow\s+down)\b/, val: 0.8 },
+    { re: /\b(?:softer|gentler)\b/, val: 0.8, pushAssume: true },
+  ]
+  const speedCheck = applyMatchAll(speedRules, vals => {
+    if (!vals.length) return null
+    for (const item of vals) {
+      if (!Number.isFinite(item.v) || item.v < 0.2 || item.v > 3.5) {
+        return makeReject('Invalid speed multiplier', `Speed multiplier (${item.v}×) is outside the supported range [0.2× .. 3.5×].`, 'What if I slide it 20% faster?', asksMetricUnits)
       }
     }
-  }
+    const distinct = vals.filter((x, i) => vals.findIndex(y => Math.abs(y.v - x.v) < 1e-3) === i)
+    if (distinct.length > 1) {
+      return makeReject('Contradictory speed edits', 'Your question specifies conflicting launch speeds. Pick one speed change.', 'What if I slide it 20% faster?', asksMetricUnits)
+    }
+    speedScale = distinct[0].v
+    matchedSpeed = true
+    explicitSameSpeed = vals.some(x => x.rule.same)
+    pushForceAssumption = vals.some(x => x.rule.pushAssume)
+    return null
+  })
+  if (speedCheck) return speedCheck
+
+  // 5) Complete-clause residual audit: strip ONLY harmless conversational filler and reject ANY
+  //    remaining unhandled edit, number, or meaningful phrase (NEVER silently simulate a subset!)
+  const FILLER_WORDS = new Set([
+    'what', 'if', 'happens', 'happen', 'would', 'will', 'could', 'can', 'does', 'do', 'did',
+    'i', 'we', 'you', 'it', 'its', 'this', 'that', 'the', 'a', 'an', 'some', 'any',
+    'object', 'block', 'box', 'puck', 'ball', 'package', 'piece', 'item', 'thing',
+    'surface', 'table', 'tabletop', 'floor', 'desk', 'patch', 'spot', 'area', 'region', 'lane',
+    'and', 'with', 'but', 'then', 'also', 'while', 'or', 'so', 'at', 'on', 'to', 'by', 'of', 'in', 'for', 'from', 'into', 'onto', 'across', 'along', 'over', 'off', 'out', 'up', 'down',
+    'is', 'are', 'was', 'were', 'be', 'being', 'been', 'become', 'becomes', 'became', 'get', 'gets', 'got',
+    'make', 'made', 'making', 'let', 'keep', 'kept', 'stay', 'stays', 'have', 'has', 'had',
+    'slide', 'slides', 'sliding', 'slid', 'push', 'pushes', 'pushed', 'pushing', 'launch', 'launches', 'launched',
+    'throw', 'throws', 'threw', 'move', 'moves', 'moved', 'moving', 'go', 'goes', 'going', 'went',
+    'travel', 'travels', 'roll', 'rolls', 'rolling', 'stop', 'stops', 'stopping', 'fall', 'falls', 'falling',
+    'edge', 'end', 'reach', 'reaches', 'hit', 'hits', 'distance', 'far', 'farther', 'further',
+    'how', 'many', 'much', 'where', 'when', 'still', 'just', 'only', 'slightly', 'bit', 'little', 'very', 'really',
+    'please', 'try', 'instead', 'about', 'around', 'roughly', 'approximately', 'here', 'there', 'now', 'next', 'again',
+    'meters', 'metres', 'meter', 'metre', 'cm', 'centimeters', 'centimetres', 'mm', 'millimeters', 'millimetres', 'inches', 'feet', 'ft', 'm', 's',
+    'same', 'original', 'recorded', 'current', 'initial', 'as', 'than', 'more', 'less',
+  ])
+  const cleanedRem = rem.replace(/[^a-z0-9%.]+/g, ' ').trim()
+  const leftoverTokens = cleanedRem
+    ? cleanedRem.split(/\s+/).filter(tok => {
+        if (!tok) return false
+        if (/\d|%/.test(tok)) return true
+        return !FILLER_WORDS.has(tok)
+      })
+    : []
 
   if (!matchedSpeed && !matchedAngle && !matchedFriction) {
-    return {
-      supported: false,
-      reason: `Could not identify a supported change (speed, direction, or surface friction) in "${txt}". Keeping your previous result unchanged.`,
-      suggestedAlternative: 'What if I slide it 20% faster?',
-      rawQuestion: txt,
-      label: 'Unrecognized question',
-      interpretation: null,
-      speedScale: 1.0,
-      angleDeltaDeg: 0.0,
-      frictionScale: 1.0,
+    return makeReject(
+      'Unrecognized question',
+      `Could not identify a supported change (speed, direction, or surface friction) in "${txt}". Keeping your previous result unchanged.`,
+      'What if I slide it 20% faster?',
       asksMetricUnits,
-    }
+    )
   }
 
-  // Build crisp label & explicit pre-replay interpretation!
+  // Build crisp label & suggested rewrite from the understood portion (used if leftoverTokens > 0!)
   const parts = []
   if (explicitSameSpeed && !matchedAngle && !matchedFriction) {
     parts.push('Same speed')
@@ -1090,12 +1139,34 @@ export function parseVideoQuestion(rawText, { allowDefault = false } = {}) {
     if (frictionScale === 0) parts.push('Zero friction')
     else if (Math.abs(frictionScale - 2.0) < 0.02) parts.push('Double friction')
     else if (Math.abs(frictionScale - 0.5) < 0.02) parts.push('Half friction')
-    else parts.push(frictionScale < 0.45 ? 'Slippery surface' : frictionScale < 1 ? `Friction ×${frictionScale.toFixed(2)}` : `Friction ×${frictionScale.toFixed(2)}`)
+    else parts.push(frictionScale < 0.45 ? 'Slippery surface' : `Friction ×${frictionScale.toFixed(2)}`)
+  }
+
+  if (leftoverTokens.length > 0) {
+    const rewriteBits = []
+    if (Math.abs(speedScale - 1.0) > 1e-3) {
+      const pct = Math.round((speedScale - 1) * 100)
+      rewriteBits.push(pct > 0 ? `slide it ${pct}% faster` : `slide it ${Math.abs(pct)}% slower`)
+    }
+    if (Math.abs(angleDeltaDeg) > 0.5) {
+      rewriteBits.push(angleDeltaDeg < 0 ? `aim ${Math.abs(Math.round(angleDeltaDeg))} degrees left` : `aim ${Math.round(angleDeltaDeg)} degrees right`)
+    }
+    if (matchedFriction && Math.abs(frictionScale - 1.0) > 1e-3) {
+      rewriteBits.push(frictionScale < 1 ? `reduce friction by ${Math.round((1 - frictionScale) * 100)}%` : `increase friction by ${Math.round((frictionScale - 1) * 100)}%`)
+    }
+    const suggestion = rewriteBits.length ? `What if I ${rewriteBits.join(' and ')}?` : 'What if I slide it 20% faster?'
+    return makeReject(
+      'Partially unhandled question',
+      `Could not apply part of your request ("${leftoverTokens.join(' ')}"). Keeping your previous result unchanged rather than simulating only part of your question.`,
+      suggestion,
+      asksMetricUnits,
+    )
   }
 
   const spdDesc = Math.abs(speedScale - 1.0) <= 1e-3 ? '×1.00 (same)' : `×${speedScale.toFixed(2)} (${speedScale > 1 ? '+' : ''}${Math.round((speedScale - 1) * 100)}%)`
   const angDesc = Math.abs(angleDeltaDeg) <= 0.5 ? '0°' : `${angleDeltaDeg < 0 ? Math.abs(Math.round(angleDeltaDeg)) + '° left' : Math.round(angleDeltaDeg) + '° right'}`
   const fricDesc = Math.abs(frictionScale - 1.0) <= 1e-3 ? '×1.00 (observed)' : `×${frictionScale.toFixed(2)}`
+  const pushNote = pushForceAssumption ? ' · assumes harder/softer push scales launch speed' : ''
 
   return {
     supported: true,
@@ -1103,7 +1174,8 @@ export function parseVideoQuestion(rawText, { allowDefault = false } = {}) {
     suggestedAlternative: null,
     rawQuestion: txt,
     label: parts.join(' · ') || 'Same speed',
-    interpretation: `Speed ${spdDesc} · Angle ${angDesc} · Friction ${fricDesc}`,
+    interpretation: `Speed ${spdDesc} · Angle ${angDesc} · Friction ${fricDesc}${pushNote}`,
+    pushForceAssumption,
     speedScale: Number(speedScale.toFixed(4)),
     angleDeltaDeg: Number(angleDeltaDeg.toFixed(2)),
     frictionScale: Number(frictionScale.toFixed(4)),

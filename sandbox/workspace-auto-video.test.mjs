@@ -338,6 +338,73 @@ try {
   const metricPrompt = await page.evaluate(() => window.__afterimageAuto.lastResult.metric_scale_prompt)
   assert(/metres require physical scale/i.test(metricPrompt), `Expected honest metric scale prompt! Got: ${metricPrompt}`)
 
+  // -------------------------------------------------------------------------
+  // TEST 2b: Exact compound.mjs regressions — equivalent phrasings MUST give identical speed/friction & path!
+  //   - "What if I slide it 10% faster and reduce friction by 50%?" == "with 50% less friction?" (speed=1.1, fric=0.5)
+  //   - "What if I slide it 10% faster?" -> speed=1.1, fric=1.0 control
+  //   - "What if I push it twice as hard?" -> speed=2.0 + explicit push-force assumption note
+  //   - Partial unsupported combo / negation / contradiction -> REJECTED cleanly (no partial simulation!)
+  // -------------------------------------------------------------------------
+  await page.fill('#vidAutoQuestionInput', 'What if I slide it 10% faster and reduce friction by 50%?')
+  await page.click('#vidAutoAskBtn')
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_applied?.speed_scale === 1.1 && window.__afterimageAuto?.lastResult?.intervention_applied?.friction_scale === 0.5, { timeout: 15000 })
+  const rComp1 = await page.evaluate(() => ({
+    applied: window.__afterimageAuto.lastResult.intervention_applied,
+    mode: window.__afterimageAuto.lastResult.decision_mode,
+    ends: window.__afterimageAuto.lastResult.displayed_forecasts.map(f => f.end_xz),
+    interp: document.getElementById('vidAutoInterp').textContent,
+  }))
+
+  await page.fill('#vidAutoQuestionInput', 'What if I slide it 10% faster with 50% less friction?')
+  await page.click('#vidAutoAskBtn')
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastQuestion?.rawQuestion === 'What if I slide it 10% faster with 50% less friction?', { timeout: 15000 })
+  const rComp2 = await page.evaluate(() => ({
+    applied: window.__afterimageAuto.lastResult.intervention_applied,
+    mode: window.__afterimageAuto.lastResult.decision_mode,
+    ends: window.__afterimageAuto.lastResult.displayed_forecasts.map(f => f.end_xz),
+  }))
+  assert(rComp1.applied.speed_scale === 1.1 && rComp1.applied.friction_scale === 0.5, `Compound reduce-by-50% failed: ${JSON.stringify(rComp1)}`)
+  assert(JSON.stringify(rComp1.applied) === JSON.stringify(rComp2.applied) && JSON.stringify(rComp1.ends) === JSON.stringify(rComp2.ends), `Equivalent compound phrasings diverged! ${JSON.stringify(rComp1)} vs ${JSON.stringify(rComp2)}`)
+
+  await page.fill('#vidAutoQuestionInput', 'What if I slide it 10% faster?')
+  await page.click('#vidAutoAskBtn')
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_applied?.speed_scale === 1.1 && window.__afterimageAuto?.lastResult?.intervention_applied?.friction_scale === 1, { timeout: 15000 })
+  const rCompCtrl = await page.evaluate(() => ({
+    applied: window.__afterimageAuto.lastResult.intervention_applied,
+    ends: window.__afterimageAuto.lastResult.displayed_forecasts.map(f => f.end_xz),
+  }))
+  assert(rCompCtrl.applied.friction_scale === 1 && JSON.stringify(rCompCtrl.ends) !== JSON.stringify(rComp1.ends), `Speed-only control must stay friction=1 and differ from 50%-less-friction!`)
+
+  // Unsupported second edit, negation, and contradiction MUST trigger NO forecast and keep speed-only control unchanged!
+  for (const badPrompt of [
+    'What if I slide it 10% faster and add a rubber bumper?',
+    'What if I slide it 10% faster and make it twice as heavy?',
+    'What if I do not slide it 20% faster?',
+    'What if I slide it 10% faster and 20% slower?',
+  ]) {
+    await page.fill('#vidAutoQuestionInput', badPrompt)
+    await page.click('#vidAutoAskBtn')
+    await page.waitForFunction((p) => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastRejectedQuestion?.rawQuestion === p, badPrompt, { timeout: 15000 })
+    const badCheck = await page.evaluate(() => ({
+      rejected: window.__afterimageAuto.lastRejectedQuestion?.supported === false,
+      unsupVisible: !document.getElementById('vidAutoUnsupportedBox').hidden,
+      prevBanner: document.querySelector('#vidAutoOutcomeBox .vid-prev-banner')?.textContent || '',
+      preservedSpeed: window.__afterimageAuto.lastResult.intervention_applied.speed_scale,
+    }))
+    assert(badCheck.rejected && badCheck.unsupVisible && /Previous result \(unchanged\)/i.test(badCheck.prevBanner) && badCheck.preservedSpeed === 1.1, `Bad prompt "${badPrompt}" not properly rejected: ${JSON.stringify(badCheck)}`)
+  }
+
+  // Push-force language MUST explicitly surface the launch-speed assumption!
+  await page.fill('#vidAutoQuestionInput', 'What if I push it twice as hard?')
+  await page.click('#vidAutoAskBtn')
+  await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_applied?.speed_scale === 2, { timeout: 15000 })
+  const rPush = await page.evaluate(() => ({
+    applied: window.__afterimageAuto.lastResult.intervention_applied,
+    pushForceAssumption: window.__afterimageAuto.lastQuestion?.pushForceAssumption,
+    interp: document.getElementById('vidAutoInterp').textContent,
+  }))
+  assert(rPush.applied.speed_scale === 2 && rPush.pushForceAssumption === true && /assumes harder\/softer push/i.test(rPush.interp), `Push-force assumption not made explicit: ${JSON.stringify(rPush)}`)
+
   await page.click('button.vid-q-chip[data-q="What if I slide it 20% slower?"]')
   await page.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_label === '20% slower', { timeout: 15000 })
   const rSlow = await page.evaluate(() => ({
@@ -509,17 +576,21 @@ try {
   await recPage.waitForSelector('#vidAutoOutcomeBox:not([hidden])', { timeout: 30000 })
   await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && Boolean(window.__afterimageAuto?.lastResult), { timeout: 15000 })
   await recPage.waitForTimeout(450)
-  await recPage.click('button.vid-q-chip[data-q="What if I slide it 45% faster?"]')
-  await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_label === '45% faster', { timeout: 15000 })
-  await recPage.waitForTimeout(450)
-  await recPage.fill('#vidAutoQuestionInput', 'What if I double the friction?')
+  await recPage.fill('#vidAutoQuestionInput', 'What if I slide it 10% faster and reduce friction by 50%?')
   await recPage.click('#vidAutoAskBtn')
-  await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_applied?.friction_scale === 2, { timeout: 15000 })
-  await recPage.waitForTimeout(400)
-  await recPage.fill('#vidAutoQuestionInput', 'What if the object is twice as heavy?')
+  await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_applied?.friction_scale === 0.5, { timeout: 15000 })
+  await recPage.waitForTimeout(450)
+  await recPage.fill('#vidAutoQuestionInput', 'What if I slide it 10% faster and make it twice as heavy?')
   await recPage.click('#vidAutoAskBtn')
   await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && !document.getElementById('vidAutoUnsupportedBox').hidden, { timeout: 15000 })
   await recPage.waitForTimeout(450)
+  await recPage.click('button.vid-q-chip[data-q="What if I slide it 45% faster?"]')
+  await recPage.waitForFunction(() => !window.__afterimageAuto?.busy && window.__afterimageAuto?.lastResult?.intervention_label === '45% faster', { timeout: 15000 })
+  await recPage.waitForTimeout(450)
+  await recPage.evaluate(() => { document.getElementById('vidAutoClip2Box').open = true })
+  await recPage.setInputFiles('#vidAutoClip2Input', fastPath)
+  await recPage.waitForSelector('#vidAutoClip2Result:not([hidden])', { timeout: 25000 })
+  await recPage.waitForTimeout(550)
   const recVideo = recPage.video()
   await recPage.close()
   const rawRecPath = await recVideo.path()
@@ -537,6 +608,7 @@ try {
     rough_patch_20pct_evidence_compatible: r1,
     rough_patch_45pct_compatible_fall_vs_stop: r45,
     typed_prompt_regressions: { double_friction: rFric, twice_as_heavy_rejected: rMass, same_speed: rSame, slower_20pct: rSlow },
+    compound_phrasing_regressions: { reduce_by_50: rComp1, fifty_pct_less: rComp2, speed_only_control: rCompCtrl, push_twice_as_hard: rPush },
     metric_scale_honesty_prompt: metricPrompt,
     optional_clip2_fast_blind_check: {
       attempt_kind: c2Fast.attempt_kind,
