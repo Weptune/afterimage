@@ -70,6 +70,26 @@ PARTIAL_CLIP_MIN_COVERAGE = 0.85
 ENTITY_TOKEN_PREFIX = "__ent__"
 
 
+def _sanitize_content_sha256(val: Any) -> str | None:
+    if not isinstance(val, str):
+        return None
+    s = val.strip().lower()
+    if len(s) == 64 and all(c in "0123456789abcdef" for c in s):
+        return s
+    return None
+
+
+def _get_evidence_recording_digests(world: WorldRepresentation) -> list[str]:
+    prop = world.global_properties.get("evidence_recording_digests")
+    raw = prop.value if (prop is not None and isinstance(prop.value, list)) else []
+    out: list[str] = []
+    for item in raw:
+        s = _sanitize_content_sha256(item)
+        if s and s not in out:
+            out.append(s)
+    return out
+
+
 def _canon_hash(obj: Any) -> str:
     return hashlib.sha256(
         json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
@@ -3813,10 +3833,17 @@ class UnifiedWorkspaceService:
 
             # Optional separate what-if replay using a user-edited assumption (kept strictly separate from inferred!)
             edited_assumption = _sanitize_assumption_spec(req.get("edited_assumption"))
-            previewed_before_commit = bool(req.get("previewed_before_commit", False))
+            rec_sha256 = _sanitize_content_sha256(req.get("recording_content_sha256"))
+            evidence_digests = _get_evidence_recording_digests(world)
+            is_in_evidence = bool(rec_sha256 and rec_sha256 in evidence_digests)
+
+            previewed_before_commit = bool(req.get("previewed_before_commit", False)) or is_in_evidence
             exploratory_reason = str(req.get("exploratory_reason") or "").strip() or None
             req_attempt_kind = str(req.get("attempt_kind") or "blind_first_attempt").strip()
-            if previewed_before_commit or exploratory_reason or req_attempt_kind != "blind_first_attempt":
+            if is_in_evidence:
+                attempt_kind = "evidence_reconstruction"
+                exploratory_reason = "recording_already_in_evidence"
+            elif previewed_before_commit or exploratory_reason or req_attempt_kind != "blind_first_attempt":
                 attempt_kind = "exploratory_rerun"
             else:
                 attempt_kind = "blind_first_attempt"
@@ -3826,7 +3853,11 @@ class UnifiedWorkspaceService:
 
             edited_assumption_replay = None
             if edited_assumption is not None and not _assumptions_equal(edited_assumption, inferred_strip):
-                edited_after_rev = bool(edited_assumption.get("edited_after_reveal", False)) or previewed_before_commit or (attempt_kind == "exploratory_rerun")
+                edited_after_rev = (
+                    bool(edited_assumption.get("edited_after_reveal", False))
+                    or previewed_before_commit
+                    or (attempt_kind != "blind_first_attempt")
+                )
                 edited_assumption["edited_after_reveal"] = edited_after_rev
                 mech_edit = edited_assumption if (edited_assumption["enabled"] and edited_assumption["extra_decel"] > 0.0) else None
                 t_ed0 = time.perf_counter()
@@ -3839,7 +3870,7 @@ class UnifiedWorkspaceService:
                     "label": (
                         "Edited assumption what-if (POST-REVEAL — NOT BLIND)"
                         if edited_after_rev
-                        else "Edited assumption what-if (set before reveal)"
+                        else "Frozen user-edited assumption (pre-reveal)"
                     ),
                     "actor_path": [[round(float(c), 4) for c in p] for p in ed_row["actor_path"]],
                     "timestamps": [float(t) for t in ed_row["timestamps"]],
@@ -3876,6 +3907,73 @@ class UnifiedWorkspaceService:
                 "note": pre_note,
             }
 
+            # Build plain-English pre-reveal consequential disagreement summary (never invents a selection rule!)
+            floor_mu = float(w_eval.global_properties.get("floor_friction", EpistemicValue(0.21)).value)
+            nom_fall = bool(preds["nominal"].get("predicted_fall", False))
+            nom_end = preds["nominal"]["end_pos"]
+            consequential_disagreement: dict[str, Any] = {"has_disagreement": False, "kind": None, "outcomes": []}
+            if native_revised_replay is not None and inferred_strip is not None:
+                rep_fall = bool(native_revised_replay.get("predicted_fall", False))
+                rep_end = native_revised_replay["end_pos"]
+                sep_m = math.hypot(float(nom_end[0]) - float(rep_end[0]), float(nom_end[2]) - float(rep_end[2]))
+                ib = inferred_strip["box"]
+                if nom_fall != rep_fall:
+                    consequential_disagreement = {
+                        "has_disagreement": True,
+                        "kind": "fall_vs_stop",
+                        "headline": (
+                            "Nominal surface predicts a fall off the table; Clip-1 rough patch predicts a stop on the table."
+                            if nom_fall and not rep_fall
+                            else "Nominal surface predicts a stop on the table; Clip-1 rough patch predicts a fall."
+                        ),
+                        "outcomes": [
+                            {
+                                "id": "nominal",
+                                "title": "Nominal flat surface",
+                                "verdict": "Falls off the table edge" if nom_fall else "Stops on the table",
+                                "assumption": f"Uniform surface friction (μ = {floor_mu:.2f}), no extra rough region.",
+                                "end_xz": [round(float(nom_end[0]), 2), round(float(nom_end[2]), 2)],
+                                "predicted_fall": nom_fall,
+                            },
+                            {
+                                "id": "native_revised_replay",
+                                "title": f"Inferred rough patch (+{inferred_strip['extra_decel']:.1f} m/s²)",
+                                "verdict": "Falls off the table edge" if rep_fall else "Stops on the table",
+                                "assumption": f"Clip-1 slowdown extends over X=[{ib[0]:.2f}..{ib[1]:.2f}], Z=[{ib[2]:.2f}..{ib[3]:.2f}] m.",
+                                "end_xz": [round(float(rep_end[0]), 2), round(float(rep_end[2]), 2)],
+                                "predicted_fall": rep_fall,
+                            },
+                        ],
+                        "depends_on": "Whether this launch crosses the assumed rough region inferred from Clip 1.",
+                        "endpoint_gap_m": round(sep_m, 3),
+                    }
+                elif sep_m >= 0.50:
+                    consequential_disagreement = {
+                        "has_disagreement": True,
+                        "kind": "large_endpoint_divergence",
+                        "headline": f"Forecasts diverge by {sep_m * 100:.0f} cm depending on whether this slide hits the rough patch.",
+                        "outcomes": [
+                            {
+                                "id": "nominal",
+                                "title": "Nominal flat surface",
+                                "verdict": f"Slides farther to ({nom_end[0]:.2f}, {nom_end[2]:.2f}) m",
+                                "assumption": f"Uniform surface friction (μ = {floor_mu:.2f}), no extra rough region.",
+                                "end_xz": [round(float(nom_end[0]), 2), round(float(nom_end[2]), 2)],
+                                "predicted_fall": nom_fall,
+                            },
+                            {
+                                "id": "native_revised_replay",
+                                "title": f"Inferred rough patch (+{inferred_strip['extra_decel']:.1f} m/s²)",
+                                "verdict": f"Stops shorter at ({rep_end[0]:.2f}, {rep_end[2]:.2f}) m",
+                                "assumption": f"Clip-1 slowdown extends over X=[{ib[0]:.2f}..{ib[1]:.2f}], Z=[{ib[2]:.2f}..{ib[3]:.2f}] m.",
+                                "end_xz": [round(float(rep_end[0]), 2), round(float(rep_end[2]), 2)],
+                                "predicted_fall": rep_fall,
+                            },
+                        ],
+                        "depends_on": "Whether the Clip-1 rough patch covers this path (the unvisited boundary is an assumption).",
+                        "endpoint_gap_m": round(sep_m, 3),
+                    }
+
             commit_body = _to_float_tree({
                 "source_world_revision": source_world_rev,
                 "world_revision": w_eval.revision,
@@ -3887,11 +3985,15 @@ class UnifiedWorkspaceService:
                 "calibration_required": calibration_required,
                 "prefix_cutoff_s": round(float(prefix_cutoff_s), 4),
                 "source_kind": source_kind,
+                "recording_content_sha256": rec_sha256,
+                "evidence_recording_digests": evidence_digests,
+                "is_in_evidence": is_in_evidence,
                 "attempt_kind": attempt_kind,
                 "exploratory_reason": exploratory_reason,
                 "launch_velocity_source": launch_vel_src,
                 "previewed_before_commit": previewed_before_commit,
                 "pre_reveal_recommendation": pre_reveal_rec,
+                "consequential_disagreement": consequential_disagreement,
                 "inferred_assumption": inferred_strip,
                 "edited_assumption": edited_assumption,
                 "action": [round(float(x), 4) for x in action_req],
@@ -4215,11 +4317,14 @@ class UnifiedWorkspaceService:
                 "source_kind": source_kind,
                 "is_synthetic": is_synthetic,
                 "validation_scope_label": scope_label,
+                "recording_content_sha256": committed.get("recording_content_sha256"),
+                "is_in_evidence": bool(committed.get("is_in_evidence", False)),
                 "attempt_kind": str(committed.get("attempt_kind") or ("exploratory_rerun" if committed.get("previewed_before_commit") else "blind_first_attempt")),
                 "exploratory_reason": committed.get("exploratory_reason"),
                 "launch_velocity_source": str(committed.get("launch_velocity_source") or "unknown"),
                 "previewed_before_commit": bool(committed.get("previewed_before_commit", False)),
                 "pre_reveal_recommendation": committed.get("pre_reveal_recommendation"),
+                "consequential_disagreement": committed.get("consequential_disagreement"),
                 "inferred_assumption": committed.get("inferred_assumption"),
                 "edited_assumption": committed.get("edited_assumption"),
                 "observation_count_when_frozen": int(committed.get("observation_count", 0)),
@@ -4361,6 +4466,14 @@ class UnifiedWorkspaceService:
                 )
                 label = str(raw_obs.get("label", "Recorded observation"))[:64]
                 source_kind = str(raw_obs.get("source_kind", "recorded_clip"))
+                obs_rec_sha256 = _sanitize_content_sha256(raw_obs.get("recording_content_sha256"))
+                if obs_rec_sha256:
+                    cur_digs = _get_evidence_recording_digests(world)
+                    if obs_rec_sha256 not in cur_digs:
+                        cur_digs.append(obs_rec_sha256)
+                    world.global_properties["evidence_recording_digests"] = EpistemicValue(
+                        cur_digs, "known", 0.0, "evidence_bookkeeping"
+                    )
 
             spec_nom = world_to_rapier_spec(world, hidden_mechanism=None)
             sim_log.append(1)

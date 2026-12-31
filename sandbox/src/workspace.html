@@ -222,8 +222,8 @@
         <ul>
           <li>Lock phone on a tripod / fixed stand at <strong>&ge; 30 fps</strong> over an unobstructed flat table.</li>
           <li>Measure 4 rectangle corners (TL &rarr; TR &rarr; BR &rarr; BL) plus 1 independent 5th landmark (&ge; 5 cm from corners).</li>
-          <li>Record Clip 1 (full slide), then Clip 2 with a visibly different speed or direction chosen in advance.</li>
-          <li>Keep the first blind attempt intact (including losses or abstentions); use what-if edits only after reveal.</li>
+          <li>Record 2&ndash;3 distinct launches (different speed/direction chosen in advance): Clip 1 to learn, Clip 2 to test blindly, optional Clip 3 to blind-test a frozen surface edit.</li>
+          <li>Keep the first blind attempt intact (including losses or abstentions). Exact-copy detection applies within the current session only.</li>
         </ul>
       </details>
       <div id="vidError" class="callout" hidden></div>
@@ -323,6 +323,10 @@
             <button type="button" id="vidAsmResetBtn" class="small">Reset to Clip 1 inferred</button>
             <button type="button" id="vidAsmReplayBtn" class="small solid" disabled>Run what-if replay (+1 sim)</button>
           </div>
+          <div class="row">
+            <button type="button" id="vidAsmFreezeBtn" class="small" disabled>Freeze edit for next unseen clip</button>
+          </div>
+          <div id="vidAsmFreezeNote" class="vid-meta" hidden></div>
           <div id="vidWhatIfResult" class="vid-summary" hidden></div>
         </div>
       </details>

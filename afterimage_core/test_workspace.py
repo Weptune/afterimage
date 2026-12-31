@@ -955,6 +955,42 @@ class HardenedWorkspaceTests(unittest.TestCase):
         self.assertEqual(wi_resp["extra_sim_calls"], 1)
         self.assertLess(wi_resp["score"]["endpoint_err_m"], 0.10)
 
+        # 3c) Recording byte-SHA256 evidence binding & pre-reveal consequential disagreement!
+        demo_sha = "a" * 64
+        other_sha = "b" * 64
+        obs_sha = self.svc.handle({
+            "op": "observe", "session_id": "t8_sha", "world": imp["world"], "backend": "neural_v6", "anomaly": "none",
+            "observation": {
+                "label": "Clip 1 with byte digest", "action": cross_c1,
+                "actor_path": sim_c1["actor_path"], "timestamps": sim_c1["timestamps"],
+                "source_kind": "synthetic_video_integration",
+                "recording_content_sha256": demo_sha,
+            },
+        })
+        p_same_ev = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_sha", "world": obs_sha["world"],
+            "action": cross_c1, "start_pos_xz": [0.65, 2.0], "prefix_cutoff_s": 0.2333,
+            "calibration": calib_receipt, "source_kind": "synthetic_video_integration",
+            "recording_content_sha256": demo_sha, "attempt_kind": "blind_first_attempt",
+            "anomaly": "none",
+        })
+        self.assertTrue(p_same_ev["committed"]["is_in_evidence"])
+        self.assertEqual(p_same_ev["committed"]["attempt_kind"], "evidence_reconstruction")
+        self.assertTrue(p_same_ev["committed"]["previewed_before_commit"])
+        p_new_clip = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_sha", "world": obs_sha["world"],
+            "action": fast_act, "start_pos_xz": [0.6807, 2.0136], "prefix_cutoff_s": 0.2333,
+            "calibration": calib_receipt, "source_kind": "synthetic_video_integration",
+            "recording_content_sha256": other_sha, "attempt_kind": "blind_first_attempt",
+            "anomaly": "none",
+        })
+        self.assertFalse(p_new_clip["committed"]["is_in_evidence"])
+        self.assertEqual(p_new_clip["committed"]["attempt_kind"], "blind_first_attempt")
+        dis = p_new_clip["committed"]["consequential_disagreement"]
+        self.assertTrue(dis["has_disagreement"])
+        self.assertEqual(dis["kind"], "fall_vs_stop")
+        self.assertEqual(len(dis["outcomes"]), 2)
+
         # 4) Revised on-table trajectory leaving supported planar domain MUST be invalidated at exit tick!
         from afterimage_core.workspace_engine import audit_forecast_physical_consistency
         nom_stay = self.svc.rollout.simulate_one(spec_nom, ctrl_c1, rate_hz=120)

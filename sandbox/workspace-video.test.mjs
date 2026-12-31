@@ -17,8 +17,8 @@
  *      Each reported alongside the simple Clip 1 displacement replay baseline.
  */
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 
@@ -314,7 +314,7 @@ try {
   await page.goto(`http://127.0.0.1:${port}/workspace`, { waitUntil: 'networkidle' })
   await page.waitForSelector('#loading[hidden]', { state: 'attached', timeout: 30000 })
 
-  // Render real oblique WebMs for all launches
+  // Render self-contained oblique WebMs for all launches (including a true 10 fps clip — zero external path dependency!)
   const paths = {}
   for (const key of ['ctrl1', 'ctrl2', 'cross1', 'cross2', 'slow', 'fast']) {
     const p = join(OUT_DIR, `${key}_synth.webm`)
@@ -323,6 +323,8 @@ try {
   }
   const occPath = join(OUT_DIR, 'occluded_synth.webm')
   writeFileSync(occPath, await synthesizeObliqueWebm(page, { path3D: refs.ctrl1.actual_path, timestamps: refs.ctrl1.actual_timestamps, widthM, depthM, cornersPx, checkWorldM, W, H, occluded: true }))
+  const synth10fpsPath = join(OUT_DIR, 'low10fps_synth.webm')
+  writeFileSync(synth10fpsPath, await synthesizeObliqueWebm(page, { path3D: refs.ctrl1.actual_path, timestamps: refs.ctrl1.actual_timestamps, widthM, depthM, cornersPx, checkWorldM, W, H, fps: 10 }))
 
   await page.click('#observeVideoBtn')
   await page.waitForSelector('#videoModal[open]')
@@ -332,33 +334,29 @@ try {
   await page.fill('#vidSx', '0.36'); await page.fill('#vidSy', '0.30'); await page.fill('#vidSz', '0.36')
   await page.fill('#vidFric', '0.21'); await page.fill('#vidHorizon', '2.4')
 
-  // CHECK 1: Real saved 10fps.webm through the ACTUAL browser importer (source PTS deduplication!)
-  const real10fpsCandidates = [
-    process.env.AFTERIMAGE_10FPS_WEBM,
-    resolve(HERE, '..', '..', 'afterimage', 'outputs', 'workspace-f028d72-review', '10fps.webm'),
-  ].filter(Boolean)
-  const tenFpsPath = real10fpsCandidates.find(p => existsSync(p)) || null
-  let tenFpsCheck = { tested: false, skipped: true }
-  if (tenFpsPath) {
-    await page.setInputFiles('#vidClip1Input', tenFpsPath)
-    await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.decoded1?.fileName === '10fps.webm')
-    const dec10 = await page.evaluate(() => ({
-      frames: window.__afterimageVideo.decoded1.frames.length,
-      effectiveFps: window.__afterimageVideo.decoded1.effectiveFps,
-      timingVerified: window.__afterimageVideo.decoded1.timingVerified,
-      missingPts: window.__afterimageVideo.decoded1.missingSourcePtsIndices,
-      firstSourcePts: window.__afterimageVideo.decoded1.sourceMediaTimes.slice(0, 6),
-      skippedDups: window.__afterimageVideo.decoded1.duplicateSeeksSkipped,
-      firstTs: window.__afterimageVideo.decoded1.timestamps.slice(0, 6),
-    }))
-    for (const [cx, cy] of cornersPx) await clickCanvasPixel(page, cx, cy, W, H)
-    await page.click('#vidTrack1Btn')
-    await page.waitForSelector('#vidError:not([hidden])')
-    const err10 = await page.locator('#vidError').textContent()
-    assert(/Low source FPS|insufficient distinct frames/i.test(err10), `10fps.webm MUST be rejected by real importer! Got: ${err10}`)
-    assert(dec10.timingVerified === true && dec10.missingPts.length === 0 && dec10.firstSourcePts[0] !== null && dec10.skippedDups >= 20, `10fps.webm per-frame PTS check failed: ${JSON.stringify(dec10)}`)
-    tenFpsCheck = { tested: true, skipped: false, ...dec10, rejection: err10.trim() }
-  }
+  // CHECK 1: Self-contained 10 fps WebM through the ACTUAL browser importer (source PTS deduplication!)
+  const tenFpsPath = (process.env.AFTERIMAGE_10FPS_WEBM && existsSync(process.env.AFTERIMAGE_10FPS_WEBM))
+    ? process.env.AFTERIMAGE_10FPS_WEBM
+    : synth10fpsPath
+  await page.setInputFiles('#vidClip1Input', tenFpsPath)
+  await page.waitForFunction(() => !window.__afterimageVideo?.busy && Boolean(window.__afterimageVideo?.decoded1))
+  const dec10 = await page.evaluate(() => ({
+    fileName: window.__afterimageVideo.decoded1.fileName,
+    frames: window.__afterimageVideo.decoded1.frames.length,
+    effectiveFps: window.__afterimageVideo.decoded1.effectiveFps,
+    timingVerified: window.__afterimageVideo.decoded1.timingVerified,
+    missingPts: window.__afterimageVideo.decoded1.missingSourcePtsIndices,
+    firstSourcePts: window.__afterimageVideo.decoded1.sourceMediaTimes.slice(0, 6),
+    skippedDups: window.__afterimageVideo.decoded1.duplicateSeeksSkipped,
+    firstTs: window.__afterimageVideo.decoded1.timestamps.slice(0, 6),
+  }))
+  for (const [cx, cy] of cornersPx) await clickCanvasPixel(page, cx, cy, W, H)
+  await page.click('#vidTrack1Btn')
+  await page.waitForSelector('#vidError:not([hidden])')
+  const err10 = await page.locator('#vidError').textContent()
+  assert(/Low source FPS|insufficient distinct frames/i.test(err10), `10fps clip MUST be rejected by real importer! Got: ${err10}`)
+  assert(dec10.timingVerified === true && dec10.missingPts.length === 0 && dec10.firstSourcePts[0] !== null && dec10.skippedDups >= 20, `10fps per-frame PTS check failed: ${JSON.stringify(dec10)}`)
+  const tenFpsCheck = { tested: true, ...dec10, rejection: err10.trim() }
 
   // CHECK 2: Collinear quad, wrong 5th mark (~29 cm), and occluded clip
   await page.click('#vidResetCorners')
@@ -428,12 +426,16 @@ try {
     const paused = await page.evaluate(() => ({
       tracked2NullBeforePlay: window.__afterimageVideo.tracked2 === null,
       digest: window.__afterimageVideo.lastClip2Commit.prediction_digest,
+      contentSha256: window.__afterimageVideo.decoded2.contentSha256,
       cutoffS: window.__afterimageVideo.prefix2.prefixCutoffS,
       frozenV0: window.__afterimageVideo.prefix2.velEst.vel,
       setupCollapsed: !document.getElementById('vidSetupDetails').open,
+      disagreementText: document.getElementById('vidDisagreementCard')?.textContent || '',
+      hasTechDisclosure: Boolean(document.querySelector('#vidClip2FrozenBox details.vid-tech-details')),
     }))
     assert(paused.tracked2NullBeforePlay === true, 'Suffix must NOT be tracked before Play!')
     assert(paused.setupCollapsed === true, 'Setup details should auto-collapse after Clip 1 freeze!')
+    assert(paused.hasTechDisclosure === true, 'Technical details disclosure must exist in frozen box!')
     if (capturePrefix) {
       await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, `${capturePrefix}_paused.png`) })
     }
@@ -491,12 +493,13 @@ try {
   assert(fastByBk.analytical.physically_valid === false && fastByBk.analytical.excluded_from_winner === true, 'Fast analytical underground fall MUST be invalidated & excluded!')
   assert(rFast.score.best_primary_backend === 'nominal' && rFast.score.valid_primary_count === 1, 'Expected single valid primary nominal')
   assert(/ONLY VALID PRIMARY/.test(rFast.resultsText) && !/LOWEST VALID/.test(rFast.resultsText), `Fast nominal badge should be ONLY VALID PRIMARY, never LOWEST VALID! Text: ${rFast.resultsText}`)
+  assert(/Falls off the table edge/i.test(rFast.paused.disagreementText) && /Stops on the table/i.test(rFast.paused.disagreementText), `Expected pre-reveal consequential disagreement card on fast! Got: ${rFast.paused.disagreementText}`)
   assert(rFast.score.lowest_overall_observed.id === 'native_revised_replay', `Fast lowest observed must be native_revised_replay! Got ${JSON.stringify(rFast.score.lowest_overall_observed)}`)
   assert(rFast.score.native_revised_replay_score.endpoint_err_m < 0.35, `Expected accurate inferred replay on fast, got ${rFast.score.native_revised_replay_score.endpoint_err_m}`)
 
   // CHECK 4: Editable surface assumption what-if on Bypass (AFTER reveal -> MUST be labelled POST-REVEAL WHAT-IF, NOT BLIND!)
-  // Right now rBypass is loaded and revealed; auto-padded Z_min (~1.84 m) caused honest failure (~1.1 m).
   const bypassFirstDigest = rBypass.score.prediction_digest
+  const bypassSha256 = rBypass.paused.contentSha256
   const bypassInferredErr = rBypass.score.native_revised_replay_score.endpoint_err_m
   assert(bypassInferredErr > 0.60, `Expected honest inferred-patch failure on bypass, got ${bypassInferredErr}`)
   await page.evaluate(() => { document.getElementById('vidAssumptionBox').open = true })
@@ -517,11 +520,9 @@ try {
   assert(whatIfCheck.inferredUnchanged === true, 'Editing assumption must NOT overwrite inferredAssumption!')
   assert(whatIfCheck.firstReceiptVisible && whatIfCheck.firstReceiptText.includes(bypassFirstDigest.slice(0, 12)), 'First blind receipt must remain visible & preserved!')
   await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, 'bypass_edited_whatif.png') })
-  await page.click('#vidAsmResetBtn')
-  const resetZ0 = await page.inputValue('#vidAsmZ0')
-  assert(Number(resetZ0) < 2.0, `Reset must restore inferred Z_min, got ${resetZ0}`)
 
-  // CHECK 5: Exact Codex post-reveal retry check (reveal -> edit velocity -> freeze again WITHOUT reload)!
+  // CHECK 5: Exact Codex post-reveal retry, RENAMED copy, EVIDENCE Clip 1 replay, and 3rd UNSEEN clip!
+  // 5a) Reveal -> edit velocity -> freeze again WITHOUT reload
   await page.fill('#vidVx2', '4.10')
   await page.fill('#vidVz2', '-0.30')
   await page.click('#vidFreeze2Btn')
@@ -541,13 +542,53 @@ try {
   assert(retryCheck.commit.launch_velocity_source === 'manual_override', 'Manual velocity MUST be recorded as manual_override!')
   assert(/EXPLORATORY RERUN \(NOT BLIND/i.test(retryCheck.frozenText) && !/BLIND FORECAST FROZEN/i.test(retryCheck.frozenText), `Retry text lied about blind status! ${retryCheck.frozenText}`)
   assert(retryCheck.firstReceiptVisible && retryCheck.firstReceiptText.includes(bypassFirstDigest.slice(0, 12)), 'Original first blind receipt was lost after retry!')
-  // Also clear manual velocity & reselect the SAME already-exposed clip -> MUST still be flagged exposed!
   await page.fill('#vidVx2', ''); await page.fill('#vidVz2', '')
+
+  // 5b) Exact-byte RENAMED copy (renamed_copy.webm) of already-revealed ctrl2_synth.webm -> MUST match SHA-256 & stay exploratory!
+  const renamedPath = join(OUT_DIR, 'renamed_copy.webm')
+  copyFileSync(paths.ctrl2, renamedPath)
   await page.setInputFiles('#vidClip2Input', [])
-  await page.setInputFiles('#vidClip2Input', paths.ctrl2)
-  await page.waitForFunction(() => !window.__afterimageVideo?.busy && Boolean(window.__afterimageVideo?.decoded2))
+  await page.setInputFiles('#vidClip2Input', renamedPath)
+  await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.decoded2?.fileName === 'renamed_copy.webm')
+  const renamedSha = await page.evaluate(() => window.__afterimageVideo.decoded2.contentSha256)
+  assert(renamedSha === bypassSha256, `Renamed copy must produce identical byte SHA-256! ${renamedSha} != ${bypassSha256}`)
   const reselectInfo = await page.locator('#vidRelease2Info').textContent()
-  assert(/ALREADY EXPOSED IN THIS SESSION/i.test(reselectInfo), `Reselecting exposed clip must warn! Got: ${reselectInfo}`)
+  assert(/ALREADY EXPOSED IN THIS SESSION/i.test(reselectInfo), `Renamed exposed copy must warn! Got: ${reselectInfo}`)
+  await page.click('#vidFreeze2Btn')
+  await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.lastClip2Commit?.committed?.recording_content_sha256 === window.__afterimageVideo?.decoded2?.contentSha256, { timeout: 25000 })
+  const renamedCheck = await page.evaluate(() => ({
+    commit: window.__afterimageVideo.lastClip2Commit.committed,
+    frozenText: document.getElementById('vidClip2FrozenBox').textContent,
+    firstReceiptText: document.getElementById('vidFirstReceiptBox').textContent,
+  }))
+  assert(renamedCheck.commit.attempt_kind === 'exploratory_rerun' && renamedCheck.commit.previewed_before_commit === true, `Renamed copy bypassed blind check! ${JSON.stringify(renamedCheck.commit.attempt_kind)}`)
+  assert(renamedCheck.commit.edited_assumption?.edited_after_reveal === true, 'Edited assumption on renamed exposed clip must stay edited_after_reveal=true!')
+  assert(renamedCheck.firstReceiptText.includes(bypassFirstDigest.slice(0, 12)), 'Renamed copy must preserve original first blind receipt!')
+
+  // 5c) Loading Clip 1 itself (cross1_synth.webm) as Clip 2 -> MUST be refused as blind & labelled IN-SAMPLE RECONSTRUCTION!
+  await page.setInputFiles('#vidClip2Input', [])
+  await page.setInputFiles('#vidClip2Input', paths.cross1)
+  await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.decoded2?.fileName === 'cross1_synth.webm')
+  const demoInfo = await page.locator('#vidRelease2Info').textContent()
+  assert(/ALREADY IN CLIP 1 EVIDENCE/i.test(demoInfo), `Clip 1 loaded as Clip 2 must warn! Got: ${demoInfo}`)
+  await page.click('#vidFreeze2Btn')
+  await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.lastClip2Commit?.committed?.is_in_evidence === true, { timeout: 25000 })
+  const demoCheck = await page.evaluate(() => ({
+    commit: window.__afterimageVideo.lastClip2Commit.committed,
+    frozenText: document.getElementById('vidClip2FrozenBox').textContent,
+  }))
+  assert(demoCheck.commit.attempt_kind === 'evidence_reconstruction' && demoCheck.commit.is_in_evidence === true && demoCheck.commit.previewed_before_commit === true, `Clip 1 as Clip 2 must be evidence_reconstruction! Got ${demoCheck.commit.attempt_kind}`)
+  assert(/IN-SAMPLE RECONSTRUCTION/i.test(demoCheck.frozenText) && !/BLIND FORECAST FROZEN/i.test(demoCheck.frozenText), `Clip 1 replay lied about blind status! ${demoCheck.frozenText}`)
+
+  // 5d) Freeze edited surface assumption for a GENUINELY NEW unseen 3rd clip (ctrl1_synth.webm) -> MUST be blind_first_attempt with pre-reveal frozen edit!
+  await page.click('#vidAsmFreezeBtn')
+  await page.waitForSelector('#vidAsmFreezeNote:not([hidden])')
+  const rThirdNew = await evaluateClip2(paths.ctrl1)
+  assert(rThirdNew.score.attempt_kind === 'blind_first_attempt' && rThirdNew.score.previewed_before_commit === false, `New unseen 3rd clip must be blind_first_attempt! Got ${rThirdNew.score.attempt_kind}`)
+  assert(rThirdNew.score.edited_assumption_replay_score && rThirdNew.score.edited_assumption_replay_score.edited_after_reveal === false, 'Frozen edited assumption on unseen 3rd clip must be pre-reveal!')
+  await page.click('#vidAsmResetBtn')
+  const resetZ0 = await page.inputValue('#vidAsmZ0')
+  assert(Number(resetZ0) < 2.0, `Reset must restore inferred Z_min, got ${resetZ0}`)
 
   // CHECK 6: Stale setup invalidation when changing source category after freezing Clip 1!
   await page.evaluate(() => { document.getElementById('vidSetupDetails').open = true })
@@ -559,7 +600,7 @@ try {
   // CHECK 7: Out-of-envelope mass (0.08 kg) -> honest neural_v6 ABSTAINED without auto-rescaling + UNCHECKED label
   const lightSum = await calibrateAndFreezeClip1(paths.ctrl1, { massKg: 0.08, use5thCheck: false })
   assert(/Physical calibration UNCHECKED/i.test(lightSum), 'Expected UNCHECKED warning')
-  const lightEval = await evaluateClip2(paths.ctrl1)
+  const lightEval = await evaluateClip2(paths.slow)
   const lightV6 = lightEval.score.scores.find(s => s.backend === 'neural_v6')
   assert(lightV6.abstained === true && lightV6.fallback_only === true, '0.08 kg mass MUST cause neural_v6 abstention!')
 
@@ -602,7 +643,10 @@ try {
     wrong_5th_mark_rejected: bad5thErr.trim(),
     occluded_track_rejected: occErr.trim(),
     post_reveal_retry_marked_exploratory: retryCheck.commit.attempt_kind === 'exploratory_rerun' && retryCheck.commit.previewed_before_commit === true,
-    reselected_exposed_clip_flagged: /ALREADY EXPOSED IN THIS SESSION/i.test(reselectInfo),
+    renamed_copy_matched_sha256_and_exploratory: renamedSha === bypassSha256 && renamedCheck.commit.attempt_kind === 'exploratory_rerun',
+    evidence_clip1_as_clip2_marked_reconstruction: demoCheck.commit.attempt_kind === 'evidence_reconstruction' && demoCheck.commit.is_in_evidence === true,
+    third_unseen_clip_blind_with_frozen_edit: rThirdNew.score.attempt_kind === 'blind_first_attempt' && rThirdNew.score.edited_assumption_replay_score?.edited_after_reveal === false,
+    fast_prereveal_disagreement_shown: /Falls off the table edge/i.test(rFast.paused.disagreementText) && /Stops on the table/i.test(rFast.paused.disagreementText),
     bypass_post_reveal_whatif_check: {
       inferred_auto_err_m: bypassInferredErr,
       edited_zmin_245_err_m: whatIfCheck.wi.score.endpoint_err_m,

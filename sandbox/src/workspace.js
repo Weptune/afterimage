@@ -1175,7 +1175,18 @@ const vidState={
 
 function vidClipKey(dec){
   if(!dec)return null
-  return dec.clipFingerprint||`${dec.fileName||'clip'}|${dec.W}x${dec.H}|${dec.frames?.length||0}`
+  // Stable content identity strictly from original local bytes SHA-256 (independent of filename/WxH/frames).
+  return dec.contentSha256||dec.clipFingerprint||null
+}
+function vidIsInEvidence(sha){
+  if(!sha||!vidState.frozen)return false
+  const digs=vidState.frozen.evidenceClipDigests||[]
+  return digs.includes(sha)
+}
+function vidFmtErr(m){
+  if(m==null||!Number.isFinite(Number(m)))return '—'
+  const v=Number(m)
+  return v<1.0?`${(v*100).toFixed(1)} cm`:`${v.toFixed(2)} m`
 }
 function vidEnsureClipRecord(key){
   if(!key)return null
@@ -1221,7 +1232,7 @@ function vidReadAssumptionEditor(){
   if(x1<=x0+0.02||z1<=z0+0.02)return null
   const key=vidClipKey(vidState.decoded2)
   const rec=key?vidState.exposedClips[key]:null
-  const afterReveal=Boolean(vidState.revealDone||rec?.exposed)
+  const afterReveal=Boolean(vidState.revealDone||rec?.exposed||vidIsInEvidence(key))
   const cand={
     kind:'localized_rough_strip',
     enabled,
@@ -1231,6 +1242,44 @@ function vidReadAssumptionEditor(){
     source:'user_edited',
   }
   return vidAssumptionsMatch(cand,vidState.inferredAssumption)?null:cand
+}
+function vidBuildDisagreementCard(disagree){
+  if(!disagree||!disagree.has_disagreement||!Array.isArray(disagree.outcomes)||disagree.outcomes.length<2)return null
+  const card=document.createElement('div')
+  card.className='vid-disagree'
+  card.id='vidDisagreementCard'
+  const head=document.createElement('div')
+  head.className='vid-disagree-head'
+  head.textContent=disagree.headline
+  const grid=document.createElement('div')
+  grid.className='vid-disagree-grid'
+  for(const o of disagree.outcomes){
+    const c=document.createElement('div')
+    c.className='vid-outcome-card '+(o.predicted_fall?'fall':'stop')
+    const t=document.createElement('div');t.className='vid-outcome-title';t.textContent=o.title
+    const v=document.createElement('div');v.className='vid-outcome-verdict';v.textContent=o.verdict
+    const a=document.createElement('div');a.className='vid-outcome-asm';a.textContent=o.assumption
+    c.append(t,v,a)
+    grid.append(c)
+  }
+  const foot=document.createElement('div')
+  foot.className='vid-disagree-foot'
+  foot.textContent=`Depends on: ${disagree.depends_on}`
+  card.append(head,grid,foot)
+  return card
+}
+function vidBuildTechDisclosure(summaryText,lines){
+  const det=document.createElement('details')
+  det.className='vid-tech-details'
+  const sum=document.createElement('summary')
+  sum.textContent=summaryText
+  det.append(sum)
+  for(const line of lines.filter(Boolean)){
+    const d=document.createElement('div')
+    d.textContent=line
+    det.append(d)
+  }
+  return det
 }
 function vidSyncAssumptionUI(asm){
   const box=$('vidAssumptionBox')
@@ -1387,10 +1436,14 @@ function vidUpdateCornerButton(){
   $('vidFreeze2Btn').disabled=!vidState.frozen||!vidState.decoded2||vidState.busy
   const key2=vidClipKey(vidState.decoded2)
   const rec2=key2?vidState.exposedClips[key2]:null
+  const inEv=vidIsInEvidence(key2)
   const isExploratory=Boolean(rec2?.exposed||rec2?.firstCommit||vidState.clip2PreviewedBeforeCommit)
-  $('vidFreeze2Btn').textContent=isExploratory?'3a. Run exploratory rerun (NOT blind)':'3a. Freeze blind forecast (pause)'
+  $('vidFreeze2Btn').textContent=inEv
+    ?'3a. Run reconstruction (NOT held-out)'
+    :(isExploratory?'3a. Run exploratory rerun (NOT blind)':'3a. Freeze blind forecast (pause)')
   $('vidPlayReveal2Btn').disabled=!vidState.lastClip2Commit||!vidState.decoded2||vidState.busy
   $('vidAsmReplayBtn').disabled=!vidState.frozen||!vidState.inferredAssumption||!vidState.prefix2||vidState.busy
+  $('vidAsmFreezeBtn').disabled=!vidState.frozen||!vidState.inferredAssumption||!vidState.editedAssumption||vidState.busy
 }
 
 function vidRebuildClip2OverlayPaths(){
@@ -1461,10 +1514,13 @@ function vidRedraw(frameIdx=null,{measuredVisibleCount=null,bannerText=null}={})
     :(vidState.clip1NominalPath3D?[{path:vidState.clip1NominalPath3D,color:'#00a88f',label:'Nominal'}]:[])
   const seed=isC2?vidState.seed2:vidState.seed1
   const isExp=vidState.lastClip2Commit?.committed?.attempt_kind==='exploratory_rerun'
+  const isRecon=vidState.lastClip2Commit?.committed?.attempt_kind==='evidence_reconstruction'
   const autoBanner=bannerText||(isC2&&vidState.lastClip2Commit&&!vidState.tracked2
-    ?(isExp
-      ?`EXPLORATORY RERUN (NOT BLIND · t=${vidState.prefix2.prefixCutoffS.toFixed(2)} s)`
-      :`PAUSED AT RELEASE (t=${vidState.prefix2.prefixCutoffS.toFixed(2)} s) · BLIND FORECAST FROZEN`)
+    ?(isRecon
+      ?`IN-SAMPLE RECONSTRUCTION (ALREADY IN EVIDENCE · t=${vidState.prefix2.prefixCutoffS.toFixed(2)} s)`
+      :(isExp
+        ?`EXPLORATORY RERUN (NOT BLIND · t=${vidState.prefix2.prefixCutoffS.toFixed(2)} s)`
+        :`PAUSED AT RELEASE (t=${vidState.prefix2.prefixCutoffS.toFixed(2)} s) · BLIND FORECAST FROZEN`))
     :null)
   drawVideoOverlay($('vidCanvas'),dec,clamped,{
     cornersPx:vidState.cornersPx,
@@ -1730,6 +1786,7 @@ $('vidFreeze1Btn').onclick=async()=>{
     const sourceKind=vidState.sourceKind1||'unknown'
     const okImp=await request('import_scene',{data:vidState.scene1,anomaly:'none'})
     if(!okImp||!state)throw Error('Failed to import calibrated video tabletop scene.')
+    const clip1Sha=vidClipKey(vidState.decoded1)
     const okObs=await request('observe',{
       anomaly:'none',
       observation:{
@@ -1738,11 +1795,12 @@ $('vidFreeze1Btn').onclick=async()=>{
         actor_path:vidState.tracked1.actorPath3D,
         timestamps:vidState.tracked1.timestamps,
         source_kind:sourceKind,
+        recording_content_sha256:clip1Sha,
       },
     })
     if(!okObs||!state)throw Error('Failed to apply Clip 1 observation to workspace.')
 
-    // Freeze ONE consistent settings snapshot + collapse Step 1 setup + reveal Clip-1 inferred surface assumption!
+    // Freeze ONE consistent settings snapshot + bind Clip 1 byte-SHA256 to evidence + collapse Step 1 setup!
     vidState.inferredAssumption=state.inferred_assumption?structuredClone(state.inferred_assumption):null
     vidState.editedAssumption=null
     vidState.whatIfReplay=null
@@ -1754,10 +1812,13 @@ $('vidFreeze1Btn').onclick=async()=>{
       settingsSig:vidState.settingsSig1,
       scenePayload:structuredClone(vidState.scene1),
       clip1TrackWorldXZ:vidState.tracked1.actorPath3D.map(p=>[p[0],p[2]]),
+      evidenceClipDigests:clip1Sha?[clip1Sha]:[],
       inferredAssumption:vidState.inferredAssumption?structuredClone(vidState.inferredAssumption):null,
+      committedEditedAssumption:null,
       emptyBg:vidState.tracked1.emptyScene?new Uint8ClampedArray(vidState.tracked1.emptyScene):null,
     }
     vidSyncAssumptionUI(vidState.inferredAssumption)
+    $('vidAsmFreezeNote').hidden=true
     $('vidSetupDetails').open=false
     $('vidClip2Input').disabled=false
     $('vidVx2').disabled=false
@@ -1765,7 +1826,7 @@ $('vidFreeze1Btn').onclick=async()=>{
     const chkTag=vidState.calib1.physicalCalibrationChecked
       ?`5th-mark spot check ${(vidState.calib1.physicalCheckErrM*100).toFixed(1)} cm`
       :'5th-mark UNCHECKED'
-    $('vidFrozenBanner').textContent=`FROZEN after Clip 1 (rev ${state.world.revision.slice(4,12)} · ${state.world.observations.length} obs · table ${vidState.calib1.forwardAxis} · ${chkTag} · ${sourceKind}). Load held-out Clip 2.`
+    $('vidFrozenBanner').textContent=`FROZEN after Clip 1 (${state.world.observations.length} obs · table ${vidState.calib1.forwardAxis} · ${chkTag} · ${sourceKind}). Load a new held-out clip to predict blindly.`
     vidRedraw()
   }catch(err){
     vidShowError(err.message||String(err))
@@ -1780,6 +1841,7 @@ for(const id of ['vidAsmEnabled','vidAsmX0','vidAsmX1','vidAsmZ0','vidAsmZ1','vi
     vidState.editedAssumption=vidReadAssumptionEditor()
     vidState.whatIfReplay=null
     vidRebuildClip2OverlayPaths()
+    vidUpdateCornerButton()
     vidRedraw()
   })
 }
@@ -1787,10 +1849,28 @@ $('vidAsmResetBtn').onclick=()=>{
   if(!vidState.inferredAssumption)return
   vidState.editedAssumption=null
   vidState.whatIfReplay=null
+  if(vidState.frozen)vidState.frozen.committedEditedAssumption=null
   vidSyncAssumptionUI(vidState.inferredAssumption)
+  $('vidAsmFreezeNote').hidden=true
   $('vidWhatIfResult').hidden=true
   vidRebuildClip2OverlayPaths()
+  vidUpdateCornerButton()
   vidRedraw()
+}
+$('vidAsmFreezeBtn').onclick=()=>{
+  if(!vidState.frozen||!vidState.editedAssumption)return
+  vidState.frozen.committedEditedAssumption={
+    ...structuredClone(vidState.editedAssumption),
+    edited_after_reveal:false,
+    source:'user_frozen_for_next_clip',
+  }
+  const b=vidState.editedAssumption.box
+  const note=$('vidAsmFreezeNote')
+  note.hidden=false
+  note.textContent=vidState.editedAssumption.enabled===false
+    ?'Frozen for next unseen clip: rough patch OFF (already-revealed clips remain post-reveal what-ifs).'
+    :`Frozen for next unseen clip: X=[${b[0]}..${b[1]}], Z=[${b[2]}..${b[3]}] m, +${vidState.editedAssumption.extra_decel} m/s² (already-revealed clips remain post-reveal what-ifs).`
+  vidUpdateCornerButton()
 }
 $('vidAsmReplayBtn').onclick=async()=>{
   if(!vidState.frozen||!vidState.prefix2||!vidState.inferredAssumption||vidState.busy)return
@@ -1805,7 +1885,7 @@ $('vidAsmReplayBtn').onclick=async()=>{
     const asm=vidReadAssumptionEditor()||{...structuredClone(vidState.inferredAssumption),edited_after_reveal:Boolean(vidState.revealDone)}
     const key2=vidClipKey(vidState.decoded2)
     const rec2=key2?vidState.exposedClips[key2]:null
-    const editedAfterRev=Boolean(vidState.revealDone||rec2?.exposed||vidState.tracked2)
+    const editedAfterRev=Boolean(vidState.revealDone||rec2?.exposed||vidIsInEvidence(key2)||vidState.tracked2)
     asm.edited_after_reveal=editedAfterRev
     vidState.editedAssumption=vidAssumptionsMatch(asm,vidState.inferredAssumption)?null:asm
     const payload={
@@ -1832,7 +1912,7 @@ $('vidAsmReplayBtn').onclick=async()=>{
     const lines=[
       `${tag} · +${wi.extra_sim_calls} sim (${wi.replay_ms} ms) · ${asm.enabled===false?'patch OFF':`X=[${b[0]}..${b[1]}], Z=[${b[2]}..${b[3]}] m, +${asm.extra_decel} m/s²`}`,
       wi.score
-        ?`Shared-mask error (${wi.score.overlap_samples} pts, ${wi.score.interval_s[0].toFixed(2)}..${wi.score.interval_s[1].toFixed(2)} s): endpoint ${wi.score.endpoint_err_m} m · mean ${wi.score.mean_traj_err_m} m (${wi.predicted_fall?'predicted fall':'stays on table'})`
+        ?`Shared-mask error (${wi.score.overlap_samples} pts): endpoint ${vidFmtErr(wi.score.endpoint_err_m)} · mean ${vidFmtErr(wi.score.mean_traj_err_m)} (${wi.predicted_fall?'predicted fall':'stays on table'})`
         :`Trajectory computed (${wi.predicted_fall?'predicted fall':'stays on table'}) — preserved first blind receipt unchanged.`,
     ]
     for(const t of lines){const d=document.createElement('div');d.textContent=t;out.append(d)}
@@ -1857,6 +1937,7 @@ $('vidClip2Input').onchange=async e=>{
     vidState.decoded2=await decodeLocalVideo(file)
     const key2=vidClipKey(vidState.decoded2)
     const rec2=vidEnsureClipRecord(key2)
+    const inEv=vidIsInEvidence(key2)
     vidState.activeClip=2
     vidState.seed2=null
     vidState.releaseIdx2=0
@@ -1866,16 +1947,18 @@ $('vidClip2Input').onchange=async e=>{
     vidState.clip2OverlayPaths=[]
     vidState.lastClip2Commit=null
     vidState.lastClip2Score=null
-    vidState.clip2PreviewedBeforeCommit=Boolean(rec2.exposed)
-    vidState.clip2ExposureReason=rec2.reason
+    vidState.clip2PreviewedBeforeCommit=Boolean(rec2.exposed||inEv)
+    vidState.clip2ExposureReason=inEv?'recording_already_in_evidence':rec2.reason
     vidState.revealDone=false
     $('vidClip2FrozenBox').hidden=true
     $('vidClip2Results').hidden=true
     $('vidWhatIfResult').hidden=true
     $('vidRelease2Info').hidden=false
-    const expNote=rec2.exposed
-      ?` · ALREADY EXPOSED IN THIS SESSION (${rec2.reason}) — any new run is an EXPLORATORY RERUN (NOT BLIND).`
-      :' Click 3a to pause & freeze blind forecast.'
+    const expNote=inEv
+      ?' · ALREADY IN CLIP 1 EVIDENCE (exact-copy session check) — running this produces an IN-SAMPLE RECONSTRUCTION, NOT a blind test.'
+      :(rec2.exposed
+        ?` · ALREADY EXPOSED IN THIS SESSION (exact-copy check · ${rec2.reason}) — any new run is an EXPLORATORY RERUN (NOT BLIND).`
+        :' Click 3a to pause & freeze blind forecast.')
     $('vidRelease2Info').textContent=`Loaded ${file.name} (${vidState.decoded2.frames.length} distinct source frames, ~${vidState.decoded2.effectiveFps} fps, ${vidState.decoded2.duration.toFixed(2)} s).${expNote}`
     vidRenderFirstReceipt()
     vidRedraw(0)
@@ -1887,7 +1970,7 @@ $('vidClip2Input').onchange=async e=>{
   }
 }
 
-// STEP 3A: Strictly prefix-only forecast — blind ONLY on first unexposed attempt; exploratory thereafter!
+// STEP 3A: Strictly prefix-only forecast — blind ONLY on first unexposed held-out clip!
 $('vidFreeze2Btn').onclick=async()=>{
   if(!vidState.frozen||!vidState.decoded2||vidState.busy)return
   vidStopPlay()
@@ -1899,29 +1982,42 @@ $('vidFreeze2Btn').onclick=async()=>{
   fbox.replaceChildren()
   $('vidClip2Results').hidden=true
   try{
-    const {calib,actorSpec,worldSnapshot,sourceKind,emptyBg}=vidState.frozen
+    const {calib,actorSpec,worldSnapshot,sourceKind,emptyBg,committedEditedAssumption}=vidState.frozen
     const dec2=vidState.decoded2
     const key2=vidClipKey(dec2)
     const rec2=vidEnsureClipRecord(key2)
+    const inEv=vidIsInEvidence(key2)
     const overrideVel=vidReadOptionalVel('vidVx2','vidVz2')
-    const editedAsm=vidReadAssumptionEditor()
-    vidState.editedAssumption=editedAsm
+    const rawEditedAsm=vidReadAssumptionEditor()
+    vidState.editedAssumption=rawEditedAsm
     vidState.whatIfReplay=null
 
-    const isExposed=Boolean(rec2.exposed||vidState.clip2PreviewedBeforeCommit||vidState.revealDone)
+    const isExposed=Boolean(rec2.exposed||vidState.clip2PreviewedBeforeCommit||vidState.revealDone||inEv)
     const hasPriorAttempt=Boolean(rec2.firstCommit)
     let exploratoryReason=null
-    if(isExposed){
+    let attemptKind='blind_first_attempt'
+    if(inEv){
+      attemptKind='evidence_reconstruction'
+      exploratoryReason='recording_already_in_evidence'
+    }else if(isExposed){
+      attemptKind='exploratory_rerun'
       exploratoryReason=rec2.reason||vidState.clip2ExposureReason||'clip_already_revealed_or_previewed'
     }else if(hasPriorAttempt){
+      attemptKind='exploratory_rerun'
       exploratoryReason='repeat_attempt_on_same_clip'
     }
-    const attemptKind=exploratoryReason?'exploratory_rerun':'blind_first_attempt'
     const launchVelocitySource=overrideVel?'manual_override':'measured_prefix'
+
+    // For a genuinely unseen clip, honor either a frozen edited assumption or a pre-reveal editor edit!
+    const asmForCommit=(!isExposed&&committedEditedAssumption)
+      ?{...structuredClone(committedEditedAssumption),edited_after_reveal:false}
+      :(rawEditedAsm?{...rawEditedAsm,edited_after_reveal:Boolean(isExposed)}:null)
 
     $('vidFrameInfo').textContent=attemptKind==='blind_first_attempt'
       ?'Tracking fixed 0.25 s release prefix ONLY (blind to suffix)…'
-      :'Running exploratory rerun on Clip 2 prefix (NOT blind — first receipt preserved)…'
+      :(attemptKind==='evidence_reconstruction'
+        ?'Running in-sample reconstruction on Clip 1 recording (NOT held-out)…'
+        :'Running exploratory rerun on Clip 2 prefix (NOT blind — first receipt preserved)…')
 
     // ONLY prefix frames [releaseIdx2 .. cutoffIdx2] enter trackPrefixBlind — ZERO suffix pixels read!
     const prefix2=await trackPrefixBlind(dec2,calib,actorSpec,{
@@ -1940,11 +2036,12 @@ $('vidFreeze2Btn').onclick=async()=>{
       prefix_cutoff_s:prefix2.prefixCutoffS,
       calibration:calibrationReceiptPayload(calib),
       source_kind:sourceKind,
+      recording_content_sha256:key2,
       attempt_kind:attemptKind,
       exploratory_reason:exploratoryReason,
       launch_velocity_source:launchVelocitySource,
       previewed_before_commit:Boolean(isExposed),
-      edited_assumption:editedAsm?{...editedAsm,edited_after_reveal:Boolean(isExposed)}:null,
+      edited_assumption:asmForCommit,
       anomaly:'none',
     })
 
@@ -1954,7 +2051,7 @@ $('vidFreeze2Btn').onclick=async()=>{
     vidState.lastClip2Score=null
     vidState.revealDone=false
     rec2.attemptCount+=1
-    if(!rec2.firstCommit){
+    if(!rec2.firstCommit&&!inEv){
       rec2.firstCommit=structuredClone(predResp)
       rec2.firstPrefix=structuredClone(prefix2)
     }
@@ -1969,28 +2066,49 @@ $('vidFreeze2Btn').onclick=async()=>{
     const natRep=predResp.committed.native_revised_replay
     const edRep=predResp.committed.edited_assumption_replay
     const preRec=predResp.committed.pre_reveal_recommendation
+    const disagree=predResp.committed.consequential_disagreement
+    const ak=predResp.committed.attempt_kind
     fbox.hidden=false
-    const isExp=predResp.committed.attempt_kind==='exploratory_rerun'
-    const vSrcTxt=launchVelocitySource==='manual_override'?'MANUAL OVERRIDE (user entered)':'MEASURED 0.25 s PREFIX (video tracked)'
+
+    const statusTag=document.createElement('div')
+    statusTag.className='vid-scope-tag '+(ak==='blind_first_attempt'?'real':'exploratory')
+    statusTag.textContent=ak==='evidence_reconstruction'
+      ?'IN-SAMPLE RECONSTRUCTION (ALREADY IN CLIP 1 EVIDENCE — NOT BLIND)'
+      :(ak==='exploratory_rerun'
+        ?`EXPLORATORY RERUN (NOT BLIND · ${predResp.committed.exploratory_reason||'exposed'})`
+        :'BLIND FORECAST FROZEN — Ready to play & reveal')
+    fbox.append(statusTag)
+
+    const pLabels={nominal:'Nominal physics',analytical:'Analytical correction',neural_v6:'Neural v6 (0.47M)'}
+    const vSrcShort=launchVelocitySource==='manual_override'?'manual velocity':'measured 0.25 s prefix'
+    const mainLine=document.createElement('div')
+    mainLine.textContent=`Selected before reveal: ${pLabels[preRec?.primary_backend]||preRec?.primary_backend}${preRec?.primary_predicted_fall?' (predicts fall)':''} · Launch ${prefix2.velEst.speedMps.toFixed(2)} m/s (${vSrcShort})`
+    fbox.append(mainLine)
+
+    // Make consequential disagreement immediately visible & plain-English before reveal!
+    const dCard=vidBuildDisagreementCard(disagree)
+    if(dCard)fbox.append(dCard)
+
+    const cta=document.createElement('div')
+    cta.className='vid-meta'
+    cta.textContent='Press 3b. ▶ Play & reveal to watch the real slide unfold against the frozen paths.'
+    fbox.append(cta)
+
+    // Tuck receipt digest, prefix clock, and raw invalidation details behind a clean disclosure!
     const v6Status=preds.neural_v6.abstained
       ?`Neural v6: ABSTAINED (${preds.neural_v6.abstention_reason||'out of envelope'})`
       :(!preds.neural_v6.physically_valid
         ?`Neural v6: INVALIDATED at t=${preds.neural_v6.first_invalid_time_s} s (${preds.neural_v6.invalidity_code})`
-        :'Neural v6: FORECAST COMMITTED (ready for reveal)')
-    for(const line of [
-      isExp
-        ?`EXPLORATORY RERUN (NOT BLIND · reason: ${exploratoryReason}) · digest ${predResp.prediction_digest.slice(0,12)}`
-        :`BLIND FORECAST FROZEN · digest ${predResp.prediction_digest.slice(0,12)} (suffix NOT yet tracked)`,
+        :'Neural v6: physically valid & committed')
+    fbox.append(vidBuildTechDisclosure('Technical details (receipt, prefix clock & diagnostics)',[
+      `Receipt digest: ${predResp.prediction_digest.slice(0,12)} · content SHA-256: ${(key2||'n/a').slice(0,12)} (exact-copy session check)`,
       `Prefix cutoff: frame ${prefix2.cutoffIdx+1}/${dec2.frames.length} (t=${prefix2.prefixCutoffS.toFixed(2)} s, ${prefix2.prefixFrameCount} distinct frames from rel #${prefix2.releaseIdx+1})`,
-      `Launch v0 [${vSrcTxt}]: [${prefix2.velEst.vel[0].toFixed(2)}, ${prefix2.velEst.vel[2].toFixed(2)}] m/s · ${prefix2.velEst.label}`,
-      preRec?`Selected before reveal: ${preRec.primary_backend}${preRec.primary_predicted_fall?' (native fall)':''} — ${preRec.note}`:null,
+      `Launch v0 [${launchVelocitySource}]: [${prefix2.velEst.vel[0].toFixed(2)}, ${prefix2.velEst.vel[2].toFixed(2)}] m/s · ${prefix2.velEst.label}`,
+      preRec?`Pre-reveal priority note: ${preRec.note}`:null,
       v6Status,
-      natRep?`Separate inferred-patch native replay computed (+${natRep.extra_sim_calls} sim, ${natRep.replay_ms} ms)`:null,
-      edRep?`${edRep.label} computed (+${edRep.extra_sim_calls} sim, ${edRep.replay_ms} ms)`:null,
-      'Press 3b. ▶ Play & reveal to watch Clip 2 unfold and score on ONE shared post-prefix time mask.',
-    ].filter(Boolean)){
-      const d=document.createElement('div');d.textContent=line;fbox.append(d)
-    }
+      natRep?`Inferred patch replay: +${natRep.extra_sim_calls} sim (${natRep.replay_ms} ms)`:null,
+      edRep?`${edRep.label}: +${edRep.extra_sim_calls} sim (${edRep.replay_ms} ms)`:null,
+    ]))
     fbox.scrollIntoView({behavior:'instant',block:'nearest'})
   }catch(err){
     vidShowError(err.message||String(err))
@@ -2019,7 +2137,7 @@ $('vidPlayReveal2Btn').onclick=async()=>{
     const prefix2=vidState.prefix2
 
     // Permanently mark clip exposed in this session the instant suffix reveal begins!
-    vidMarkClipExposed(key2,'revealed')
+    vidMarkClipExposed(key2,vidIsInEvidence(key2)?'recording_already_in_evidence':'revealed')
 
     $('vidFrameInfo').textContent='Tracking unseen Clip 2 suffix & scoring frozen receipt…'
     const tracked2=await trackAndProjectVideo(dec2,calib,actorSpec,{
@@ -2073,28 +2191,41 @@ $('vidPlayReveal2Btn').onclick=async()=>{
     vidState.revealDone=true
     vidRenderFirstReceipt()
 
-    // Render fair single-screen comparison on ONE shared post-prefix time mask!
+    // Render clean, scannable single-screen results with technical diagnostics tucked behind disclosure!
     box.hidden=false
-    const isExp=scoreResp.attempt_kind==='exploratory_rerun'
+    const ak=scoreResp.attempt_kind
+    const isNonBlind=ak!=='blind_first_attempt'
     const vSrcBadge=scoreResp.launch_velocity_source==='manual_override'?'Manual velocity':'Measured prefix'
+    const akLabel=ak==='evidence_reconstruction'
+      ?'IN-SAMPLE RECONSTRUCTION (ALREADY IN EVIDENCE)'
+      :(ak==='exploratory_rerun'
+        ?`EXPLORATORY RERUN (NOT BLIND · ${scoreResp.exploratory_reason||'exposed'})`
+        :'BLIND FIRST ATTEMPT')
     const scope=document.createElement('div')
-    scope.className='vid-scope-tag'+(isExp?' exploratory':(scoreResp.is_synthetic?'':' real'))
-    scope.textContent=
-      `${scoreResp.validation_scope_label} · ${isExp?`EXPLORATORY RERUN (NOT BLIND · ${scoreResp.exploratory_reason||'exposed'})`:'BLIND FIRST ATTEMPT'} · ${vSrcBadge}`
+    scope.className='vid-scope-tag'+(isNonBlind?' exploratory':(scoreResp.is_synthetic?'':' real'))
+    scope.textContent=`${scoreResp.validation_scope_label} · ${akLabel} · ${vSrcBadge}`
     box.append(scope)
 
-    const meta=document.createElement('div')
-    meta.className='vid-meta'
-    const ci=scoreResp.common_interval_s
-    const maskTxt=ci
-      ?`Shared mask: ${scoreResp.common_samples} pts (${ci[0].toFixed(2)}..${ci[1].toFixed(2)} s, > cutoff ${scoreResp.prefix_cutoff_s.toFixed(2)} s)`
-      :`cutoff ${scoreResp.prefix_cutoff_s.toFixed(2)} s`
+    const labels={nominal:'Nominal Rapier',analytical:'Analytical spatial',neural_v6:'Neural v6 (0.47M)'}
     const pre=scoreResp.pre_reveal_recommendation
-    const preTxt=pre?`Selected before reveal: ${pre.primary_backend}${pre.primary_predicted_fall?' (native fall)':''}`:''
+    const preScoreObj=pre?scoreResp.scores.find(s=>s.backend===pre.primary_backend):null
+    const preErrTxt=preScoreObj
+      ?(preScoreObj.physically_valid===false?'invalidated':preScoreObj.abstained?'abstained':vidFmtErr(preScoreObj.endpoint_err_m))
+      :'—'
     const lo=scoreResp.lowest_overall_observed
-    const loTxt=lo?`Lowest observed (all shown): ${lo.label} (${lo.endpoint_err_m} m)`:'Lowest observed: none'
-    meta.textContent=`Receipt ${scoreResp.prediction_digest.slice(0,12)} · ${maskTxt} · ${preTxt} · ${loTxt}`
-    box.append(meta)
+    const strip=document.createElement('div')
+    strip.className='vid-headline-strip'
+    strip.innerHTML=
+      `<div class="vid-headline-box"><span class="k">Selected before reveal</span><span class="v">${labels[pre?.primary_backend]||pre?.primary_backend||'—'}${pre?.primary_predicted_fall?' (fall)':''} · ${preErrTxt}</span></div>`+
+      `<div class="vid-headline-box"><span class="k">Closest after reveal (${scoreResp.common_samples} shared pts)</span><span class="v">${lo?`${lo.label} · ${vidFmtErr(lo.endpoint_err_m)}`:'None valid'}</span></div>`
+    box.append(strip)
+
+    const techLines=[
+      `Receipt: ${scoreResp.prediction_digest.slice(0,12)} · content SHA-256: ${(scoreResp.recording_content_sha256||'n/a').slice(0,12)}`,
+      scoreResp.common_interval_s
+        ?`Shared post-prefix mask: ${scoreResp.common_samples} samples, t=${scoreResp.common_interval_s[0].toFixed(3)}..${scoreResp.common_interval_s[1].toFixed(3)} s (> cutoff ${scoreResp.prefix_cutoff_s.toFixed(3)} s)`
+        :`Cutoff: ${scoreResp.prefix_cutoff_s.toFixed(3)} s`,
+    ]
 
     if(scoreResp.no_future_samples){
       const nf=document.createElement('div')
@@ -2102,7 +2233,6 @@ $('vidPlayReveal2Btn').onclick=async()=>{
       nf.textContent=scoreResp.no_future_samples_note||'No unseen future samples remain after the release prefix cutoff.'
       box.append(nf)
     }else{
-      const labels={nominal:'Nominal Rapier',analytical:'Analytical spatial',neural_v6:'Neural v6 (0.47M)'}
       const loId=scoreResp.lowest_overall_observed?.id||null
       const loErr=scoreResp.lowest_overall_observed?.endpoint_err_m??null
       const bestPrim=scoreResp.best_primary_backend||null
@@ -2123,7 +2253,7 @@ $('vidPlayReveal2Btn').onclick=async()=>{
         badge.textContent=isInvalid
           ?`INVALIDATED @ ${Number(sc.first_invalid_time_s||0).toFixed(2)}s`
           :sc.abstained
-            ?'ABSTAINED (fallback only)'
+            ?'ABSTAINED'
             :isLowestOverall
               ?'LOWEST OBSERVED'
               :(isBestPrim
@@ -2132,16 +2262,20 @@ $('vidPlayReveal2Btn').onclick=async()=>{
         head.append(nm,badge)
         const sub=document.createElement('div')
         sub.className='cmp-sub'
-        const fullExtra=(sc.full_overlap_endpoint_err_m!=null)
-          ?` · full ${sc.full_overlap_samples} pts to ${sc.full_overlap_t_max} s: ${sc.full_overlap_endpoint_err_m} m`
-          :''
         sub.textContent=isInvalid
-          ?`Excluded from rankings (${sc.invalidity_reason||sc.invalidity_code}) · raw XZ diag err ${sc.raw_endpoint_err_m} m (${sc.overlap_samples} shared pts)`
+          ?`Excluded from rankings — ${sc.invalidity_code==='inherited_fall_while_supported'?'predicted vertical fall through solid table':(sc.invalidity_code||'physically inconsistent')}`
           :sc.abstained
-            ?`Abstained (${sc.abstention_reason||'out of envelope'}) · nominal fallback end err ${sc.raw_endpoint_err_m} m`
-            :`Endpoint: ${sc.endpoint_err_m} m · Mean: ${sc.mean_traj_err_m} m · Max: ${sc.max_traj_err_m} m (${sc.overlap_samples} pts, to ${scoreResp.common_final_time_s} s${fullExtra})`
+            ?`Excluded from rankings — outside trained envelope`
+            :`Endpoint ${vidFmtErr(sc.endpoint_err_m)} · Mean ${vidFmtErr(sc.mean_traj_err_m)}`
         row.append(head,sub)
         box.append(row)
+
+        techLines.push(
+          `${sc.backend}: valid=${sc.physically_valid} abstained=${sc.abstained} common(${sc.overlap_samples} pts)=${sc.endpoint_err_m ?? 'null'}/${sc.mean_traj_err_m ?? 'null'} m` +
+          (isInvalid?` raw_xz=${sc.raw_endpoint_err_m} m (${sc.invalidity_reason||sc.invalidity_code})`:'') +
+          (sc.abstained?` reason=${sc.abstention_reason} fallback_end=${sc.raw_endpoint_err_m} m`:'') +
+          (sc.full_overlap_endpoint_err_m!=null?` full(${sc.full_overlap_samples} pts to ${sc.full_overlap_t_max}s)=${sc.full_overlap_endpoint_err_m} m`:'')
+        )
       }
 
       const c1Rep=scoreResp.baseline_clip1_replay_score
@@ -2149,33 +2283,38 @@ $('vidPlayReveal2Btn').onclick=async()=>{
         const isLo=loId==='baseline_clip1_replay'||(loErr!=null&&Math.abs(c1Rep.endpoint_err_m-loErr)<1e-4)
         const r=document.createElement('div')
         r.className='cmp-row baseline'+(isLo?' pass':'')
-        r.innerHTML=`<div class="cmp-head"><span>${c1Rep.label}</span><span class="cmp-badge ${isLo?'pass':''}">${isLo?'LOWEST OBSERVED · BASELINE':'BASELINE (0 sim)'}</span></div><div class="cmp-sub">Endpoint: ${c1Rep.endpoint_err_m} m · Mean: ${c1Rep.mean_traj_err_m} m · Max: ${c1Rep.max_traj_err_m} m (${c1Rep.overlap_samples} pts, to ${scoreResp.common_final_time_s} s)</div>`
+        r.innerHTML=`<div class="cmp-head"><span>${c1Rep.label}</span><span class="cmp-badge ${isLo?'pass':''}">${isLo?'LOWEST OBSERVED · BASELINE':'BASELINE (0 sim)'}</span></div><div class="cmp-sub">Endpoint ${vidFmtErr(c1Rep.endpoint_err_m)} · Mean ${vidFmtErr(c1Rep.mean_traj_err_m)}</div>`
         box.append(r)
+        techLines.push(`clip1_replay: common(${c1Rep.overlap_samples} pts)=${c1Rep.endpoint_err_m}/${c1Rep.mean_traj_err_m} m max=${c1Rep.max_traj_err_m} m`)
       }
 
       const natRep=scoreResp.native_revised_replay_score
       if(natRep){
         const isLo=loId==='native_revised_replay'||(loErr!=null&&Math.abs(natRep.endpoint_err_m-loErr)<1e-4)
-        const fullExtra=(natRep.full_overlap_endpoint_err_m!=null)
-          ?` · full ${natRep.full_overlap_samples} pts: ${natRep.full_overlap_endpoint_err_m} m`
-          :''
         const r=document.createElement('div')
         r.className='cmp-row replay-sep'+(isLo?' pass':'')
-        r.innerHTML=`<div class="cmp-head"><span>${natRep.label}</span><span class="cmp-badge ${isLo?'pass':''}">${isLo?'LOWEST OBSERVED · ':''}+${natRep.extra_sim_calls} SIM · ${natRep.replay_ms} ms</span></div><div class="cmp-sub">Endpoint: ${natRep.endpoint_err_m} m · Mean: ${natRep.mean_traj_err_m} m (${natRep.overlap_samples} pts, to ${scoreResp.common_final_time_s} s · ${natRep.predicted_fall?'predicted fall':'stays on table'}${fullExtra})</div>`
+        r.innerHTML=`<div class="cmp-head"><span>${natRep.label}</span><span class="cmp-badge ${isLo?'pass':''}">${isLo?'LOWEST OBSERVED · ':''}+${natRep.extra_sim_calls} SIM</span></div><div class="cmp-sub">Endpoint ${vidFmtErr(natRep.endpoint_err_m)} · Mean ${vidFmtErr(natRep.mean_traj_err_m)} · ${natRep.predicted_fall?'predicts fall':'stops on table'}</div>`
         box.append(r)
+        techLines.push(
+          `inferred_patch_replay: +${natRep.extra_sim_calls} sim (${natRep.replay_ms} ms) common(${natRep.overlap_samples} pts)=${natRep.endpoint_err_m}/${natRep.mean_traj_err_m} m` +
+          (natRep.full_overlap_endpoint_err_m!=null?` full(${natRep.full_overlap_samples} pts)=${natRep.full_overlap_endpoint_err_m} m`:'')
+        )
       }
 
       const edRep=scoreResp.edited_assumption_replay_score
       if(edRep){
+        const isLo=!edRep.edited_after_reveal&&(loId==='edited_assumption_replay'||(loErr!=null&&Math.abs(edRep.endpoint_err_m-loErr)<1e-4))
         const r=document.createElement('div')
-        r.className='cmp-row whatif'
+        r.className='cmp-row whatif'+(isLo?' pass':'')
         const bTxt=edRep.edited_after_reveal
-          ?`POST-REVEAL WHAT-IF (NOT BLIND) · +${edRep.extra_sim_calls} SIM · ${edRep.replay_ms} ms`
-          :`PRE-REVEAL WHAT-IF · +${edRep.extra_sim_calls} SIM · ${edRep.replay_ms} ms`
-        r.innerHTML=`<div class="cmp-head"><span>${edRep.label}</span><span class="cmp-badge ${edRep.edited_after_reveal?'exploratory':'whatif'}">${bTxt}</span></div><div class="cmp-sub">Endpoint: ${edRep.endpoint_err_m} m · Mean: ${edRep.mean_traj_err_m} m (${edRep.overlap_samples} pts, to ${scoreResp.common_final_time_s} s · ${edRep.predicted_fall?'predicted fall':'stays on table'})</div>`
+          ?`POST-REVEAL WHAT-IF (NOT BLIND) · +${edRep.extra_sim_calls} SIM`
+          :`${isLo?'LOWEST OBSERVED · ':''}FROZEN EDIT (PRE-REVEAL) · +${edRep.extra_sim_calls} SIM`
+        r.innerHTML=`<div class="cmp-head"><span>${edRep.label}</span><span class="cmp-badge ${edRep.edited_after_reveal?'exploratory':(isLo?'pass':'whatif')}">${bTxt}</span></div><div class="cmp-sub">Endpoint ${vidFmtErr(edRep.endpoint_err_m)} · Mean ${vidFmtErr(edRep.mean_traj_err_m)} · ${edRep.predicted_fall?'predicts fall':'stops on table'}</div>`
         box.append(r)
+        techLines.push(`edited_assumption_replay: after_reveal=${edRep.edited_after_reveal} +${edRep.extra_sim_calls} sim (${edRep.replay_ms} ms) common(${edRep.overlap_samples} pts)=${edRep.endpoint_err_m}/${edRep.mean_traj_err_m} m`)
       }
     }
+    box.append(vidBuildTechDisclosure('Technical details (receipt, shared time mask & raw diagnostics)',techLines))
     box.scrollIntoView({behavior:'instant',block:'nearest'})
   }catch(err){
     vidShowError(err.message||String(err))
