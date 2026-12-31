@@ -824,6 +824,22 @@ def check_native_sim_support(world: WorldRepresentation) -> dict[str, Any]:
     }
 
 
+def check_command_compatibility(action: list[float]) -> dict[str, Any]:
+    """Check whether a single launch velocity [vx, vy, vz] is within frozen v6 tabletop speed envelope."""
+    vx, vy, vz = float(action[0]), float(action[1]), float(action[2])
+    spd_xz = math.hypot(vx, vz)
+    reasons: list[str] = []
+    if abs(vy) > 0.35:
+        reasons.append(f"Vertical launch velocity vy={vy:.2f} m/s is outside planar tabletop envelope (|vy| <= 0.35 m/s).")
+    if spd_xz < 0.8 or spd_xz > 9.5:
+        reasons.append(f"Horizontal launch speed {spd_xz:.2f} m/s is outside v6 tabletop envelope [0.8, 9.5] m/s.")
+    return {
+        "compatible": len(reasons) == 0,
+        "speed_xz_mps": round(spd_xz, 4),
+        "reasons": reasons,
+    }
+
+
 def check_v6_neural_support(world: WorldRepresentation) -> dict[str, Any]:
     """Explicit support-envelope audit for the frozen v6 dense_small tabletop checkpoint."""
     reasons: list[str] = []
@@ -1935,6 +1951,27 @@ class V6DenseSmallRevisionBackend:
                     "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                 },
             }
+
+        # Check observed action speed compatibility for frozen v6 (never auto-scale to force support!)
+        for o in obs_dicts:
+            cmd_chk = check_command_compatibility(o["action"])
+            if not cmd_chk["compatible"]:
+                reason = "Observed clip command incompatible with v6: " + "; ".join(cmd_chk["reasons"])
+                return {
+                    "rows": copy.deepcopy(nominal_rows),
+                    "uncertainties": [0.12] * len(nominal_rows),
+                    "invalid_probs": [0.0] * len(nominal_rows),
+                    "abstained": True,
+                    "abstention_reason": reason,
+                    "support": support,
+                    "neural_calls": 0,
+                    "in_sample_obs_fit_ratio": None,
+                    "neural_meta": {
+                        **self.inspect(),
+                        "status": "abstained_incompatible_command",
+                        "revision_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    },
+                }
 
         secs = float(world.global_properties["seconds"].value)
         max_obs_err = 0.0
@@ -3213,6 +3250,198 @@ class UnifiedWorkspaceService:
                     "sim_batch_sizes": list(sim_log),
                     "sim_calls": int(sum(sim_log)),
                     "neural_calls": plan_resp["telemetry"]["neural_calls"],
+                },
+            }
+
+        if op == "predict_single_action":
+            # Predict a single held-out launch across nominal, analytical, and neural_v6 BEFORE reading outcome!
+            notice = self._reconcile_reference_anomaly(world, anomaly)
+            action_req = _vec(req.get("action"), 3, -25.0, 25.0, "action")
+            start_xz = req.get("start_pos_xz")
+            w_eval = copy.deepcopy(world)
+            actor = get_actor_entity(w_eval)
+            if start_xz is not None:
+                sx, sz = _vec(start_xz, 2, -50.0, 50.0, "start_pos_xz")
+                actor.pose[0] = sx
+                actor.pose[2] = sz
+                w_eval.refresh_revision()
+
+            bucket = self.cache.bucket(session_id)
+            spec_nom = world_to_rapier_spec(w_eval, hidden_mechanism=None)
+            sim_log.append(1)
+            nom_row = self.rollout.simulate_one(spec_nom, action_req, rate_hz=120)
+            classify_native_contacts(w_eval, nom_row, wall_policy=wall_policy)
+
+            obs_dicts, obs_nom_rows = self._get_obs_nominals(bucket, w_eval, wall_policy, sim_log)
+            cmd_compat = check_command_compatibility(action_req)
+            neural_sup = check_v6_neural_support(w_eval)
+            native_sup = check_native_sim_support(w_eval)
+            secs = float(w_eval.global_properties["seconds"].value)
+
+            preds: dict[str, dict[str, Any]] = {}
+            # 1. Nominal Rapier
+            preds["nominal"] = {
+                "backend": "nominal",
+                "abstained": False,
+                "abstention_reason": None,
+                "fallback_only": False,
+                "actor_path": [[round(float(c), 4) for c in p] for p in nom_row["actor_path"]],
+                "timestamps": [float(t) for t in nom_row["timestamps"]],
+                "end_pos": [round(float(c), 4) for c in nom_row["end_pos"]],
+            }
+
+            # 2. Analytical spatial residual
+            if obs_dicts:
+                max_ov_err = 0.0
+                for o, onom in zip(obs_dicts, obs_nom_rows):
+                    ov = analyze_observation_overlap(
+                        o["actor_path"], o.get("timestamps"),
+                        onom["actor_path"], onom.get("timestamps"),
+                        horizon_seconds=secs,
+                    )
+                    max_ov_err = max(max_ov_err, float(ov["max_err_m"]), float(ov["end_err_m"]))
+                if max_ov_err >= 0.035:
+                    aligned_obs = []
+                    aligned_nom = []
+                    for o, onom in zip(obs_dicts, obs_nom_rows):
+                        po_u, pn_u = align_obs_no_tail_extrapolation(
+                            o["actor_path"], o.get("timestamps"),
+                            onom["actor_path"], onom.get("timestamps"),
+                            horizon=HORIZON, duration_s=secs,
+                        )
+                        aligned_obs.append({**o, "actor_path": po_u.tolist()})
+                        aligned_nom.append({**onom, "actor_path": pn_u.tolist()})
+                    bg = apply_tabletop_spatial_correction_v5_fast(spec_nom, [nom_row], [action_req], aligned_obs, aligned_nom)
+                    ana_row = bg["rows"][0]
+                    ana_ts = [round(secs * i / max(1, len(ana_row["actor_path"]) - 1), 4) for i in range(len(ana_row["actor_path"]))]
+                    preds["analytical"] = {
+                        "backend": "analytical",
+                        "abstained": False,
+                        "abstention_reason": None,
+                        "fallback_only": False,
+                        "actor_path": [[round(float(c), 4) for c in p] for p in ana_row["actor_path"]],
+                        "timestamps": ana_ts,
+                        "end_pos": [round(float(c), 4) for c in ana_row["end_pos"]],
+                    }
+                else:
+                    preds["analytical"] = {**preds["nominal"], "backend": "analytical"}
+            else:
+                preds["analytical"] = {**preds["nominal"], "backend": "analytical"}
+
+            # 3. Frozen Neural v6 (strict shape/mass/size/speed/coverage gating — NEVER auto-rescales!)
+            neural_calls = 0
+            if not cmd_compat["compatible"]:
+                preds["neural_v6"] = {
+                    **preds["nominal"],
+                    "backend": "neural_v6",
+                    "abstained": True,
+                    "fallback_only": True,
+                    "abstention_reason": "Held-out launch velocity outside v6 envelope: " + "; ".join(cmd_compat["reasons"]),
+                }
+            else:
+                n_res = self.neural.revise_pool(
+                    w_eval, spec_nom, [action_req], [nom_row], obs_dicts, obs_nom_rows, wall_policy=wall_policy
+                )
+                neural_calls = int(n_res.get("neural_calls", 0))
+                n_row = n_res["rows"][0]
+                n_ts = [round(secs * i / max(1, len(n_row["actor_path"]) - 1), 4) for i in range(len(n_row["actor_path"]))]
+                preds["neural_v6"] = {
+                    "backend": "neural_v6",
+                    "abstained": bool(n_res["abstained"]),
+                    "abstention_reason": n_res.get("abstention_reason"),
+                    "fallback_only": bool(n_res["abstained"]),
+                    "actor_path": [[round(float(c), 4) for c in p] for p in n_row["actor_path"]],
+                    "timestamps": n_ts,
+                    "end_pos": [round(float(c), 4) for c in n_row["end_pos"]],
+                }
+
+            commit_body = _to_float_tree({
+                "world_revision": w_eval.revision,
+                "observations_digest": _canon_hash([o.to_dict() for o in w_eval.observations]),
+                "observation_count": len(w_eval.observations),
+                "action": [round(float(x), 4) for x in action_req],
+                "start_pos": [round(float(c), 4) for c in actor.pose[:3]],
+                "predictions": preds,
+            })
+            prediction_digest = _canon_hash(commit_body)
+            return {
+                "prediction_digest": prediction_digest,
+                "committed": commit_body,
+                "command_compatibility": cmd_compat,
+                "native_support": native_sup,
+                "neural_support": neural_sup,
+                "evidence_cleared_notice": notice,
+                "telemetry": {
+                    "server_total_ms": round((time.perf_counter() - t_req_start) * 1000.0, 2),
+                    "sim_batch_sizes": list(sim_log),
+                    "sim_calls": int(sum(sim_log)),
+                    "neural_calls": neural_calls,
+                },
+            }
+
+        if op == "score_heldout_clip":
+            # Score previously committed pre-outcome predictions against measured Clip 2 trajectory!
+            committed = req.get("committed")
+            expected_digest = str(req.get("prediction_digest", ""))
+            if not isinstance(committed, dict) or _canon_hash(_to_float_tree(committed)) != expected_digest:
+                raise ValueError("Committed prediction digest mismatch; predictions must be frozen before scoring Clip 2.")
+            secs = float(world.global_properties["seconds"].value)
+            meas_path, meas_ts = validate_observation_clock(
+                req.get("measured_path"), req.get("measured_timestamps"), horizon_seconds=secs
+            )
+            source_kind = str(req.get("source_kind", "recorded_video_homography"))
+            is_synthetic = "synthetic" in source_kind.lower()
+            scope_label = (
+                "Synthetic video integration test — NOT physical validation"
+                if is_synthetic
+                else "Local real-video evaluation (single apparatus)"
+            )
+
+            meas_arr = np.asarray(meas_path, dtype=np.float64)
+            meas_t = np.asarray(meas_ts, dtype=np.float64)
+            results: list[dict[str, Any]] = []
+            for bk in SUPPORTED_BACKENDS:
+                pred = committed["predictions"][bk]
+                p_arr = np.asarray(pred["actor_path"], dtype=np.float64)
+                p_t = np.asarray(pred["timestamps"], dtype=np.float64)
+                t0 = max(float(meas_t[0]), float(p_t[0]))
+                t1 = min(float(meas_t[-1]), float(p_t[-1]))
+                mask = (meas_t >= t0 - 1e-6) & (meas_t <= t1 + 1e-6)
+                t_ov = meas_t[mask]
+                m_ov = meas_arr[mask]
+                p_ov = np.empty_like(m_ov)
+                for j in range(3):
+                    p_ov[:, j] = np.interp(t_ov, p_t, p_arr[:, j])
+                # Horizontal XZ error (planar tabletop evaluation)
+                errs_xz = np.hypot(m_ov[:, 0] - p_ov[:, 0], m_ov[:, 2] - p_ov[:, 2])
+                results.append({
+                    "backend": bk,
+                    "abstained": bool(pred.get("abstained", False)),
+                    "fallback_only": bool(pred.get("fallback_only", False)),
+                    "abstention_reason": pred.get("abstention_reason"),
+                    "endpoint_err_m": round(float(errs_xz[-1]), 4) if len(errs_xz) else None,
+                    "mean_traj_err_m": round(float(np.mean(errs_xz)), 4) if len(errs_xz) else None,
+                    "max_traj_err_m": round(float(np.max(errs_xz)), 4) if len(errs_xz) else None,
+                    "overlap_s": round(max(0.0, t1 - t0), 4),
+                    "overlap_samples": int(len(t_ov)),
+                })
+
+            non_abstained = [r for r in results if not r["abstained"] and r["endpoint_err_m"] is not None]
+            non_abstained.sort(key=lambda r: (r["endpoint_err_m"], r["mean_traj_err_m"]))
+            winner = non_abstained[0]["backend"] if non_abstained else None
+            return {
+                "prediction_digest": expected_digest,
+                "source_kind": source_kind,
+                "is_synthetic": is_synthetic,
+                "validation_scope_label": scope_label,
+                "observation_count_when_frozen": int(committed.get("observation_count", 0)),
+                "action": committed.get("action"),
+                "best_non_abstained_backend": winner,
+                "scores": results,
+                "telemetry": {
+                    "server_total_ms": round((time.perf_counter() - t_req_start) * 1000.0, 2),
+                    "sim_calls": 0,
+                    "neural_calls": 0,
                 },
             }
 

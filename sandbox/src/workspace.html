@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; font-src data:; connect-src 'self' blob:; img-src data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; font-src data:; connect-src 'self' blob:; img-src data: blob:; media-src blob:">
 <title>Afterimage 0.3 · Unified Workspace</title><link rel="icon" href="data:,">
 <!--style-->
 </head>
@@ -20,6 +20,7 @@
   <option value="unsupported_slope">Unsupported Sloped Ramp</option>
 </select>
 <div class="spacer"></div>
+<button id="observeVideoBtn">Observe video</button>
 <button id="importScene" class="solid">Import .glb / scene</button>
 <button id="exportScene">Export scene ↓</button>
 <button id="saveWorld">Save .aiworld ↓</button>
@@ -179,6 +180,111 @@
 </aside>
 </main>
 <div id="error" role="alert" hidden></div>
+<dialog id="videoModal" class="vid-modal" aria-label="Fixed-camera tabletop video observation">
+  <div class="vid-head">
+    <strong>Fixed-Camera Tabletop Video Observation (Local Only)</strong>
+    <span class="pill">Unobstructed flat surface · No upload</span>
+    <div class="spacer"></div>
+    <button type="button" id="vidCloseBtn">Close</button>
+  </div>
+  <div class="vid-scope">
+    Video stays strictly local in your browser. Calibrate 4 rectangle corners on a fixed camera, enter true object dimensions &amp; mass (never auto-scaled), observe Clip 1, freeze inference, then evaluate a held-out Clip 2 before inspecting its outcome.
+  </div>
+  <div class="vid-grid">
+    <div class="vid-left">
+      <div class="vid-canvas-wrap">
+        <canvas id="vidCanvas" width="480" height="300"></canvas>
+      </div>
+      <div class="row">
+        <input type="range" id="vidScrub" min="0" max="0" value="0" aria-label="Video frame scrubber">
+        <span id="vidFrameInfo" class="vid-meta">No video loaded</span>
+      </div>
+      <div class="row">
+        <button type="button" id="vidModeCorner" aria-pressed="true" class="small">Click 4 corners (0/4)</button>
+        <button type="button" id="vidModeSeed" aria-pressed="false" class="small">Seed object</button>
+        <button type="button" id="vidResetCorners" class="small">Reset corners</button>
+      </div>
+      <div class="vid-legend">
+        <span class="vl-meas">Measured track</span>
+        <span class="vl-nom">Nominal</span>
+        <span class="vl-ana">Analytical</span>
+        <span class="vl-neu">Neural v6</span>
+      </div>
+      <div id="vidError" class="callout" hidden></div>
+    </div>
+    <div class="vid-right">
+      <div class="vid-step">
+        <h3>1. Clip 1 · Calibrate &amp; Observe</h3>
+        <div class="row">
+          <label for="vidClip1Input">Clip 1 video</label>
+          <input type="file" id="vidClip1Input" accept="video/mp4,video/webm,video/quicktime,video/*">
+        </div>
+        <div class="row">
+          <label>Surface W / D (m)</label>
+          <input id="vidW" type="number" step="any" value="5.0" min="0.3" max="25">
+          <input id="vidD" type="number" step="any" value="3.2" min="0.3" max="25">
+        </div>
+        <div class="row">
+          <label for="vidAxis">Axis mapping</label>
+          <select id="vidAxis">
+            <option value="x_right_z_down">+X right, +Z down (TL=0,0)</option>
+            <option value="x_left_z_down">+X left, +Z down (TR=0,0)</option>
+            <option value="x_right_z_up">+X right, +Z up (BL=0,0)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="vidShape">Shape / Mass (kg)</label>
+          <select id="vidShape">
+            <option value="Box">Box</option>
+            <option value="Cylinder">Cylinder</option>
+            <option value="Ball">Ball</option>
+          </select>
+          <input id="vidMass" type="number" step="any" value="1.0" min="0.01" max="50" aria-label="Object mass kg">
+        </div>
+        <div class="row">
+          <label>Size X / Y / Z (m)</label>
+          <input id="vidSx" type="number" step="any" value="0.36" min="0.02" max="5" aria-label="Size X">
+          <input id="vidSy" type="number" step="any" value="0.30" min="0.02" max="5" aria-label="Size Y">
+          <input id="vidSz" type="number" step="any" value="0.36" min="0.02" max="5" aria-label="Size Z">
+        </div>
+        <div class="row">
+          <label>Floor fric / Source</label>
+          <input id="vidFric" type="number" step="any" value="0.21" min="0.02" max="1.2" aria-label="Floor friction">
+          <select id="vidSourceKind" aria-label="Observation source kind">
+            <option value="recorded_video_homography">Real video (local)</option>
+            <option value="synthetic_video_integration">Synthetic test (NOT real validation)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Clip 1 vx/vz (opt)</label>
+          <input id="vidVx1" type="number" step="any" placeholder="auto early-win">
+          <input id="vidVz1" type="number" step="any" placeholder="auto early-win">
+        </div>
+        <div class="row">
+          <button type="button" id="vidTrack1Btn" class="solid" disabled>1. Calibrate &amp; track Clip 1</button>
+          <button type="button" id="vidFreeze1Btn" disabled>2. Apply &amp; freeze inference</button>
+        </div>
+        <div id="vidClip1Summary" class="vid-summary" hidden></div>
+      </div>
+
+      <div class="vid-step" id="vidClip2Section">
+        <h3>2. Held-Out Clip 2 · Pre-Outcome Predict &amp; Score</h3>
+        <div id="vidFrozenBanner" class="vid-meta">Apply &amp; freeze Clip 1 first to lock homography &amp; post-observation inference.</div>
+        <div class="row">
+          <label for="vidClip2Input">Clip 2 video</label>
+          <input type="file" id="vidClip2Input" accept="video/mp4,video/webm,video/quicktime,video/*" disabled>
+        </div>
+        <div class="row">
+          <label>Clip 2 vx/vz (opt)</label>
+          <input id="vidVx2" type="number" step="any" placeholder="auto early-win" disabled>
+          <input id="vidVz2" type="number" step="any" placeholder="auto early-win" disabled>
+        </div>
+        <button type="button" id="vidEval2Btn" class="solid full" disabled>3. Predict Clip 2 (pre-outcome) &amp; score vs. measured</button>
+        <div id="vidClip2Results" class="vid-results" hidden></div>
+      </div>
+    </div>
+  </div>
+</dialog>
 <!--script-->
 </body>
 </html>

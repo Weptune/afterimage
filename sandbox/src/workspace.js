@@ -8,6 +8,14 @@ import {
   isPartValidActorSize,
   parseWorkspaceObjective,
 } from './glb-bridge.js'
+import {
+  calibrateTablePlane,
+  decodeLocalVideo,
+  trackAndProjectVideo,
+  auditVideoCompatibility,
+  buildFlatTableSceneFromVideo,
+  drawVideoOverlay,
+} from './workspace-video.js'
 
 const $=id=>document.getElementById(id)
 const sessionId='tab_'+(crypto?.randomUUID?.()||Math.random().toString(36).slice(2,12))
@@ -665,8 +673,10 @@ async function request(op,extra={}){
     }
     state=data
     render()
+    return true
   }catch(err){
     warn(err.message||String(err))
+    return false
   }finally{
     busy=false
     $('loading').hidden=true
@@ -1122,5 +1132,408 @@ $('exportScene').onclick=()=>state&&downloadJson(state.portable_scene,`${state.w
 $('importScene').onclick=()=>{fileMode='scene';$('fileInput').value='';$('fileInput').click()}
 $('importTrackBtn').onclick=()=>{fileMode='track';$('fileInput').value='';$('fileInput').click()}
 $('fileInput').onchange=async e=>{await importFiles(e.target.files)}
+
+// ---------------------------------------------------------------------------
+// Fixed-Camera Tabletop Video Observation Modal (Local-Only Browser Pipeline)
+// ---------------------------------------------------------------------------
+const vidState={
+  mode:'corner',
+  decoded1:null,
+  decoded2:null,
+  activeClip:1,
+  cornersPx:[],
+  seed1:null,
+  seed2:null,
+  calib1:null,
+  tracked1:null,
+  scene1:null,
+  clip1NominalPath3D:null,
+  frozen:null,
+  tracked2:null,
+  clip2OverlayPaths:[],
+  lastClip2Commit:null,
+  lastClip2Score:null,
+  busy:false,
+}
+
+function vidShowError(msg){
+  const el=$('vidError')
+  if(!msg){el.hidden=true;el.textContent='';return}
+  el.hidden=false
+  el.textContent=msg
+}
+
+function vidReadActorSpec(){
+  return {
+    name:'Tracked Object',
+    kind:$('vidShape').value||'Box',
+    size:[+$('vidSx').value,+$('vidSy').value,+$('vidSz').value],
+    mass:+$('vidMass').value,
+    floorFriction:+$('vidFric').value,
+  }
+}
+
+function vidReadOptionalVel(vxId,vzId){
+  const vxS=$(vxId).value.trim(),vzS=$(vzId).value.trim()
+  if(vxS===''&&vzS==='')return null
+  const vx=Number(vxS),vz=Number(vzS)
+  if(!Number.isFinite(vx)||!Number.isFinite(vz))throw Error('Optional launch velocity vx and vz must both be finite numbers (or both blank).')
+  return [vx,vz]
+}
+
+function vidUpdateCornerButton(){
+  $('vidModeCorner').textContent=`Click 4 corners (${vidState.cornersPx.length}/4)`
+  $('vidModeCorner').setAttribute('aria-pressed',String(vidState.mode==='corner'))
+  $('vidModeSeed').setAttribute('aria-pressed',String(vidState.mode==='seed'))
+  $('vidTrack1Btn').disabled=!vidState.decoded1||vidState.cornersPx.length!==4||vidState.busy
+  $('vidFreeze1Btn').disabled=!vidState.tracked1||!vidState.calib1||vidState.busy
+  $('vidEval2Btn').disabled=!vidState.frozen||!vidState.decoded2||vidState.busy
+}
+
+function vidRedraw(frameIdx=null){
+  const dec=vidState.activeClip===2&&vidState.decoded2?vidState.decoded2:vidState.decoded1
+  if(!dec)return
+  const idx=frameIdx!=null?frameIdx:(+$('vidScrub').value||0)
+  const clamped=Math.max(0,Math.min(dec.frames.length-1,idx))
+  $('vidScrub').max=Math.max(0,dec.frames.length-1)
+  $('vidScrub').value=clamped
+  $('vidFrameInfo').textContent=`Clip ${vidState.activeClip} · frame ${clamped+1}/${dec.frames.length} · ${dec.timestamps[clamped].toFixed(2)} s (${dec.W}x${dec.H})`
+
+  const isC2=vidState.activeClip===2&&vidState.decoded2
+  const measuredPx=isC2?vidState.tracked2?.trackedPx:vidState.tracked1?.trackedPx
+  const calib=isC2?vidState.frozen?.calib:vidState.calib1
+  const modelPaths3D=isC2
+    ?vidState.clip2OverlayPaths
+    :(vidState.clip1NominalPath3D?[{path:vidState.clip1NominalPath3D,color:'#00a88f',label:'Nominal'}]:[])
+  const seed=isC2?vidState.seed2:vidState.seed1
+  drawVideoOverlay($('vidCanvas'),dec,clamped,{
+    cornersPx:vidState.cornersPx,
+    calib,
+    measuredPx,
+    modelPaths3D,
+    seed,
+  })
+}
+
+$('observeVideoBtn').onclick=()=>{
+  vidShowError('')
+  $('videoModal').showModal()
+  vidUpdateCornerButton()
+  vidRedraw()
+}
+$('vidCloseBtn').onclick=()=>$('videoModal').close()
+$('vidModeCorner').onclick=()=>{vidState.mode='corner';vidState.activeClip=1;vidUpdateCornerButton();vidRedraw()}
+$('vidModeSeed').onclick=()=>{vidState.mode='seed';vidUpdateCornerButton()}
+$('vidResetCorners').onclick=()=>{
+  vidState.activeClip=1
+  vidState.mode='corner'
+  vidState.cornersPx=[]
+  vidState.calib1=null
+  vidState.tracked1=null
+  vidState.clip1NominalPath3D=null
+  vidState.frozen=null
+  vidState.decoded2=null
+  vidState.tracked2=null
+  vidState.clip2OverlayPaths=[]
+  $('vidClip1Summary').hidden=true
+  $('vidClip2Results').hidden=true
+  $('vidClip2Input').value=''
+  $('vidClip2Input').disabled=true
+  $('vidVx2').disabled=true
+  $('vidVz2').disabled=true
+  $('vidFrozenBanner').textContent='Apply & freeze Clip 1 first to lock homography & post-observation inference.'
+  vidShowError('')
+  vidUpdateCornerButton()
+  vidRedraw()
+}
+$('vidScrub').oninput=e=>vidRedraw(+e.target.value)
+
+$('vidCanvas').onclick=e=>{
+  const dec=vidState.activeClip===2&&vidState.decoded2?vidState.decoded2:vidState.decoded1
+  if(!dec||vidState.busy)return
+  const rect=$('vidCanvas').getBoundingClientRect()
+  const x=((e.clientX-rect.left)/Math.max(1,rect.width))*dec.W
+  const y=((e.clientY-rect.top)/Math.max(1,rect.height))*dec.H
+  if(vidState.mode==='corner'&&vidState.activeClip===1){
+    if(vidState.cornersPx.length>=4)vidState.cornersPx=[]
+    vidState.cornersPx.push([x,y])
+    vidShowError('')
+    vidUpdateCornerButton()
+    vidRedraw()
+  }else if(vidState.mode==='seed'){
+    const s={i:+$('vidScrub').value||0,x,y}
+    if(vidState.activeClip===2)vidState.seed2=s
+    else vidState.seed1=s
+    vidRedraw()
+  }
+}
+
+$('vidClip1Input').onchange=async e=>{
+  const file=e.target.files?.[0]
+  if(!file)return
+  vidShowError('')
+  vidState.busy=true
+  vidState.decoded1=null
+  vidUpdateCornerButton()
+  $('vidFrameInfo').textContent=`Decoding ${file.name} locally…`
+  try{
+    vidState.decoded1=await decodeLocalVideo(file)
+    vidState.activeClip=1
+    vidState.seed1=null
+    vidState.calib1=null
+    vidState.tracked1=null
+    vidState.scene1=null
+    vidState.clip1NominalPath3D=null
+    vidState.frozen=null
+    vidState.decoded2=null
+    vidState.tracked2=null
+    vidState.clip2OverlayPaths=[]
+    $('vidClip1Summary').hidden=true
+    $('vidClip2Results').hidden=true
+    $('vidClip2Input').value=''
+  $('vidClip2Input').disabled=true
+    $('vidVx2').disabled=true
+    $('vidVz2').disabled=true
+    $('vidFrozenBanner').textContent='Apply & freeze Clip 1 first to lock homography & post-observation inference.'
+    vidRedraw(0)
+  }catch(err){
+    vidShowError(err.message||String(err))
+  }finally{
+    vidState.busy=false
+    vidUpdateCornerButton()
+  }
+}
+
+$('vidTrack1Btn').onclick=async()=>{
+  if(!vidState.decoded1||vidState.busy)return
+  vidShowError('')
+  vidState.busy=true
+  vidUpdateCornerButton()
+  const sum=$('vidClip1Summary')
+  sum.hidden=true
+  sum.replaceChildren()
+  try{
+    const dec=vidState.decoded1
+    const calib=calibrateTablePlane(vidState.cornersPx,{
+      widthM:+$('vidW').value,
+      depthM:+$('vidD').value,
+      axisMap:$('vidAxis').value,
+      imgW:dec.W,
+      imgH:dec.H,
+    })
+    const actorSpec=vidReadActorSpec()
+    const overrideVel=vidReadOptionalVel('vidVx1','vidVz1')
+    $('vidFrameInfo').textContent='Tracking Clip 1 locally…'
+    const tracked=await trackAndProjectVideo(dec,calib,actorSpec,{seed:vidState.seed1,overrideVel})
+    const sourceKind=$('vidSourceKind').value||'recorded_video_homography'
+    const scene1=buildFlatTableSceneFromVideo(calib,actorSpec,tracked,{sourceKind})
+    const audit=auditVideoCompatibility(calib,actorSpec,tracked)
+
+    // Preview Nominal Rapier prediction on Clip 1's launch so user sees Measured vs Nominal immediately!
+    const pred1=await callApi({
+      op:'predict_single_action',
+      world:scene1,
+      action:tracked.velEst.vel,
+      start_pos_xz:tracked.startXZ,
+      anomaly:'none',
+    })
+    const nomPath=pred1.committed?.predictions?.nominal?.actor_path||null
+    const nomEnd=nomPath?.at(-1)
+    const measEnd=tracked.actorPath3D.at(-1)
+    const endDiff=nomEnd&&measEnd?Math.hypot(measEnd[0]-nomEnd[0],measEnd[2]-nomEnd[2]):null
+
+    vidState.calib1=calib
+    vidState.tracked1=tracked
+    vidState.scene1=scene1
+    vidState.clip1NominalPath3D=nomPath
+    vidState.activeClip=1
+
+    sum.hidden=false
+    const lines=[
+      `Calibration OK: ${calib.widthM.toFixed(2)} x ${calib.depthM.toFixed(2)} m · reproj ${calib.reprojErrPx} px · area ${(calib.quadAreaFraction*100).toFixed(1)}%`,
+      `Tracking: ${(tracked.metrics.trackingConfidence*100).toFixed(0)}% conf · ${tracked.metrics.trackedFrames}/${tracked.metrics.totalActiveFrames} frames · ${tracked.metrics.durationS.toFixed(2)} s · jitter ${(tracked.metrics.medianJitterM*100).toFixed(2)} cm`,
+      `Launch v0: [${tracked.velEst.vel[0].toFixed(2)}, ${tracked.velEst.vel[2].toFixed(2)}] m/s (${tracked.velEst.speedMps.toFixed(2)} m/s) · ${tracked.velEst.label}`,
+      endDiff!=null?`Measured vs. Nominal Clip 1 endpoint delta: ${endDiff.toFixed(3)} m`:null,
+      audit.v6Compatible
+        ?'Compatibility audit: IN ENVELOPE for frozen v6 (nominal, analytical, & neural_v6 eligible).'
+        :'Compatibility audit: FROZEN v6 WILL ABSTAIN (not auto-scaled) — '+audit.issues.join(' '),
+      ...audit.warnings,
+    ].filter(Boolean)
+    for(const t of lines){
+      const d=document.createElement('div')
+      d.textContent=t
+      sum.append(d)
+    }
+    vidRedraw(dec.frames.length-1)
+  }catch(err){
+    vidState.calib1=null
+    vidState.tracked1=null
+    vidState.clip1NominalPath3D=null
+    vidShowError(err.message||String(err))
+  }finally{
+    vidState.busy=false
+    vidUpdateCornerButton()
+  }
+}
+
+$('vidFreeze1Btn').onclick=async()=>{
+  if(!vidState.tracked1||!vidState.calib1||!vidState.scene1||vidState.busy)return
+  vidShowError('')
+  vidState.busy=true
+  vidUpdateCornerButton()
+  try{
+    const sourceKind=$('vidSourceKind').value||'recorded_video_homography'
+    const okImp=await request('import_scene',{data:vidState.scene1,anomaly:'none'})
+    if(!okImp||!state)throw Error('Failed to import calibrated video tabletop scene.')
+    const okObs=await request('observe',{
+      anomaly:'none',
+      observation:{
+        label:`Video Clip 1 (${vidState.decoded1.fileName})`,
+        action:vidState.tracked1.velEst.vel,
+        actor_path:vidState.tracked1.actorPath3D,
+        timestamps:vidState.tracked1.timestamps,
+        source_kind:sourceKind,
+      },
+    })
+    if(!okObs||!state)throw Error('Failed to apply Clip 1 observation to workspace.')
+
+    // Freeze post-Clip-1 world state and locked homography BEFORE Clip 2!
+    vidState.frozen={
+      calib:structuredClone(vidState.calib1),
+      actorSpec:vidReadActorSpec(),
+      worldSnapshot:structuredClone(state.world),
+      sourceKind,
+      scenePayload:structuredClone(vidState.scene1),
+    }
+    $('vidClip2Input').disabled=false
+    $('vidVx2').disabled=false
+    $('vidVz2').disabled=false
+    $('vidFrozenBanner').textContent=`FROZEN after Clip 1 (rev ${state.world.revision.slice(4,12)} · ${state.world.observations.length} obs · locked H reproj ${vidState.calib1.reprojErrPx} px). Load held-out Clip 2 from the same fixed camera.`
+  }catch(err){
+    vidShowError(err.message||String(err))
+  }finally{
+    vidState.busy=false
+    vidUpdateCornerButton()
+  }
+}
+
+$('vidClip2Input').onchange=async e=>{
+  const file=e.target.files?.[0]
+  if(!file||!vidState.frozen)return
+  vidShowError('')
+  vidState.busy=true
+  vidState.decoded2=null
+  vidUpdateCornerButton()
+  $('vidFrameInfo').textContent=`Decoding Clip 2 (${file.name}) locally…`
+  try{
+    vidState.decoded2=await decodeLocalVideo(file)
+    vidState.activeClip=2
+    vidState.seed2=null
+    vidState.tracked2=null
+    vidState.clip2OverlayPaths=[]
+    vidState.lastClip2Commit=null
+    vidState.lastClip2Score=null
+    $('vidClip2Results').hidden=true
+    vidRedraw(0)
+  }catch(err){
+    vidShowError(err.message||String(err))
+  }finally{
+    vidState.busy=false
+    vidUpdateCornerButton()
+  }
+}
+
+$('vidEval2Btn').onclick=async()=>{
+  if(!vidState.frozen||!vidState.decoded2||vidState.busy)return
+  vidShowError('')
+  vidState.busy=true
+  vidUpdateCornerButton()
+  const box=$('vidClip2Results')
+  box.hidden=true
+  box.replaceChildren()
+  try{
+    const {calib,actorSpec,worldSnapshot,sourceKind}=vidState.frozen
+    const dec2=vidState.decoded2
+    const overrideVel=vidReadOptionalVel('vidVx2','vidVz2')
+    $('vidFrameInfo').textContent='Tracking Clip 2 through locked homography…'
+    const tracked2=await trackAndProjectVideo(dec2,calib,actorSpec,{seed:vidState.seed2,overrideVel})
+    vidState.tracked2=tracked2
+
+    // STEP A: Commit predictions across nominal, analytical, and neural_v6 BEFORE reading Clip 2's outcome!
+    const predResp=await callApi({
+      op:'predict_single_action',
+      world:worldSnapshot,
+      action:tracked2.velEst.vel,
+      start_pos_xz:tracked2.startXZ,
+      anomaly:'none',
+    })
+    vidState.lastClip2Commit=predResp
+
+    // STEP B: Score frozen committed predictions against Clip 2's measured trajectory over overlapping timestamps!
+    const scoreResp=await callApi({
+      op:'score_heldout_clip',
+      world:worldSnapshot,
+      committed:predResp.committed,
+      prediction_digest:predResp.prediction_digest,
+      measured_path:tracked2.actorPath3D,
+      measured_timestamps:tracked2.timestamps,
+      source_kind:sourceKind,
+    })
+    vidState.lastClip2Score=scoreResp
+
+    // Overlay measured Clip 2 + committed predictions on the source video canvas!
+    const preds=predResp.committed.predictions
+    vidState.clip2OverlayPaths=[
+      {path:preds.nominal.actor_path,color:'#00a88f',label:'Nominal'},
+      {path:preds.analytical.actor_path,color:'#d97706',label:'Analytical',dashed:true},
+      ...(!preds.neural_v6.abstained?[{path:preds.neural_v6.actor_path,color:'#2563eb',label:'Neural v6'}]:[]),
+    ]
+    vidState.activeClip=2
+    vidRedraw(dec2.frames.length-1)
+
+    // Render honest held-out comparison results!
+    box.hidden=false
+    const scope=document.createElement('div')
+    scope.className='vid-scope-tag'+(scoreResp.is_synthetic?'':' real')
+    scope.textContent=scoreResp.validation_scope_label
+    box.append(scope)
+
+    const meta=document.createElement('div')
+    meta.className='vid-meta'
+    meta.textContent=`Committed digest ${scoreResp.prediction_digest.slice(0,12)} · Clip 2 v0=[${tracked2.velEst.vel[0].toFixed(2)}, ${tracked2.velEst.vel[2].toFixed(2)}] m/s (${tracked2.velEst.label}) · Best non-abstained: ${scoreResp.best_non_abstained_backend||'none'}`
+    box.append(meta)
+
+    const labels={nominal:'Nominal Rapier',analytical:'Analytical spatial',neural_v6:'Neural v6 (0.47M)'}
+    for(const sc of scoreResp.scores){
+      const row=document.createElement('div')
+      row.className='cmp-row '+(sc.abstained?'warn':(sc.backend===scoreResp.best_non_abstained_backend?'pass':''))
+      const head=document.createElement('div')
+      head.className='cmp-head'
+      const nm=document.createElement('span')
+      nm.textContent=labels[sc.backend]||sc.backend
+      const badge=document.createElement('span')
+      badge.className='cmp-badge '+(sc.abstained?'abstain':(sc.backend===scoreResp.best_non_abstained_backend?'pass':''))
+      badge.textContent=sc.abstained
+        ?'ABSTAINED (fallback only)'
+        :(sc.backend===scoreResp.best_non_abstained_backend?'LOWEST ERROR':'EVALUATED')
+      head.append(nm,badge)
+      const sub=document.createElement('div')
+      sub.className='cmp-sub'
+      sub.textContent=sc.abstained
+        ?`Abstained (${sc.abstention_reason||'out of envelope'}) · nominal fallback end err ${sc.endpoint_err_m} m`
+        :`Endpoint err: ${sc.endpoint_err_m} m · Mean traj err: ${sc.mean_traj_err_m} m · Max err: ${sc.max_traj_err_m} m (${sc.overlap_s} s, ${sc.overlap_samples} pts)`
+      row.append(head,sub)
+      box.append(row)
+    }
+    box.scrollIntoView({behavior:'instant',block:'nearest'})
+  }catch(err){
+    vidShowError(err.message||String(err))
+  }finally{
+    vidState.busy=false
+    vidUpdateCornerButton()
+  }
+}
+
+window.__afterimageVideo=vidState
 
 request('start',{scene_id:'corridor_split',anomaly:'rough_patch'})

@@ -636,6 +636,111 @@ class HardenedWorkspaceTests(unittest.TestCase):
         self.assertEqual(n_row["verdict_summary"], "ABSTAINED")
         self.assertTrue(n_row["fallback_only"])
 
+    def test_8_video_command_compat_frozen_predict_and_heldout_scoring(self):
+        """Commit 2 contract: command-speed abstention, pre-outcome digest commitment, tamper rejection, & honest held-out scoring."""
+        base = {
+            "schema_version": "afterimage_rigid_scene_v1",
+            "scene_id": "vid_unit_table",
+            "title": "Unit Video Tabletop",
+            "domain": "rigid_tabletop",
+            "gravity": 9.81,
+            "seconds": 2.4,
+            "launch_yaw_deg": 0.0,
+            "floor": {"friction": 0.21, "bounce": 0.15, "slope_deg": 0.0, "size_xz": [6.0, 4.0], "center_xz": [3.0, 2.0]},
+            "actor": {"name": "Tracked Box", "kind": "Box", "pos": [0.6, 0.155, 2.0], "size": [0.36, 0.30, 0.36], "mass": 1.0, "friction": 0.21, "bounce": 0.35, "drag": 0.04},
+            "goal": {"target_xz": [4.4, 2.0], "radius_m": 0.45, "predicate": "center_near", "label": "Goal"},
+            "obstacles": [],
+            "hazards": [],
+            "default_anomaly": "none",
+        }
+        imp = self.svc.handle({"op": "import_scene", "session_id": "t8_vid", "data": base, "backend": "neural_v6", "anomaly": "none"})
+        w0 = imp["world"]
+
+        # (a) Out-of-envelope launch speed (0.25 m/s) -> neural_v6 MUST abstain cleanly without auto-rescaling!
+        p_slow = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_vid", "world": w0,
+            "action": [0.25, 0.0, 0.0], "anomaly": "none",
+        })
+        self.assertFalse(p_slow["command_compatibility"]["compatible"])
+        self.assertTrue(p_slow["committed"]["predictions"]["neural_v6"]["abstained"])
+        self.assertTrue(p_slow["committed"]["predictions"]["neural_v6"]["fallback_only"])
+
+        # (b) Observe an in-envelope Clip 1 with realistic discrepancy (rough_patch hidden physics), then freeze & predict Clip 2 BEFORE reading outcome!
+        from afterimage_core.workspace_engine import build_hidden_reference_mechanism, scene_dict_to_world, world_to_rapier_spec
+        w_obj = scene_dict_to_world(w0)
+        spec_ref = world_to_rapier_spec(w_obj, hidden_mechanism=build_hidden_reference_mechanism(w_obj, "rough_patch"))
+        clip1_act = [4.2, 0.0, 0.25]
+        clip2_act = [4.5, 0.0, -0.25]
+        sim_c1 = self.svc.rollout.simulate_one(spec_ref, clip1_act, rate_hz=120)
+        sim_c2 = self.svc.rollout.simulate_one(spec_ref, clip2_act, rate_hz=120)
+
+        obs_r = self.svc.handle({
+            "op": "observe", "session_id": "t8_vid", "world": w0, "backend": "neural_v6", "anomaly": "none",
+            "observation": {
+                "label": "Clip 1 synth",
+                "action": clip1_act,
+                "actor_path": sim_c1["actor_path"],
+                "timestamps": sim_c1["timestamps"],
+                "source_kind": "synthetic_video_integration",
+            },
+        })
+        w_frozen = obs_r["world"]
+
+        # Predict Clip 2 BEFORE exposing sim_c2 outcome!
+        pred_c2 = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_vid", "world": w_frozen,
+            "action": clip2_act, "anomaly": "none",
+        })
+        self.assertEqual(pred_c2["committed"]["observation_count"], 1)
+        self.assertFalse(pred_c2["committed"]["predictions"]["neural_v6"]["abstained"])
+
+        # Tampering with committed prediction BEFORE score_heldout_clip MUST be rejected!
+        tampered = copy.deepcopy(pred_c2["committed"])
+        tampered["predictions"]["nominal"]["actor_path"][-1][0] += 0.05
+        with self.assertRaises(ValueError):
+            self.svc.handle({
+                "op": "score_heldout_clip", "session_id": "t8_vid", "world": w_frozen,
+                "committed": tampered, "prediction_digest": pred_c2["prediction_digest"],
+                "measured_path": sim_c2["actor_path"], "measured_timestamps": sim_c2["timestamps"],
+                "source_kind": "synthetic_video_integration",
+            })
+
+        # Valid score_heldout_clip MUST label synthetic explicitly and return finite overlap errors for all 3 backends!
+        scored = self.svc.handle({
+            "op": "score_heldout_clip", "session_id": "t8_vid", "world": w_frozen,
+            "committed": pred_c2["committed"], "prediction_digest": pred_c2["prediction_digest"],
+            "measured_path": sim_c2["actor_path"], "measured_timestamps": sim_c2["timestamps"],
+            "source_kind": "synthetic_video_integration",
+        })
+        self.assertTrue(scored["is_synthetic"])
+        self.assertIn("NOT physical validation", scored["validation_scope_label"])
+        self.assertEqual(len(scored["scores"]), 3)
+        by_bk = {s["backend"]: s for s in scored["scores"]}
+        for bk in ("nominal", "analytical", "neural_v6"):
+            self.assertFalse(by_bk[bk]["abstained"])
+            self.assertGreater(by_bk[bk]["overlap_s"], 2.0)
+            self.assertIsNotNone(by_bk[bk]["endpoint_err_m"])
+
+        # (c) Out-of-envelope mass (0.08 kg): neural_v6 abstains cleanly & best_non_abstained_backend picks nominal/analytical!
+        light_scene = copy.deepcopy(base)
+        light_scene["actor"]["mass"] = 0.08
+        imp_l = self.svc.handle({"op": "import_scene", "session_id": "t8_light", "data": light_scene, "backend": "neural_v6", "anomaly": "none"})
+        pred_l = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_light", "world": imp_l["world"],
+            "action": clip2_act, "anomaly": "none",
+        })
+        self.assertTrue(pred_l["committed"]["predictions"]["neural_v6"]["abstained"])
+        sc_l = self.svc.handle({
+            "op": "score_heldout_clip", "session_id": "t8_light", "world": imp_l["world"],
+            "committed": pred_l["committed"], "prediction_digest": pred_l["prediction_digest"],
+            "measured_path": pred_l["committed"]["predictions"]["nominal"]["actor_path"],
+            "measured_timestamps": pred_l["committed"]["predictions"]["nominal"]["timestamps"],
+            "source_kind": "recorded_video_homography",
+        })
+        self.assertFalse(sc_l["is_synthetic"])
+        self.assertIn(sc_l["best_non_abstained_backend"], ("nominal", "analytical"))
+        self.assertTrue(next(s for s in sc_l["scores"] if s["backend"] == "neural_v6")["abstained"])
+
 
 if __name__ == "__main__":
     unittest.main()
