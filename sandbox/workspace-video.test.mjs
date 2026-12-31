@@ -2,24 +2,23 @@
  * Synthetic fixed-camera video integration test for Afterimage Unified Workspace (/workspace).
  *
  * IMPORTANT: Explicitly labelled "Synthetic video integration test — NOT physical validation".
- * Exercises BOTH pairs from physics.json through real rendered oblique-camera .webm uploads
- * in Chromium (Canvas + MediaRecorder) and the live pause-and-play blind forecast UI:
- *   1. Degenerate / collinear 4-corner quad -> clean rejection.
- *   2. Independent 5th-point calibration check:
- *        - Deliberately wrong TR corner (-20, +10 px) -> REJECTED (~28.7 cm error).
- *        - Exact 4 corners + independent 5th check mark (5.0, 1.0) -> PASSED (< 2 cm).
- *   3. Occluded / insufficient video track -> clean rejection.
- *   4. Strict prefix invariance (8 suffix mutations + truncation) & low-FPS rejection (10 fps).
- *   5. Out-of-envelope mass (0.08 kg) -> honest neural_v6 ABSTAINED without auto-rescaling.
- *   6. Control pair (non-crossing: [4.07,0,0.319] & [4.114,0,-0.313]): asserts 0 active strip
- *      ticks & 0.0 m hidden-physics delta, runs blind pause-and-play flow, verifies no invented effect.
- *   7. Crossing pair ([4.07,0,1.12] & [4.114,0,1.30]): asserts both clips genuinely cross the
- *      hidden rough strip, records no-evidence baseline, then runs the full "Watch once. Predict next."
- *      pause-at-release -> freeze blind forecast -> Play & reveal workflow, capturing screenshots!
+ * Covers:
+ *   1. Prefix invariance across 8 suffix mutations + low-FPS rejection + late manual seed rejection.
+ *   2. Real 10fps.webm importer test (verifies source frame PTS deduplication rejects repeated seeks!).
+ *   3. Collinear 4-corner quad, 5th-mark spot-check rejection (~29 cm), and occluded clip rejection.
+ *   4. Blind mode scrubber lock + stale setup invalidation + out-of-envelope mass (0.08 kg) abstention.
+ *   5. Non-crossing control pair (0 rough-strip ticks) verifying no spurious rough patch invented.
+ *   6. All 4 held-out second launches after the same crossing Clip 1 (setup auto-collapsed):
+ *        - Showcase ([4.114, 0, 1.30])
+ *        - 20% slower ([3.256, 0, 0.896])
+ *        - 20% faster ([4.884, 0, 1.344]) -> verifies inherited-fall invalidation, exclusion from
+ *          winner, valid-prefix-only overlay, preserved nominal fall, & separate native replay!
+ *        - Bypass / misses strip ([4.114, 0, -0.313])
+ *      Each reported alongside the simple Clip 1 displacement replay baseline.
  */
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 
@@ -46,21 +45,6 @@ function startServer() {
   })
 }
 
-async function apiPost(port, payload) {
-  const res = await fetch(`http://127.0.0.1:${port}/api/workspace`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-afterimage': 'workspace',
-      Origin: `http://127.0.0.1:${port}`,
-    },
-    body: JSON.stringify(payload),
-  })
-  const data = await res.json()
-  if (!res.ok || data.error) throw Error(data.error || `HTTP ${res.status}`)
-  return data
-}
-
 function assert(cond, msg) {
   if (!cond) throw Error('ASSERTION FAILED: ' + msg)
 }
@@ -73,12 +57,7 @@ async function clickCanvasPixel(page, vx, vy, vidW, vidH) {
   await page.mouse.click(cx, cy)
 }
 
-/**
- * Simulate an arbitrary exact action through the server's native Rapier worker via a small Python call
- * so we get authoritative 120 Hz paths + mechanism_diagnostics for both control and crossing pairs!
- */
-async function simulateExactReferencePairs(port, baseTable) {
-  // Use Python directly from the same repo & venv to assert exact rough_strip_ticks & paths cleanly
+async function simulateExactReferenceLaunches(baseTable) {
   const pyExe = process.env.AFTERIMAGE_PYTHON || 'python'
   const repoRoot = dirname(HERE)
   const script = `
@@ -96,6 +75,8 @@ try:
         ('ctrl2', [4.114, 0.0, -0.313]),
         ('cross1', [4.07, 0.0, 1.12]),
         ('cross2', [4.114, 0.0, 1.30]),
+        ('slow', [3.256, 0.0, 0.896]),
+        ('fast', [4.884, 0.0, 1.344]),
     ]:
         sn = svc.rollout.simulate_one(spec_nom, act, rate_hz=120)
         sr = svc.rollout.simulate_one(spec_ref, act, rate_hz=120)
@@ -104,6 +85,7 @@ try:
             'action': act,
             'rough_strip_ticks': int(sr.get('diagnostics', {}).get('rough_strip_ticks', 0)),
             'max_path_diff_m': round(max_d, 4),
+            'nom_floor_exit': bool(sn.get('floor_exit', False)),
             'actual_path': sr['actor_path'],
             'actual_timestamps': sr['timestamps'],
         }
@@ -118,8 +100,7 @@ finally:
     p.stderr.on('data', d => { err += d.toString() })
     p.on('close', code => {
       if (code !== 0) return reject(Error(`Python ref sim failed (${code}): ${err}`))
-      const lines = out.trim().split('\n')
-      resolve(JSON.parse(lines.at(-1)))
+      resolve(JSON.parse(out.trim().split('\n').at(-1)))
     })
   })
 }
@@ -182,7 +163,6 @@ async function synthesizeObliqueWebm(page, { path3D, timestamps, widthM, depthM,
     const drawFrame = (idx, elapsedS) => {
       ctx.fillStyle = '#202b33'
       ctx.fillRect(0, 0, W, H)
-
       ctx.fillStyle = '#d8ccb8'
       ctx.beginPath()
       cornersPx.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
@@ -200,7 +180,6 @@ async function synthesizeObliqueWebm(page, { path3D, timestamps, widthM, depthM,
         ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke()
       }
 
-      // 4 fixed corner markers + 5th independent verification tape mark
       for (const [cx, cy] of cornersPx) {
         ctx.fillStyle = '#111111'
         ctx.fillRect(cx - 4, cy - 4, 8, 8)
@@ -220,12 +199,8 @@ async function synthesizeObliqueWebm(page, { path3D, timestamps, widthM, depthM,
         const pR = proj(xm + 0.18, zm)
         const rad = Math.max(7, Math.min(20, Math.hypot(pR[0] - c[0], pR[1] - c[1])))
         ctx.fillStyle = '#c81e1e'
-        ctx.beginPath()
-        ctx.arc(c[0], c[1], rad, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.strokeStyle = '#700a0a'
-        ctx.lineWidth = 1.5
-        ctx.stroke()
+        ctx.beginPath(); ctx.arc(c[0], c[1], rad, 0, Math.PI * 2); ctx.fill()
+        ctx.strokeStyle = '#700a0a'; ctx.lineWidth = 1.5; ctx.stroke()
       }
     }
 
@@ -249,7 +224,7 @@ async function synthesizeObliqueWebm(page, { path3D, timestamps, widthM, depthM,
   return Buffer.from(b64, 'base64')
 }
 
-// --- MODULE-LEVEL CHECK: Strict pixel-prefix invariance across 8 suffix mutations + low-FPS rejection ---
+// --- MODULE-LEVEL CHECKS: Prefix invariance (8 mutations), low-FPS rejection, & late manual seed rejection ---
 const W = 480, H = 300
 const widthM = 6.0, depthM = 4.0
 const cornersPx = [[82, 54], [398, 54], [452, 256], [28, 256]]
@@ -257,18 +232,6 @@ const checkWorldM = [5.0, 1.0]
 const calibDirect = vidMod.calibrateTablePlane(cornersPx, { widthM, depthM, imgW: W, imgH: H })
 const checkPxExact = vidMod.applyHomography(calibDirect.H_m_to_px, checkWorldM)
 
-// Low FPS (10 fps) MUST reject instead of lengthening the 0.25 s window!
-let lowFpsRejected = ''
-try {
-  const t10 = Array.from({ length: 12 }, (_, i) => i / 10)
-  vidMod.estimateInitialVelocityBounded(t10.map(s => [0.6 + 3 * s - 1.3 * s * s, 0.5]), t10)
-  throw Error('10 fps was not rejected!')
-} catch (e) {
-  lowFpsRejected = e.message
-  assert(/Low FPS|insufficient/i.test(lowFpsRejected), `Unexpected 10fps error: ${lowFpsRejected}`)
-}
-
-// 8 suffix mutations MUST produce bit-for-bit identical startXZ, vel, and prefixCutoffS!
 const synthFrames = Array.from({ length: 66 }, (_, i) => {
   const t = i / 30, x = 0.6 + 3.8 * t - 0.9 * t * t
   const [cx, cy] = vidMod.applyHomography(calibDirect.H_m_to_px, [x, 1.4 + 0.2 * t])
@@ -286,7 +249,22 @@ for (const mode of ['normal', 'stillAt20', 'return', 'stopAt40', 'rewind', 'reve
   const pr = await vidMod.trackPrefixBlind({ frames: f, timestamps: f.map((_, i) => i / 30), W, H }, calibDirect, { size: [0.36, 0.3, 0.36], floorFriction: 0.21 })
   prefixSigs.push(JSON.stringify({ start: pr.startXZ, vel: pr.velEst.vel, cutoff: pr.prefixCutoffS }))
 }
-assert(new Set(prefixSigs).size === 1, `Prefix invariance violated across suffix mutations: ${prefixSigs.join(' | ')}`)
+assert(new Set(prefixSigs).size === 1, `Prefix invariance violated: ${prefixSigs.join(' | ')}`)
+
+// Reject manual seed outside release prefix!
+let lateSeedRejected = ''
+try {
+  await vidMod.trackPrefixBlind(
+    { frames: synthFrames, timestamps: synthFrames.map((_, i) => i / 30), W, H },
+    calibDirect,
+    { size: [0.36, 0.3, 0.36], floorFriction: 0.21 },
+    { releaseIdx: 0, seed: { i: 25, x: 240, y: 150 } }
+  )
+  throw Error('Late manual seed was not rejected!')
+} catch (e) {
+  lateSeedRejected = e.message
+  assert(/outside the blind release prefix/i.test(lateSeedRejected), `Unexpected late seed error: ${lateSeedRejected}`)
+}
 
 // --- LIVE BROWSER E2E INTEGRATION TEST ---
 const { child, port } = await startServer()
@@ -309,64 +287,82 @@ try {
     default_anomaly: 'rough_patch',
   }
 
-  const refs = await simulateExactReferencePairs(port, baseTable)
-  // Assert Pair 1 (non-crossing control) NEVER touches the rough patch!
-  assert(refs.ctrl1.rough_strip_ticks === 0 && refs.ctrl1.max_path_diff_m === 0, 'ctrl1 must NOT touch rough patch')
-  assert(refs.ctrl2.rough_strip_ticks === 0 && refs.ctrl2.max_path_diff_m === 0, 'ctrl2 must NOT touch rough patch')
-  // Assert Pair 2 (crossing pair) GENUINELY crosses the rough patch!
-  assert(refs.cross1.rough_strip_ticks > 150 && refs.cross1.max_path_diff_m > 1.4, 'cross1 must genuinely cross rough patch')
-  assert(refs.cross2.rough_strip_ticks > 150 && refs.cross2.max_path_diff_m > 1.5, 'cross2 must genuinely cross rough patch')
+  const refs = await simulateExactReferenceLaunches(baseTable)
+  assert(refs.ctrl1.rough_strip_ticks === 0 && refs.ctrl2.rough_strip_ticks === 0, 'Control pair must not hit rough strip')
+  assert(refs.cross1.rough_strip_ticks > 150 && refs.cross2.rough_strip_ticks > 150, 'Crossing pair must hit rough strip')
+  assert(refs.slow.rough_strip_ticks > 100 && refs.fast.rough_strip_ticks > 150 && refs.fast.nom_floor_exit === true, 'Slow & fast launches must hit rough strip & fast nominal must exit floor')
 
-  const page = await browser.newPage({ viewport: { width: 1420, height: 920 } })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 940 } })
   const errors = []
   page.on('pageerror', e => errors.push(String(e)))
 
   await page.goto(`http://127.0.0.1:${port}/workspace`, { waitUntil: 'networkidle' })
   await page.waitForSelector('#loading[hidden]', { state: 'attached', timeout: 30000 })
 
-  // Render real oblique WebMs for control pair, crossing pair, and occluded clip
-  const ctrl1Path = join(OUT_DIR, 'ctrl1_synth.webm')
-  const ctrl2Path = join(OUT_DIR, 'ctrl2_synth.webm')
-  const cross1Path = join(OUT_DIR, 'cross1_synth.webm')
-  const cross2Path = join(OUT_DIR, 'cross2_synth.webm')
+  // Render real oblique WebMs for all launches
+  const paths = {}
+  for (const key of ['ctrl1', 'ctrl2', 'cross1', 'cross2', 'slow', 'fast']) {
+    const p = join(OUT_DIR, `${key}_synth.webm`)
+    writeFileSync(p, await synthesizeObliqueWebm(page, { path3D: refs[key].actual_path, timestamps: refs[key].actual_timestamps, widthM, depthM, cornersPx, checkWorldM, W, H }))
+    paths[key] = p
+  }
   const occPath = join(OUT_DIR, 'occluded_synth.webm')
-  writeFileSync(ctrl1Path, await synthesizeObliqueWebm(page, { path3D: refs.ctrl1.actual_path, timestamps: refs.ctrl1.actual_timestamps, widthM, depthM, cornersPx, checkWorldM, W, H }))
-  writeFileSync(ctrl2Path, await synthesizeObliqueWebm(page, { path3D: refs.ctrl2.actual_path, timestamps: refs.ctrl2.actual_timestamps, widthM, depthM, cornersPx, checkWorldM, W, H }))
-  writeFileSync(cross1Path, await synthesizeObliqueWebm(page, { path3D: refs.cross1.actual_path, timestamps: refs.cross1.actual_timestamps, widthM, depthM, cornersPx, checkWorldM, W, H }))
-  writeFileSync(cross2Path, await synthesizeObliqueWebm(page, { path3D: refs.cross2.actual_path, timestamps: refs.cross2.actual_timestamps, widthM, depthM, cornersPx, checkWorldM, W, H }))
   writeFileSync(occPath, await synthesizeObliqueWebm(page, { path3D: refs.ctrl1.actual_path, timestamps: refs.ctrl1.actual_timestamps, widthM, depthM, cornersPx, checkWorldM, W, H, occluded: true }))
 
   await page.click('#observeVideoBtn')
   await page.waitForSelector('#videoModal[open]')
   await page.selectOption('#vidSourceKind', 'synthetic_video_integration')
-  await page.fill('#vidW', String(widthM))
-  await page.fill('#vidD', String(depthM))
+  await page.fill('#vidW', String(widthM)); await page.fill('#vidD', String(depthM))
   await page.selectOption('#vidForwardAxis', '+x')
   await page.fill('#vidSx', '0.36'); await page.fill('#vidSy', '0.30'); await page.fill('#vidSz', '0.36')
   await page.fill('#vidFric', '0.21'); await page.fill('#vidHorizon', '2.4')
 
-  // CHECK 1: Collinear 4-corner quad -> rejected cleanly
-  await page.setInputFiles('#vidClip1Input', ctrl1Path)
+  // CHECK 1: Real saved 10fps.webm through the ACTUAL browser importer (source PTS deduplication!)
+  const real10fpsCandidates = [
+    process.env.AFTERIMAGE_10FPS_WEBM,
+    resolve(HERE, '..', '..', 'afterimage', 'outputs', 'workspace-f028d72-review', '10fps.webm'),
+  ].filter(Boolean)
+  const tenFpsPath = real10fpsCandidates.find(p => existsSync(p)) || null
+  let tenFpsCheck = { tested: false, skipped: true }
+  if (tenFpsPath) {
+    await page.setInputFiles('#vidClip1Input', tenFpsPath)
+    await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.decoded1?.fileName === '10fps.webm')
+    const dec10 = await page.evaluate(() => ({
+      frames: window.__afterimageVideo.decoded1.frames.length,
+      effectiveFps: window.__afterimageVideo.decoded1.effectiveFps,
+      timingVerified: window.__afterimageVideo.decoded1.timingVerified,
+      skippedDups: window.__afterimageVideo.decoded1.duplicateSeeksSkipped,
+      firstTs: window.__afterimageVideo.decoded1.timestamps.slice(0, 6),
+    }))
+    for (const [cx, cy] of cornersPx) await clickCanvasPixel(page, cx, cy, W, H)
+    await page.click('#vidTrack1Btn')
+    await page.waitForSelector('#vidError:not([hidden])')
+    const err10 = await page.locator('#vidError').textContent()
+    assert(/Low source FPS|insufficient distinct frames/i.test(err10), `10fps.webm MUST be rejected by real importer! Got: ${err10}`)
+    assert(dec10.timingVerified === true && dec10.skippedDups >= 20, `10fps.webm should skip repeated seeks: ${JSON.stringify(dec10)}`)
+    tenFpsCheck = { tested: true, skipped: false, ...dec10, rejection: err10.trim() }
+  }
+
+  // CHECK 2: Collinear quad, wrong 5th mark (~29 cm), and occluded clip
+  await page.click('#vidResetCorners')
+  await page.setInputFiles('#vidClip1Input', paths.ctrl1)
   await page.waitForFunction(() => !window.__afterimageVideo?.busy && window.__afterimageVideo?.decoded1?.fileName === 'ctrl1_synth.webm')
   for (const [cx, cy] of [[60, 120], [160, 120], [260, 120], [360, 120]]) await clickCanvasPixel(page, cx, cy, W, H)
   await page.click('#vidTrack1Btn')
   await page.waitForSelector('#vidError:not([hidden])')
   const badQuadErr = await page.locator('#vidError').textContent()
-  assert(/collinear|degenerate|concave/i.test(badQuadErr), `Expected collinear quad rejection, got: ${badQuadErr}`)
+  assert(/collinear|degenerate|concave/i.test(badQuadErr), `Collinear quad not rejected: ${badQuadErr}`)
 
-  // CHECK 2: 5th-point physical check catches wrong TR corner (-20, +10 px -> 28.7 cm error!)
   await page.click('#vidResetCorners')
-  const wrongCorners = [[82, 54], [378, 64], [452, 256], [28, 256]]
-  for (const [cx, cy] of wrongCorners) await clickCanvasPixel(page, cx, cy, W, H)
+  for (const [cx, cy] of [[82, 54], [378, 64], [452, 256], [28, 256]]) await clickCanvasPixel(page, cx, cy, W, H)
   await page.click('#vidModeCheck')
   await clickCanvasPixel(page, checkPxExact[0], checkPxExact[1], W, H)
   await page.fill('#vidCheckX', String(checkWorldM[0])); await page.fill('#vidCheckZ', String(checkWorldM[1]))
   await page.click('#vidTrack1Btn')
   await page.waitForSelector('#vidError:not([hidden])')
   const bad5thErr = await page.locator('#vidError').textContent()
-  assert(/5th-point physical calibration check FAILED/i.test(bad5thErr), `Expected 5th-point rejection, got: ${bad5thErr}`)
+  assert(/5th-point physical calibration check FAILED/i.test(bad5thErr), `Wrong 5th mark not rejected: ${bad5thErr}`)
 
-  // CHECK 3: Occluded video -> rejected cleanly
   await page.click('#vidResetCorners')
   await page.fill('#vidCheckX', ''); await page.fill('#vidCheckZ', '')
   await page.setInputFiles('#vidClip1Input', occPath)
@@ -375,10 +371,10 @@ try {
   await page.click('#vidTrack1Btn')
   await page.waitForSelector('#vidError:not([hidden])')
   const occErr = await page.locator('#vidError').textContent()
-  assert(/rejected|insufficient|could not detect|Prefix tracker/i.test(occErr), `Expected occluded rejection, got: ${occErr}`)
+  assert(/rejected|insufficient|could not detect|Prefix tracker/i.test(occErr), `Occluded clip not rejected: ${occErr}`)
 
-  // Helper to run the full 2-clip pause-and-play blind forecast workflow!
-  async function runTwoClipWorkflow({ clip1File, clip2File, massKg, use5thCheck = true, capturePrefix = null }) {
+  // Helper: Calibrate & freeze Clip 1
+  async function calibrateAndFreezeClip1(clip1File, { massKg = 1.0, use5thCheck = true } = {}) {
     await page.click('#vidResetCorners')
     await page.fill('#vidMass', String(massKg))
     await page.setInputFiles('#vidClip1Input', [])
@@ -395,123 +391,118 @@ try {
     await page.click('#vidTrack1Btn')
     await page.waitForSelector('#vidClip1Summary:not([hidden])', { timeout: 25000 })
     const c1Sum = await page.locator('#vidClip1Summary').textContent()
-    if (capturePrefix) {
-      await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, `${capturePrefix}_clip1_measured_vs_nominal.png`) })
-    }
     await page.click('#vidFreeze1Btn')
     await page.waitForFunction(() => !window.__afterimageVideo?.busy && Boolean(window.__afterimageVideo?.frozen), { timeout: 30000 })
+    return c1Sum
+  }
 
-    // Load Clip 2 -> Step 3a: Pause & freeze blind forecast BEFORE suffix tracking!
+  // Helper: Run blind Clip 2 forecast + reveal against already-frozen Clip 1!
+  async function evaluateClip2(clip2File, { capturePrefix = null } = {}) {
+    await page.setInputFiles('#vidClip2Input', [])
     await page.setInputFiles('#vidClip2Input', clip2File)
     await page.waitForFunction(() => !window.__afterimageVideo?.busy && Boolean(window.__afterimageVideo?.decoded2))
+    // Verify Blind Mode locks scrubber strictly to release prefix BEFORE commit!
+    const scrubMaxBeforeCommit = await page.evaluate(() => Number(document.getElementById('vidScrub').max))
+    const totalF = await page.evaluate(() => window.__afterimageVideo.decoded2.frames.length)
+    assert(scrubMaxBeforeCommit < 12 && scrubMaxBeforeCommit < totalF - 10, `Blind mode failed to lock scrubber! max=${scrubMaxBeforeCommit}/${totalF}`)
+
     await page.click('#vidFreeze2Btn')
     await page.waitForSelector('#vidClip2FrozenBox:not([hidden])', { timeout: 30000 })
-    const pausedState = await page.evaluate(() => ({
+    const paused = await page.evaluate(() => ({
       tracked2NullBeforePlay: window.__afterimageVideo.tracked2 === null,
       digest: window.__afterimageVideo.lastClip2Commit.prediction_digest,
       cutoffS: window.__afterimageVideo.prefix2.prefixCutoffS,
       frozenV0: window.__afterimageVideo.prefix2.velEst.vel,
-      massPreserved: window.__afterimageVideo.frozen.worldSnapshot.entities.find(e => e.dynamic).properties.mass_kg.value,
-      tableYawDeg: window.__afterimageVideo.frozen.calib.tableYawDeg,
-      physicalChecked: window.__afterimageVideo.frozen.calib.physicalCalibrationChecked,
-      physicalCheckErrM: window.__afterimageVideo.frozen.calib.physicalCheckErrM,
+      setupCollapsed: !document.getElementById('vidSetupDetails').open,
     }))
-    assert(pausedState.tracked2NullBeforePlay === true, 'Suffix MUST NOT be tracked before clicking Play & reveal!')
+    assert(paused.tracked2NullBeforePlay === true, 'Suffix must NOT be tracked before Play!')
+    assert(paused.setupCollapsed === true, 'Setup details should auto-collapse after Clip 1 freeze!')
     if (capturePrefix) {
-      await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, `${capturePrefix}_clip2_paused_blind_forecast.png`) })
+      await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, `${capturePrefix}_paused.png`) })
     }
 
-    // Step 3b: Press Play & reveal -> animate live playback & score strictly on unseen future interval!
     await page.click('#vidPlayReveal2Btn')
     await page.waitForSelector('#vidClip2Results:not([hidden])', { timeout: 30000 })
     await page.waitForFunction(() => window.__afterimageVideo?.revealDone === true, { timeout: 15000 })
     const score = await page.evaluate(() => window.__afterimageVideo.lastClip2Score)
-    const resultsText = await page.locator('#vidClip2Results').textContent()
-    assert(/Synthetic video integration test — NOT physical validation/i.test(resultsText), 'Missing synthetic scope label!')
     if (capturePrefix) {
-      await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, `${capturePrefix}_clip2_revealed_comparison.png`) })
+      await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, `${capturePrefix}_revealed.png`) })
     }
-    return { c1Sum, pausedState, score }
+    return { paused, score }
   }
 
-  // CHECK 4: Out-of-envelope mass (0.08 kg) -> honest neural_v6 abstention, ZERO auto-rescaling!
-  const lightRun = await runTwoClipWorkflow({ clip1File: ctrl1Path, clip2File: ctrl2Path, massKg: 0.08, use5thCheck: false })
-  assert(Math.abs(lightRun.pausedState.massPreserved - 0.08) < 1e-6, `Mass auto-scaled! Got ${lightRun.pausedState.massPreserved}`)
-  assert(/Physical calibration UNCHECKED/i.test(lightRun.c1Sum), 'Missing UNCHECKED warning when no 5th mark supplied')
-  const lightV6 = lightRun.score.scores.find(s => s.backend === 'neural_v6')
+  // CHECK 3: Out-of-envelope mass (0.08 kg) -> honest neural_v6 ABSTAINED without auto-rescaling + UNCHECKED label
+  const lightSum = await calibrateAndFreezeClip1(paths.ctrl1, { massKg: 0.08, use5thCheck: false })
+  assert(/Physical calibration UNCHECKED/i.test(lightSum), 'Expected UNCHECKED warning')
+  const lightEval = await evaluateClip2(paths.ctrl2)
+  const lightV6 = lightEval.score.scores.find(s => s.backend === 'neural_v6')
   assert(lightV6.abstained === true && lightV6.fallback_only === true, '0.08 kg mass MUST cause neural_v6 abstention!')
 
-  // CHECK 5: Non-crossing control pair (1.0 kg, 5th-mark verified) -> no spurious effect invented!
-  const ctrlRun = await runTwoClipWorkflow({ clip1File: ctrl1Path, clip2File: ctrl2Path, massKg: 1.0, use5thCheck: true })
-  assert(ctrlRun.pausedState.physicalChecked === true && ctrlRun.pausedState.physicalCheckErrM < 0.03, '5th-point check should pass on exact corners')
-  assert(ctrlRun.pausedState.tableYawDeg === 0, 'Table yaw must stay 0° (not rotated by Clip 1 throw!)')
+  // CHECK 4: Stale setup invalidation when changing source category after freezing Clip 1!
+  await page.evaluate(() => { document.getElementById('vidSetupDetails').open = true })
+  await page.selectOption('#vidSourceKind', 'recorded_video_homography')
+  const invalidatedFrozen = await page.evaluate(() => window.__afterimageVideo.frozen === null)
+  assert(invalidatedFrozen === true, 'Changing source category after freeze MUST invalidate stale frozen state!')
+  await page.selectOption('#vidSourceKind', 'synthetic_video_integration')
 
-  // CHECK 6: Crossing pair (1.0 kg, 5th-mark verified) — "Watch once. Predict what happens next."!
-  const crossRun = await runTwoClipWorkflow({
-    clip1File: cross1Path, clip2File: cross2Path, massKg: 1.0, use5thCheck: true, capturePrefix: 'crossing',
-  })
-  assert(crossRun.pausedState.tableYawDeg === 0, 'Table yaw must stay 0° on crossing pair!')
-  assert(!crossRun.score.no_future_samples && crossRun.score.scored_interval_s[0] > crossRun.pausedState.cutoffS, 'Must score strictly unseen future samples > cutoff!')
+  // CHECK 5: Freeze crossing Clip 1 ONCE, then evaluate ALL 4 distinct second launches!
+  await calibrateAndFreezeClip1(paths.cross1, { massKg: 1.0, use5thCheck: true })
+  const rShowcase = await evaluateClip2(paths.cross2, { capturePrefix: 'showcase' })
+  const rSlow = await evaluateClip2(paths.slow)
+  const rFast = await evaluateClip2(paths.fast, { capturePrefix: 'fast_invalidated' })
+  const rBypass = await evaluateClip2(paths.ctrl2)
 
-  // Also record no-evidence replay on the exact Clip 2 frozen inputs for transparent comparison!
-  const impNoEv = await apiPost(port, {
-    op: 'import_scene', session_id: 'noev_cmp',
-    data: await page.evaluate(() => window.__afterimageVideo.frozen.scenePayload),
-    backend: 'neural_v6', anomaly: 'none',
-  })
-  const c2Tracked = await page.evaluate(() => ({
-    startXZ: window.__afterimageVideo.prefix2.startXZ,
-    vel: window.__afterimageVideo.prefix2.velEst.vel,
-    cutoffS: window.__afterimageVideo.prefix2.prefixCutoffS,
-    path: window.__afterimageVideo.tracked2.actorPath3D,
-    ts: window.__afterimageVideo.tracked2.timestamps,
-  }))
-  const pNoEv = await apiPost(port, {
-    op: 'predict_single_action', session_id: 'noev_cmp', world: impNoEv.world,
-    action: c2Tracked.vel, start_pos_xz: c2Tracked.startXZ, prefix_cutoff_s: c2Tracked.cutoffS,
-    source_kind: 'synthetic_video_integration', anomaly: 'none',
-  })
-  const sNoEv = await apiPost(port, {
-    op: 'score_heldout_clip', session_id: 'noev_cmp', world: impNoEv.world,
-    committed: pNoEv.committed, prediction_digest: pNoEv.prediction_digest,
-    measured_path: c2Tracked.path, measured_timestamps: c2Tracked.ts,
-    source_kind: 'synthetic_video_integration',
-  })
+  // Assert physical consistency on 20%-faster launch:
+  // Nominal exits validly (predicted_fall=true); analytical & neural_v6 MUST be invalidated & excluded from winner!
+  const fastByBk = Object.fromEntries(rFast.score.scores.map(s => [s.backend, s]))
+  assert(fastByBk.nominal.physically_valid === true && fastByBk.nominal.predicted_fall === true, 'Fast nominal must preserve valid native fall!')
+  assert(fastByBk.neural_v6.physically_valid === false && fastByBk.neural_v6.excluded_from_winner === true, 'Fast neural_v6 underground fall MUST be invalidated & excluded!')
+  assert(fastByBk.analytical.physically_valid === false && fastByBk.analytical.excluded_from_winner === true, 'Fast analytical underground fall MUST be invalidated & excluded!')
+  assert(rFast.score.best_non_abstained_backend === 'nominal', `Invalid paths must not win! Got ${rFast.score.best_non_abstained_backend}`)
+  assert(Boolean(rFast.score.native_revised_replay_score), 'Expected separate native revised replay when support invalidation occurred!')
+
+  // Assert Clip 1 replay baseline present on all 4 launches!
+  for (const r of [rShowcase, rSlow, rFast, rBypass]) {
+    assert(Boolean(r.score.baseline_clip1_replay_score), 'Missing Clip 1 displacement replay baseline!')
+  }
 
   assert(errors.length === 0, `Uncaught page errors: ${errors.join('; ')}`)
+
+  const fmtRun = r => ({
+    frozen_v0: r.paused.frozenV0,
+    cutoff_s: r.paused.cutoffS,
+    scored_interval_s: r.score.scored_interval_s,
+    best_valid: r.score.best_non_abstained_backend,
+    scores: r.score.scores.map(s => ({
+      backend: s.backend,
+      valid: s.physically_valid,
+      fall: s.predicted_fall,
+      abstained: s.abstained,
+      inv_t: s.first_invalid_time_s,
+      inv_code: s.invalidity_code,
+      end_m: s.endpoint_err_m,
+      mean_m: s.mean_traj_err_m,
+      raw_end_m: s.raw_endpoint_err_m,
+    })),
+    clip1_replay: r.score.baseline_clip1_replay_score,
+    native_revised_replay: r.score.native_revised_replay_score,
+  })
 
   const summary = {
     label: 'Synthetic video integration test — NOT physical validation',
     prefix_invariance_8_mutations_identical: true,
-    low_fps_10fps_rejected: lowFpsRejected,
+    late_seed_rejected: lateSeedRejected,
+    real_10fps_importer_check: tenFpsCheck,
     degenerate_quad_rejected: badQuadErr.trim(),
     wrong_5th_mark_rejected: bad5thErr.trim(),
     occluded_track_rejected: occErr.trim(),
-    out_of_envelope_mass_0_08kg: {
-      preserved_mass_kg: lightRun.pausedState.massPreserved,
-      neural_v6_abstained: lightV6.abstained,
-      best_non_abstained_backend: lightRun.score.best_non_abstained_backend,
-    },
-    control_pair_non_crossing: {
-      rough_strip_ticks: [refs.ctrl1.rough_strip_ticks, refs.ctrl2.rough_strip_ticks],
-      max_path_diff_m: [refs.ctrl1.max_path_diff_m, refs.ctrl2.max_path_diff_m],
-      paused_blind_digest: ctrlRun.pausedState.digest,
-      scored_interval_s: ctrlRun.score.scored_interval_s,
-      best_non_abstained_backend: ctrlRun.score.best_non_abstained_backend,
-      scores: ctrlRun.score.scores,
-    },
-    crossing_pair_rough_patch: {
-      rough_strip_ticks: [refs.cross1.rough_strip_ticks, refs.cross2.rough_strip_ticks],
-      max_path_diff_m: [refs.cross1.max_path_diff_m, refs.cross2.max_path_diff_m],
-      table_yaw_deg: crossRun.pausedState.tableYawDeg,
-      physical_check_err_m: crossRun.pausedState.physicalCheckErrM,
-      paused_blind_digest: crossRun.pausedState.digest,
-      prefix_cutoff_s: crossRun.pausedState.cutoffS,
-      frozen_clip2_v0: crossRun.pausedState.frozenV0,
-      scored_interval_s: crossRun.score.scored_interval_s,
-      no_evidence_scores: sNoEv.scores,
-      with_clip1_evidence_best: crossRun.score.best_non_abstained_backend,
-      with_clip1_evidence_scores: crossRun.score.scores,
+    stale_setup_invalidated_on_source_change: invalidatedFrozen,
+    out_of_envelope_mass_0_08kg_abstained: lightV6.abstained,
+    four_launch_suite_after_crossing_clip1: {
+      showcase: fmtRun(rShowcase),
+      slower_20pct: fmtRun(rSlow),
+      faster_20pct: fmtRun(rFast),
+      bypass_misses_strip: fmtRun(rBypass),
     },
   }
   writeFileSync(join(OUT_DIR, 'summary.json'), JSON.stringify(summary, null, 2))

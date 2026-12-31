@@ -189,8 +189,8 @@ export function calibrateTablePlane(
   const fwd = Object.prototype.hasOwnProperty.call(FORWARD_AXIS_TO_YAW_DEG, forwardAxis) ? forwardAxis : '+x'
   const tableYawDeg = FORWARD_AXIS_TO_YAW_DEG[fwd]
   const calibrationStatusLabel = physicalCalibrationChecked
-    ? `Physical calibration CHECKED on independent 5th mark: ${(physicalCheckErrM * 100).toFixed(1)} cm (${physicalCheckErrPx.toFixed(1)} px)`
-    : 'Physical calibration UNCHECKED (4-corner round trip is algebraic only — add a 5th mark to verify cm accuracy)'
+    ? `5th-mark spot check (1 location): ${(physicalCheckErrM * 100).toFixed(1)} cm (${physicalCheckErrPx.toFixed(1)} px) — verifies this mark only`
+    : 'Physical calibration UNCHECKED (4-corner round trip is algebraic only — add a 5th mark to spot-check cm accuracy)'
 
   return {
     cornersPx: cornersPx.map(p => [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))]),
@@ -233,16 +233,30 @@ export function calibrationReceiptPayload(calib) {
   }
 }
 
+function framesPixelEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false
+  const a32 = new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2)
+  const b32 = new Uint32Array(b.buffer, b.byteOffset, b.byteLength >> 2)
+  for (let i = 0; i < a32.length; i++) if (a32[i] !== b32[i]) return false
+  return true
+}
+
 /**
- * Decode a local video File/Blob into evenly spaced RGBA frames (browser-only, zero upload!).
+ * Decode a local video File/Blob into unique source frames with true container presentation timestamps
+ * via requestVideoFrameCallback (browser-only, zero upload!).
+ *
+ * NEVER counts repeated seeks into the same source frame as additional observations.
+ * If the browser cannot establish source presentation times, marks `timingVerified: false`.
  */
-export async function decodeLocalVideo(file, { targetFps = 30, maxFrames = MAX_VIDEO_FRAMES } = {}) {
+export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VIDEO_FRAMES } = {}) {
   const url = URL.createObjectURL(file)
   const v = document.createElement('video')
   v.muted = true
   v.playsInline = true
   v.preload = 'auto'
+  v.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0;pointer-events:none;'
   v.src = url
+  document.body.appendChild(v)
   try {
     await new Promise((ok, bad) => {
       v.onloadeddata = ok
@@ -262,8 +276,9 @@ export async function decodeLocalVideo(file, { targetFps = 30, maxFrames = MAX_V
     const srcW = v.videoWidth, srcH = v.videoHeight
     const W = Math.min(MAX_VIDEO_WIDTH, srcW)
     const H = Math.max(2, Math.round((W * srcH) / srcW / 2) * 2)
-    const fps = Math.min(60, Math.max(10, Number(targetFps) || 30))
-    const count = Math.min(maxFrames, Math.max(12, Math.floor(duration * fps) + 1))
+    const scanFps = Math.min(60, Math.max(15, Number(probeFps) || 30))
+    const probeCount = Math.min(maxFrames * 2, Math.max(12, Math.floor(duration * scanFps) + 1))
+    const hasRvfc = typeof v.requestVideoFrameCallback === 'function'
 
     const canvas = document.createElement('canvas')
     canvas.width = W
@@ -271,20 +286,96 @@ export async function decodeLocalVideo(file, { targetFps = 30, maxFrames = MAX_V
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     const frames = []
     const timestamps = []
+    const sourceMediaTimes = []
+    const sourceFrameIds = []
+    let rvfcSuccessCount = 0
+    let duplicateSeeksSkipped = 0
+    let lastMt = -1
+    let mtOrigin = null
 
-    for (let i = 0; i < count; i++) {
-      const t = Math.min(duration - 1e-3, i / fps)
-      await new Promise(ok => {
-        if (Math.abs(v.currentTime - t) < 1e-4) return ok()
-        v.onseeked = () => ok()
-        v.currentTime = t
-      })
+    for (let i = 0; i < probeCount && frames.length < maxFrames; i++) {
+      const tReq = Math.min(duration - 1e-3, i / scanFps)
+      let mt = null
+      const pRvfc = hasRvfc
+        ? new Promise(ok => {
+            let done = false
+            const h = v.requestVideoFrameCallback((_, meta) => {
+              if (done) return
+              done = true
+              ok(Number.isFinite(meta?.mediaTime) ? Number(meta.mediaTime) : null)
+            })
+            setTimeout(() => {
+              if (done) return
+              done = true
+              try { v.cancelVideoFrameCallback(h) } catch {}
+              ok(null)
+            }, 80)
+          })
+        : Promise.resolve(null)
+
+      if (Math.abs(v.currentTime - tReq) >= 1e-4) {
+        await new Promise(ok => {
+          v.onseeked = () => ok()
+          v.currentTime = tReq
+        })
+      }
+      mt = await pRvfc
+
+      if (mt !== null) {
+        rvfcSuccessCount += 1
+        // Skip duplicate seeks that landed on the EXACT same source presentation timestamp!
+        if (lastMt >= 0 && mt <= lastMt + 1e-4) {
+          duplicateSeeksSkipped += 1
+          continue
+        }
+        lastMt = mt
+        if (mtOrigin === null) mtOrigin = mt
+      }
+
       ctx.drawImage(v, 0, 0, W, H)
-      frames.push(new Uint8ClampedArray(ctx.getImageData(0, 0, W, H).data))
-      timestamps.push(Number(t.toFixed(4)))
+      const rgba = new Uint8ClampedArray(ctx.getImageData(0, 0, W, H).data)
+
+      // Without rVFC mediaTime, deduplicate bit-identical frames so repeated seeks never inflate frame count!
+      if (mt === null && frames.length > 0 && framesPixelEqual(rgba, frames[frames.length - 1])) {
+        duplicateSeeksSkipped += 1
+        continue
+      }
+
+      const relT = mt !== null ? Math.max(0, mt - mtOrigin) : tReq
+      if (timestamps.length > 0 && relT <= timestamps[timestamps.length - 1] + 1e-5) {
+        duplicateSeeksSkipped += 1
+        continue
+      }
+
+      frames.push(rgba)
+      timestamps.push(Number(relT.toFixed(4)))
+      sourceMediaTimes.push(mt !== null ? Number(mt.toFixed(4)) : null)
+      sourceFrameIds.push(frames.length - 1)
     }
-    return { frames, timestamps, fps, duration, W, H, srcW, srcH, fileName: file.name || 'clip.webm' }
+
+    const timingVerified = hasRvfc && rvfcSuccessCount >= Math.max(3, Math.floor(frames.length * 0.8))
+    const actualSpan = timestamps.length >= 2 ? (timestamps[timestamps.length - 1] - timestamps[0]) : 0
+    const effectiveFps = actualSpan > 0.05 ? Number(((frames.length - 1) / actualSpan).toFixed(2)) : 0
+
+    return {
+      frames,
+      timestamps,
+      sourceMediaTimes,
+      sourceFrameIds,
+      fps: effectiveFps || scanFps,
+      effectiveFps,
+      duration: actualSpan || duration,
+      W,
+      H,
+      srcW,
+      srcH,
+      timingVerified,
+      timingSource: timingVerified ? 'rvfc_source_media_time' : 'unverified_seek_fallback',
+      duplicateSeeksSkipped,
+      fileName: file.name || 'clip.webm',
+    }
   } finally {
+    v.remove()
     URL.revokeObjectURL(url)
   }
 }
@@ -435,22 +526,54 @@ export function computePrefixSliceBounds(timestamps, releaseIdx = 0, prefixWindo
 export async function trackPrefixBlind(decoded, calib, actorSpec, opts = {}) {
   const { frames, timestamps, W, H } = decoded
   const prefixWindowS = opts.prefixWindowS ?? FIXED_PREFIX_WINDOW_S
+  if (decoded.timingVerified === false && !opts.overrideVel) {
+    throw Error(
+      'Browser could not verify source frame presentation times (requestVideoFrameCallback unavailable). ' +
+      'Enter measured launch vx/vz explicitly or use Chromium/Chrome.'
+    )
+  }
   const { releaseIdx, cutoffIdx, tRelease } = computePrefixSliceBounds(timestamps, opts.releaseIdx || 0, prefixWindowS)
 
+  // Strictly reject any manual seed outside [releaseIdx .. cutoffIdx] — NEVER clamp a post-cutoff seed into the prefix!
+  let seedLocal = null
+  if (opts.seed && Number.isFinite(opts.seed.x) && Number.isFinite(opts.seed.y)) {
+    const seedFrame = Number(opts.seed.i)
+    if (!Number.isFinite(seedFrame) || seedFrame < releaseIdx || seedFrame > cutoffIdx) {
+      throw Error(
+        `Manual seed at frame #${(seedFrame || 0) + 1} lies outside the blind release prefix ` +
+        `[#${releaseIdx + 1}..#${cutoffIdx + 1}]. Seed only on a frame inside the 0.25 s release prefix.`
+      )
+    }
+    seedLocal = { i: seedFrame - releaseIdx, x: opts.seed.x, y: opts.seed.y }
+  }
+
   // Strictly slice ONLY frames up to cutoffIdx — suffix pixels physically cannot enter watch()!
-  const prefixFrames = frames.slice(releaseIdx, cutoffIdx + 1)
-  const prefixTsAbs = timestamps.slice(releaseIdx, cutoffIdx + 1)
+  // Also deduplicate any bit-identical repeated frames inside the prefix so transcoded low-FPS duplicates never inflate evidence!
+  const rawPrefixFrames = frames.slice(releaseIdx, cutoffIdx + 1)
+  const rawPrefixTsAbs = timestamps.slice(releaseIdx, cutoffIdx + 1)
+  const prefixFrames = []
+  const prefixTsAbs = []
+  const srcIdSet = new Set()
+  for (let i = 0; i < rawPrefixFrames.length; i++) {
+    if (prefixFrames.length > 0 && framesPixelEqual(rawPrefixFrames[i], prefixFrames[prefixFrames.length - 1])) {
+      continue
+    }
+    const sid = decoded.sourceFrameIds ? decoded.sourceFrameIds[releaseIdx + i] : (releaseIdx + i)
+    if (srcIdSet.has(sid)) continue
+    srcIdSet.add(sid)
+    prefixFrames.push(rawPrefixFrames[i])
+    prefixTsAbs.push(rawPrefixTsAbs[i])
+  }
   if (prefixFrames.length < MIN_PREFIX_FRAMES && !opts.overrideVel) {
     throw Error(
-      `Low FPS or short prefix: only ${prefixFrames.length} frames within fixed ${prefixWindowS.toFixed(2)} s ` +
-      `from release frame ${releaseIdx + 1} (minimum ${MIN_PREFIX_FRAMES}). Enter measured launch vx/vz or record at >= 20 fps.`
+      `Low source FPS or insufficient distinct frames: only ${prefixFrames.length} distinct source frames inside fixed ` +
+      `${prefixWindowS.toFixed(2)} s release prefix from frame #${releaseIdx + 1} (minimum ${MIN_PREFIX_FRAMES}). ` +
+      `Enter measured launch vx/vz or record at >= 20 fps.`
     )
   }
 
-  let seedLocal = null
-  if (opts.seed && Number.isFinite(opts.seed.x) && Number.isFinite(opts.seed.y)) {
-    const localI = Math.max(0, Math.min(prefixFrames.length - 1, (opts.seed.i ?? releaseIdx) - releaseIdx))
-    seedLocal = { i: localI, x: opts.seed.x, y: opts.seed.y }
+  if (seedLocal && seedLocal.i >= prefixFrames.length) {
+    seedLocal = { ...seedLocal, i: prefixFrames.length - 1 }
   }
 
   const got = await watch(async i => prefixFrames[i], prefixFrames.length, W, H, {
@@ -845,14 +968,15 @@ export function drawVideoOverlay(
     ctx.restore()
   }
 
-  // Draw back-projected 3D model predictions (nominal / analytical / neural_v6)
+  // Draw back-projected 3D model predictions (ONLY physically valid prefix for invalidated paths; smart non-overlapping labels!)
+  const endpointLabels = []
   if (calib && modelPaths3D.length) {
-    modelPaths3D.forEach(({ path, color, label, dashed }, mIdx) => {
-      if (!path || path.length < 2) return
+    for (const { path, color, label, dashed, invalidated, invalidTimeS } of modelPaths3D) {
+      if (!path || path.length < 2) continue
       ctx.save()
       ctx.strokeStyle = color
-      ctx.lineWidth = 2.5
-      if (dashed) ctx.setLineDash([5, 4])
+      ctx.lineWidth = invalidated ? 2.0 : 2.6
+      if (dashed || invalidated) ctx.setLineDash([5, 4])
       ctx.beginPath()
       let started = false
       let lastPt = null
@@ -865,18 +989,28 @@ export function drawVideoOverlay(
       ctx.stroke()
       ctx.setLineDash([])
       if (lastPt) {
-        ctx.fillStyle = color
-        ctx.beginPath(); ctx.arc(lastPt[0], lastPt[1], 4.5, 0, Math.PI * 2); ctx.fill()
+        if (invalidated) {
+          // Crisp X marker where forecast became physically invalid (NEVER draws underground tail!)
+          ctx.strokeStyle = '#dc2626'
+          ctx.lineWidth = 2.4
+          ctx.beginPath()
+          ctx.moveTo(lastPt[0] - 5, lastPt[1] - 5); ctx.lineTo(lastPt[0] + 5, lastPt[1] + 5)
+          ctx.moveTo(lastPt[0] + 5, lastPt[1] - 5); ctx.lineTo(lastPt[0] - 5, lastPt[1] + 5)
+          ctx.stroke()
+        } else {
+          ctx.fillStyle = color
+          ctx.beginPath(); ctx.arc(lastPt[0], lastPt[1], 4.5, 0, Math.PI * 2); ctx.fill()
+        }
         if (label) {
-          ctx.font = 'bold 10.5px Inter, sans-serif'
-          ctx.fillText(label, lastPt[0] + 6, lastPt[1] + 4 + (mIdx - 1) * 12)
+          const text = invalidated && invalidTimeS != null ? `${label} ✗@${Number(invalidTimeS).toFixed(2)}s` : label
+          endpointLabels.push({ x: lastPt[0], y: lastPt[1], color: invalidated ? '#dc2626' : color, text })
         }
       }
       ctx.restore()
-    })
+    }
   }
 
-  // Draw blind release prefix track (bright magenta dashed) if visible
+  // Draw blind release prefix track (bright magenta) if visible
   if (prefixPx && prefixPx.length >= 2 && (!measuredPx || measuredVisibleCount === 0)) {
     ctx.save()
     ctx.strokeStyle = '#e879f9'
@@ -887,9 +1021,7 @@ export function drawVideoOverlay(
     const end = prefixPx.at(-1)
     ctx.fillStyle = '#e879f9'
     ctx.beginPath(); ctx.arc(end[0], end[1], 4.5, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = '#ffffff'
-    ctx.font = 'bold 10.5px Inter, sans-serif'
-    ctx.fillText('Release prefix', end[0] + 6, end[1] - 6)
+    endpointLabels.push({ x: end[0], y: end[1], color: '#e879f9', text: 'Release prefix' })
     ctx.restore()
   }
 
@@ -899,7 +1031,7 @@ export function drawVideoOverlay(
     if (lim >= 2) {
       ctx.save()
       ctx.strokeStyle = '#9c36b5'
-      ctx.lineWidth = 3
+      ctx.lineWidth = 3.2
       ctx.beginPath()
       for (let i = 0; i < lim; i++) {
         const [x, y] = measuredPx[i]
@@ -909,11 +1041,40 @@ export function drawVideoOverlay(
       const end = measuredPx[lim - 1]
       ctx.fillStyle = '#9c36b5'
       ctx.beginPath(); ctx.arc(end[0], end[1], 5.5, 0, Math.PI * 2); ctx.fill()
-      ctx.fillStyle = '#fff'
-      ctx.font = 'bold 10.5px Inter, sans-serif'
-      ctx.fillText('Measured', end[0] + 7, end[1] - 4)
+      endpointLabels.push({ x: end[0], y: end[1], color: '#9c36b5', text: 'Measured' })
       ctx.restore()
     }
+  }
+
+  // Smart non-overlapping endpoint label layout (separates close labels vertically & keeps inside canvas!)
+  if (endpointLabels.length) {
+    ctx.save()
+    ctx.font = 'bold 10.5px Inter, sans-serif'
+    endpointLabels.sort((a, b) => a.y - b.y)
+    const placed = []
+    for (const item of endpointLabels) {
+      const tw = ctx.measureText(item.text).width + 8
+      const clampedX = Math.max(8, Math.min(W - 8, item.x))
+      let lx = clampedX + 8
+      if (lx + tw > W - 6) lx = Math.max(6, clampedX - tw - 8)
+      let ly = Math.max(38, Math.min(H - 10, item.y + 4))
+      for (let guard = 0; guard < 12; guard++) {
+        const clash = placed.find(p => Math.abs(p.ly - ly) < 15 && lx < p.lx + p.tw && lx + tw > p.lx)
+        if (!clash) break
+        ly = clash.ly + 16
+        if (ly > H - 8) ly = Math.max(38, clash.ly - 16)
+      }
+      placed.push({ lx, ly, tw, item })
+    }
+    for (const { lx, ly, tw, item } of placed) {
+      ctx.fillStyle = 'rgba(15, 23, 30, 0.82)'
+      ctx.fillRect(lx - 2, ly - 11, tw, 14)
+      ctx.fillStyle = item.color
+      ctx.fillRect(lx - 2, ly - 11, 3, 14)
+      ctx.fillStyle = '#f8fafc'
+      ctx.fillText(item.text, lx + 4, ly - 1)
+    }
+    ctx.restore()
   }
 
   // Optional status pill on canvas (e.g., "PAUSED AT RELEASE — BLIND FORECAST FROZEN")

@@ -865,6 +865,67 @@ class HardenedWorkspaceTests(unittest.TestCase):
         self.assertIn(sc_l["best_non_abstained_backend"], ("nominal", "analytical"))
         self.assertTrue(next(s for s in sc_l["scores"] if s["backend"] == "neural_v6")["abstained"])
 
+        # (e) Physical consistency & integrity regressions (fast.json inherited-fall, left-domain, omitted calib, synthetic->real):
+        # 1) Omitted required calibration at score time MUST be rejected!
+        with self.assertRaises(ValueError):
+            self.svc.handle({
+                "op": "score_heldout_clip", "session_id": "t8_vid", "world": w_frozen,
+                "committed": pred_c2["committed"], "prediction_digest": pred_c2["prediction_digest"],
+                "measured_path": sim_c2["actor_path"], "measured_timestamps": sim_c2["timestamps"],
+                "source_kind": "synthetic_video_integration",
+            })
+        # 2) Relabelling synthetic observations as real video at prediction time MUST be rejected!
+        with self.assertRaises(ValueError):
+            self.svc.handle({
+                "op": "predict_single_action", "session_id": "t8_vid", "world": w_frozen,
+                "action": cross_c2, "source_kind": "recorded_video_homography", "anomaly": "none",
+            })
+        # 3) Exact fast.json 20%-faster launch ([5.0139, 0, 1.3912]): nominal exits table & falls validly,
+        #    while revised trajectories that inherit falling Y while supported MUST be invalidated & excluded from winner!
+        fast_act = [5.0139, 0.0, 1.3912]
+        sim_fast_ref = self.svc.rollout.simulate_one(spec_ref, fast_act, rate_hz=120)
+        p_fast = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_vid", "world": w_frozen,
+            "action": fast_act, "start_pos_xz": [0.6807, 2.0136], "prefix_cutoff_s": 0.2333,
+            "calibration": calib_receipt, "source_kind": "synthetic_video_integration", "anomaly": "none",
+        })
+        sc_fast = self.svc.handle({
+            "op": "score_heldout_clip", "session_id": "t8_vid", "world": w_frozen,
+            "committed": p_fast["committed"], "prediction_digest": p_fast["prediction_digest"],
+            "calibration": calib_receipt, "measured_path": sim_fast_ref["actor_path"],
+            "measured_timestamps": sim_fast_ref["timestamps"], "source_kind": "synthetic_video_integration",
+        })
+        fast_by_bk = {s["backend"]: s for s in sc_fast["scores"]}
+        self.assertTrue(fast_by_bk["nominal"]["physically_valid"])
+        self.assertTrue(fast_by_bk["nominal"]["predicted_fall"])
+        self.assertFalse(fast_by_bk["neural_v6"]["physically_valid"])
+        self.assertEqual(fast_by_bk["neural_v6"]["invalidity_code"], "inherited_fall_while_supported")
+        self.assertTrue(fast_by_bk["neural_v6"]["excluded_from_winner"])
+        self.assertIsNone(fast_by_bk["neural_v6"]["endpoint_err_m"])
+        self.assertIsNotNone(fast_by_bk["neural_v6"]["raw_endpoint_err_m"])
+        self.assertFalse(fast_by_bk["analytical"]["physically_valid"])
+        self.assertEqual(sc_fast["best_non_abstained_backend"], "nominal")
+        self.assertIsNotNone(sc_fast["baseline_clip1_replay_score"])
+        self.assertIsNotNone(sc_fast["native_revised_replay_score"])
+        self.assertEqual(sc_fast["native_revised_replay_score"]["extra_sim_calls"], 1)
+        # Valid prefix drawn for neural_v6 must stop strictly before first_invalid_tick!
+        nv6_pred = p_fast["committed"]["predictions"]["neural_v6"]
+        self.assertEqual(len(nv6_pred["valid_actor_path"]), nv6_pred["first_invalid_tick"])
+
+        # 4) Revised on-table trajectory leaving supported planar domain MUST be invalidated at exit tick!
+        from afterimage_core.workspace_engine import audit_forecast_physical_consistency
+        nom_stay = self.svc.rollout.simulate_one(spec_nom, ctrl_c1, rate_hz=120)
+        fake_exit_path = [list(p) for p in nom_stay["actor_path"]]
+        fake_exit_path[-3] = [6.35, 0.15, 2.3]
+        fake_exit_path[-2] = [6.50, 0.15, 2.3]
+        fake_exit_path[-1] = [6.65, 0.15, 2.3]
+        aud_exit = audit_forecast_physical_consistency(
+            w_obj, nom_stay, fake_exit_path, nom_stay["timestamps"], backend="neural_v6"
+        )
+        self.assertFalse(aud_exit["physically_valid"])
+        self.assertEqual(aud_exit["invalidity_code"], "left_supported_domain")
+        self.assertEqual(aud_exit["first_invalid_tick"], len(fake_exit_path) - 3)
+
 
 if __name__ == "__main__":
     unittest.main()

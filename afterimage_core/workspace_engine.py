@@ -427,21 +427,40 @@ def _source_scene_digest(world: WorldRepresentation) -> str:
     return _canon_hash(lay)
 
 
-def _infer_default_source_kind(world: WorldRepresentation, req_source_kind: Any) -> str:
-    """Preserve explicit provenance; NEVER fabricate 'recorded_video_homography' when missing."""
-    if req_source_kind is not None and str(req_source_kind).strip():
-        return str(req_source_kind).strip()
-    if world.observations:
-        kinds = [str(o.source_kind or "").strip() for o in world.observations if str(o.source_kind or "").strip()]
-        if any("synthetic" in k.lower() for k in kinds):
-            return next(k for k in kinds if "synthetic" in k.lower())
-        if kinds:
-            return kinds[-1]
+def _is_synthetic_kind(kind: str | None) -> bool:
+    sk = (kind or "").lower()
+    return ("synthetic" in sk) or ("simulator" in sk)
+
+
+def _is_real_video_kind(kind: str | None) -> bool:
+    sk = (kind or "").lower()
+    return ("recorded_video" in sk) or ("real_video" in sk)
+
+
+def _resolve_conservative_source_kind(world: WorldRepresentation, req_source_kind: Any) -> str:
+    """Enforce conservative provenance: synthetic observations/scenes can NEVER be labelled real video!"""
+    obs_kinds = [str(o.source_kind or "").strip() for o in world.observations if str(o.source_kind or "").strip()]
     prov = world.global_properties.get("source_provenance")
-    if prov is not None and isinstance(prov.value, dict):
-        sk = str(prov.value.get("source_kind", "")).strip()
-        if sk:
-            return sk
+    prov_kind = str(prov.value.get("source_kind", "")).strip() if (prov is not None and isinstance(prov.value, dict)) else ""
+    req_kind = str(req_source_kind).strip() if (req_source_kind is not None and str(req_source_kind).strip()) else ""
+
+    world_has_synthetic = any(_is_synthetic_kind(k) for k in obs_kinds) or _is_synthetic_kind(prov_kind)
+    if world_has_synthetic and _is_real_video_kind(req_kind):
+        raise ValueError(
+            f"Provenance conflict: world contains synthetic evidence ({obs_kinds or [prov_kind]}) "
+            f"and cannot be labelled as real video ('{req_kind}')."
+        )
+    if req_kind:
+        return req_kind
+    if world_has_synthetic:
+        for k in obs_kinds:
+            if _is_synthetic_kind(k):
+                return k
+        return prov_kind or "synthetic_video_integration"
+    if obs_kinds:
+        return obs_kinds[-1]
+    if prov_kind:
+        return prov_kind
     return "unknown"
 
 
@@ -452,6 +471,212 @@ def _validation_scope_label(source_kind: str) -> tuple[bool, str]:
     if "recorded_video" in sk or "real_video" in sk:
         return False, "Local real-video evaluation (single apparatus)"
     return False, "Unknown / unverified source provenance — NOT physical validation"
+
+
+def audit_forecast_physical_consistency(
+    world: WorldRepresentation,
+    nom_row: dict[str, Any],
+    pred_path: list[list[float]],
+    pred_ts: list[float],
+    *,
+    backend: str,
+    wall_policy: str = DEFAULT_WALL_POLICY,
+) -> dict[str, Any]:
+    """Audit a committed 3D forecast for physical support & contact consistency.
+
+    - Preserves valid native Rapier exits as genuine predicted falls (never clamps Y or widens table).
+    - Flags revised trajectories that inherit a fall while supported over the table, leave the
+      supported planar domain without native fall dynamics, or change static obstacle contact sequences.
+    - Returns the exact first invalid tick/time and valid prefix slice so invalid tails are never
+      drawn as valid predictions or allowed to win.
+    """
+    n_pts = len(pred_path)
+    if n_pts == 0:
+        return {
+            "physically_valid": False,
+            "invalidity_code": "empty_path",
+            "invalidity_reason": "Forecast path is empty.",
+            "first_invalid_tick": 0,
+            "first_invalid_time_s": 0.0,
+            "valid_actor_path": [],
+            "valid_timestamps": [],
+            "predicted_fall": False,
+        }
+
+    fb = get_floor_bounds(world)
+    actor = get_actor_entity(world)
+    hx, hy, hz = float(actor.size[0]) * 0.5, float(actor.size[1]) * 0.5, float(actor.size[2]) * 0.5
+    support_y = hy
+    nom_floor_exit = bool(nom_row.get("floor_exit", False))
+
+    if backend == "nominal":
+        return {
+            "physically_valid": True,
+            "invalidity_code": None,
+            "invalidity_reason": None,
+            "first_invalid_tick": None,
+            "first_invalid_time_s": None,
+            "valid_actor_path": pred_path,
+            "valid_timestamps": pred_ts,
+            "predicted_fall": nom_floor_exit,
+        }
+
+    p_rev = np.asarray(pred_path, dtype=np.float64)
+    p_nom = resample_path(nom_row.get("actor_path", []), n_pts)
+    max_shift = float(np.max(np.linalg.norm(p_rev - p_nom, axis=1))) if len(p_nom) == n_pts else 0.0
+    if max_shift < 1e-4:
+        return {
+            "physically_valid": True,
+            "invalidity_code": None,
+            "invalidity_reason": None,
+            "first_invalid_tick": None,
+            "first_invalid_time_s": None,
+            "valid_actor_path": pred_path,
+            "valid_timestamps": pred_ts,
+            "predicted_fall": nom_floor_exit,
+        }
+
+    first_tick: int | None = None
+    inv_code: str | None = None
+    inv_reason: str | None = None
+
+    for i in range(n_pts):
+        px, py, pz = float(p_rev[i, 0]), float(p_rev[i, 1]), float(p_rev[i, 2])
+        on_table_interior = (fb["min_x"] <= px <= fb["max_x"]) and (fb["min_z"] <= pz <= fb["max_z"])
+        outside_slab = (
+            px < fb["min_x"] - hx * 0.25
+            or px > fb["max_x"] + hx * 0.25
+            or pz < fb["min_z"] - hz * 0.25
+            or pz > fb["max_z"] + hz * 0.25
+        )
+        # 1. Inherited fall sinking through the solid supported tabletop (or center sinking to/below table surface y<=0.02)!
+        nom_falling_here = (len(p_nom) == n_pts and float(p_nom[i, 1]) < support_y - 0.04)
+        inherited_fall = on_table_interior and nom_floor_exit and nom_falling_here and (py < support_y - 0.04)
+        severe_sinking = on_table_interior and (py < min(0.02, support_y - 0.10))
+        if inherited_fall or severe_sinking:
+            first_tick = i
+            inv_code = "inherited_fall_while_supported"
+            inv_reason = (
+                f"Invalidated at tick {i} (t={pred_ts[i]:.2f} s): revised footprint ({px:.2f}, {pz:.2f}) m "
+                f"remains supported on the table, but inherits vertical fall y={py:.3f} m (< support {support_y:.3f} m; "
+                f"ends at y={float(p_rev[-1, 1]):.2f} m)."
+            )
+            break
+        # 2. Revised trajectory leaves the supported planar slab (support exit invalidated)!
+        if outside_slab:
+            first_tick = i
+            inv_code = "left_supported_domain"
+            inv_reason = (
+                f"Invalidated at tick {i} (t={pred_ts[i]:.2f} s): revised footprint ({px:.2f}, {pz:.2f}) m "
+                f"leaves the supported tabletop slab [{fb['min_x']:.2f}..{fb['max_x']:.2f}] x "
+                f"[{fb['min_z']:.2f}..{fb['max_z']:.2f}] m where residual revision cannot model fall dynamics."
+            )
+            break
+
+    # 3. Changed static obstacle contact sequence (when static obstacles are present)!
+    statics = [e for e in world.entities.values() if not e.dynamic and e.kind not in ("goal_zone", "hazard_zone")]
+    if statics:
+        chk_row = {"actor_path": pred_path, "end_pos": pred_path[-1]}
+        classify_revised_contacts(world, chk_row, nom_row, wall_policy=wall_policy)
+        nom_obs_ids = [c["entity_id"] for c in nom_row.get("contact_events", []) if c["category"] in ("obstacle", "rebound_wall")]
+        rev_obs_evs = [c for c in chk_row.get("contact_events", []) if c["category"] in ("obstacle", "rebound_wall")]
+        rev_obs_ids = [c["entity_id"] for c in rev_obs_evs]
+        if nom_obs_ids != rev_obs_ids:
+            # Find earliest changed contact time
+            c_times = [float(c["time_s"]) for c in rev_obs_evs] + [
+                float(c["time_s"]) for c in nom_row.get("contact_events", []) if c["category"] in ("obstacle", "rebound_wall")
+            ]
+            t_ch = min(c_times) if c_times else 0.0
+            c_tick = next((k for k, tv in enumerate(pred_ts) if tv >= t_ch - 1e-4), 0)
+            if first_tick is None or c_tick < first_tick:
+                first_tick = c_tick
+                inv_code = "changed_obstacle_contact_sequence"
+                inv_reason = (
+                    f"Invalidated at tick {c_tick} (t={pred_ts[c_tick]:.2f} s): revised path changed static contact "
+                    f"sequence ({nom_obs_ids} -> {rev_obs_ids}); post-contact residual is unverified."
+                )
+
+    if first_tick is not None:
+        return {
+            "physically_valid": False,
+            "invalidity_code": inv_code,
+            "invalidity_reason": inv_reason,
+            "first_invalid_tick": int(first_tick),
+            "first_invalid_time_s": round(float(pred_ts[first_tick]), 4),
+            "valid_actor_path": pred_path[:max(1, first_tick)],
+            "valid_timestamps": pred_ts[:max(1, first_tick)],
+            "predicted_fall": False,
+        }
+
+    return {
+        "physically_valid": True,
+        "invalidity_code": None,
+        "invalidity_reason": None,
+        "first_invalid_tick": None,
+        "first_invalid_time_s": None,
+        "valid_actor_path": pred_path,
+        "valid_timestamps": pred_ts,
+        "predicted_fall": False,
+    }
+
+
+def _infer_clip1_drag_strip_from_obs(
+    obs_dicts: list[dict[str, Any]],
+    obs_nom_rows: list[dict[str, Any]],
+    horizon_seconds: float,
+) -> dict[str, Any] | None:
+    """Infer a simple localized extra-deceleration strip strictly from Clip 1's observed slowdown vs nominal.
+
+    Uses ZERO hidden-mechanism info and ZERO Clip 2 outcome info; used only for an optional separate
+    native Rapier replay when support invalidation occurs on a revised trajectory.
+    """
+    if not obs_dicts or not obs_nom_rows:
+        return None
+    obs = obs_dicts[-1]
+    nom = obs_nom_rows[-1]
+    p_o = np.asarray(obs.get("actor_path", []), dtype=np.float64)
+    p_n = np.asarray(nom.get("actor_path", []), dtype=np.float64)
+    if len(p_o) < 6 or len(p_n) < 6:
+        return None
+    t_o = np.asarray(obs.get("timestamps") or np.linspace(0.0, horizon_seconds, len(p_o)), dtype=np.float64)
+    t_n = np.asarray(nom.get("timestamps") or np.linspace(0.0, horizon_seconds, len(p_n)), dtype=np.float64)
+    t_end = min(float(t_o[-1]), float(t_n[-1]))
+    if t_end < 0.4:
+        return None
+    grid = np.linspace(max(float(t_o[0]), float(t_n[0])), t_end, 40)
+    xo = np.interp(grid, t_o, p_o[:, 0])
+    zo = np.interp(grid, t_o, p_o[:, 2])
+    xn = np.interp(grid, t_n, p_n[:, 0])
+    zn = np.interp(grid, t_n, p_n[:, 2])
+    dt = float(grid[1] - grid[0])
+    vo = np.hypot(np.diff(xo), np.diff(zo)) / max(1e-6, dt)
+    vn = np.hypot(np.diff(xn), np.diff(zn)) / max(1e-6, dt)
+    # Identify decelerating region where observed speed lags nominal while still moving
+    slow_mask = (vn - vo > 0.25) & (vo > 0.20)
+    if int(np.sum(slow_mask)) < 3:
+        return None
+    idxs = np.where(slow_mask)[0]
+    d_extra = float(np.median(np.maximum(0.0, (vn[idxs] - vo[idxs]) / max(0.15, (grid[idxs[-1]] - grid[idxs[0]])))))
+    # Direct acceleration difference: a_obs - a_nom during slow_mask
+    ao = np.diff(vo) / max(1e-6, dt)
+    an = np.diff(vn) / max(1e-6, dt)
+    m2 = slow_mask[:-1] & slow_mask[1:]
+    if int(np.sum(m2)) >= 2:
+        d_extra = float(np.median(np.maximum(0.0, an[m2] - ao[m2])))
+    extra_decel = float(max(0.5, min(10.0, d_extra)))
+    pad = 0.65
+    xs = xo[idxs]
+    zs = zo[idxs]
+    return {
+        "kind": "localized_rough_strip",
+        "box": [
+            round(float(np.min(xs) - pad), 3),
+            round(float(np.max(xs) + pad), 3),
+            round(float(np.min(zs) - pad), 3),
+            round(float(np.max(zs) + pad), 3),
+        ],
+        "extra_decel": round(extra_decel, 3),
+    }
 
 
 def analyze_observation_overlap(
@@ -3389,8 +3614,9 @@ class UnifiedWorkspaceService:
             action_req = _vec(req.get("action"), 3, -25.0, 25.0, "action")
             start_xz = req.get("start_pos_xz")
             prefix_cutoff_s = _num(req.get("prefix_cutoff_s", 0.0), 0.0, 10.0, "prefix_cutoff_s")
-            source_kind = _infer_default_source_kind(world, req.get("source_kind"))
+            source_kind = _resolve_conservative_source_kind(world, req.get("source_kind"))
             calib_payload = req.get("calibration")
+            calibration_required = calib_payload is not None
             if calib_payload is not None:
                 calibration_digest = _canon_hash(_to_float_tree(calib_payload))
             else:
@@ -3475,6 +3701,57 @@ class UnifiedWorkspaceService:
                     "end_pos": [round(float(c), 4) for c in n_row["end_pos"]],
                 }
 
+            # Audit physical support/contact consistency for every backend (NEVER clamp Y or widen table!)
+            for bk in SUPPORTED_BACKENDS:
+                pr = preds[bk]
+                aud = audit_forecast_physical_consistency(
+                    w_eval, nom_row, pr["actor_path"], pr["timestamps"], backend=bk, wall_policy=wall_policy
+                )
+                pr.update(aud)
+
+            # Simple Clip 1 displacement replay baseline (shifted from Clip 1 start to Clip 2 execution start; ZERO Clip 2 future!)
+            baseline_clip1_replay = None
+            if obs_dicts:
+                o_last = obs_dicts[-1]
+                o_path = o_last.get("actor_path") or []
+                o_ts = o_last.get("timestamps") or []
+                if len(o_path) >= 2 and len(o_ts) == len(o_path):
+                    ox0, _, oz0 = float(o_path[0][0]), float(o_path[0][1]), float(o_path[0][2])
+                    ax0, ay0, az0 = float(actor.pose[0]), float(actor.pose[1]), float(actor.pose[2])
+                    rep_path = [
+                        [round(ax0 + (float(p[0]) - ox0), 4), round(ay0, 4), round(az0 + (float(p[2]) - oz0), 4)]
+                        for p in o_path
+                    ]
+                    baseline_clip1_replay = {
+                        "label": "Clip 1 replay (shifted displacement)",
+                        "actor_path": rep_path,
+                        "timestamps": [round(float(t), 4) for t in o_ts],
+                        "end_pos": rep_path[-1],
+                    }
+
+            # Optional separate native Rapier replay under Clip-1-inferred drag strip ONLY when a revised model was invalidated!
+            native_revised_replay = None
+            any_invalid = any(not preds[bk]["physically_valid"] for bk in ("analytical", "neural_v6"))
+            if any_invalid and obs_dicts:
+                inferred_strip = _infer_clip1_drag_strip_from_obs(obs_dicts, obs_nom_rows, secs)
+                if inferred_strip is not None:
+                    t_rep0 = time.perf_counter()
+                    spec_rep = world_to_rapier_spec(w_eval, hidden_mechanism=inferred_strip)
+                    sim_log.append(1)
+                    rep_row = self.rollout.simulate_one(spec_rep, action_req, rate_hz=120)
+                    classify_native_contacts(w_eval, rep_row, wall_policy=wall_policy)
+                    rep_ms = round((time.perf_counter() - t_rep0) * 1000.0, 2)
+                    native_revised_replay = {
+                        "label": "Native Rapier replay (Clip-1 inferred drag, separate)",
+                        "actor_path": [[round(float(c), 4) for c in p] for p in rep_row["actor_path"]],
+                        "timestamps": [float(t) for t in rep_row["timestamps"]],
+                        "end_pos": [round(float(c), 4) for c in rep_row["end_pos"]],
+                        "predicted_fall": bool(rep_row.get("floor_exit", False)),
+                        "inferred_strip": inferred_strip,
+                        "extra_sim_calls": 1,
+                        "replay_ms": rep_ms,
+                    }
+
             commit_body = _to_float_tree({
                 "source_world_revision": source_world_rev,
                 "world_revision": w_eval.revision,
@@ -3483,11 +3760,15 @@ class UnifiedWorkspaceService:
                 "observation_count": len(world.observations),
                 "model_version": self.neural.checkpoint_sha256(),
                 "calibration_digest": calibration_digest,
+                "calibration_required": calibration_required,
                 "prefix_cutoff_s": round(float(prefix_cutoff_s), 4),
                 "source_kind": source_kind,
+                "previewed_before_commit": bool(req.get("previewed_before_commit", False)),
                 "action": [round(float(x), 4) for x in action_req],
                 "start_pos": [round(float(c), 4) for c in actor.pose[:3]],
                 "predictions": preds,
+                "baseline_clip1_replay": baseline_clip1_replay,
+                "native_revised_replay": native_revised_replay,
             })
             prediction_digest = _canon_hash(commit_body)
             return {
@@ -3531,12 +3812,16 @@ class UnifiedWorkspaceService:
                     )
             if committed.get("model_version") and committed.get("model_version") != self.neural.checkpoint_sha256():
                 raise ValueError("Model version mismatch between committed prediction and loaded checkpoint.")
+            if committed.get("calibration_required") and req.get("calibration") is None:
+                raise ValueError("Calibration payload is required to score this committed prediction receipt.")
             if req.get("calibration") is not None:
                 req_cal_dig = _canon_hash(_to_float_tree(req.get("calibration")))
                 if committed.get("calibration_digest") != req_cal_dig:
                     raise ValueError("Calibration mismatch between frozen prediction receipt and Clip 2 evaluation.")
 
             committed_sk = str(committed.get("source_kind") or "unknown").strip() or "unknown"
+            # Double-check conservative provenance against world observations too
+            _resolve_conservative_source_kind(world, committed_sk)
             req_sk = str(req.get("source_kind") or "").strip()
             if req_sk and req_sk != committed_sk:
                 raise ValueError(
@@ -3558,62 +3843,135 @@ class UnifiedWorkspaceService:
             scored_t_max: float | None = None
             no_future_samples = False
 
-            for bk in SUPPORTED_BACKENDS:
-                pred = committed["predictions"][bk]
-                p_arr = np.asarray(pred["actor_path"], dtype=np.float64)
-                p_t = np.asarray(pred["timestamps"], dtype=np.float64)
+            def _score_path_against_meas(path_pts: list[list[float]], path_ts: list[float]) -> dict[str, Any] | None:
+                p_arr = np.asarray(path_pts, dtype=np.float64)
+                p_t = np.asarray(path_ts, dtype=np.float64)
+                if len(p_arr) < 2 or len(p_t) < 2:
+                    return None
                 t_hi = min(float(meas_t[-1]), float(p_t[-1]))
                 if prefix_cutoff_s > 0.0:
-                    # Strictly score ONLY unseen future samples after the blind prefix cutoff!
                     mask = (meas_t > prefix_cutoff_s + 1e-6) & (meas_t >= float(p_t[0]) - 1e-6) & (meas_t <= t_hi + 1e-6)
                 else:
                     t_lo = max(float(meas_t[0]), float(p_t[0]))
                     mask = (meas_t >= t_lo - 1e-6) & (meas_t <= t_hi + 1e-6)
                 t_ov = meas_t[mask]
                 if len(t_ov) == 0:
+                    return None
+                m_ov = meas_arr[mask]
+                p_ov = np.empty_like(m_ov)
+                for j in range(3):
+                    p_ov[:, j] = np.interp(t_ov, p_t, p_arr[:, j])
+                errs_xz = np.hypot(m_ov[:, 0] - p_ov[:, 0], m_ov[:, 2] - p_ov[:, 2])
+                return {
+                    "t_min": float(t_ov[0]),
+                    "t_max": float(t_ov[-1]),
+                    "endpoint_err_m": round(float(errs_xz[-1]), 4),
+                    "mean_traj_err_m": round(float(np.mean(errs_xz)), 4),
+                    "max_traj_err_m": round(float(np.max(errs_xz)), 4),
+                    "overlap_s": round(max(0.0, float(t_ov[-1]) - (prefix_cutoff_s if prefix_cutoff_s > 0.0 else float(t_ov[0]))), 4),
+                    "overlap_samples": int(len(t_ov)),
+                }
+
+            for bk in SUPPORTED_BACKENDS:
+                pred = committed["predictions"][bk]
+                phys_valid = bool(pred.get("physically_valid", True))
+                sc_raw = _score_path_against_meas(pred["actor_path"], pred["timestamps"])
+                if sc_raw is None:
                     no_future_samples = True
                     results.append({
                         "backend": bk,
                         "abstained": bool(pred.get("abstained", False)),
                         "fallback_only": bool(pred.get("fallback_only", False)),
                         "abstention_reason": pred.get("abstention_reason"),
+                        "physically_valid": phys_valid,
+                        "excluded_from_winner": bool(pred.get("abstained", False)) or (not phys_valid),
+                        "invalidity_code": pred.get("invalidity_code"),
+                        "invalidity_reason": pred.get("invalidity_reason"),
+                        "first_invalid_tick": pred.get("first_invalid_tick"),
+                        "first_invalid_time_s": pred.get("first_invalid_time_s"),
+                        "predicted_fall": bool(pred.get("predicted_fall", False)),
                         "endpoint_err_m": None,
                         "mean_traj_err_m": None,
                         "max_traj_err_m": None,
+                        "raw_endpoint_err_m": None,
+                        "raw_mean_traj_err_m": None,
                         "overlap_s": 0.0,
                         "overlap_samples": 0,
                     })
                     continue
-                if scored_t_min is None or float(t_ov[0]) < scored_t_min:
-                    scored_t_min = float(t_ov[0])
-                if scored_t_max is None or float(t_ov[-1]) > scored_t_max:
-                    scored_t_max = float(t_ov[-1])
-                m_ov = meas_arr[mask]
-                p_ov = np.empty_like(m_ov)
-                for j in range(3):
-                    p_ov[:, j] = np.interp(t_ov, p_t, p_arr[:, j])
-                # Horizontal XZ error (planar tabletop evaluation)
-                errs_xz = np.hypot(m_ov[:, 0] - p_ov[:, 0], m_ov[:, 2] - p_ov[:, 2])
+                if scored_t_min is None or sc_raw["t_min"] < scored_t_min:
+                    scored_t_min = sc_raw["t_min"]
+                if scored_t_max is None or sc_raw["t_max"] > scored_t_max:
+                    scored_t_max = sc_raw["t_max"]
                 results.append({
                     "backend": bk,
                     "abstained": bool(pred.get("abstained", False)),
                     "fallback_only": bool(pred.get("fallback_only", False)),
                     "abstention_reason": pred.get("abstention_reason"),
-                    "endpoint_err_m": round(float(errs_xz[-1]), 4),
-                    "mean_traj_err_m": round(float(np.mean(errs_xz)), 4),
-                    "max_traj_err_m": round(float(np.max(errs_xz)), 4),
-                    "overlap_s": round(max(0.0, float(t_ov[-1]) - (prefix_cutoff_s if prefix_cutoff_s > 0.0 else float(t_ov[0]))), 4),
-                    "overlap_samples": int(len(t_ov)),
+                    "physically_valid": phys_valid,
+                    "excluded_from_winner": bool(pred.get("abstained", False)) or (not phys_valid),
+                    "invalidity_code": pred.get("invalidity_code"),
+                    "invalidity_reason": pred.get("invalidity_reason"),
+                    "first_invalid_tick": pred.get("first_invalid_tick"),
+                    "first_invalid_time_s": pred.get("first_invalid_time_s"),
+                    "predicted_fall": bool(pred.get("predicted_fall", False)),
+                    # Preserve raw XZ score for diagnostics; exclude invalid paths from winner!
+                    "endpoint_err_m": sc_raw["endpoint_err_m"] if phys_valid else None,
+                    "mean_traj_err_m": sc_raw["mean_traj_err_m"] if phys_valid else None,
+                    "max_traj_err_m": sc_raw["max_traj_err_m"] if phys_valid else None,
+                    "raw_endpoint_err_m": sc_raw["endpoint_err_m"],
+                    "raw_mean_traj_err_m": sc_raw["mean_traj_err_m"],
+                    "raw_max_traj_err_m": sc_raw["max_traj_err_m"],
+                    "overlap_s": sc_raw["overlap_s"],
+                    "overlap_samples": sc_raw["overlap_samples"],
                 })
 
-            non_abstained = [r for r in results if not r["abstained"] and r["endpoint_err_m"] is not None]
-            non_abstained.sort(key=lambda r: (r["endpoint_err_m"], r["mean_traj_err_m"]))
-            winner = non_abstained[0]["backend"] if non_abstained else None
+            eligible = [
+                r for r in results
+                if (not r["abstained"]) and r["physically_valid"] and (r["endpoint_err_m"] is not None)
+            ]
+            eligible.sort(key=lambda r: (r["endpoint_err_m"], r["mean_traj_err_m"]))
+            winner = eligible[0]["backend"] if eligible else None
+
+            # Score simple Clip 1 displacement replay baseline on exact same unseen interval
+            clip1_rep = committed.get("baseline_clip1_replay")
+            clip1_rep_score = None
+            if isinstance(clip1_rep, dict):
+                sc_rep = _score_path_against_meas(clip1_rep["actor_path"], clip1_rep["timestamps"])
+                if sc_rep is not None:
+                    clip1_rep_score = {
+                        "label": clip1_rep.get("label", "Clip 1 replay (shifted)"),
+                        "endpoint_err_m": sc_rep["endpoint_err_m"],
+                        "mean_traj_err_m": sc_rep["mean_traj_err_m"],
+                        "max_traj_err_m": sc_rep["max_traj_err_m"],
+                        "overlap_s": sc_rep["overlap_s"],
+                        "overlap_samples": sc_rep["overlap_samples"],
+                    }
+
+            # Score optional separate native Rapier replay (when support invalidation occurred)
+            nat_rep = committed.get("native_revised_replay")
+            nat_rep_score = None
+            if isinstance(nat_rep, dict):
+                sc_nat = _score_path_against_meas(nat_rep["actor_path"], nat_rep["timestamps"])
+                if sc_nat is not None:
+                    nat_rep_score = {
+                        "label": nat_rep.get("label", "Native Rapier replay (separate)"),
+                        "endpoint_err_m": sc_nat["endpoint_err_m"],
+                        "mean_traj_err_m": sc_nat["mean_traj_err_m"],
+                        "max_traj_err_m": sc_nat["max_traj_err_m"],
+                        "overlap_s": sc_nat["overlap_s"],
+                        "overlap_samples": sc_nat["overlap_samples"],
+                        "predicted_fall": bool(nat_rep.get("predicted_fall", False)),
+                        "extra_sim_calls": int(nat_rep.get("extra_sim_calls", 1)),
+                        "replay_ms": float(nat_rep.get("replay_ms", 0.0)),
+                    }
+
             return {
                 "prediction_digest": expected_digest,
                 "source_kind": source_kind,
                 "is_synthetic": is_synthetic,
                 "validation_scope_label": scope_label,
+                "previewed_before_commit": bool(committed.get("previewed_before_commit", False)),
                 "observation_count_when_frozen": int(committed.get("observation_count", 0)),
                 "prefix_cutoff_s": round(prefix_cutoff_s, 4),
                 "scored_interval_s": [round(scored_t_min, 4), round(scored_t_max, 4)] if scored_t_min is not None else None,
@@ -3625,6 +3983,8 @@ class UnifiedWorkspaceService:
                 "action": committed.get("action"),
                 "best_non_abstained_backend": winner,
                 "scores": results,
+                "baseline_clip1_replay_score": clip1_rep_score,
+                "native_revised_replay_score": nat_rep_score,
                 "telemetry": {
                     "server_total_ms": round((time.perf_counter() - t_req_start) * 1000.0, 2),
                     "sim_calls": 0,
