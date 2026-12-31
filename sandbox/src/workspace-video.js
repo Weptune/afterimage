@@ -241,12 +241,30 @@ function framesPixelEqual(a, b) {
   return true
 }
 
+function quickFrameHash(frames) {
+  if (!frames || !frames.length) return 'empty'
+  const pick = [0, frames.length >> 1, frames.length - 1]
+  let h = 2166136261 >>> 0
+  for (const idx of pick) {
+    const f = frames[idx]
+    if (!f) continue
+    const step = Math.max(4, Math.floor(f.length / 256))
+    for (let i = 0; i < f.length; i += step) {
+      h ^= f[i]
+      h = Math.imul(h, 16777619) >>> 0
+    }
+  }
+  return h.toString(16).padStart(8, '0')
+}
+
 /**
  * Decode a local video File/Blob into unique source frames with true container presentation timestamps
  * via requestVideoFrameCallback (browser-only, zero upload!).
  *
- * NEVER counts repeated seeks into the same source frame as additional observations.
- * If the browser cannot establish source presentation times, marks `timingVerified: false`.
+ * INVARIANTS:
+ *   - NEVER counts skipped duplicate seeks toward verified timing status or frame counts.
+ *   - Marks every accepted frame's source PTS verification individually (`frameTimingVerified[k]`).
+ *   - Primes frame 0 seek so frame 0 receives a genuine container mediaTime instead of null.
  */
 export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VIDEO_FRAMES } = {}) {
   const url = URL.createObjectURL(file)
@@ -280,6 +298,16 @@ export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VI
     const probeCount = Math.min(maxFrames * 2, Math.max(12, Math.floor(duration * scanFps) + 1))
     const hasRvfc = typeof v.requestVideoFrameCallback === 'function'
 
+    // Prime frame 0: if currentTime is already at 0, seek slightly away first so seeking to 0 triggers
+    // both `seeked` and `requestVideoFrameCallback` with frame 0's true container mediaTime!
+    if (hasRvfc && Math.abs(v.currentTime) < 1e-4) {
+      const primeT = Math.min(0.05, Math.max(0.005, duration * 0.05))
+      await new Promise(ok => {
+        v.onseeked = () => ok()
+        v.currentTime = primeT
+      })
+    }
+
     const canvas = document.createElement('canvas')
     canvas.width = W
     canvas.height = H
@@ -287,8 +315,9 @@ export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VI
     const frames = []
     const timestamps = []
     const sourceMediaTimes = []
+    const frameTimingVerified = []
     const sourceFrameIds = []
-    let rvfcSuccessCount = 0
+    let rvfcAcceptedCount = 0
     let duplicateSeeksSkipped = 0
     let lastMt = -1
     let mtOrigin = null
@@ -309,7 +338,7 @@ export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VI
               done = true
               try { v.cancelVideoFrameCallback(h) } catch {}
               ok(null)
-            }, 80)
+            }, 120)
           })
         : Promise.resolve(null)
 
@@ -322,8 +351,8 @@ export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VI
       mt = await pRvfc
 
       if (mt !== null) {
-        rvfcSuccessCount += 1
         // Skip duplicate seeks that landed on the EXACT same source presentation timestamp!
+        // NEVER count skipped seeks toward rvfcAcceptedCount!
         if (lastMt >= 0 && mt <= lastMt + 1e-4) {
           duplicateSeeksSkipped += 1
           continue
@@ -347,20 +376,31 @@ export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VI
         continue
       }
 
+      const verifiedHere = mt !== null
+      if (verifiedHere) rvfcAcceptedCount += 1
       frames.push(rgba)
       timestamps.push(Number(relT.toFixed(4)))
-      sourceMediaTimes.push(mt !== null ? Number(mt.toFixed(4)) : null)
+      sourceMediaTimes.push(verifiedHere ? Number(mt.toFixed(4)) : null)
+      frameTimingVerified.push(verifiedHere)
       sourceFrameIds.push(frames.length - 1)
     }
 
-    const timingVerified = hasRvfc && rvfcSuccessCount >= Math.max(3, Math.floor(frames.length * 0.8))
+    const missingSourcePtsIndices = []
+    for (let k = 0; k < frameTimingVerified.length; k++) {
+      if (!frameTimingVerified[k]) missingSourcePtsIndices.push(k)
+    }
+    const timingVerified = hasRvfc && frames.length > 0 && rvfcAcceptedCount === frames.length
     const actualSpan = timestamps.length >= 2 ? (timestamps[timestamps.length - 1] - timestamps[0]) : 0
     const effectiveFps = actualSpan > 0.05 ? Number(((frames.length - 1) / actualSpan).toFixed(2)) : 0
+    const clipFingerprint = `${file.name || 'clip'}|${file.size || 0}|${W}x${H}|${frames.length}|${quickFrameHash(frames)}`
 
     return {
       frames,
       timestamps,
       sourceMediaTimes,
+      frameTimingVerified,
+      missingSourcePtsIndices,
+      rvfcAcceptedCount,
       sourceFrameIds,
       fps: effectiveFps || scanFps,
       effectiveFps,
@@ -370,8 +410,11 @@ export async function decodeLocalVideo(file, { probeFps = 30, maxFrames = MAX_VI
       srcW,
       srcH,
       timingVerified,
-      timingSource: timingVerified ? 'rvfc_source_media_time' : 'unverified_seek_fallback',
+      timingSource: timingVerified
+        ? 'rvfc_source_media_time'
+        : (rvfcAcceptedCount > 0 ? 'partial_source_media_time' : 'unverified_seek_fallback'),
       duplicateSeeksSkipped,
+      clipFingerprint,
       fileName: file.name || 'clip.webm',
     }
   } finally {
@@ -526,13 +569,43 @@ export function computePrefixSliceBounds(timestamps, releaseIdx = 0, prefixWindo
 export async function trackPrefixBlind(decoded, calib, actorSpec, opts = {}) {
   const { frames, timestamps, W, H } = decoded
   const prefixWindowS = opts.prefixWindowS ?? FIXED_PREFIX_WINDOW_S
-  if (decoded.timingVerified === false && !opts.overrideVel) {
-    throw Error(
-      'Browser could not verify source frame presentation times (requestVideoFrameCallback unavailable). ' +
-      'Enter measured launch vx/vz explicitly or use Chromium/Chrome.'
-    )
-  }
   const { releaseIdx, cutoffIdx, tRelease } = computePrefixSliceBounds(timestamps, opts.releaseIdx || 0, prefixWindowS)
+
+  // Verify launch-prefix frames and the first unseen frame individually (NEVER trust aggregate skipped-seek counts!)
+  const hasPerFrameArr = Array.isArray(decoded.frameTimingVerified) || Array.isArray(decoded.sourceMediaTimes)
+  const isFrameVerified = idx => {
+    if (Array.isArray(decoded.frameTimingVerified)) return Boolean(decoded.frameTimingVerified[idx])
+    if (Array.isArray(decoded.sourceMediaTimes)) return decoded.sourceMediaTimes[idx] !== null && Number.isFinite(decoded.sourceMediaTimes[idx])
+    return decoded.timingVerified !== false
+  }
+  const missingPrefixPtsIndices = []
+  for (let i = releaseIdx; i <= cutoffIdx; i++) {
+    if (hasPerFrameArr && !isFrameVerified(i)) missingPrefixPtsIndices.push(i)
+  }
+  const firstUnseenIdx = cutoffIdx + 1 < frames.length ? cutoffIdx + 1 : null
+  const firstUnseenTimingVerified = firstUnseenIdx === null ? true : (!hasPerFrameArr || isFrameVerified(firstUnseenIdx))
+
+  if (!opts.overrideVel) {
+    if (decoded.timingVerified === false && !hasPerFrameArr) {
+      throw Error(
+        'Browser could not verify source frame presentation times (requestVideoFrameCallback unavailable). ' +
+        'Enter measured launch vx/vz explicitly or use Chromium/Chrome.'
+      )
+    }
+    if (missingPrefixPtsIndices.length > 0) {
+      throw Error(
+        `Missing verified source presentation timestamp on launch prefix frame(s) ` +
+        `[${missingPrefixPtsIndices.map(i => '#' + (i + 1)).join(', ')}]. ` +
+        `Automatic launch velocity estimation refuses unverified timestamps; enter measured vx/vz explicitly.`
+      )
+    }
+    if (!firstUnseenTimingVerified) {
+      throw Error(
+        `First unseen sample after cutoff (frame #${firstUnseenIdx + 1}) lacks a verified source presentation timestamp. ` +
+        `Re-encode clip with standard PTS or enter measured launch vx/vz.`
+      )
+    }
+  }
 
   // Strictly reject any manual seed outside [releaseIdx .. cutoffIdx] — NEVER clamp a post-cutoff seed into the prefix!
   let seedLocal = null
@@ -637,6 +710,10 @@ export async function trackPrefixBlind(decoded, calib, actorSpec, opts = {}) {
     prefixCutoffS: cutoffRelS,
     startXZ: velEst.startXZ,
     velEst,
+    launchVelocitySource: opts.overrideVel ? 'manual_override' : 'measured_prefix',
+    launchTimingVerified: missingPrefixPtsIndices.length === 0,
+    firstUnseenTimingVerified,
+    missingPrefixPtsIndices,
     prefixPx: trackedPx,
     prefixWorldXZ: worldPtsXZ,
     prefixTs: trackedTs,
@@ -904,6 +981,9 @@ export function drawVideoOverlay(
     cornersPx = [],
     checkMarkPx = null,
     calib = null,
+    clip1TrackWorldXZ = null,
+    inferredAssumption = null,
+    editedAssumption = null,
     measuredPx = null,
     measuredVisibleCount = null,
     prefixPx = null,
@@ -921,6 +1001,113 @@ export function drawVideoOverlay(
   const idx = Math.max(0, Math.min(frames.length - 1, frameIdx))
   const img = new ImageData(frames[idx], W, H)
   ctx.putImageData(img, 0, 0)
+
+  const projectRect = box => {
+    if (!calib || !Array.isArray(box) || box.length !== 4) return null
+    const [x0, x1, z0, z1] = box
+    const pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(p => applyHomography(calib.H_m_to_px, p))
+    if (pts.some(p => !p)) return null
+    return pts
+  }
+
+  // Draw Clip 1 observed motion & assumed vs edited surface boundary BEFORE predictions!
+  if (calib && inferredAssumption && Array.isArray(inferredAssumption.box)) {
+    const infPts = projectRect(inferredAssumption.box)
+    const hasDistinctEdit = Boolean(editedAssumption)
+    if (infPts) {
+      ctx.save()
+      ctx.fillStyle = hasDistinctEdit ? 'rgba(5, 150, 105, 0.08)' : 'rgba(5, 150, 105, 0.16)'
+      ctx.strokeStyle = hasDistinctEdit ? 'rgba(5, 150, 105, 0.55)' : '#059669'
+      ctx.lineWidth = hasDistinctEdit ? 1.5 : 2.1
+      ctx.setLineDash([6, 4])
+      ctx.beginPath()
+      infPts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+      ctx.setLineDash([])
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.88)'
+      const tag = `Assumed patch (+${Number(inferredAssumption.extra_decel || 0).toFixed(1)} m/s²)`
+      ctx.font = 'bold 10px Inter, sans-serif'
+      const tw = ctx.measureText(tag).width + 8
+      const lx = Math.max(6, Math.min(W - tw - 6, infPts[0][0] + 2))
+      const ly = Math.max(40, Math.min(H - 12, infPts[0][1] - 4))
+      ctx.fillRect(lx - 2, ly - 10, tw, 13)
+      ctx.fillStyle = '#d1fae5'
+      ctx.fillText(tag, lx + 2, ly - 1)
+      ctx.restore()
+    }
+  }
+
+  // Draw distinct user-edited surface assumption (solid violet/cyan outline) when modified!
+  if (calib && editedAssumption && Array.isArray(editedAssumption.box)) {
+    const edPts = projectRect(editedAssumption.box)
+    if (edPts) {
+      ctx.save()
+      if (editedAssumption.enabled === false) {
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.55)'
+        ctx.lineWidth = 1.6
+        ctx.setLineDash([3, 3])
+        ctx.beginPath()
+        ctx.moveTo(edPts[0][0], edPts[0][1]); ctx.lineTo(edPts[2][0], edPts[2][1])
+        ctx.moveTo(edPts[1][0], edPts[1][1]); ctx.lineTo(edPts[3][0], edPts[3][1])
+        ctx.stroke()
+      } else {
+        ctx.fillStyle = 'rgba(124, 58, 237, 0.16)'
+        ctx.strokeStyle = '#7c3aed'
+        ctx.lineWidth = 2.4
+        ctx.beginPath()
+        edPts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+      }
+      const tag = editedAssumption.enabled === false
+        ? 'Edited assumption: OFF'
+        : `Edited patch (+${Number(editedAssumption.extra_decel || 0).toFixed(1)} m/s²)`
+      ctx.font = 'bold 10px Inter, sans-serif'
+      const tw = ctx.measureText(tag).width + 8
+      const lx = Math.max(6, Math.min(W - tw - 6, edPts[3][0] + 2))
+      const ly = Math.max(40, Math.min(H - 10, edPts[3][1] + 12))
+      ctx.fillStyle = 'rgba(76, 29, 149, 0.88)'
+      ctx.fillRect(lx - 2, ly - 10, tw, 13)
+      ctx.fillStyle = '#ede9fe'
+      ctx.fillText(tag, lx + 2, ly - 1)
+      ctx.restore()
+    }
+  }
+
+  // Draw Clip 1 observed reference track (thin slate dashed) + observed slowdown segment (solid amber)
+  if (calib && Array.isArray(clip1TrackWorldXZ) && clip1TrackWorldXZ.length >= 2) {
+    ctx.save()
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.58)'
+    ctx.lineWidth = 1.6
+    ctx.setLineDash([4, 3])
+    ctx.beginPath()
+    let started = false
+    for (const p of clip1TrackWorldXZ) {
+      const uv = applyHomography(calib.H_m_to_px, [p[0], p[1]])
+      if (!uv) continue
+      if (!started) { ctx.moveTo(uv[0], uv[1]); started = true } else ctx.lineTo(uv[0], uv[1])
+    }
+    ctx.stroke()
+    ctx.setLineDash([])
+    ctx.restore()
+  }
+  if (calib && inferredAssumption && Array.isArray(inferredAssumption.observed_slowdown_points_xz) && inferredAssumption.observed_slowdown_points_xz.length >= 2) {
+    ctx.save()
+    ctx.strokeStyle = '#f59e0b'
+    ctx.lineWidth = 3.4
+    ctx.beginPath()
+    let started = false
+    for (const p of inferredAssumption.observed_slowdown_points_xz) {
+      const uv = applyHomography(calib.H_m_to_px, [p[0], p[1]])
+      if (!uv) continue
+      if (!started) { ctx.moveTo(uv[0], uv[1]); started = true } else ctx.lineTo(uv[0], uv[1])
+    }
+    ctx.stroke()
+    ctx.restore()
+  }
 
   // Draw clicked calibration corners & quad
   if (cornersPx.length) {

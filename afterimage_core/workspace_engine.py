@@ -625,10 +625,11 @@ def _infer_clip1_drag_strip_from_obs(
     obs_nom_rows: list[dict[str, Any]],
     horizon_seconds: float,
 ) -> dict[str, Any] | None:
-    """Infer a simple localized extra-deceleration strip strictly from Clip 1's observed slowdown vs nominal.
+    """Infer a localized extra-deceleration assumption strictly from Clip 1's observed slowdown vs nominal.
 
-    Uses ZERO hidden-mechanism info and ZERO Clip 2 outcome info; used only for an optional separate
-    native Rapier replay when support invalidation occurs on a revised trajectory.
+    Uses ZERO hidden-mechanism info and ZERO Clip 2 outcome info. Keeps the un-tuned 0.65 m padding
+    explicit and returns the observed slowdown span separately from the assumed padded extent so
+    users can inspect, edit, or disable the unvisited boundary.
     """
     if not obs_dicts or not obs_nom_rows:
         return None
@@ -667,8 +668,16 @@ def _infer_clip1_drag_strip_from_obs(
     pad = 0.65
     xs = xo[idxs]
     zs = zo[idxs]
+    obs_box = [
+        round(float(np.min(xs)), 3),
+        round(float(np.max(xs)), 3),
+        round(float(np.min(zs)), 3),
+        round(float(np.max(zs)), 3),
+    ]
+    obs_pts = [[round(float(xo[i]), 3), round(float(zo[i]), 3)] for i in idxs]
     return {
         "kind": "localized_rough_strip",
+        "enabled": True,
         "box": [
             round(float(np.min(xs) - pad), 3),
             round(float(np.max(xs) + pad), 3),
@@ -676,7 +685,50 @@ def _infer_clip1_drag_strip_from_obs(
             round(float(np.max(zs) + pad), 3),
         ],
         "extra_decel": round(extra_decel, 3),
+        "observed_slowdown_box": obs_box,
+        "observed_slowdown_points_xz": obs_pts,
+        "assumed_padding_m": pad,
+        "source": "clip1_inferred",
     }
+
+
+def _sanitize_assumption_spec(raw: Any) -> dict[str, Any] | None:
+    """Validate an editable localized rough-surface assumption in calibrated world coordinates."""
+    if not isinstance(raw, dict):
+        return None
+    enabled = bool(raw.get("enabled", True))
+    box = raw.get("box")
+    if not isinstance(box, list) or len(box) != 4:
+        raise ValueError("Assumption 'box' must be a 4-element list [x_min, x_max, z_min, z_max] in metres.")
+    x0, x1, z0, z1 = [float(v) for v in box]
+    if not all(math.isfinite(v) for v in (x0, x1, z0, z1)):
+        raise ValueError("Assumption box coordinates must be finite metres.")
+    if x1 <= x0 + 0.02 or z1 <= z0 + 0.02:
+        raise ValueError("Assumption box must have x_max > x_min + 0.02 and z_max > z_min + 0.02.")
+    if any(abs(v) > 50.0 for v in (x0, x1, z0, z1)):
+        raise ValueError("Assumption box coordinates out of valid range [-50, 50] m.")
+    extra_decel = _num(raw.get("extra_decel", 0.0), 0.0, 20.0, "assumption.extra_decel")
+    return {
+        "kind": "localized_rough_strip",
+        "enabled": enabled,
+        "box": [round(x0, 3), round(x1, 3), round(z0, 3), round(z1, 3)],
+        "extra_decel": round(extra_decel, 3),
+        "edited_after_reveal": bool(raw.get("edited_after_reveal", False)),
+        "source": str(raw.get("source") or "user_edited")[:32],
+    }
+
+
+def _assumptions_equal(a: dict[str, Any] | None, b: dict[str, Any] | None) -> bool:
+    if a is None or b is None:
+        return a is None and b is None
+    if bool(a.get("enabled", True)) != bool(b.get("enabled", True)):
+        return False
+    if abs(float(a.get("extra_decel", 0.0)) - float(b.get("extra_decel", 0.0))) > 1e-3:
+        return False
+    ba, bb = a.get("box") or [], b.get("box") or []
+    if len(ba) != 4 or len(bb) != 4:
+        return False
+    return all(abs(float(x) - float(y)) <= 1e-3 for x, y in zip(ba, bb))
 
 
 def analyze_observation_overlap(
@@ -3075,6 +3127,11 @@ class UnifiedWorkspaceService:
             ),
         }
 
+        inferred_assumption = (
+            _infer_clip1_drag_strip_from_obs(obs_dicts, obs_nom_rows, float(world.global_properties["seconds"].value))
+            if obs_dicts else None
+        )
+
         return {
             "world": world.to_dict(),
             "portable_scene": world_to_portable_scene(world),
@@ -3106,6 +3163,7 @@ class UnifiedWorkspaceService:
             },
             "evidence_summary": evidence_summary,
             "evidence_cleared_notice": evidence_cleared_notice,
+            "inferred_assumption": inferred_assumption,
             "contenders": contenders,
             "routes": active["routes"],
             "forecast_digest": active["forecast_digest"],
@@ -3729,28 +3787,94 @@ class UnifiedWorkspaceService:
                         "end_pos": rep_path[-1],
                     }
 
-            # Optional separate native Rapier replay under Clip-1-inferred drag strip ONLY when a revised model was invalidated!
-            native_revised_replay = None
+            # Separate native Rapier replay under Clip-1-inferred drag assumption (always computed when Clip 1
+            # reveals localized slowdown, keeping +1 sim cost explicit and separate from 0-extra-sim primaries!)
+            inferred_strip = _infer_clip1_drag_strip_from_obs(obs_dicts, obs_nom_rows, secs) if obs_dicts else None
             any_invalid = any(not preds[bk]["physically_valid"] for bk in ("analytical", "neural_v6"))
-            if any_invalid and obs_dicts:
-                inferred_strip = _infer_clip1_drag_strip_from_obs(obs_dicts, obs_nom_rows, secs)
-                if inferred_strip is not None:
-                    t_rep0 = time.perf_counter()
-                    spec_rep = world_to_rapier_spec(w_eval, hidden_mechanism=inferred_strip)
-                    sim_log.append(1)
-                    rep_row = self.rollout.simulate_one(spec_rep, action_req, rate_hz=120)
-                    classify_native_contacts(w_eval, rep_row, wall_policy=wall_policy)
-                    rep_ms = round((time.perf_counter() - t_rep0) * 1000.0, 2)
-                    native_revised_replay = {
-                        "label": "Native Rapier replay (Clip-1 inferred drag, separate)",
-                        "actor_path": [[round(float(c), 4) for c in p] for p in rep_row["actor_path"]],
-                        "timestamps": [float(t) for t in rep_row["timestamps"]],
-                        "end_pos": [round(float(c), 4) for c in rep_row["end_pos"]],
-                        "predicted_fall": bool(rep_row.get("floor_exit", False)),
-                        "inferred_strip": inferred_strip,
-                        "extra_sim_calls": 1,
-                        "replay_ms": rep_ms,
-                    }
+            native_revised_replay = None
+            if inferred_strip is not None:
+                t_rep0 = time.perf_counter()
+                spec_rep = world_to_rapier_spec(w_eval, hidden_mechanism=inferred_strip)
+                sim_log.append(1)
+                rep_row = self.rollout.simulate_one(spec_rep, action_req, rate_hz=120)
+                classify_native_contacts(w_eval, rep_row, wall_policy=wall_policy)
+                rep_ms = round((time.perf_counter() - t_rep0) * 1000.0, 2)
+                native_revised_replay = {
+                    "label": "Inferred patch replay (Clip 1 assumption)",
+                    "actor_path": [[round(float(c), 4) for c in p] for p in rep_row["actor_path"]],
+                    "timestamps": [float(t) for t in rep_row["timestamps"]],
+                    "end_pos": [round(float(c), 4) for c in rep_row["end_pos"]],
+                    "predicted_fall": bool(rep_row.get("floor_exit", False)),
+                    "inferred_strip": inferred_strip,
+                    "triggered_by_invalidation": any_invalid,
+                    "extra_sim_calls": 1,
+                    "replay_ms": rep_ms,
+                }
+
+            # Optional separate what-if replay using a user-edited assumption (kept strictly separate from inferred!)
+            edited_assumption = _sanitize_assumption_spec(req.get("edited_assumption"))
+            previewed_before_commit = bool(req.get("previewed_before_commit", False))
+            exploratory_reason = str(req.get("exploratory_reason") or "").strip() or None
+            req_attempt_kind = str(req.get("attempt_kind") or "blind_first_attempt").strip()
+            if previewed_before_commit or exploratory_reason or req_attempt_kind != "blind_first_attempt":
+                attempt_kind = "exploratory_rerun"
+            else:
+                attempt_kind = "blind_first_attempt"
+            launch_vel_src = str(req.get("launch_velocity_source") or "unknown").strip()
+            if launch_vel_src not in ("measured_prefix", "manual_override", "unknown"):
+                launch_vel_src = "unknown"
+
+            edited_assumption_replay = None
+            if edited_assumption is not None and not _assumptions_equal(edited_assumption, inferred_strip):
+                edited_after_rev = bool(edited_assumption.get("edited_after_reveal", False)) or previewed_before_commit or (attempt_kind == "exploratory_rerun")
+                edited_assumption["edited_after_reveal"] = edited_after_rev
+                mech_edit = edited_assumption if (edited_assumption["enabled"] and edited_assumption["extra_decel"] > 0.0) else None
+                t_ed0 = time.perf_counter()
+                spec_ed = world_to_rapier_spec(w_eval, hidden_mechanism=mech_edit)
+                sim_log.append(1)
+                ed_row = self.rollout.simulate_one(spec_ed, action_req, rate_hz=120)
+                classify_native_contacts(w_eval, ed_row, wall_policy=wall_policy)
+                ed_ms = round((time.perf_counter() - t_ed0) * 1000.0, 2)
+                edited_assumption_replay = {
+                    "label": (
+                        "Edited assumption what-if (POST-REVEAL — NOT BLIND)"
+                        if edited_after_rev
+                        else "Edited assumption what-if (set before reveal)"
+                    ),
+                    "actor_path": [[round(float(c), 4) for c in p] for p in ed_row["actor_path"]],
+                    "timestamps": [float(t) for t in ed_row["timestamps"]],
+                    "end_pos": [round(float(c), 4) for c in ed_row["end_pos"]],
+                    "predicted_fall": bool(ed_row.get("floor_exit", False)),
+                    "assumption": edited_assumption,
+                    "edited_after_reveal": edited_after_rev,
+                    "extra_sim_calls": 1,
+                    "replay_ms": ed_ms,
+                }
+
+            # Explicit pre-reveal selection (committed BEFORE seeing Clip 2 outcome!)
+            if (not preds["neural_v6"]["abstained"]) and preds["neural_v6"]["physically_valid"]:
+                pre_primary = "neural_v6"
+                pre_note = "Neural v6 (0.47M) is in-envelope and physically valid."
+            elif preds["analytical"]["physically_valid"]:
+                pre_primary = "analytical"
+                pre_note = "Neural v6 abstained or invalidated; primary selection falls back to Analytical spatial."
+            else:
+                pre_primary = "nominal"
+                if any_invalid and native_revised_replay is not None:
+                    pre_note = (
+                        "Both revised primaries invalidated (inherited fall over solid table); "
+                        "primary falls back to Nominal (native fall), with separate Clip-1 inferred native replay (+1 sim) available."
+                    )
+                else:
+                    pre_note = "Revised primaries unavailable; primary selection falls back to Nominal Rapier."
+
+            pre_reveal_rec = {
+                "primary_backend": pre_primary,
+                "primary_predicted_fall": bool(preds[pre_primary].get("predicted_fall", False)),
+                "inferred_replay_available": native_revised_replay is not None,
+                "inferred_replay_triggered_by_invalidation": bool(any_invalid and native_revised_replay is not None),
+                "note": pre_note,
+            }
 
             commit_body = _to_float_tree({
                 "source_world_revision": source_world_rev,
@@ -3763,12 +3887,19 @@ class UnifiedWorkspaceService:
                 "calibration_required": calibration_required,
                 "prefix_cutoff_s": round(float(prefix_cutoff_s), 4),
                 "source_kind": source_kind,
-                "previewed_before_commit": bool(req.get("previewed_before_commit", False)),
+                "attempt_kind": attempt_kind,
+                "exploratory_reason": exploratory_reason,
+                "launch_velocity_source": launch_vel_src,
+                "previewed_before_commit": previewed_before_commit,
+                "pre_reveal_recommendation": pre_reveal_rec,
+                "inferred_assumption": inferred_strip,
+                "edited_assumption": edited_assumption,
                 "action": [round(float(x), 4) for x in action_req],
                 "start_pos": [round(float(c), 4) for c in actor.pose[:3]],
                 "predictions": preds,
                 "baseline_clip1_replay": baseline_clip1_replay,
                 "native_revised_replay": native_revised_replay,
+                "edited_assumption_replay": edited_assumption_replay,
             })
             prediction_digest = _canon_hash(commit_body)
             return {
@@ -3838,25 +3969,17 @@ class UnifiedWorkspaceService:
             prefix_cutoff_s = float(committed.get("prefix_cutoff_s", 0.0) or 0.0)
             meas_arr = np.asarray(meas_path, dtype=np.float64)
             meas_t = np.asarray(meas_ts, dtype=np.float64)
-            results: list[dict[str, Any]] = []
-            scored_t_min: float | None = None
-            scored_t_max: float | None = None
-            no_future_samples = False
 
-            def _score_path_against_meas(path_pts: list[list[float]], path_ts: list[float]) -> dict[str, Any] | None:
+            def _score_on_mask(
+                path_pts: list[list[float]],
+                path_ts: list[float],
+                mask: np.ndarray,
+            ) -> dict[str, Any] | None:
                 p_arr = np.asarray(path_pts, dtype=np.float64)
                 p_t = np.asarray(path_ts, dtype=np.float64)
-                if len(p_arr) < 2 or len(p_t) < 2:
+                if len(p_arr) < 2 or len(p_t) < 2 or not np.any(mask):
                     return None
-                t_hi = min(float(meas_t[-1]), float(p_t[-1]))
-                if prefix_cutoff_s > 0.0:
-                    mask = (meas_t > prefix_cutoff_s + 1e-6) & (meas_t >= float(p_t[0]) - 1e-6) & (meas_t <= t_hi + 1e-6)
-                else:
-                    t_lo = max(float(meas_t[0]), float(p_t[0]))
-                    mask = (meas_t >= t_lo - 1e-6) & (meas_t <= t_hi + 1e-6)
                 t_ov = meas_t[mask]
-                if len(t_ov) == 0:
-                    return None
                 m_ov = meas_arr[mask]
                 p_ov = np.empty_like(m_ov)
                 for j in range(3):
@@ -3872,11 +3995,61 @@ class UnifiedWorkspaceService:
                     "overlap_samples": int(len(t_ov)),
                 }
 
+            def _score_path_against_meas(path_pts: list[list[float]], path_ts: list[float]) -> dict[str, Any] | None:
+                p_arr = np.asarray(path_pts, dtype=np.float64)
+                p_t = np.asarray(path_ts, dtype=np.float64)
+                if len(p_arr) < 2 or len(p_t) < 2:
+                    return None
+                t_hi = min(float(meas_t[-1]), float(p_t[-1]))
+                if prefix_cutoff_s > 0.0:
+                    mask = (meas_t > prefix_cutoff_s + 1e-6) & (meas_t >= float(p_t[0]) - 1e-6) & (meas_t <= t_hi + 1e-6)
+                else:
+                    t_lo = max(float(meas_t[0]), float(p_t[0]))
+                    mask = (meas_t >= t_lo - 1e-6) & (meas_t <= t_hi + 1e-6)
+                return _score_on_mask(path_pts, path_ts, mask)
+
+            # Build ONE shared post-prefix time mask across ALL comparable forecasts & replays!
+            comparable_ts_spans: list[tuple[float, float]] = []
+            for bk in SUPPORTED_BACKENDS:
+                ts_b = committed["predictions"][bk].get("timestamps") or []
+                if len(ts_b) >= 2:
+                    comparable_ts_spans.append((float(ts_b[0]), float(ts_b[-1])))
+            clip1_rep = committed.get("baseline_clip1_replay")
+            if isinstance(clip1_rep, dict) and len(clip1_rep.get("timestamps") or []) >= 2:
+                ts_r = clip1_rep["timestamps"]
+                comparable_ts_spans.append((float(ts_r[0]), float(ts_r[-1])))
+            nat_rep = committed.get("native_revised_replay")
+            if isinstance(nat_rep, dict) and len(nat_rep.get("timestamps") or []) >= 2:
+                ts_n = nat_rep["timestamps"]
+                comparable_ts_spans.append((float(ts_n[0]), float(ts_n[-1])))
+            ed_rep = committed.get("edited_assumption_replay")
+            if isinstance(ed_rep, dict) and len(ed_rep.get("timestamps") or []) >= 2:
+                ts_e = ed_rep["timestamps"]
+                comparable_ts_spans.append((float(ts_e[0]), float(ts_e[-1])))
+
+            if comparable_ts_spans:
+                t_common_lo = max(float(meas_t[0]), max(s[0] for s in comparable_ts_spans))
+                t_common_hi = min(float(meas_t[-1]), min(s[1] for s in comparable_ts_spans))
+                if prefix_cutoff_s > 0.0:
+                    common_mask = (meas_t > prefix_cutoff_s + 1e-6) & (meas_t >= t_common_lo - 1e-6) & (meas_t <= t_common_hi + 1e-6)
+                else:
+                    common_mask = (meas_t >= t_common_lo - 1e-6) & (meas_t <= t_common_hi + 1e-6)
+            else:
+                common_mask = np.zeros(len(meas_t), dtype=bool)
+
+            common_t_ov = meas_t[common_mask]
+            common_samples = int(len(common_t_ov))
+            common_interval_s = [round(float(common_t_ov[0]), 4), round(float(common_t_ov[-1]), 4)] if common_samples > 0 else None
+            common_final_time_s = round(float(common_t_ov[-1]), 4) if common_samples > 0 else None
+            no_future_samples = common_samples == 0
+
+            results: list[dict[str, Any]] = []
             for bk in SUPPORTED_BACKENDS:
                 pred = committed["predictions"][bk]
                 phys_valid = bool(pred.get("physically_valid", True))
-                sc_raw = _score_path_against_meas(pred["actor_path"], pred["timestamps"])
-                if sc_raw is None:
+                sc_common = _score_on_mask(pred["actor_path"], pred["timestamps"], common_mask)
+                sc_full = _score_path_against_meas(pred["actor_path"], pred["timestamps"])
+                if sc_common is None:
                     no_future_samples = True
                     results.append({
                         "backend": bk,
@@ -3897,12 +4070,12 @@ class UnifiedWorkspaceService:
                         "raw_mean_traj_err_m": None,
                         "overlap_s": 0.0,
                         "overlap_samples": 0,
+                        "full_overlap_samples": sc_full["overlap_samples"] if sc_full else 0,
+                        "full_overlap_t_max": round(sc_full["t_max"], 4) if sc_full else None,
+                        "full_overlap_endpoint_err_m": sc_full["endpoint_err_m"] if sc_full else None,
+                        "full_overlap_mean_traj_err_m": sc_full["mean_traj_err_m"] if sc_full else None,
                     })
                     continue
-                if scored_t_min is None or sc_raw["t_min"] < scored_t_min:
-                    scored_t_min = sc_raw["t_min"]
-                if scored_t_max is None or sc_raw["t_max"] > scored_t_max:
-                    scored_t_max = sc_raw["t_max"]
                 results.append({
                     "backend": bk,
                     "abstained": bool(pred.get("abstained", False)),
@@ -3915,79 +4088,249 @@ class UnifiedWorkspaceService:
                     "first_invalid_tick": pred.get("first_invalid_tick"),
                     "first_invalid_time_s": pred.get("first_invalid_time_s"),
                     "predicted_fall": bool(pred.get("predicted_fall", False)),
-                    # Preserve raw XZ score for diagnostics; exclude invalid paths from winner!
-                    "endpoint_err_m": sc_raw["endpoint_err_m"] if phys_valid else None,
-                    "mean_traj_err_m": sc_raw["mean_traj_err_m"] if phys_valid else None,
-                    "max_traj_err_m": sc_raw["max_traj_err_m"] if phys_valid else None,
-                    "raw_endpoint_err_m": sc_raw["endpoint_err_m"],
-                    "raw_mean_traj_err_m": sc_raw["mean_traj_err_m"],
-                    "raw_max_traj_err_m": sc_raw["max_traj_err_m"],
-                    "overlap_s": sc_raw["overlap_s"],
-                    "overlap_samples": sc_raw["overlap_samples"],
+                    # Preserve raw XZ score for diagnostics; exclude invalid paths from rankings!
+                    "endpoint_err_m": sc_common["endpoint_err_m"] if phys_valid else None,
+                    "mean_traj_err_m": sc_common["mean_traj_err_m"] if phys_valid else None,
+                    "max_traj_err_m": sc_common["max_traj_err_m"] if phys_valid else None,
+                    "raw_endpoint_err_m": sc_common["endpoint_err_m"],
+                    "raw_mean_traj_err_m": sc_common["mean_traj_err_m"],
+                    "raw_max_traj_err_m": sc_common["max_traj_err_m"],
+                    "overlap_s": sc_common["overlap_s"],
+                    "overlap_samples": sc_common["overlap_samples"],
+                    "full_overlap_samples": sc_full["overlap_samples"] if sc_full else sc_common["overlap_samples"],
+                    "full_overlap_t_max": round(sc_full["t_max"], 4) if sc_full else round(sc_common["t_max"], 4),
+                    "full_overlap_endpoint_err_m": sc_full["endpoint_err_m"] if (sc_full and sc_full["overlap_samples"] != sc_common["overlap_samples"]) else None,
+                    "full_overlap_mean_traj_err_m": sc_full["mean_traj_err_m"] if (sc_full and sc_full["overlap_samples"] != sc_common["overlap_samples"]) else None,
                 })
 
-            eligible = [
+            eligible_primaries = [
                 r for r in results
                 if (not r["abstained"]) and r["physically_valid"] and (r["endpoint_err_m"] is not None)
             ]
-            eligible.sort(key=lambda r: (r["endpoint_err_m"], r["mean_traj_err_m"]))
-            winner = eligible[0]["backend"] if eligible else None
+            eligible_primaries.sort(key=lambda r: (r["endpoint_err_m"], r["mean_traj_err_m"]))
+            winner_primary = eligible_primaries[0]["backend"] if eligible_primaries else None
 
-            # Score simple Clip 1 displacement replay baseline on exact same unseen interval
-            clip1_rep = committed.get("baseline_clip1_replay")
+            # Score simple Clip 1 displacement replay baseline on the EXACT SAME shared time mask!
             clip1_rep_score = None
             if isinstance(clip1_rep, dict):
-                sc_rep = _score_path_against_meas(clip1_rep["actor_path"], clip1_rep["timestamps"])
+                sc_rep = _score_on_mask(clip1_rep["actor_path"], clip1_rep["timestamps"], common_mask)
+                sc_rep_full = _score_path_against_meas(clip1_rep["actor_path"], clip1_rep["timestamps"])
                 if sc_rep is not None:
                     clip1_rep_score = {
+                        "id": "baseline_clip1_replay",
                         "label": clip1_rep.get("label", "Clip 1 replay (shifted)"),
                         "endpoint_err_m": sc_rep["endpoint_err_m"],
                         "mean_traj_err_m": sc_rep["mean_traj_err_m"],
                         "max_traj_err_m": sc_rep["max_traj_err_m"],
                         "overlap_s": sc_rep["overlap_s"],
                         "overlap_samples": sc_rep["overlap_samples"],
+                        "full_overlap_samples": sc_rep_full["overlap_samples"] if sc_rep_full else sc_rep["overlap_samples"],
+                        "full_overlap_t_max": round(sc_rep_full["t_max"], 4) if sc_rep_full else round(sc_rep["t_max"], 4),
+                        "full_overlap_endpoint_err_m": sc_rep_full["endpoint_err_m"] if (sc_rep_full and sc_rep_full["overlap_samples"] != sc_rep["overlap_samples"]) else None,
                     }
 
-            # Score optional separate native Rapier replay (when support invalidation occurred)
-            nat_rep = committed.get("native_revised_replay")
+            # Score separate native Rapier replay (Clip-1 inferred assumption) on the EXACT SAME shared time mask!
             nat_rep_score = None
             if isinstance(nat_rep, dict):
-                sc_nat = _score_path_against_meas(nat_rep["actor_path"], nat_rep["timestamps"])
+                sc_nat = _score_on_mask(nat_rep["actor_path"], nat_rep["timestamps"], common_mask)
+                sc_nat_full = _score_path_against_meas(nat_rep["actor_path"], nat_rep["timestamps"])
                 if sc_nat is not None:
                     nat_rep_score = {
-                        "label": nat_rep.get("label", "Native Rapier replay (separate)"),
+                        "id": "native_revised_replay",
+                        "label": nat_rep.get("label", "Inferred patch replay (Clip 1 assumption)"),
                         "endpoint_err_m": sc_nat["endpoint_err_m"],
                         "mean_traj_err_m": sc_nat["mean_traj_err_m"],
                         "max_traj_err_m": sc_nat["max_traj_err_m"],
                         "overlap_s": sc_nat["overlap_s"],
                         "overlap_samples": sc_nat["overlap_samples"],
+                        "full_overlap_samples": sc_nat_full["overlap_samples"] if sc_nat_full else sc_nat["overlap_samples"],
+                        "full_overlap_t_max": round(sc_nat_full["t_max"], 4) if sc_nat_full else round(sc_nat["t_max"], 4),
+                        "full_overlap_endpoint_err_m": sc_nat_full["endpoint_err_m"] if (sc_nat_full and sc_nat_full["overlap_samples"] != sc_nat["overlap_samples"]) else None,
                         "predicted_fall": bool(nat_rep.get("predicted_fall", False)),
+                        "triggered_by_invalidation": bool(nat_rep.get("triggered_by_invalidation", False)),
                         "extra_sim_calls": int(nat_rep.get("extra_sim_calls", 1)),
                         "replay_ms": float(nat_rep.get("replay_ms", 0.0)),
                     }
+
+            # Score optional separate user-edited assumption replay on the EXACT SAME shared time mask!
+            ed_rep_score = None
+            if isinstance(ed_rep, dict):
+                sc_ed = _score_on_mask(ed_rep["actor_path"], ed_rep["timestamps"], common_mask)
+                if sc_ed is not None:
+                    ed_rep_score = {
+                        "id": "edited_assumption_replay",
+                        "label": ed_rep.get("label", "Edited assumption what-if"),
+                        "endpoint_err_m": sc_ed["endpoint_err_m"],
+                        "mean_traj_err_m": sc_ed["mean_traj_err_m"],
+                        "max_traj_err_m": sc_ed["max_traj_err_m"],
+                        "overlap_s": sc_ed["overlap_s"],
+                        "overlap_samples": sc_ed["overlap_samples"],
+                        "predicted_fall": bool(ed_rep.get("predicted_fall", False)),
+                        "edited_after_reveal": bool(ed_rep.get("edited_after_reveal", False)),
+                        "assumption": ed_rep.get("assumption"),
+                        "extra_sim_calls": int(ed_rep.get("extra_sim_calls", 1)),
+                        "replay_ms": float(ed_rep.get("replay_ms", 0.0)),
+                    }
+
+            # Overall retrospective lowest observed error across ALL displayed valid pre-reveal methods!
+            overall_pool: list[dict[str, Any]] = []
+            primary_labels = {"nominal": "Nominal Rapier", "analytical": "Analytical spatial", "neural_v6": "Neural v6 (0.47M)"}
+            for r in eligible_primaries:
+                overall_pool.append({
+                    "id": r["backend"],
+                    "label": primary_labels.get(r["backend"], r["backend"]),
+                    "category": "primary",
+                    "endpoint_err_m": r["endpoint_err_m"],
+                    "mean_traj_err_m": r["mean_traj_err_m"],
+                })
+            if clip1_rep_score is not None:
+                overall_pool.append({
+                    "id": "baseline_clip1_replay",
+                    "label": clip1_rep_score["label"],
+                    "category": "baseline",
+                    "endpoint_err_m": clip1_rep_score["endpoint_err_m"],
+                    "mean_traj_err_m": clip1_rep_score["mean_traj_err_m"],
+                })
+            if nat_rep_score is not None:
+                overall_pool.append({
+                    "id": "native_revised_replay",
+                    "label": nat_rep_score["label"],
+                    "category": "inferred_replay",
+                    "endpoint_err_m": nat_rep_score["endpoint_err_m"],
+                    "mean_traj_err_m": nat_rep_score["mean_traj_err_m"],
+                })
+            if ed_rep_score is not None and not ed_rep_score["edited_after_reveal"]:
+                overall_pool.append({
+                    "id": "edited_assumption_replay",
+                    "label": ed_rep_score["label"],
+                    "category": "edited_whatif_prereveal",
+                    "endpoint_err_m": ed_rep_score["endpoint_err_m"],
+                    "mean_traj_err_m": ed_rep_score["mean_traj_err_m"],
+                })
+            overall_pool.sort(key=lambda item: (item["endpoint_err_m"], item["mean_traj_err_m"]))
+            lowest_overall = overall_pool[0] if overall_pool else None
 
             return {
                 "prediction_digest": expected_digest,
                 "source_kind": source_kind,
                 "is_synthetic": is_synthetic,
                 "validation_scope_label": scope_label,
+                "attempt_kind": str(committed.get("attempt_kind") or ("exploratory_rerun" if committed.get("previewed_before_commit") else "blind_first_attempt")),
+                "exploratory_reason": committed.get("exploratory_reason"),
+                "launch_velocity_source": str(committed.get("launch_velocity_source") or "unknown"),
                 "previewed_before_commit": bool(committed.get("previewed_before_commit", False)),
+                "pre_reveal_recommendation": committed.get("pre_reveal_recommendation"),
+                "inferred_assumption": committed.get("inferred_assumption"),
+                "edited_assumption": committed.get("edited_assumption"),
                 "observation_count_when_frozen": int(committed.get("observation_count", 0)),
                 "prefix_cutoff_s": round(prefix_cutoff_s, 4),
-                "scored_interval_s": [round(scored_t_min, 4), round(scored_t_max, 4)] if scored_t_min is not None else None,
+                "scored_interval_s": common_interval_s,
+                "common_interval_s": common_interval_s,
+                "common_samples": common_samples,
+                "common_final_time_s": common_final_time_s,
                 "no_future_samples": no_future_samples,
                 "no_future_samples_note": (
                     f"No unseen future samples remain after release cutoff t={prefix_cutoff_s:.3f} s."
                     if no_future_samples else None
                 ),
                 "action": committed.get("action"),
-                "best_non_abstained_backend": winner,
+                "best_non_abstained_backend": winner_primary,
+                "best_primary_backend": winner_primary,
+                "valid_primary_count": len(eligible_primaries),
+                "lowest_overall_observed": lowest_overall,
                 "scores": results,
                 "baseline_clip1_replay_score": clip1_rep_score,
                 "native_revised_replay_score": nat_rep_score,
+                "edited_assumption_replay_score": ed_rep_score,
                 "telemetry": {
                     "server_total_ms": round((time.perf_counter() - t_req_start) * 1000.0, 2),
                     "sim_calls": 0,
+                    "neural_calls": 0,
+                },
+            }
+
+        if op == "replay_assumption_whatif":
+            # Separate +1 sim native Rapier replay for a user-edited surface assumption (never alters frozen blind receipt!)
+            action_req = _vec(req.get("action"), 3, -25.0, 25.0, "action")
+            start_xz = req.get("start_pos_xz")
+            assumption = _sanitize_assumption_spec(req.get("assumption"))
+            if assumption is None:
+                raise ValueError("replay_assumption_whatif requires a valid 'assumption' object.")
+            edited_after_rev = bool(req.get("edited_after_reveal", assumption.get("edited_after_reveal", True)))
+            assumption["edited_after_reveal"] = edited_after_rev
+
+            w_eval = copy.deepcopy(world)
+            actor = get_actor_entity(w_eval)
+            if start_xz is not None:
+                sx, sz = _vec(start_xz, 2, -50.0, 50.0, "start_pos_xz")
+                actor.pose[0] = sx
+                actor.pose[2] = sz
+                w_eval.refresh_revision()
+
+            mech = assumption if (assumption["enabled"] and assumption["extra_decel"] > 0.0) else None
+            t_ed0 = time.perf_counter()
+            spec_ed = world_to_rapier_spec(w_eval, hidden_mechanism=mech)
+            sim_log.append(1)
+            ed_row = self.rollout.simulate_one(spec_ed, action_req, rate_hz=120)
+            classify_native_contacts(w_eval, ed_row, wall_policy=wall_policy)
+            ed_ms = round((time.perf_counter() - t_ed0) * 1000.0, 2)
+            ed_path = [[round(float(c), 4) for c in p] for p in ed_row["actor_path"]]
+            ed_ts = [float(t) for t in ed_row["timestamps"]]
+
+            whatif_score = None
+            meas_raw = req.get("measured_path")
+            meas_ts_raw = req.get("measured_timestamps")
+            if meas_raw is not None and meas_ts_raw is not None:
+                secs = float(w_eval.global_properties["seconds"].value)
+                meas_path, meas_ts = validate_observation_clock(meas_raw, meas_ts_raw, horizon_seconds=secs)
+                meas_arr = np.asarray(meas_path, dtype=np.float64)
+                meas_t = np.asarray(meas_ts, dtype=np.float64)
+                p_arr = np.asarray(ed_path, dtype=np.float64)
+                p_t = np.asarray(ed_ts, dtype=np.float64)
+                prefix_cutoff_s = _num(req.get("prefix_cutoff_s", 0.0), 0.0, 10.0, "prefix_cutoff_s")
+                ci = req.get("common_interval_s")
+                if isinstance(ci, list) and len(ci) == 2:
+                    t_lo_c, t_hi_c = float(ci[0]), min(float(ci[1]), float(p_t[-1]))
+                    mask = (meas_t >= t_lo_c - 1e-6) & (meas_t <= t_hi_c + 1e-6)
+                elif prefix_cutoff_s > 0.0:
+                    mask = (meas_t > prefix_cutoff_s + 1e-6) & (meas_t >= float(p_t[0]) - 1e-6) & (meas_t <= min(float(meas_t[-1]), float(p_t[-1])) + 1e-6)
+                else:
+                    mask = (meas_t >= max(float(meas_t[0]), float(p_t[0])) - 1e-6) & (meas_t <= min(float(meas_t[-1]), float(p_t[-1])) + 1e-6)
+                if np.any(mask):
+                    t_ov = meas_t[mask]
+                    m_ov = meas_arr[mask]
+                    p_ov = np.empty_like(m_ov)
+                    for j in range(3):
+                        p_ov[:, j] = np.interp(t_ov, p_t, p_arr[:, j])
+                    errs_xz = np.hypot(m_ov[:, 0] - p_ov[:, 0], m_ov[:, 2] - p_ov[:, 2])
+                    whatif_score = {
+                        "endpoint_err_m": round(float(errs_xz[-1]), 4),
+                        "mean_traj_err_m": round(float(np.mean(errs_xz)), 4),
+                        "max_traj_err_m": round(float(np.max(errs_xz)), 4),
+                        "overlap_samples": int(len(t_ov)),
+                        "interval_s": [round(float(t_ov[0]), 4), round(float(t_ov[-1]), 4)],
+                    }
+
+            return {
+                "label": (
+                    "Edited assumption what-if (POST-REVEAL — NOT BLIND)"
+                    if edited_after_rev
+                    else "Edited assumption what-if (pre-reveal)"
+                ),
+                "is_blind_forecast": False,
+                "edited_after_reveal": edited_after_rev,
+                "assumption": assumption,
+                "actor_path": ed_path,
+                "timestamps": ed_ts,
+                "end_pos": [round(float(c), 4) for c in ed_row["end_pos"]],
+                "predicted_fall": bool(ed_row.get("floor_exit", False)),
+                "extra_sim_calls": 1,
+                "replay_ms": ed_ms,
+                "score": whatif_score,
+                "telemetry": {
+                    "server_total_ms": round((time.perf_counter() - t_req_start) * 1000.0, 2),
+                    "sim_batch_sizes": list(sim_log),
+                    "sim_calls": int(sum(sim_log)),
                     "neural_calls": 0,
                 },
             }

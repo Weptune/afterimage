@@ -212,8 +212,20 @@
         <span class="vl-ana">Analytical</span>
         <span class="vl-neu">Neural v6</span>
         <span class="vl-rep">Clip 1 replay</span>
+        <span class="vl-slow">Clip 1 slowdown</span>
+        <span class="vl-asm">Assumed patch</span>
+        <span class="vl-edit">Edited patch</span>
         <span class="vl-inv">✗ Invalidated</span>
       </div>
+      <details id="vidCaptureCard" class="vid-capture-card">
+        <summary>Phone capture checklist (for real-world blind test)</summary>
+        <ul>
+          <li>Lock phone on a tripod / fixed stand at <strong>&ge; 30 fps</strong> over an unobstructed flat table.</li>
+          <li>Measure 4 rectangle corners (TL &rarr; TR &rarr; BR &rarr; BL) plus 1 independent 5th landmark (&ge; 5 cm from corners).</li>
+          <li>Record Clip 1 (full slide), then Clip 2 with a visibly different speed or direction chosen in advance.</li>
+          <li>Keep the first blind attempt intact (including losses or abstentions); use what-if edits only after reveal.</li>
+        </ul>
+      </details>
       <div id="vidError" class="callout" hidden></div>
     </div>
     <div class="vid-right">
@@ -288,6 +300,33 @@
         </div>
       </details>
 
+      <details id="vidAssumptionBox" class="vid-step" hidden>
+        <summary><h3>Surface Assumption (Clip 1 · Editable What-If)</h3></summary>
+        <div class="vid-setup-body">
+          <div id="vidAssumptionMeta" class="vid-meta"></div>
+          <label class="vid-chk"><input type="checkbox" id="vidAsmEnabled" checked> Enable assumed high-friction region</label>
+          <div class="row">
+            <label>X min / X max (m)</label>
+            <input id="vidAsmX0" type="number" step="0.05" aria-label="Assumed patch X min">
+            <input id="vidAsmX1" type="number" step="0.05" aria-label="Assumed patch X max">
+          </div>
+          <div class="row">
+            <label>Z min / Z max (m)</label>
+            <input id="vidAsmZ0" type="number" step="0.05" aria-label="Assumed patch Z min">
+            <input id="vidAsmZ1" type="number" step="0.05" aria-label="Assumed patch Z max">
+          </div>
+          <div class="row">
+            <label for="vidAsmDecel">Extra drag (m/s&sup2;)</label>
+            <input id="vidAsmDecel" type="number" step="0.1" min="0" max="20" aria-label="Assumed extra deceleration">
+          </div>
+          <div class="row">
+            <button type="button" id="vidAsmResetBtn" class="small">Reset to Clip 1 inferred</button>
+            <button type="button" id="vidAsmReplayBtn" class="small solid" disabled>Run what-if replay (+1 sim)</button>
+          </div>
+          <div id="vidWhatIfResult" class="vid-summary" hidden></div>
+        </div>
+      </details>
+
       <div class="vid-step" id="vidClip2Section">
         <h3>2. Held-Out Clip 2 · Predict &amp; Reveal</h3>
         <div id="vidFrozenBanner" class="vid-meta">Complete Step 1 (calibrate &amp; freeze Clip 1) to unlock blind Clip 2 prediction.</div>
@@ -306,6 +345,7 @@
           <button type="button" id="vidFreeze2Btn" class="solid" disabled>3a. Freeze blind forecast (pause)</button>
           <button type="button" id="vidPlayReveal2Btn" class="solid" disabled>3b. ▶ Play &amp; reveal</button>
         </div>
+        <div id="vidFirstReceiptBox" class="vid-first-receipt" hidden></div>
         <div id="vidClip2FrozenBox" class="vid-summary" hidden></div>
         <div id="vidClip2Results" class="vid-results" hidden></div>
       </div>

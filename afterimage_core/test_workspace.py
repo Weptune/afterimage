@@ -905,12 +905,55 @@ class HardenedWorkspaceTests(unittest.TestCase):
         self.assertIsNotNone(fast_by_bk["neural_v6"]["raw_endpoint_err_m"])
         self.assertFalse(fast_by_bk["analytical"]["physically_valid"])
         self.assertEqual(sc_fast["best_non_abstained_backend"], "nominal")
+        self.assertEqual(sc_fast["best_primary_backend"], "nominal")
+        self.assertEqual(sc_fast["valid_primary_count"], 1)
+        self.assertIsNotNone(sc_fast["pre_reveal_recommendation"])
+        self.assertEqual(sc_fast["pre_reveal_recommendation"]["primary_backend"], "nominal")
         self.assertIsNotNone(sc_fast["baseline_clip1_replay_score"])
         self.assertIsNotNone(sc_fast["native_revised_replay_score"])
         self.assertEqual(sc_fast["native_revised_replay_score"]["extra_sim_calls"], 1)
+        # Shared post-prefix time mask MUST have identical sample count across ALL scored methods!
+        c_n = sc_fast["common_samples"]
+        self.assertGreater(c_n, 20)
+        for s in sc_fast["scores"]:
+            self.assertEqual(s["overlap_samples"], c_n)
+        self.assertEqual(sc_fast["baseline_clip1_replay_score"]["overlap_samples"], c_n)
+        self.assertEqual(sc_fast["native_revised_replay_score"]["overlap_samples"], c_n)
+        # Overall retrospective lowest observed MUST identify the 0.13-0.25 m native inferred replay, NOT the 3 m fall!
+        self.assertEqual(sc_fast["lowest_overall_observed"]["id"], "native_revised_replay")
+        self.assertLess(sc_fast["lowest_overall_observed"]["endpoint_err_m"], 0.40)
         # Valid prefix drawn for neural_v6 must stop strictly before first_invalid_tick!
         nv6_pred = p_fast["committed"]["predictions"]["neural_v6"]
         self.assertEqual(len(nv6_pred["valid_actor_path"]), nv6_pred["first_invalid_tick"])
+
+        # 3b) Exploratory rerun & manual velocity provenance enforcement + separate editable assumption what-if!
+        p_exp = self.svc.handle({
+            "op": "predict_single_action", "session_id": "t8_vid", "world": w_frozen,
+            "action": [4.1, 0.0, -0.3], "start_pos_xz": [0.65, 2.0], "prefix_cutoff_s": 0.2333,
+            "calibration": calib_receipt, "source_kind": "synthetic_video_integration",
+            "attempt_kind": "blind_first_attempt",  # previewed_before_commit=True MUST force exploratory_rerun!
+            "previewed_before_commit": True, "launch_velocity_source": "manual_override",
+            "anomaly": "none",
+        })
+        self.assertEqual(p_exp["committed"]["attempt_kind"], "exploratory_rerun")
+        self.assertEqual(p_exp["committed"]["launch_velocity_source"], "manual_override")
+        inf_asm = p_fast["committed"]["inferred_assumption"]
+        self.assertIsNotNone(inf_asm)
+        self.assertIn("observed_slowdown_box", inf_asm)
+        self.assertAlmostEqual(inf_asm["assumed_padding_m"], 0.65, places=3)
+        # Separate post-reveal what-if replay (shrinking Z_min so bypass misses the patch)
+        sim_bypass_ref = self.svc.rollout.simulate_one(spec_ref, ctrl_c2, rate_hz=120)
+        wi_resp = self.svc.handle({
+            "op": "replay_assumption_whatif", "session_id": "t8_vid", "world": w_frozen,
+            "action": ctrl_c2, "start_pos_xz": [0.65, 2.0],
+            "assumption": {"box": [1.8, 3.9, 2.45, 3.4], "extra_decel": inf_asm["extra_decel"], "enabled": True},
+            "edited_after_reveal": True, "prefix_cutoff_s": 0.2333,
+            "measured_path": sim_bypass_ref["actor_path"], "measured_timestamps": sim_bypass_ref["timestamps"],
+        })
+        self.assertFalse(wi_resp["is_blind_forecast"])
+        self.assertTrue(wi_resp["edited_after_reveal"])
+        self.assertEqual(wi_resp["extra_sim_calls"], 1)
+        self.assertLess(wi_resp["score"]["endpoint_err_m"], 0.10)
 
         # 4) Revised on-table trajectory leaving supported planar domain MUST be invalidated at exit tick!
         from afterimage_core.workspace_engine import audit_forecast_physical_consistency

@@ -266,6 +266,21 @@ try {
   assert(/outside the blind release prefix/i.test(lateSeedRejected), `Unexpected late seed error: ${lateSeedRejected}`)
 }
 
+// Reject missing launch-frame source PTS individually when automatic estimation is requested!
+let missingPtsRejected = ''
+try {
+  const badPts = synthFrames.map((_, i) => (i === 0 ? null : Number((i / 30).toFixed(4))))
+  await vidMod.trackPrefixBlind(
+    { frames: synthFrames, timestamps: synthFrames.map((_, i) => i / 30), sourceMediaTimes: badPts, W, H },
+    calibDirect,
+    { size: [0.36, 0.3, 0.36], floorFriction: 0.21 }
+  )
+  throw Error('Missing frame #1 source PTS was not rejected!')
+} catch (e) {
+  missingPtsRejected = e.message
+  assert(/Missing verified source presentation timestamp.*#1/i.test(missingPtsRejected), `Unexpected missing-PTS error: ${missingPtsRejected}`)
+}
+
 // --- LIVE BROWSER E2E INTEGRATION TEST ---
 const { child, port } = await startServer()
 const browser = await chromium.launch({ headless: true })
@@ -331,6 +346,8 @@ try {
       frames: window.__afterimageVideo.decoded1.frames.length,
       effectiveFps: window.__afterimageVideo.decoded1.effectiveFps,
       timingVerified: window.__afterimageVideo.decoded1.timingVerified,
+      missingPts: window.__afterimageVideo.decoded1.missingSourcePtsIndices,
+      firstSourcePts: window.__afterimageVideo.decoded1.sourceMediaTimes.slice(0, 6),
       skippedDups: window.__afterimageVideo.decoded1.duplicateSeeksSkipped,
       firstTs: window.__afterimageVideo.decoded1.timestamps.slice(0, 6),
     }))
@@ -339,7 +356,7 @@ try {
     await page.waitForSelector('#vidError:not([hidden])')
     const err10 = await page.locator('#vidError').textContent()
     assert(/Low source FPS|insufficient distinct frames/i.test(err10), `10fps.webm MUST be rejected by real importer! Got: ${err10}`)
-    assert(dec10.timingVerified === true && dec10.skippedDups >= 20, `10fps.webm should skip repeated seeks: ${JSON.stringify(dec10)}`)
+    assert(dec10.timingVerified === true && dec10.missingPts.length === 0 && dec10.firstSourcePts[0] !== null && dec10.skippedDups >= 20, `10fps.webm per-frame PTS check failed: ${JSON.stringify(dec10)}`)
     tenFpsCheck = { tested: true, skipped: false, ...dec10, rejection: err10.trim() }
   }
 
@@ -425,54 +442,139 @@ try {
     await page.waitForSelector('#vidClip2Results:not([hidden])', { timeout: 30000 })
     await page.waitForFunction(() => window.__afterimageVideo?.revealDone === true, { timeout: 15000 })
     const score = await page.evaluate(() => window.__afterimageVideo.lastClip2Score)
+    const resultsText = await page.locator('#vidClip2Results').textContent()
+    const dec2Pts = await page.evaluate(() => ({
+      pts0: window.__afterimageVideo.decoded2.sourceMediaTimes[0],
+      missing: window.__afterimageVideo.decoded2.missingSourcePtsIndices.length,
+    }))
+    assert(dec2Pts.pts0 !== null && dec2Pts.missing === 0, `Clip 2 sourceMediaTimes missing! ${JSON.stringify(dec2Pts)}`)
     if (capturePrefix) {
       await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, `${capturePrefix}_revealed.png`) })
     }
-    return { paused, score }
+    return { paused, score, resultsText }
   }
 
-  // CHECK 3: Out-of-envelope mass (0.08 kg) -> honest neural_v6 ABSTAINED without auto-rescaling + UNCHECKED label
-  const lightSum = await calibrateAndFreezeClip1(paths.ctrl1, { massKg: 0.08, use5thCheck: false })
-  assert(/Physical calibration UNCHECKED/i.test(lightSum), 'Expected UNCHECKED warning')
-  const lightEval = await evaluateClip2(paths.ctrl2)
-  const lightV6 = lightEval.score.scores.find(s => s.backend === 'neural_v6')
-  assert(lightV6.abstained === true && lightV6.fallback_only === true, '0.08 kg mass MUST cause neural_v6 abstention!')
+  // CHECK 3: Freeze crossing Clip 1 ONCE, verify Clip 1 inferred surface assumption is visible, then evaluate ALL 4 launches!
+  await calibrateAndFreezeClip1(paths.cross1, { massKg: 1.0, use5thCheck: true })
+  const clip1Check = await page.evaluate(() => ({
+    sourcePts0NotNull: window.__afterimageVideo.decoded1.sourceMediaTimes[0] !== null,
+    missingPts: window.__afterimageVideo.decoded1.missingSourcePtsIndices.length,
+    assumptionVisible: !document.getElementById('vidAssumptionBox').hidden,
+    inferredAssumption: window.__afterimageVideo.inferredAssumption,
+  }))
+  assert(clip1Check.sourcePts0NotNull === true && clip1Check.missingPts === 0, `Clip 1 frame 0 PTS must be verified! ${JSON.stringify(clip1Check)}`)
+  assert(clip1Check.assumptionVisible === true && Boolean(clip1Check.inferredAssumption?.observed_slowdown_box), 'Clip 1 inferred assumption must be visible with observed slowdown span!')
 
-  // CHECK 4: Stale setup invalidation when changing source category after freezing Clip 1!
+  const rShowcase = await evaluateClip2(paths.cross2, { capturePrefix: 'showcase' })
+  const rSlow = await evaluateClip2(paths.slow)
+  const rFast = await evaluateClip2(paths.fast, { capturePrefix: 'fast_invalidated' })
+  const rBypass = await evaluateClip2(paths.ctrl2)
+
+  // Assert per-frame source PTS verified (sourceMediaTimes[0] !== null) + shared time mask across ALL 4 launches!
+  for (const [name, r] of [['showcase', rShowcase], ['slow', rSlow], ['fast', rFast], ['bypass', rBypass]]) {
+    assert(r.score.attempt_kind === 'blind_first_attempt', `${name} first attempt should be blind_first_attempt`)
+    assert(r.score.launch_velocity_source === 'measured_prefix', `${name} should record measured_prefix velocity source`)
+    const cn = r.score.common_samples
+    assert(cn > 20, `${name} common_samples too small: ${cn}`)
+    for (const s of r.score.scores) assert(s.overlap_samples === cn, `${name} ${s.backend} mask mismatch: ${s.overlap_samples} != ${cn}`)
+    assert(r.score.baseline_clip1_replay_score?.overlap_samples === cn, `${name} Clip 1 replay mask mismatch!`)
+    assert(r.score.native_revised_replay_score?.overlap_samples === cn, `${name} inferred patch replay mask mismatch!`)
+    assert(Boolean(r.score.pre_reveal_recommendation?.primary_backend), `${name} missing pre_reveal_recommendation!`)
+    assert(Boolean(r.score.lowest_overall_observed?.id), `${name} missing lowest_overall_observed!`)
+  }
+
+  // Assert fair single-screen ranking on 20%-faster launch:
+  // Nominal exits validly (predicted_fall=true); analytical & neural_v6 invalidated; Nominal MUST NOT say "LOWEST VALID"!
+  const fastByBk = Object.fromEntries(rFast.score.scores.map(s => [s.backend, s]))
+  assert(fastByBk.nominal.physically_valid === true && fastByBk.nominal.predicted_fall === true, 'Fast nominal must preserve valid native fall!')
+  assert(fastByBk.neural_v6.physically_valid === false && fastByBk.neural_v6.excluded_from_winner === true, 'Fast neural_v6 underground fall MUST be invalidated & excluded!')
+  assert(fastByBk.analytical.physically_valid === false && fastByBk.analytical.excluded_from_winner === true, 'Fast analytical underground fall MUST be invalidated & excluded!')
+  assert(rFast.score.best_primary_backend === 'nominal' && rFast.score.valid_primary_count === 1, 'Expected single valid primary nominal')
+  assert(/ONLY VALID PRIMARY/.test(rFast.resultsText) && !/LOWEST VALID/.test(rFast.resultsText), `Fast nominal badge should be ONLY VALID PRIMARY, never LOWEST VALID! Text: ${rFast.resultsText}`)
+  assert(rFast.score.lowest_overall_observed.id === 'native_revised_replay', `Fast lowest observed must be native_revised_replay! Got ${JSON.stringify(rFast.score.lowest_overall_observed)}`)
+  assert(rFast.score.native_revised_replay_score.endpoint_err_m < 0.35, `Expected accurate inferred replay on fast, got ${rFast.score.native_revised_replay_score.endpoint_err_m}`)
+
+  // CHECK 4: Editable surface assumption what-if on Bypass (AFTER reveal -> MUST be labelled POST-REVEAL WHAT-IF, NOT BLIND!)
+  // Right now rBypass is loaded and revealed; auto-padded Z_min (~1.84 m) caused honest failure (~1.1 m).
+  const bypassFirstDigest = rBypass.score.prediction_digest
+  const bypassInferredErr = rBypass.score.native_revised_replay_score.endpoint_err_m
+  assert(bypassInferredErr > 0.60, `Expected honest inferred-patch failure on bypass, got ${bypassInferredErr}`)
+  await page.evaluate(() => { document.getElementById('vidAssumptionBox').open = true })
+  await page.fill('#vidAsmZ0', '2.45')
+  await page.dispatchEvent('#vidAsmZ0', 'input')
+  await page.click('#vidAsmReplayBtn')
+  await page.waitForSelector('#vidWhatIfResult:not([hidden])', { timeout: 15000 })
+  const whatIfCheck = await page.evaluate(() => ({
+    text: document.getElementById('vidWhatIfResult').textContent,
+    wi: window.__afterimageVideo.whatIfReplay,
+    inferredUnchanged: window.__afterimageVideo.inferredAssumption.box[2] < 2.0,
+    firstReceiptVisible: !document.getElementById('vidFirstReceiptBox').hidden,
+    firstReceiptText: document.getElementById('vidFirstReceiptBox').textContent,
+  }))
+  assert(/POST-REVEAL WHAT-IF \(NOT BLIND\)/i.test(whatIfCheck.text), `Post-reveal what-if must be clearly labelled! Got: ${whatIfCheck.text}`)
+  assert(whatIfCheck.wi.edited_after_reveal === true && whatIfCheck.wi.is_blind_forecast === false, 'What-if flags wrong!')
+  assert(whatIfCheck.wi.score.endpoint_err_m < 0.30, `Edited Z_min=2.45 should fix bypass what-if! Got ${whatIfCheck.wi.score.endpoint_err_m}`)
+  assert(whatIfCheck.inferredUnchanged === true, 'Editing assumption must NOT overwrite inferredAssumption!')
+  assert(whatIfCheck.firstReceiptVisible && whatIfCheck.firstReceiptText.includes(bypassFirstDigest.slice(0, 12)), 'First blind receipt must remain visible & preserved!')
+  await page.locator('#videoModal').screenshot({ path: join(OUT_DIR, 'bypass_edited_whatif.png') })
+  await page.click('#vidAsmResetBtn')
+  const resetZ0 = await page.inputValue('#vidAsmZ0')
+  assert(Number(resetZ0) < 2.0, `Reset must restore inferred Z_min, got ${resetZ0}`)
+
+  // CHECK 5: Exact Codex post-reveal retry check (reveal -> edit velocity -> freeze again WITHOUT reload)!
+  await page.fill('#vidVx2', '4.10')
+  await page.fill('#vidVz2', '-0.30')
+  await page.click('#vidFreeze2Btn')
+  await page.waitForFunction(
+    prev => !window.__afterimageVideo?.busy && window.__afterimageVideo?.lastClip2Commit?.prediction_digest !== prev,
+    bypassFirstDigest,
+    { timeout: 25000 }
+  )
+  const retryCheck = await page.evaluate(() => ({
+    frozenText: document.getElementById('vidClip2FrozenBox').textContent,
+    commit: window.__afterimageVideo.lastClip2Commit.committed,
+    firstReceiptVisible: !document.getElementById('vidFirstReceiptBox').hidden,
+    firstReceiptText: document.getElementById('vidFirstReceiptBox').textContent,
+  }))
+  assert(retryCheck.commit.attempt_kind === 'exploratory_rerun', `Post-reveal retry MUST be exploratory_rerun! Got ${retryCheck.commit.attempt_kind}`)
+  assert(retryCheck.commit.previewed_before_commit === true, 'Post-reveal retry MUST set previewed_before_commit=true!')
+  assert(retryCheck.commit.launch_velocity_source === 'manual_override', 'Manual velocity MUST be recorded as manual_override!')
+  assert(/EXPLORATORY RERUN \(NOT BLIND/i.test(retryCheck.frozenText) && !/BLIND FORECAST FROZEN/i.test(retryCheck.frozenText), `Retry text lied about blind status! ${retryCheck.frozenText}`)
+  assert(retryCheck.firstReceiptVisible && retryCheck.firstReceiptText.includes(bypassFirstDigest.slice(0, 12)), 'Original first blind receipt was lost after retry!')
+  // Also clear manual velocity & reselect the SAME already-exposed clip -> MUST still be flagged exposed!
+  await page.fill('#vidVx2', ''); await page.fill('#vidVz2', '')
+  await page.setInputFiles('#vidClip2Input', [])
+  await page.setInputFiles('#vidClip2Input', paths.ctrl2)
+  await page.waitForFunction(() => !window.__afterimageVideo?.busy && Boolean(window.__afterimageVideo?.decoded2))
+  const reselectInfo = await page.locator('#vidRelease2Info').textContent()
+  assert(/ALREADY EXPOSED IN THIS SESSION/i.test(reselectInfo), `Reselecting exposed clip must warn! Got: ${reselectInfo}`)
+
+  // CHECK 6: Stale setup invalidation when changing source category after freezing Clip 1!
   await page.evaluate(() => { document.getElementById('vidSetupDetails').open = true })
   await page.selectOption('#vidSourceKind', 'recorded_video_homography')
   const invalidatedFrozen = await page.evaluate(() => window.__afterimageVideo.frozen === null)
   assert(invalidatedFrozen === true, 'Changing source category after freeze MUST invalidate stale frozen state!')
   await page.selectOption('#vidSourceKind', 'synthetic_video_integration')
 
-  // CHECK 5: Freeze crossing Clip 1 ONCE, then evaluate ALL 4 distinct second launches!
-  await calibrateAndFreezeClip1(paths.cross1, { massKg: 1.0, use5thCheck: true })
-  const rShowcase = await evaluateClip2(paths.cross2, { capturePrefix: 'showcase' })
-  const rSlow = await evaluateClip2(paths.slow)
-  const rFast = await evaluateClip2(paths.fast, { capturePrefix: 'fast_invalidated' })
-  const rBypass = await evaluateClip2(paths.ctrl2)
-
-  // Assert physical consistency on 20%-faster launch:
-  // Nominal exits validly (predicted_fall=true); analytical & neural_v6 MUST be invalidated & excluded from winner!
-  const fastByBk = Object.fromEntries(rFast.score.scores.map(s => [s.backend, s]))
-  assert(fastByBk.nominal.physically_valid === true && fastByBk.nominal.predicted_fall === true, 'Fast nominal must preserve valid native fall!')
-  assert(fastByBk.neural_v6.physically_valid === false && fastByBk.neural_v6.excluded_from_winner === true, 'Fast neural_v6 underground fall MUST be invalidated & excluded!')
-  assert(fastByBk.analytical.physically_valid === false && fastByBk.analytical.excluded_from_winner === true, 'Fast analytical underground fall MUST be invalidated & excluded!')
-  assert(rFast.score.best_non_abstained_backend === 'nominal', `Invalid paths must not win! Got ${rFast.score.best_non_abstained_backend}`)
-  assert(Boolean(rFast.score.native_revised_replay_score), 'Expected separate native revised replay when support invalidation occurred!')
-
-  // Assert Clip 1 replay baseline present on all 4 launches!
-  for (const r of [rShowcase, rSlow, rFast, rBypass]) {
-    assert(Boolean(r.score.baseline_clip1_replay_score), 'Missing Clip 1 displacement replay baseline!')
-  }
+  // CHECK 7: Out-of-envelope mass (0.08 kg) -> honest neural_v6 ABSTAINED without auto-rescaling + UNCHECKED label
+  const lightSum = await calibrateAndFreezeClip1(paths.ctrl1, { massKg: 0.08, use5thCheck: false })
+  assert(/Physical calibration UNCHECKED/i.test(lightSum), 'Expected UNCHECKED warning')
+  const lightEval = await evaluateClip2(paths.ctrl1)
+  const lightV6 = lightEval.score.scores.find(s => s.backend === 'neural_v6')
+  assert(lightV6.abstained === true && lightV6.fallback_only === true, '0.08 kg mass MUST cause neural_v6 abstention!')
 
   assert(errors.length === 0, `Uncaught page errors: ${errors.join('; ')}`)
 
   const fmtRun = r => ({
+    attempt_kind: r.score.attempt_kind,
+    launch_velocity_source: r.score.launch_velocity_source,
     frozen_v0: r.paused.frozenV0,
     cutoff_s: r.paused.cutoffS,
-    scored_interval_s: r.score.scored_interval_s,
-    best_valid: r.score.best_non_abstained_backend,
+    common_samples: r.score.common_samples,
+    common_interval_s: r.score.common_interval_s,
+    pre_reveal_primary: r.score.pre_reveal_recommendation?.primary_backend,
+    best_primary: r.score.best_primary_backend,
+    lowest_overall_observed: r.score.lowest_overall_observed,
     scores: r.score.scores.map(s => ({
       backend: s.backend,
       valid: s.physically_valid,
@@ -483,6 +585,7 @@ try {
       end_m: s.endpoint_err_m,
       mean_m: s.mean_traj_err_m,
       raw_end_m: s.raw_endpoint_err_m,
+      n: s.overlap_samples,
     })),
     clip1_replay: r.score.baseline_clip1_replay_score,
     native_revised_replay: r.score.native_revised_replay_score,
@@ -492,10 +595,21 @@ try {
     label: 'Synthetic video integration test — NOT physical validation',
     prefix_invariance_8_mutations_identical: true,
     late_seed_rejected: lateSeedRejected,
+    missing_launch_pts_rejected: missingPtsRejected,
     real_10fps_importer_check: tenFpsCheck,
+    clip1_pts_and_assumption_check: clip1Check,
     degenerate_quad_rejected: badQuadErr.trim(),
     wrong_5th_mark_rejected: bad5thErr.trim(),
     occluded_track_rejected: occErr.trim(),
+    post_reveal_retry_marked_exploratory: retryCheck.commit.attempt_kind === 'exploratory_rerun' && retryCheck.commit.previewed_before_commit === true,
+    reselected_exposed_clip_flagged: /ALREADY EXPOSED IN THIS SESSION/i.test(reselectInfo),
+    bypass_post_reveal_whatif_check: {
+      inferred_auto_err_m: bypassInferredErr,
+      edited_zmin_245_err_m: whatIfCheck.wi.score.endpoint_err_m,
+      is_blind_forecast: whatIfCheck.wi.is_blind_forecast,
+      edited_after_reveal: whatIfCheck.wi.edited_after_reveal,
+      inferred_preserved: whatIfCheck.inferredUnchanged,
+    },
     stale_setup_invalidated_on_source_change: invalidatedFrozen,
     out_of_envelope_mass_0_08kg_abstained: lightV6.abstained,
     four_launch_suite_after_crossing_clip1: {
